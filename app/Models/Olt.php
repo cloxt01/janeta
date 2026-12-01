@@ -25,4 +25,9 @@ class Olt extends Model
             'snmp_last_checked_at' => 'datetime',
         ];
     }
+
+    public function getConnectionName(): ?string
+    {
+        return $this->connection ?? config('database.default');
+    }
 }
