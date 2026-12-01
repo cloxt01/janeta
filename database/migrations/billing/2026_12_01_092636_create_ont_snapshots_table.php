@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 
 return new class extends Migration {
+    protected $connection = 'billing';
     public function up(): void
     {
         Schema::create('ont_snapshots', function (Blueprint $table) {
