@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OntSnapshot extends Model
 {
+    protected $connection = 'billing';
+    protected $table = 'ont_snapshots';
     protected $fillable = [
         'olt_id',
         'frame',
