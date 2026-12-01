@@ -8,7 +8,7 @@ use App\Http\Controllers\Olt\OltActivityLogController;
 use App\Http\Controllers\OltController;
 use App\Http\Controllers\Ont\OntInspectorController;
 use App\Http\Controllers\Ont\OntSearchController;
-use App\Http\Controllers\Ont\O;
+use App\Http\Controllers\Ont\OntController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\Router\Mikrotik\MikrotikActivityLogController;
 use App\Http\Controllers\Router\Mikrotik\MikrotikController;
