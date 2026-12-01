@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Ont;
 
+use App\Http\Controllers\AuditController;
 use App\Models\OltServiceRequest;
 use App\Services\Requests\OntRequestService;
 use Illuminate\Http\JsonResponse;
@@ -9,7 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-class OntController extends Controller
+class OntController extends \App\Http\Controllers\Controller
 {
     protected AuditController $auditController;
     protected OntRequestService $ontRequestService;
