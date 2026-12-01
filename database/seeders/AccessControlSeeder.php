@@ -27,12 +27,13 @@ class AccessControlSeeder extends Seeder
                 ],
 
                 'ONT' => [
-                    'ont.lookup'     => 'Mencari ONT',
+                    'ont.lookup'     => 'Mengecek ONT (Live)',
                     'ont.processing' => 'Melihat Proses ONT',
                     'ont.control'    => 'Mengakses Kontrol ONT',
                     'ont.restart'    => 'Restart ONT',
                     'ont.activate'   => 'Aktifkan ONT',
                     'ont.deactivate' => 'Nonaktifkan ONT',
+                    'ont.search' => 'Mencari ONT'
                 ],
 
                 'Activity' => [
@@ -85,6 +86,7 @@ class AccessControlSeeder extends Seeder
 
                 'Tools' => [
                     'tools.port-monitor' => 'Memantau Port',
+                    'tools.ont-inspector' => 'Melihat detail ONT'
                 ]
             ];
 
@@ -176,6 +178,11 @@ class AccessControlSeeder extends Seeder
                     'ont.restart',
                     'ont.activate',
                     'ont.deactivate',
+                    'ont.search',
+
+                    //Tools
+                    'tools.ont-inspector',
+                    'tools.port-monitor',
 
                     // Activity
                     'activity.olt.view',
@@ -228,9 +235,12 @@ class AccessControlSeeder extends Seeder
                     'ont.restart',
                     'ont.activate',
                     'ont.deactivate',
+                    'ont.search',
+
 
                     // Tools
                     'tools.port-monitor',
+                    'tools.ont-inspector',
 
 
                     // Location
@@ -245,6 +255,7 @@ class AccessControlSeeder extends Seeder
                 'customer-care' => [
                     'dashboard.view',
                     'ont.lookup',
+                    'ont.search',
                     'ont.processing',
                     'ont.restart',
                     'location.track',

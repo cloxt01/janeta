@@ -296,6 +296,36 @@
             background: #202020;
             color: #888;
         }
+        .jn-global-search { position: relative; }
+
+        .jn-sr {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            z-index: 120;
+            max-height: 70vh;
+            overflow-y: auto;
+            padding: 5px;
+            border: 1px solid var(--jn-border);
+            border-radius: 9px;
+            background: #222;
+            box-shadow: 0 12px 32px rgba(0,0,0,.45);
+        }
+        .jn-sr-item {
+            display: block;
+            padding: 9px 10px;
+            border-radius: 7px;
+            color: #ddd;
+        }
+        .jn-sr-item:hover,
+        .jn-sr-item.active { background: #2d2d2d; }
+        .jn-sr-top { display: flex; align-items: center; gap: 8px; }
+        .jn-sr-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 550; }
+        .jn-sr-sub { margin-top: 3px; color: #888; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .jn-sr-empty { padding: 14px; color: #888; font-size: 12.5px; text-align: center; }
+        .jn-sr-badge { padding: 1px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 600; background: rgba(255,70,70,.12); color: #ff8a8a; }
+        .jn-sr-badge.ok { background: var(--jn-green-soft); color: #65d995; }
 
         .jn-global-search svg {
             width: 15px;
@@ -646,10 +676,17 @@
                     'match' => ['tools.port-monitor'],
                     'can' => $can('tools.port-monitor'),
                 ],
+                [
+                    'label' => 'ONT Inspector',
+                    'icon' => 'activity',
+                    'route' => 'tools.ont-inspector',
+                    'match' => ['tools.ont-inspector'],
+                    'can' => $can('tools.ont-inspector'),
+                ],
             ],
         ],
         [
-            'label' => 'Tools & Activity',
+            'label' => 'Activity',
             'items' => [
                 [
                     'label' => 'OLT Activity',
@@ -793,12 +830,18 @@
 
             <div class="jn-topbar-right">
 
-                <div class="jn-global-search">
-                    <i data-lucide="search"></i>
-                    <input type="search"
-                           id="jnGlobalSearch"
-                           placeholder="Cari perangkat, ONT, router...">
-                </div>
+                @if($can('ont.search'))
+                    <div class="jn-global-search">
+                        <i data-lucide="search"></i>
+                        <input type="search"
+                               id="jnGlobalSearch"
+                               autocomplete="off"
+                               data-endpoint="{{ route('api.ont.search') }}"
+                               placeholder="Cari ONT: SN, ID pelanggan, nama...  ( / )">
+
+                        <div class="jn-sr" id="jnSearchResults" hidden></div>
+                    </div>
+                @endif
 
                 <div class="jn-account">
 
@@ -907,6 +950,119 @@
         });
 
         window.lucide?.createIcons();
+
+        (() => {
+            const input = document.getElementById('jnGlobalSearch');
+            const box = document.getElementById('jnSearchResults');
+            if (!input || !box) return;
+
+            let timer, ctrl, active = -1;
+
+            const el = (tag, cls, text) => {
+                const e = document.createElement(tag);
+                if (cls) e.className = cls;
+                if (text != null) e.textContent = text;
+                return e;
+            };
+
+            const hide = () => { box.hidden = true; active = -1; };
+            const items = () => [...box.querySelectorAll('.jn-sr-item')];
+
+            const setActive = (i) => {
+                const list = items();
+                if (!list.length) return;
+                active = (i + list.length) % list.length;
+                list.forEach((a, n) => a.classList.toggle('active', n === active));
+                list[active].scrollIntoView({ block: 'nearest' });
+            };
+
+            const message = (text) => {
+                box.replaceChildren(el('div', 'jn-sr-empty', text));
+                box.hidden = false;
+            };
+
+            const render = (rows, q) => {
+                if (!rows.length) return message(`Tidak ada hasil untuk "${q}"`);
+
+                box.replaceChildren(...rows.map(r => {
+                    const a = el('a', 'jn-sr-item');
+                    a.href = r.url;
+
+                    const top = el('div', 'jn-sr-top');
+                    top.append(
+                        el('span', 'jn-sr-title', r.customer_name || r.description || r.serial_text || r.serial_number),
+                        el('span',
+                            'jn-sr-badge' + ((r.run_state || '').toLowerCase() === 'online' ? ' ok' : ''),
+                            r.run_state || '-')
+                    );
+
+                    const sub = [
+                        r.customer_id,
+                        r.serial_text || r.serial_number,
+                        r.olt && `${r.olt} ${r.position}`,
+                        r.rx != null && `${r.rx} dBm`,
+                    ].filter(Boolean).join(' · ');
+
+                    a.append(top, el('div', 'jn-sr-sub', sub));
+                    return a;
+                }));
+
+                box.hidden = false;
+                active = -1;
+            };
+
+            const run = async (q) => {
+                ctrl?.abort();
+                ctrl = new AbortController();
+
+                try {
+                    const res = await fetch(`${input.dataset.endpoint}?q=${encodeURIComponent(q)}`, {
+                        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        signal: ctrl.signal,
+                    });
+
+                    if (res.status === 429) return message('Terlalu banyak request, coba sebentar lagi.');
+                    if (!res.ok) return message('Gagal mencari, coba lagi.');
+
+                    render((await res.json()).data, q);
+                } catch (e) {
+                    if (e.name !== 'AbortError') message('Gagal mencari, coba lagi.');
+                }
+            };
+
+            input.addEventListener('input', () => {
+                clearTimeout(timer);
+                const q = input.value.trim();
+
+                if (q.length < 3) { ctrl?.abort(); return hide(); }
+                timer = setTimeout(() => run(q), 250);
+            });
+
+            input.addEventListener('focus', () => { if (box.children.length) box.hidden = false; });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+                else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+                else if (e.key === 'Enter') {
+                    const list = items();
+                    const target = list[active] ?? list[0];
+                    if (target) { e.preventDefault(); target.click(); }
+                }
+                else if (e.key === 'Escape') { hide(); input.blur(); }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.jn-global-search')) hide();
+            });
+
+            // shortcut "/" untuk fokus ke search
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== '/' || e.ctrlKey || e.metaKey) return;
+                if (e.target.matches('input, textarea, select, [contenteditable]')) return;
+                e.preventDefault();
+                input.focus();
+            });
+        })();
     });
 </script>
 

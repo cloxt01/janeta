@@ -466,21 +466,31 @@ class ProcessOltServices implements ShouldQueue
             // Pakai ID mentah untuk lookup billing, bukan $customerId yang sudah di-escape.
             $ontData = $this->fetchOntData($billingService, $result['customerId'] ?? null);
 
-            $brand = $this->telegramEscape($ontData['brand'] ?? '-');
-            $wlanBand = $this->telegramEscape($ontData['wlan_band'] ?? '-');
-            $tipe = $this->telegramEscape($ontData['tipe'] ?? '-');
+            $brand = $this->telegramEscape($ontData['ont_vendor'] ?? '-');
+
+            $dualBand = $ontData['ont_dual_band'] ?? null;
+
+            $wlanBand = match (true) {
+                $dualBand === null => '-',
+                filter_var($dualBand, FILTER_VALIDATE_BOOLEAN) => 'Dual Band 2.4G/5G',
+                default => 'Single Band 2.4G',
+            };
+
+            $tipe = $this->telegramEscape($ontData['ont_model'] ?? '-');
+            $sw_version = $this->telegramEscape($ontData['ont_sw_version'] ?? '-');
 
             $customer .= "\n<b>[ DATA ONT ]</b>\n"
                 . "ONT ID: <code>{$ontId}</code>\n"
                 . "Brand: <i>{$brand}</i>\n"
                 . "Tipe: <code>{$tipe}</code>\n"
-                . "WLAN Band: <code>{$wlanBand}</code>\n";
+                . "WLAN Band: <code>{$wlanBand}</code>\n"
+                . "Software Version : <code>{$sw_version}</code>\n";
 
             if (!$online) {
                 return $customer
                     . "Status ONT: <code>{$runState}</code>\n"
                     . "Last Down Cause: <code>{$lastDownCause}</code>\n"
-                    . "Last Up Time: <code>{$lastUpTime}</code>\n\n"
+                    . "Last Up Time: <code>{$lastUpTime}</code>\n"
                     . '⚠️ <b>Keterangan:</b> ONT tidak online.';
             }
 
@@ -503,7 +513,8 @@ class ProcessOltServices implements ShouldQueue
                 . "Temperature: <i>{$e('temp')} C</i>\n"
                 . "Voltage: <i>{$e('voltage')} V</i>\n"
                 . "Status ONT: <code>{$runState}</code>\n"
-                . "Last Up Time: <code>{$lastUpTime}</code>\n\n"
+                . "Last Up Time: <code>{$lastUpTime}</code>\n"
+                . "Last Down Cause: <code>{$lastDownCause}</code>\n\n"
                 . "<b>[ STATUS WAN INTERNET ]</b>\n"
                 . "Connection Type: <code>{$e('wanConnType')}</code>\n"
                 . "IPv4 Conn Status: <b>{$e('wanStatus')}</b>\n"

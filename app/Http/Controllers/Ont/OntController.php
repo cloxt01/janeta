@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\OltServiceRequest;
 use App\Services\Requests\OntRequestService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -141,18 +142,31 @@ class OntController extends Controller
         ], 202);
     }
 
-    /**
-     * Halaman processing universal.
-     */
-    public function processing(string $uuid): View
+    public function processing(Request $http, string $uuid): View|RedirectResponse
     {
         $request = $this->findOwnedRequest($uuid);
 
-        return view('ont.ont-processing', [
-            'request' => $request,
-        ]);
+        if (! $http->boolean('partial')) {
+            return redirect()->route('dashboard.ont', ['request' => $request->uuid]);
+        }
+
+        return view('layouts.partials.ont.processing', ['request' => $request]);
     }
 
+    public function result(Request $http, string $uuid): View|RedirectResponse
+    {
+        $request = $this->findOwnedRequest($uuid);
+
+        if (! $http->boolean('partial')) {
+            return redirect()->route('dashboard.ont', ['request' => $request->uuid]);
+        }
+
+        if ($request->status !== 'completed') {
+            return view('layouts.partials.ont.processing', ['request' => $request]);
+        }
+
+        return view('layouts.partials.ont.result', ['request' => $request]);
+    }
     /**
      * Endpoint untuk membaca status request.
      * Digunakan saat halaman pertama dibuka dan sebagai fallback Reverb.
@@ -175,25 +189,7 @@ class OntController extends Controller
         ]);
     }
 
-    /**
-     * Halaman hasil operasi.
-     */
-    public function result(string $uuid): \Illuminate\Http\RedirectResponse | \Illuminate\Contracts\View\View|View
-    {
-        $request = $this->findOwnedRequest($uuid);
 
-        if (!in_array($request->status, ['completed', 'failed'], true)) {
-            return redirect()->route('ont.ont.processing', $request->uuid);
-        }
-
-        if ($request->status === 'failed') {
-            return redirect()->route('ont.ont.processing', $request->uuid);
-        }
-
-        return view('ont.ont-result', [
-            'request' => $request,
-        ]);
-    }
 
     /**
      * Pastikan request hanya dapat diakses pemiliknya.

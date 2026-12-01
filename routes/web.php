@@ -6,6 +6,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocationAdminController;
 use App\Http\Controllers\Olt\OltActivityLogController;
 use App\Http\Controllers\OltController;
+use App\Http\Controllers\Ont\OntInspectorController;
+use App\Http\Controllers\Ont\OntSearchController;
 use App\Http\Controllers\OntController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\Router\Mikrotik\MikrotikActivityLogController;
@@ -40,11 +42,16 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:dashboard.view')
         ->name('dashboard');
 
+
     // ONT Lookup Page
     Route::get('/dashboard/ont', [DashboardController::class, 'ontLookup'])
         ->middleware('permission:ont.lookup')
         ->name('dashboard.ont');
 
+    Route::get('/dashboard/ont/{snapshot}', [OntSearchController::class, 'show'])
+        ->whereNumber('snapshot')
+        ->middleware('permission:ont.search')
+        ->name('dashboard.ont.show');
 
     /*
     |--------------------------------------------------------------------------
@@ -77,6 +84,10 @@ Route::middleware('auth')->group(function () {
     Route::prefix('api/v1/ont')
         ->name('api.ont.')
         ->group(function () {
+
+            Route::get('/search', [OntSearchController::class, 'search'])
+                ->middleware(['permission:ont.search', 'throttle:60,1'])
+                ->name('search');
 
             Route::post('/control', [OntController::class, 'control'])
                 ->name('control');
@@ -152,6 +163,8 @@ Route::middleware('auth')->group(function () {
     Route::prefix('dashboard/tools')
         ->name('tools.')
         ->group(function () {
+            Route::get('/ont-inspector', [OntInspectorController::class, 'index'])
+                ->name('ont-inspector');
             Route::get('/port-monitor', [ToolsController::class, 'portMonitor'])
                 ->middleware('permission:tools.port-monitor')
                 ->name('port-monitor');
