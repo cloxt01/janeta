@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Ont;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\Controller;
 use App\Models\Olt;
+use App\Models\OltPortDescription;
 use App\Models\OntSnapshot;
 use App\Support\OntRemotePortalUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /*
  * Route (routes/web.php, di dalam group dashboard/auth):
@@ -63,6 +65,7 @@ class OntInspectorController extends Controller
         ];
 
         $onts = $this->filteredOnts($request, $with);
+        $this->attachPortDescriptions($onts);
 
         return view('dashboard.ont-inspector', [
             'total' => $total, 'online' => $online, 'rxBad' => $rxBad, 'cpuHigh' => $cpuHigh,
@@ -78,6 +81,7 @@ class OntInspectorController extends Controller
     public function data(Request $request): JsonResponse
     {
         $onts = $this->filteredOnts($request, ['olt:id,name']);
+        $this->attachPortDescriptions($onts);
 
         return response()->json([
             'data' => $onts->getCollection()->map(fn (OntSnapshot $ont) => [
@@ -93,6 +97,7 @@ class OntInspectorController extends Controller
                 'frame' => $ont->frame,
                 'slot' => $ont->slot,
                 'port' => $ont->port,
+                'port_description' => $ont->port_description,
                 'ont_id' => $ont->ont_id,
                 'vendor' => $ont->ont_vendor,
                 'model' => $ont->ont_model,
@@ -112,6 +117,24 @@ class OntInspectorController extends Controller
                 'to' => $onts->lastItem(),
             ],
         ]);
+    }
+
+    private function attachPortDescriptions(LengthAwarePaginator $onts): void
+    {
+        $rows = $onts->getCollection();
+        $descriptions = OltPortDescription::forPositions($rows);
+
+        foreach ($rows as $ont) {
+            $ont->setAttribute(
+                'port_description',
+                $descriptions->get(OltPortDescription::positionKey(
+                    $ont->olt_id,
+                    $ont->frame,
+                    $ont->slot,
+                    $ont->port
+                ))
+            );
+        }
     }
 
     public function remote(Request $request, OntSnapshot $snapshot, AuditController $auditController)

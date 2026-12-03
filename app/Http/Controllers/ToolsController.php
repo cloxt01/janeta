@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Olt;
+use App\Models\OltPortDescription;
 use App\Services\Requests\OltManagementService;
 use App\Services\OltService;
 use Illuminate\Http\Request;
@@ -76,6 +77,37 @@ class ToolsController extends Controller
             } catch (\Throwable $exception) {
                 report($exception);
                 $error = 'Scan port gagal: '.$exception->getMessage();
+            }
+
+            if ($scan && $device) {
+                $positions = collect($scan['slots'] ?? [])->flatMap(
+                    fn (array $slotScan) => collect($slotScan['ports'] ?? [])->map(
+                        fn (array $port) => [
+                            'olt_id' => $device->id,
+                            'frame' => $scan['frame'] ?? $frame,
+                            'slot' => $slotScan['slot'],
+                            'port' => $port['port'],
+                        ]
+                    )
+                );
+                $descriptions = OltPortDescription::forPositions($positions);
+
+                $slots = $scan['slots'] ?? [];
+                foreach ($slots as &$slotScan) {
+                    foreach ($slotScan['ports'] as &$port) {
+                        $port['description'] = $descriptions->get(
+                            OltPortDescription::positionKey(
+                                $device->id,
+                                $scan['frame'] ?? $frame,
+                                $slotScan['slot'],
+                                $port['port']
+                            )
+                        );
+                    }
+                    unset($port);
+                }
+                unset($slotScan);
+                $scan['slots'] = $slots;
             }
         }
 

@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Olt;
+use App\Models\OltPortDescription;
 use App\Services\OltService;
 use App\Services\TelegramClient;
 use Illuminate\Console\Command;
@@ -101,6 +103,18 @@ class JanetaAlarmCommand extends Command
                     'Total port terdampak: ' . count($grouped)
                 );
 
+                $oltIds = Olt::whereIn(
+                    'name',
+                    collect($grouped)->pluck('olt')->unique()
+                )->pluck('id', 'name');
+                $positions = collect($grouped)->map(fn (array $group) => [
+                    'olt_id' => $oltIds->get($group['olt']),
+                    'frame' => $group['frame'],
+                    'slot' => $group['slot'],
+                    'port' => $group['port'],
+                ])->filter(fn (array $position) => $position['olt_id'] !== null);
+                $portDescriptions = OltPortDescription::forPositions($positions);
+
                 // Ambil status notifikasi sebelumnya.
                 $previous = Cache::get($cacheKey, []);
 
@@ -143,6 +157,15 @@ class JanetaAlarmCommand extends Command
                         $group['slot'],
                         $group['port'],
                     ]);
+                    $oltId = $oltIds->get($group['olt']);
+                    $portDescription = $oltId === null
+                        ? null
+                        : $portDescriptions->get(OltPortDescription::positionKey(
+                            $oltId,
+                            $group['frame'],
+                            $group['slot'],
+                            $group['port']
+                        ));
 
                     // Susun pesan Telegram.
                     $message =
@@ -150,6 +173,7 @@ class JanetaAlarmCommand extends Command
                         ."-----------------------------\n"
                         . "• OLT: `{$group['olt']}`\n"
                         . "• Port GPON: `{$portCoordinate}`\n"
+                        . (filled($portDescription) ? "• Deskripsi port: `{$portDescription}`\n" : '')
                         . "• Total ONT LOS: *{$losCount}*\n"
                         . "• Threshold: {$threshold} ONT\n"
                         . "• Interval scan: {$interval} detik\n\n";

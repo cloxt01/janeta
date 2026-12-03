@@ -411,7 +411,13 @@
                                     @endif
                                 @endif
                             </td>
-                            <td data-col="olt">{{ $o->olt?->name ?? '—' }}<span class="sub">{{ $o->frame }}/{{ $o->slot }}/{{ $o->port }} · ID {{ $o->ont_id }}</span></td>
+                            <td data-col="olt">
+                                {{ $o->olt?->name ?? '—' }}
+                                <span class="sub">{{ $o->frame }}/{{ $o->slot }}/{{ $o->port }} · ID {{ $o->ont_id }}</span>
+                                @if(filled($o->port_description))
+                                    <span class="sub">Port: {{ $o->port_description }}</span>
+                                @endif
+                            </td>
                             <td data-col="brand">{{ $nz($o->ont_vendor, '—') }}<span class="sub">{{ $nz($o->ont_model, '—') }}</span></td>
                             <td data-col="state"><span class="oi-st {{ $isOn ? 'ok' : '' }}"><i></i>{{ $o->run_state ?? '-' }}</span></td>
                             <td data-col="rx"><span class="oi-rx {{ $rxCls($o->ont_rx_power_dbm) }}">{{ filled($o->ont_rx_power_dbm) ? $o->ont_rx_power_dbm.' dBm' : '—' }}</span></td>
@@ -734,6 +740,12 @@
                     position.className = 'sub';
                     position.textContent = [row.frame, row.slot, row.port].join('/') + ' · ID ' + (row.ont_id ?? '—');
                     oltCell.appendChild(position);
+                    if (row.port_description) {
+                        const description = document.createElement('span');
+                        description.className = 'sub';
+                        description.textContent = 'Port: ' + row.port_description;
+                        oltCell.appendChild(description);
+                    }
                     tr.appendChild(oltCell);
 
                     const brandCell = cell(row.vendor, 'brand');

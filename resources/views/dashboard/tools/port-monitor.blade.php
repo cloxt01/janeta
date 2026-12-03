@@ -172,6 +172,7 @@
                                             @foreach($ports as $port)
                                                 <div class="sfp {{ $port['state'] }}" tabindex="0"
                                                      data-slot="{{ $slotScan['slot'] }}" data-port="{{ $port['port'] }}" data-state="{{ $port['state'] }}"
+                                                     data-description="{{ $port['description'] ?? '' }}"
                                                      data-ont="{{ $port['totalOnt'] ?? 0 }}" data-online="{{ $port['online'] }}" data-offline="{{ $port['offline'] }}" data-los="{{ $port['los'] }}">
                                                     <i class="sfp-led"></i>
                                                     <div class="sfp-cage"></div>
@@ -280,6 +281,7 @@
                 title.style.fontWeight = '650';
 
                 add(label[st] || st.toUpperCase(), 'pd-state ' + st);
+                if (d.description) add('Deskripsi: ' + d.description, '', '#c4c4c4');
                 add(d.ont + ' ONT', '', '#c4c4c4');
                 add('Online ' + d.online, '', '#4cd286');
                 add('Offline ' + d.offline, '', '#e0b155');
