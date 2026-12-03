@@ -17,7 +17,7 @@ Schedule::command('janeta:collect-snmp')
     ->appendOutputTo(storage_path('logs/collect-snmp.log'));
 
 Schedule::command('scraper:scrape --all --smart')
-    ->everyMinutes()
+    ->everyMinute()
     ->withoutOverlapping()
     ->when(fn (): bool => (bool) config('scraper.schedule.enabled'))
     ->appendOutputTo(storage_path('logs/scraper.log'));
