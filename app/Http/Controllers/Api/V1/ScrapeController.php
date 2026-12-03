@@ -63,6 +63,7 @@ class ScrapeController extends Controller
             'ports' => ['nullable', 'array', 'max:256'],
             'ports.*' => ['string', 'regex:#^\d+[/\-:]\d+[/\-:]\d+$#'],
             'optical' => ['sometimes', 'boolean'],
+            'wan' => ['sometimes', 'boolean'],
             //            'detail' => ['sometimes', 'boolean'],
             'save' => ['sometimes', 'boolean'],
             'prune' => ['sometimes', 'boolean'],
@@ -80,7 +81,11 @@ class ScrapeController extends Controller
 
     private function opts(Request $r): array
     {
-        return ['optical' => $r->boolean('optical', true), 'raw' => $r->boolean('raw', false)];
+        return [
+            'optical' => $r->boolean('optical', true),
+            'wan' => $r->boolean('wan', (bool) config('scraper.huawei.collect_wan', true)),
+            'raw' => $r->boolean('raw', false),
+        ];
     }
 
     private function save(Request $r): bool

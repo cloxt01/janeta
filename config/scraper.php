@@ -33,6 +33,8 @@ return [
     ],
 
     'huawei' => [
+        'collect_wan' => (bool) env('SCRAPER_COLLECT_WAN', true),
+
         // Error pada init command diabaikan (mis. sudah di mode config).
         'init_commands' => ['enable', 'config', 'scroll 512'],
 
@@ -45,6 +47,7 @@ return [
             'enter_gpon' => 'interface gpon {f}/{s}',     // dipakai untuk optical-info
             'optical_one' => 'display ont optical-info {p} {ont}',
             'optical_all' => 'display ont optical-info {p} all',
+            'wan_info' => 'display ont wan-info {p} {ont}',
             'boards' => 'display board {f}',
             'version' => 'display version',
         ],

@@ -13,6 +13,7 @@ class ScrapeOltCommand extends Command
         {--all : Scrape semua OLT aktif yang mengaktifkan SSH}
         {--ports=* : Port F/S/P (kosong = auto-discovery)}
         {--no-optical : Lewati data optik}
+        {--no-wan : Lewati pembacaan IP WAN}
         {--detail : Ambil detail per-ONT (lambat)}
         {--prune : Hapus ONT yang sudah tidak ada di port yang di-scan}
         {--no-save : Jangan simpan ke DB}
@@ -85,6 +86,7 @@ class ScrapeOltCommand extends Command
                 $res = $manager->bulk($olt, [
                     'ports' => $this->option('ports'),
                     'optical' => ! $this->option('no-optical'),
+                    'wan' => ! $this->option('no-wan'),
                     'detail' => $this->option('smart') ? 'smart' : (bool) $this->option('detail'),
                     'prune' => (bool) $this->option('prune'),
                     'model' => (bool) $this->option('model'),

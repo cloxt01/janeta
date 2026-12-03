@@ -49,6 +49,21 @@ class HuaweiScraperTest extends TestCase
         $this->assertSame(45.0, $rows[5]['temperature_c']);
     }
 
+    public function test_it_parses_wan_ipv4_address_and_ignores_unassigned_address(): void
+    {
+        $parser = new HuaweiParser;
+
+        $this->assertSame(
+            ['wan_ip_address' => '192.0.2.10'],
+            $parser->parseWanInfo("Connection type : Route\nIPv4 address : 192.0.2.10\n")
+        );
+        $this->assertSame(
+            ['wan_ip_address' => null],
+            $parser->parseWanInfo("IPv4 address : 0.0.0.0\n")
+        );
+        $this->assertSame([], $parser->parseWanInfo("Connection type : Route\n"));
+    }
+
     public function test_it_rejects_non_whitelisted_cli_commands_before_connecting(): void
     {
         $session = new SshCliSession('127.0.0.1', 22, 'user', 'password');

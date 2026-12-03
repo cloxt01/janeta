@@ -69,6 +69,7 @@ final class ScrapeManager
                 ->mapWithKeys(fn ($o) => ["{$o->frame}/{$o->slot}/{$o->port}/{$o->ont_id}" => true])
                 ->all();
         }
+        $opts['wan'] ??= (bool) config('scraper.huawei.collect_wan', true);
         [$res, $meta] = $this->execute($olt, 'bulk', $target, $client, $save, $opts,
             fn (OltScraper $sc, CliSession $c) => $sc->scrapeAll($c, $opts, $progress));
 

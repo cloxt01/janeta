@@ -12,6 +12,10 @@
     ]).'#daftar';
     $sortMark = fn ($col) => request('sort') === $col ? (request('dir', 'desc') === 'desc' ? '▾' : '▴') : '';
     $detail = fn ($o) => route('dashboard.ont.show', $o); // sesuaikan nama route detail
+    $canRemote = auth()->user()?->hasPermission('ont.remote') ?? false;
+    $remoteUrl = fn ($o) => $canRemote && \App\Support\OntRemotePortalUrl::forIp($o->wan_ip_address)
+        ? route('dashboard.ont.remote', $o)
+        : null;
     $kpiUrl = fn (array $q) => request()->fullUrlWithQuery($q + ['page' => null]).'#daftar';
 
     // Brand: 7 teratas + "Lainnya"
@@ -201,6 +205,9 @@
         .oi-table tbody tr:hover { background:#202020; }
         .oi-table .sub { display:block; margin-top:2px; font-size:11px; color:var(--oi-mute); }
         .oi-table a.name { color:#f0f0f0; text-decoration:none; font-weight:550; } .oi-table a.name:hover { color:var(--g); }
+        .oi-remote-form { display:inline-flex; margin-top:5px; }
+        .oi-remote-form button { padding:0; border:0; background:none; color:#79d9a2; font-size:11px; cursor:pointer; }
+        .oi-remote-form button:hover { color:#b3f0cb; text-decoration:underline; }
         .oi-st { display:inline-flex; align-items:center; gap:7px; color:#cfcfcf; }
         .oi-st i { width:7px; height:7px; border-radius:50%; background:var(--oi-bad); }
         .oi-st.ok i { background:var(--oi-ok); box-shadow:0 0 0 3px rgba(47,191,113,.15); }
@@ -394,6 +401,15 @@
                             <td>
                                 <a class="name" href="{{ $detail($o) }}">{{ $o->customer_name ?: ($o->serial_text ?: $o->serial_number) }}</a>
                                 <span class="sub">{{ $nz($o->customer_id, $o->serial_number) }}</span>
+                                @if($canRemote && filled($o->wan_ip_address))
+                                    <span class="sub">WAN: {{ $o->wan_ip_address }}</span>
+                                    @if($remote = $remoteUrl($o))
+                                        <form class="oi-remote-form" action="{{ $remote }}" method="POST" target="_blank" rel="noopener">
+                                            @csrf
+                                            <button type="submit">Remote ↗</button>
+                                        </form>
+                                    @endif
+                                @endif
                             </td>
                             <td data-col="olt">{{ $o->olt?->name ?? '—' }}<span class="sub">{{ $o->frame }}/{{ $o->slot }}/{{ $o->port }} · ID {{ $o->ont_id }}</span></td>
                             <td data-col="brand">{{ $nz($o->ont_vendor, '—') }}<span class="sub">{{ $nz($o->ont_model, '—') }}</span></td>
@@ -684,6 +700,33 @@
                     customer.className = 'sub';
                     customer.textContent = row.customer_id || '—';
                     nameCell.append(link, customer);
+                    if (row.wan_ip_address) {
+                        const wan = document.createElement('span');
+                        wan.className = 'sub';
+                        wan.textContent = 'WAN: ' + row.wan_ip_address;
+                        nameCell.appendChild(wan);
+                    }
+                    if (row.remote_url) {
+                        const form = document.createElement('form');
+                        form.className = 'oi-remote-form';
+                        form.action = row.remote_url;
+                        form.method = 'POST';
+                        form.target = '_blank';
+                        form.rel = 'noopener';
+                        const token = document.querySelector('meta[name="csrf-token"]')?.content;
+                        if (token) {
+                            const csrf = document.createElement('input');
+                            csrf.type = 'hidden';
+                            csrf.name = '_token';
+                            csrf.value = token;
+                            form.appendChild(csrf);
+                        }
+                        const remote = document.createElement('button');
+                        remote.type = 'submit';
+                        remote.textContent = 'Remote ↗';
+                        form.appendChild(remote);
+                        nameCell.appendChild(form);
+                    }
                     tr.appendChild(nameCell);
 
                     const oltCell = cell(row.olt_name, 'olt');

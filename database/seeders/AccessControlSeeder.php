@@ -33,7 +33,8 @@ class AccessControlSeeder extends Seeder
                     'ont.restart'    => 'Restart ONT',
                     'ont.activate'   => 'Aktifkan ONT',
                     'ont.deactivate' => 'Nonaktifkan ONT',
-                    'ont.search' => 'Mencari ONT'
+                    'ont.search' => 'Mencari ONT',
+                    'ont.remote' => 'Membuka Portal Remote ONT',
                 ],
 
                 'Activity' => [
@@ -179,6 +180,7 @@ class AccessControlSeeder extends Seeder
                     'ont.activate',
                     'ont.deactivate',
                     'ont.search',
+                    'ont.remote',
 
                     //Tools
                     'tools.ont-inspector',
@@ -236,6 +238,7 @@ class AccessControlSeeder extends Seeder
                     'ont.activate',
                     'ont.deactivate',
                     'ont.search',
+                    'ont.remote',
 
 
                     // Tools

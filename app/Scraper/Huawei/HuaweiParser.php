@@ -177,6 +177,21 @@ final class HuaweiParser
         return $r;
     }
 
+    public function parseWanInfo(string $out): array
+    {
+        $kv = $this->parseKeyValue($out);
+        if (! array_key_exists('ipv4 address', $kv)) {
+            return [];
+        }
+
+        $ip = trim($kv['ipv4 address']);
+        if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) || $ip === '0.0.0.0') {
+            return ['wan_ip_address' => null];
+        }
+
+        return ['wan_ip_address' => $ip];
+    }
+
     /**
      * Output `display ont optical-info P all` (tabel). Kolom dipetakan via $columns.
      *

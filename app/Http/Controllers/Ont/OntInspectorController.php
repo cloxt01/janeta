@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Ont;
 
-use App\Models\OntSnapshot;
+use App\Http\Controllers\AuditController;
+use App\Http\Controllers\Controller;
 use App\Models\Olt;
+use App\Models\OntSnapshot;
+use App\Support\OntRemotePortalUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -19,7 +22,7 @@ use Illuminate\Http\Request;
  * View: resources/views/dashboard/ont-inspector.blade.php
  * View detail memakai route 'dashboard.ont.show'.
  */
-class OntInspectorController extends \App\Http\Controllers\Controller
+class OntInspectorController extends Controller
 {
     private const SORTABLE = [
         'customer_name', 'ont_vendor', 'run_state', 'ont_rx_power_dbm',
@@ -28,9 +31,9 @@ class OntInspectorController extends \App\Http\Controllers\Controller
 
     public function index(Request $request)
     {
-        $total  = OntSnapshot::count();
+        $total = OntSnapshot::count();
         $online = OntSnapshot::whereRaw('LOWER(run_state) = ?', ['online'])->count();
-        $rxBad  = OntSnapshot::whereNotNull('ont_rx_power_dbm')
+        $rxBad = OntSnapshot::whereNotNull('ont_rx_power_dbm')
             ->where(fn ($q) => $q->where('ont_rx_power_dbm', '<', -27)->orWhere('ont_rx_power_dbm', '>', -8))
             ->count();
         $cpuHigh = OntSnapshot::where('cpu_percent', '>=', 80)->count();
@@ -46,16 +49,16 @@ class OntInspectorController extends \App\Http\Controllers\Controller
 
         // Papan peringkat (5 teratas)
         $with = ['olt:id,name'];
-        $topCpu  = OntSnapshot::with($with)->whereNotNull('cpu_percent')->orderByDesc('cpu_percent')->limit(10)->get();
-        $topMem  = OntSnapshot::with($with)->whereNotNull('memory_percent')->orderByDesc('memory_percent')->limit(10)->get();
+        $topCpu = OntSnapshot::with($with)->whereNotNull('cpu_percent')->orderByDesc('cpu_percent')->limit(10)->get();
+        $topMem = OntSnapshot::with($with)->whereNotNull('memory_percent')->orderByDesc('memory_percent')->limit(10)->get();
         $worstRx = OntSnapshot::with($with)->whereNotNull('ont_rx_power_dbm')->orderBy('ont_rx_power_dbm')->limit(10)->get();
         $hottest = OntSnapshot::with($with)->whereNotNull('temperature_c')->orderByDesc('temperature_c')->limit(10)->get();
 
         // Sebaran nilai (histogram). Batas bucket sejajar dengan ambang warna di view.
         $hist = [
-            'rx'   => $this->histogram('ont_rx_power_dbm', [-35, -30, -27, -25, -20, -15, -8]),
-            'cpu'  => $this->histogram('cpu_percent', [20, 40, 60, 70, 80, 90]),
-            'mem'  => $this->histogram('memory_percent', [20, 40, 60, 70, 80, 90]),
+            'rx' => $this->histogram('ont_rx_power_dbm', [-35, -30, -27, -25, -20, -15, -8]),
+            'cpu' => $this->histogram('cpu_percent', [20, 40, 60, 70, 80, 90]),
+            'mem' => $this->histogram('memory_percent', [20, 40, 60, 70, 80, 90]),
             'temp' => $this->histogram('temperature_c', [30, 40, 50, 60, 65, 80]),
         ];
 
@@ -80,6 +83,11 @@ class OntInspectorController extends \App\Http\Controllers\Controller
             'data' => $onts->getCollection()->map(fn (OntSnapshot $ont) => [
                 'name' => $ont->customer_name ?: ($ont->serial_text ?: $ont->serial_number),
                 'customer_id' => $ont->customer_id ?: $ont->serial_number,
+                'wan_ip_address' => $request->user()?->hasPermission('ont.remote') ? $ont->wan_ip_address : null,
+                'remote_url' => $request->user()?->hasPermission('ont.remote')
+                    && OntRemotePortalUrl::forIp($ont->wan_ip_address)
+                    ? route('dashboard.ont.remote', $ont)
+                    : null,
                 'detail_url' => route('dashboard.ont.show', $ont),
                 'olt_name' => $ont->olt?->name ?? '—',
                 'frame' => $ont->frame,
@@ -104,6 +112,25 @@ class OntInspectorController extends \App\Http\Controllers\Controller
                 'to' => $onts->lastItem(),
             ],
         ]);
+    }
+
+    public function remote(Request $request, OntSnapshot $snapshot, AuditController $auditController)
+    {
+        $portalUrl = OntRemotePortalUrl::forIp($snapshot->wan_ip_address);
+        abort_if($portalUrl === null, 404);
+
+        $auditController->audit(
+            $request,
+            'ont.remote',
+            sprintf(
+                'Membuka portal remote ONT %s melalui IP WAN %s.',
+                $snapshot->customer_name ?: $snapshot->serial_number,
+                $snapshot->wan_ip_address
+            ),
+            $snapshot
+        );
+
+        return redirect()->away($portalUrl);
     }
 
     private function filteredOnts(Request $request, array $with)
@@ -153,17 +180,17 @@ class OntInspectorController extends \App\Http\Controllers\Controller
             $cond = match (true) {
                 $lo === null => "{$col} < {$hi}",
                 $hi === null => "{$col} >= {$lo}",
-                default      => "{$col} >= {$lo} AND {$col} < {$hi}",
+                default => "{$col} >= {$lo} AND {$col} < {$hi}",
             };
             $select[] = "SUM(CASE WHEN {$cond} THEN 1 ELSE 0 END) AS b{$i}";
 
             $meta[$i] = [
-                'lo'    => $lo,
-                'hi'    => $hi,
+                'lo' => $lo,
+                'hi' => $hi,
                 'label' => match (true) {
                     $lo === null => "< {$hi}",
                     $hi === null => "≥ {$lo}",
-                    default      => "{$lo} – {$hi}",
+                    default => "{$lo} – {$hi}",
                 },
             ];
         }

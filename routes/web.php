@@ -53,6 +53,11 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:ont.search')
         ->name('dashboard.ont.show');
 
+    Route::post('/dashboard/ont/{snapshot}/remote', [OntInspectorController::class, 'remote'])
+        ->whereNumber('snapshot')
+        ->middleware('permission:ont.remote')
+        ->name('dashboard.ont.remote');
+
     /*
     |--------------------------------------------------------------------------
     | VERSIONED API

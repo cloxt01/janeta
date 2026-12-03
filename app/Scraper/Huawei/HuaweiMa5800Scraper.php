@@ -57,6 +57,9 @@ final class HuaweiMa5800Scraper implements OltScraper
         if ($opts['optical'] ?? true) {
             $this->attachOptical($cli, $ont);
         }
+        if ($opts['wan'] ?? config('scraper.huawei.collect_wan', true)) {
+            $this->attachWan($cli, $ont);
+        }
 
         return $ont;
     }
@@ -75,6 +78,9 @@ final class HuaweiMa5800Scraper implements OltScraper
 
         if ($opts['optical'] ?? true) {
             $this->attachOptical($cli, $ont);
+        }
+        if ($opts['wan'] ?? config('scraper.huawei.collect_wan', true)) {
+            $this->attachWan($cli, $ont);
         }
 
         return $ont;
@@ -97,6 +103,7 @@ final class HuaweiMa5800Scraper implements OltScraper
         $phaseMs = [];
 
         $wantOptical = $opts['optical'] ?? true;
+        $wantWan = $opts['wan'] ?? config('scraper.huawei.collect_wan', true);
         $wantDetail = $opts['detail'] ?? false;
         $smart = $wantDetail === 'smart';
         $known = $opts['detail_known'] ?? [];
@@ -109,10 +116,11 @@ final class HuaweiMa5800Scraper implements OltScraper
         $scanned = [];
 
         $this->say($progress, sprintf(
-            'Mode: detail=%s model=%s optical=%s debug=%s',
+            'Mode: detail=%s model=%s optical=%s wan=%s debug=%s',
             $smart ? 'smart' : ($wantDetail ? 'ya' : 'tidak'),
             $wantModel ? 'ya' : 'tidak',
             $wantOptical ? 'ya' : 'tidak',
+            $wantWan ? 'ya' : 'tidak',
             $this->debug ? 'ya' : 'tidak'
         ), 'info');
         if ($smart) {
@@ -423,6 +431,77 @@ final class HuaweiMa5800Scraper implements OltScraper
         }
         $phaseMs['optical'] = $this->since($t);
 
+        // ---------------------------------------------------------------- Fase 6
+        $t = hrtime(true);
+        if ($wantWan) {
+            $bySlot = [];
+            foreach ($groups as $key => $g) {
+                $bySlot["{$g['f']}/{$g['s']}"][] = $key;
+            }
+            $slotTotal = count($bySlot);
+            $this->say($progress, "[6/6] IP WAN: {$slotTotal} slot", 'phase');
+            $slotIndex = 0;
+
+            foreach ($bySlot as $slotKey => $keys) {
+                $slotIndex++;
+                [$f, $s] = array_map('intval', explode('/', $slotKey));
+                try {
+                    $this->inGponInterface($cli, $f, $s, function () use (
+                        $cli, $keys, &$groups, &$errors, $checkpoint, $progress, $slotIndex, $slotTotal
+                    ): void {
+                        foreach ($keys as $key) {
+                            $g = &$groups[$key];
+                            $found = 0;
+                            foreach ($g['onts'] as $id => &$ont) {
+                                if (strtolower((string) ($ont['run_state'] ?? '')) !== 'online') {
+                                    continue;
+                                }
+                                try {
+                                    $out = $this->exec(
+                                        $cli,
+                                        $this->cmd('wan_info', ['p' => $g['p'], 'ont' => $id]),
+                                        $progress
+                                    );
+                                    if ($this->parser->isFailure($out)) {
+                                        $this->say(
+                                            $progress,
+                                            "WAN {$key}/{$id}: ".$this->parser->failureMessage($out),
+                                            'warn'
+                                        );
+
+                                        continue;
+                                    }
+
+                                    $wan = $this->parser->parseWanInfo($out);
+                                    if ($wan) {
+                                        $ont = array_merge($ont, $wan);
+                                        $found += filled($wan['wan_ip_address']) ? 1 : 0;
+                                    }
+                                } catch (Throwable $e) {
+                                    $errors[] = ['port' => "{$key}/{$id}", 'error' => 'wan: '.$e->getMessage()];
+                                    $this->say($progress, "WAN {$key}/{$id} GAGAL: {$e->getMessage()}", 'warn');
+                                }
+                            }
+                            unset($ont, $g);
+
+                            $this->checkpoint($checkpoint, $groups[$key]['onts'], $key, $progress);
+                            $this->say(
+                                $progress,
+                                "WAN {$key} [slot {$slotIndex}/{$slotTotal}]: {$found} IP terbaca",
+                                'info'
+                            );
+                        }
+                    }, $progress);
+                } catch (Throwable $e) {
+                    $errors[] = ['port' => $slotKey, 'error' => 'wan: '.$e->getMessage()];
+                    $this->say($progress, "WAN slot {$slotKey} GAGAL: {$e->getMessage()}", 'error');
+                }
+            }
+        } else {
+            $this->say($progress, '[6/6] IP WAN: dilewati', 'phase');
+        }
+        $phaseMs['wan'] = $this->since($t);
+
         // ---------------------------------------------------------------- Ringkasan
         $onts = [];
         foreach ($groups as $g) {
@@ -432,10 +511,11 @@ final class HuaweiMa5800Scraper implements OltScraper
         }
 
         $this->say($progress, sprintf(
-            'Ringkasan: %d ONT, %d error | discovery %s, scan %s, detail %s, model %s, optical %s | total %s',
+            'Ringkasan: %d ONT, %d error | discovery %s, scan %s, detail %s, model %s, optical %s, WAN %s | total %s',
             count($onts), count($errors),
             $this->fmtMs($phaseMs['discovery']), $this->fmtMs($phaseMs['scan']),
             $this->fmtMs($phaseMs['detail']), $this->fmtMs($phaseMs['model']), $this->fmtMs($phaseMs['optical']),
+            $this->fmtMs($phaseMs['wan']),
             $this->fmtMs($this->since($runStart))
         ), 'phase');
 
@@ -504,6 +584,23 @@ final class HuaweiMa5800Scraper implements OltScraper
                 if ($data) {
                     $ont = array_merge($ont, $data, ['last_optical_at' => now()->toDateTimeString()]);
                 }
+            }
+        });
+    }
+
+    private function attachWan(CliSession $cli, array &$ont): void
+    {
+        if (strtolower((string) ($ont['run_state'] ?? '')) !== 'online') {
+            return;
+        }
+
+        $this->inGponInterface($cli, $ont['frame'], $ont['slot'], function () use ($cli, &$ont): void {
+            $out = $this->exec(
+                $cli,
+                $this->cmd('wan_info', ['p' => $ont['port'], 'ont' => $ont['ont_id']])
+            );
+            if (! $this->parser->isFailure($out)) {
+                $ont = array_merge($ont, $this->parser->parseWanInfo($out));
             }
         });
     }
