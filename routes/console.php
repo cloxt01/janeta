@@ -24,12 +24,12 @@ Schedule::command('scraper:incident-ports')
     ->runInBackground()
     ->appendOutputTo(storage_path('logs/incident-scraper.log'));
 
-// Schedule::command('scraper:scrape --all --smart')
-//     ->everyMinute()
-//     ->withoutOverlapping()
-//     ->when(fn (): bool => (bool) config('scraper.schedule.enabled'))
-//     ->runInBackground()
-//     ->appendOutputTo(storage_path('logs/scraper.log'));
+Schedule::command('scraper:scrape --all --smart')
+    ->everyMinute()
+    ->withoutOverlapping()
+    ->when(fn (): bool => (bool) config('scraper.schedule.enabled'))
+    ->runInBackground()
+    ->appendOutputTo(storage_path('logs/scraper.log'));
 
 /*
 |--------------------------------------------------------------------------
