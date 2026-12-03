@@ -4,16 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Olt;
 use App\Models\OltPortDescription;
+use App\Models\OltPortSnapshot;
+use App\Services\PortMonitorSnapshotBuilder;
 use App\Services\Requests\OltManagementService;
-use App\Services\OltService;
 use Illuminate\Http\Request;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ToolsController extends Controller
 {
     protected AuditController $auditController;
+
     protected OltManagementService $oltManagementService;
 
     public function __construct(
@@ -24,9 +24,7 @@ class ToolsController extends Controller
         $this->oltManagementService = $oltManagementService;
     }
 
-
-
-    public function portMonitor(Request $request): View
+    public function portMonitor(Request $request, PortMonitorSnapshotBuilder $snapshotBuilder): View
     {
         $request->validate([
             'olt' => ['nullable', 'exists:olts,name'],
@@ -35,6 +33,7 @@ class ToolsController extends Controller
         ]);
 
         $olts = Olt::where('is_active', true)
+            ->where('ssh_enabled', true)
             ->orderBy('name')
             ->get();
 
@@ -46,37 +45,33 @@ class ToolsController extends Controller
         $error = null;
 
         if (! $oltName) {
-            $error = 'Belum ada OLT aktif. Aktifkan OLT terlebih dahulu.';
+            $error = 'Belum ada OLT aktif dengan SSH yang diaktifkan.';
         } else {
             $device = $olts->firstWhere('name', $oltName);
 
-            $this->auditController->audit(
-                $request,
-                'olt.port_monitor',
-                'Port Monitor dijalankan untuk '.$oltName.' frame '.$frame.'.',
-                $device
-            );
+            if (! $device) {
+                $error = 'OLT tidak aktif atau SSH belum diaktifkan.';
+            } else {
+                $this->auditController->audit(
+                    $request,
+                    'olt.port_monitor',
+                    'Port Monitor dijalankan untuk '.$oltName.' frame '.$frame.'.',
+                    $device
+                );
 
-            try {
-                if ($device?->snmp_enabled || $device?->connection_type === 'snmp') {
-                    $snapshot = app(OltService::class)
-                        ->latestSnmpSnapshot($device, $frame);
+                $portSnapshots = OltPortSnapshot::query()
+                    ->where('olt_id', $device->id)
+                    ->where('frame', $frame)
+                    ->orderBy('slot')
+                    ->orderBy('port')
+                    ->get();
 
-                    $scan = $snapshot?->data['monitor'];
-
-                    if ($scan) {
-                        $scan['scanned_at'] = $snapshot->collected_at;
-                        $scan['snapshot_error'] = $snapshot->error;
-                    } else {
-                        $error = 'Belum ada data SNMP. Jalankan scheduler atau php artisan janeta:collect-snmp.';
-                    }
+                if ($portSnapshots->isEmpty()) {
+                    $error = 'Belum ada data port dari SSH scraper. Jalankan scheduler atau php artisan scraper:scrape --all --smart.';
                 } else {
-                    $scan = app(OltService::class)
-                        ->scanAllGponPorts($oltName, $frame);
+                    $scan = $snapshotBuilder->build($device->name, (int) $frame, $portSnapshots);
+                    $scan['scanned_at'] = $portSnapshots->max('scanned_at');
                 }
-            } catch (\Throwable $exception) {
-                report($exception);
-                $error = 'Scan port gagal: '.$exception->getMessage();
             }
 
             if ($scan && $device) {
@@ -120,5 +115,4 @@ class ToolsController extends Controller
             'error'
         ));
     }
-
 }

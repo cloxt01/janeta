@@ -56,7 +56,7 @@
                 Port <span class="text-[#8a8a8a]">monitor.</span>
             </h1>
             <p class="mt-2.5 text-xs text-[#a0a0a0]">
-                Pantau kesehatan port GPON dan distribusi ONT dari satu tampilan
+                Pantau status port GPON dari snapshot SSH scraper
             </p>
         </div>
 
@@ -77,7 +77,7 @@
 
             <button type="submit"
                     class="h-9 rounded-full bg-[#0b8a3e] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#0da048]">
-                Refresh data
+                Muat ulang
             </button>
         </form>
     </div>
@@ -130,7 +130,7 @@
                             </span>
                         </h2>
                         <p class="mt-0.5 text-[11px] text-[#8a8a8a]">
-                            {{ $selectedOlt?->host ?? 'OLT device' }} · {{ strtoupper($selectedOlt?->connection_type ?? 'connection') }}
+                            {{ $selectedOlt?->host ?? 'OLT device' }} · SSH
                         </p>
                     </div>
                 </div>

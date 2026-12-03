@@ -5,6 +5,7 @@ namespace App\Scraper;
 use App\Models\ApiClient;
 use App\Models\Olt;
 use App\Models\OntSnapshot;
+use App\Models\OntSnapshotLog;
 use App\Models\ScrapeRun;
 use App\Scraper\Cli\CliSessionFactory;
 use App\Scraper\Contracts\CliSession;
@@ -12,25 +13,32 @@ use App\Scraper\Contracts\OltScraper;
 use App\Scraper\Exceptions\OltBusyException;
 use App\Scraper\Exceptions\OltInactiveException;
 use App\Scraper\Exceptions\ScraperException;
+use App\Services\PortSnapshotRecorder;
 use Closure;
 use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
 
 /**
  * Orkestrasi scraping SINKRON (bypass Laravel queue):
- * lock per-OLT -> buka sesi CLI -> scrape -> (opsional) simpan -> catat scrape_runs.
+ * lock per-OLT -> buka sesi CLI -> scrape -> simpan/arsipkan bulk -> catat scrape_runs.
  */
 final class ScrapeManager
 {
-    public function __construct(private CliSessionFactory $sessions) {}
+    public function __construct(
+        private CliSessionFactory $sessions,
+        private PortSnapshotRecorder $portSnapshots
+    ) {}
 
     public function findBySerial(Olt $olt, string $serial, array $opts = [], ?bool $save = null, ?ApiClient $client = null): array
     {
         [$res, $meta] = $this->execute($olt, 'single_sn', $serial, $client, $save, $opts,
-            fn (OltScraper $s, CliSession $c) => ['onts' => [$s->findBySerial($c, $serial, $opts)]]);
+            fn (OltScraper $s, CliSession $c, array $executionOpts) => [
+                'onts' => [$s->findBySerial($c, $serial, $executionOpts)],
+            ]);
 
         return ['data' => $res['onts'][0], 'meta' => $meta];
     }
@@ -38,22 +46,27 @@ final class ScrapeManager
     public function getOnt(Olt $olt, int $f, int $s, int $p, int $id, array $opts = [], ?bool $save = null, ?ApiClient $client = null): array
     {
         [$res, $meta] = $this->execute($olt, 'single_fsp', "{$f}-{$s}-{$p}-{$id}", $client, $save, $opts,
-            fn (OltScraper $sc, CliSession $c) => ['onts' => [$sc->getOnt($c, $f, $s, $p, $id, $opts)]]);
+            fn (OltScraper $sc, CliSession $c, array $executionOpts) => [
+                'onts' => [$sc->getOnt($c, $f, $s, $p, $id, $executionOpts)],
+            ]);
 
         return ['data' => $res['onts'][0], 'meta' => $meta];
     }
 
-    public function bulk(Olt $olt, array $opts = [], ?bool $save = null, ?ApiClient $client = null, ?callable $progress = null): array
-    {
+    public function bulk(
+        Olt $olt,
+        array $opts = [],
+        ?bool $save = null,
+        ?ApiClient $client = null,
+        ?callable $progress = null,
+        bool $allowConcurrent = false
+    ): array {
         $opts['ports'] ??= [];
         $target = $opts['ports'] ? implode(',', $opts['ports']) : 'auto';
 
         // Checkpoint: scraper menyimpan hasil per port begitu selesai, jadi run yang
         // terputus (timeout/koneksi) tidak kehilangan semua data dan bisa dilanjutkan (--smart).
         $save ??= (bool) config('scraper.save_by_default');
-        if ($save) {
-            $opts['checkpoint'] = fn (array $onts) => $this->persist($olt, $onts);
-        }
         if (($opts['detail'] ?? false) === 'smart') {
             $opts['detail_known'] = OntSnapshot::where('olt_id', $olt->id)
                 ->whereNotNull('raw')   // raw hanya terisi oleh mode detail
@@ -71,7 +84,8 @@ final class ScrapeManager
         }
         $opts['wan'] ??= (bool) config('scraper.huawei.collect_wan', true);
         [$res, $meta] = $this->execute($olt, 'bulk', $target, $client, $save, $opts,
-            fn (OltScraper $sc, CliSession $c) => $sc->scrapeAll($c, $opts, $progress));
+            fn (OltScraper $sc, CliSession $c, array $executionOpts) => $sc->scrapeAll($c, $executionOpts, $progress),
+            $allowConcurrent);
 
         return [
             'data' => [
@@ -83,18 +97,42 @@ final class ScrapeManager
         ];
     }
 
+    /**
+     * Refresh only the status table for ports with active incidents.
+     * This may run alongside a full scrape, but still reserves an SSH session slot.
+     */
+    public function scrapeIncidentPorts(Olt $olt, array $ports, ?callable $progress = null): array
+    {
+        return $this->bulk($olt, [
+            'ports' => $ports,
+            'optical' => false,
+            'wan' => false,
+            'detail' => false,
+            'model' => false,
+            'initialize' => false,
+        ], true, null, $progress, true);
+    }
+
     public function testConnection(Olt $olt, ?ApiClient $client = null): array
     {
         [$res, $meta] = $this->execute($olt, 'test', null, $client, false, [],
-            fn (OltScraper $sc, CliSession $c) => ['onts' => [], 'info' => $sc->info($c)]);
+            fn (OltScraper $sc, CliSession $c, array $executionOpts) => ['onts' => [], 'info' => $sc->info($c)]);
 
         return ['data' => ['connected' => true] + $res['info'], 'meta' => $meta];
     }
 
     // ------------------------------------------------------------------
 
-    private function execute(Olt $olt, string $type, ?string $target, ?ApiClient $client, ?bool $save, array $opts, Closure $work): array
-    {
+    private function execute(
+        Olt $olt,
+        string $type,
+        ?string $target,
+        ?ApiClient $client,
+        ?bool $save,
+        array $opts,
+        Closure $work,
+        bool $allowConcurrent = false
+    ): array {
         if (! $olt->is_active) {
             throw new OltInactiveException("OLT {$olt->name} dinonaktifkan.");
         }
@@ -102,13 +140,16 @@ final class ScrapeManager
         // CLI/artisan (cron, manual): tanpa batas waktu PHP. HTTP: ikut config.
         @set_time_limit(PHP_SAPI === 'cli' ? 0 : (int) config('scraper.max_execution_seconds'));
 
-        $lock = Cache::lock("scraper:olt:{$olt->id}", (int) config('scraper.lock.ttl_seconds'));
-        try {
-            $lock->block((int) config('scraper.lock.wait_seconds'));
-        } catch (LockTimeoutException) {
-            $e = new OltBusyException("OLT {$olt->name} sedang digunakan proses scraping lain. Coba lagi sebentar.");
-            $e->retryAfter = 15;
-            throw $e;
+        $lock = null;
+        if (! $allowConcurrent) {
+            $lock = Cache::lock("scraper:olt:{$olt->id}", (int) config('scraper.lock.ttl_seconds'));
+            try {
+                $lock->block((int) config('scraper.lock.wait_seconds'));
+            } catch (LockTimeoutException) {
+                $e = new OltBusyException("OLT {$olt->name} sedang digunakan proses scraping lain. Coba lagi sebentar.");
+                $e->retryAfter = 15;
+                throw $e;
+            }
         }
 
         $t0 = hrtime(true);
@@ -126,22 +167,47 @@ final class ScrapeManager
             $scraper = $this->scraperFor($olt);
             $cli = $this->sessions->make($olt);
             $cli->open();
-            $scraper->initialize($cli);
+            if ($opts['initialize'] ?? true) {
+                $scraper->initialize($cli);
+            }
 
-            $res = $work($scraper, $cli) + ['errors' => [], 'scanned_ports' => [], 'info' => []];
+            if ($save && $type === 'bulk') {
+                $runUuid = $run->uuid;
+                $opts['checkpoint'] = function (array $onts, string $position) use ($olt, $runUuid): void {
+                    $this->persist($olt, $onts);
+                    $this->portSnapshots->recordPort($olt, $runUuid, $position, $onts);
+                };
+            }
+
+            $res = $work($scraper, $cli, $opts) + ['errors' => [], 'scanned_ports' => [], 'info' => []];
 
             if ($save && $res['onts']) {
                 $this->persist($olt, $res['onts']);
                 if (($opts['prune'] ?? false) && $type === 'bulk') {
                     $this->prune($olt, $res['scanned_ports'], $run->started_at);
                 }
+
+            }
+
+            if ($save && $type === 'bulk') {
+                $this->portSnapshots->recordScan(
+                    $olt,
+                    $run->uuid,
+                    $res['scanned_ports'],
+                    $res['onts'],
+                    $target === 'auto' && $res['errors'] === []
+                );
+                $this->archiveSnapshots($olt, $run->uuid, $res['scanned_ports']);
             }
             $ms = (int) ((hrtime(true) - $t0) / 1e6);
             $run->update([
                 'status' => $res['errors'] ? 'partial' : 'success',
                 'total_onts' => count($res['onts']), 'saved' => $save && (bool) $res['onts'],
                 'finished_at' => now(), 'duration_ms' => $ms,
-                'meta' => ['errors' => $res['errors'], 'ports_scanned' => count($res['scanned_ports'])],
+                'meta' => [
+                    'errors' => $res['errors'],
+                    'ports_scanned' => count($res['scanned_ports']),
+                ],
             ]);
 
             $res['onts'] = array_map(fn ($o) => $this->present($o, (bool) ($opts['raw'] ?? false)), $res['onts']);
@@ -163,7 +229,7 @@ final class ScrapeManager
         } finally {
             $cli?->close();
             $sessionLock?->release();
-            $lock->release();
+            $lock?->release();
         }
     }
 
@@ -314,6 +380,45 @@ final class ScrapeManager
                 ->where('last_scraped_at', '<', $startedAt)
                 ->delete();
         }
+    }
+
+    private function archiveSnapshots(Olt $olt, string $runId, array $scannedPorts): void
+    {
+        if ($scannedPorts === []) {
+            return;
+        }
+
+        $portsBySlot = [];
+        foreach ($scannedPorts as [$frame, $slot, $port]) {
+            $portsBySlot["{$frame}:{$slot}"][] = (int) $port;
+        }
+
+        $capturedAt = now();
+
+        DB::connection('billing')->transaction(function () use ($olt, $runId, $capturedAt, $portsBySlot): void {
+            foreach ($portsBySlot as $position => $ports) {
+                [$frame, $slot] = array_map('intval', explode(':', $position));
+                OntSnapshot::query()
+                    ->where('olt_id', $olt->id)
+                    ->where('frame', $frame)
+                    ->where('slot', $slot)
+                    ->whereIn('port', array_values(array_unique($ports)))
+                    ->orderBy('id')
+                    ->chunkById(200, function ($snapshots) use ($runId, $capturedAt): void {
+                        $rows = $snapshots->map(function (OntSnapshot $snapshot) use ($runId, $capturedAt): array {
+                            $row = $snapshot->getAttributes();
+                            $row['source_snapshot_id'] = $row['id'];
+                            unset($row['id']);
+                            $row['scrape_run_id'] = $runId;
+                            $row['captured_at'] = $capturedAt;
+
+                            return $row;
+                        })->all();
+
+                        OntSnapshotLog::query()->insert($rows);
+                    });
+            }
+        });
     }
 
     private function present(array $ont, bool $withRaw): array

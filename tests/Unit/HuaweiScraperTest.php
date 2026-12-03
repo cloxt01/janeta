@@ -5,8 +5,10 @@ namespace Tests\Unit;
 use App\Models\Olt;
 use App\Scraper\Cli\CliSessionFactory;
 use App\Scraper\Cli\SshCliSession;
+use App\Scraper\Contracts\CliSession;
 use App\Scraper\Exceptions\CommandRejectedException;
 use App\Scraper\Exceptions\OltConnectionException;
+use App\Scraper\Huawei\HuaweiMa5800Scraper;
 use App\Scraper\Huawei\HuaweiParser;
 use App\Scraper\Support\SerialNumber;
 use Tests\TestCase;
@@ -36,6 +38,67 @@ class HuaweiScraperTest extends TestCase
         $this->assertSame('online', $detail['run_state']);
         $this->assertSame('485754430A1B2C3D', $rows[0]['serial_number']);
         $this->assertSame('match', $rows[0]['match_state']);
+    }
+
+    public function test_status_only_port_scan_executes_only_the_ont_status_command(): void
+    {
+        $session = new class implements CliSession
+        {
+            public array $commands = [];
+
+            public function open(): void {}
+
+            public function run(string $command, ?int $timeout = null): string
+            {
+                $this->commands[] = $command;
+
+                return "0/ 1/0  5  485754430A1B2C3D  active online normal match no\n";
+            }
+
+            public function close(): void {}
+        };
+
+        $result = (new HuaweiMa5800Scraper(new HuaweiParser))->scrapeAll($session, [
+            'ports' => ['0/1/0'],
+            'detail' => false,
+            'model' => false,
+            'optical' => false,
+            'wan' => false,
+        ]);
+
+        $this->assertSame(['display ont info 0 1 0 all'], $session->commands);
+        $this->assertSame('online', $result['onts'][0]['run_state']);
+        $this->assertSame([[0, 1, 0]], $result['scanned_ports']);
+    }
+
+    public function test_status_scan_checkpoints_empty_ports_for_inventory_storage(): void
+    {
+        $session = new class implements CliSession
+        {
+            public function open(): void {}
+
+            public function run(string $command, ?int $timeout = null): string
+            {
+                return 'Failure: No ONT found on this port.';
+            }
+
+            public function close(): void {}
+        };
+        $checkpoints = [];
+
+        $result = (new HuaweiMa5800Scraper(new HuaweiParser))->scrapeAll($session, [
+            'ports' => ['0/1/1'],
+            'detail' => false,
+            'model' => false,
+            'optical' => false,
+            'wan' => false,
+            'checkpoint' => function (array $onts, string $position) use (&$checkpoints): void {
+                $checkpoints[] = [$onts, $position];
+            },
+        ]);
+
+        $this->assertSame([[[], '0/1/1']], $checkpoints);
+        $this->assertSame([[0, 1, 1]], $result['scanned_ports']);
     }
 
     public function test_it_maps_optical_temperature_to_the_snapshot_column(): void

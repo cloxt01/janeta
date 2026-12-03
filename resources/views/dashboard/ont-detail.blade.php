@@ -36,19 +36,6 @@
             .'<div class="od-range-scale"><span>'.$min.'</span><span>'.$max.'</span></div></div>';
     };
 
-    // Sparkline dari riwayat optical (opsional, lihat catatan di bawah file)
-    $series = collect($history ?? [])->filter(fn ($h) => !is_null($h->ont_rx_power_dbm))->values();
-    $spark = null;
-    if ($series->count() > 1) {
-        $vals = $series->pluck('ont_rx_power_dbm')->map(fn ($x) => (float) $x);
-        $lo = min($vals->min(), -27) - 1; $hi = max($vals->max(), -8) + 1;
-        $n = $vals->count();
-        $pts = $vals->map(fn ($x, $i) => round($i / ($n - 1) * 300, 1).','.round(80 - ($x - $lo) / ($hi - $lo) * 80, 1))->implode(' ');
-        $yOf = fn ($x) => round(80 - ($x - $lo) / ($hi - $lo) * 80, 1);
-        $spark = ['pts' => $pts, 'y8' => $yOf(-8), 'y25' => $yOf(-25), 'y27' => $yOf(-27),
-                  'min' => $vals->min(), 'max' => $vals->max(), 'avg' => round($vals->avg(), 2), 'n' => $n];
-    }
-
     $groups = [
         'Pelanggan' => [
             'ID Pelanggan' => $v($ont->customer_id),
@@ -84,6 +71,37 @@
     ];
 
     $dist = $ont->distance_m;
+    $history = collect($history ?? []);
+    $historyGroups = [
+        [
+            'key' => 'resources',
+            'title' => 'Resource perangkat',
+            'note' => 'CPU, memori, dan suhu ONT',
+            'metrics' => [
+                ['field' => 'cpu_percent', 'label' => 'CPU', 'unit' => '%', 'min' => 0, 'max' => 100, 'color' => '#6ee7b7'],
+                ['field' => 'memory_percent', 'label' => 'Memori', 'unit' => '%', 'min' => 0, 'max' => 100, 'color' => '#a78bfa'],
+                ['field' => 'temperature_c', 'label' => 'Suhu', 'unit' => '°C', 'min' => 0, 'max' => 100, 'color' => '#fb923c'],
+            ],
+        ],
+        [
+            'key' => 'optical',
+            'title' => 'Optical & electrical',
+            'note' => 'Metrik tersedia: ONT Rx/Tx dan OLT Rx',
+            'metrics' => [
+                ['field' => 'ont_rx_power_dbm', 'label' => 'ONT Rx', 'unit' => 'dBm', 'min' => -35, 'max' => 0, 'color' => '#60a5fa'],
+                ['field' => 'olt_rx_power_dbm', 'label' => 'OLT Rx', 'unit' => 'dBm', 'min' => -35, 'max' => 0, 'color' => '#f472b6'],
+                ['field' => 'ont_tx_power_dbm', 'label' => 'ONT Tx', 'unit' => 'dBm', 'min' => -5, 'max' => 8, 'color' => '#facc15'],
+                ['field' => 'voltage_v', 'label' => 'Voltage', 'unit' => 'V', 'min' => 2.8, 'max' => 3.8, 'color' => '#38bdf8'],
+                ['field' => 'bias_ma', 'label' => 'Bias current', 'unit' => 'mA', 'min' => 0, 'max' => 60, 'color' => '#c084fc'],
+            ],
+        ],
+    ];
+    $historyFields = collect($historyGroups)->flatMap(fn ($group) => collect($group['metrics'])->pluck('field'))->all();
+    $historyPayload = $history->map(fn ($sample) => [
+        'at' => $sample->captured_at?->format('d M Y H:i') ?? 'Waktu tidak diketahui',
+    ] + collect($historyFields)->mapWithKeys(fn ($field) => [
+        $field => is_numeric($sample->{$field}) ? (float) $sample->{$field} : null,
+    ])->all())->values();
 @endphp
 
 <x-layouts.dashboard :title="'Detail ONT'">
@@ -142,6 +160,48 @@
         .od-stats { display:flex; gap:22px; margin-top:10px; font-size:12px; color:#888; flex-wrap:wrap; }
         .od-stats b { color:#e5e5e5; font-weight:600; margin-left:4px; }
         .od-empty { padding:26px 10px; text-align:center; color:#777; font-size:12.5px; }
+
+        /* histori perangkat */
+        .od-history { margin-bottom:14px; }
+        .od-history-head { display:flex; align-items:flex-end; justify-content:space-between; gap:14px; padding:17px 19px 14px; }
+        .od-history-kicker { color:var(--jn-green); font-size:10px; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
+        .od-history-title { margin:4px 0 0; color:#f1f5f3; font-size:17px; font-weight:650; }
+        .od-history-note { margin:5px 0 0; color:#858b88; font-size:12px; }
+        .od-history-count { flex:none; padding:6px 10px; border:1px solid rgba(110,231,183,.2); border-radius:99px; background:rgba(16,185,129,.08); color:#8ce5bd; font-size:11px; }
+        .od-history-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:0 14px 14px; }
+        .od-history-card { min-width:0; overflow:hidden; border:1px solid rgba(255,255,255,.065); border-radius:10px; background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012)); }
+        .od-history-card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:15px 16px 0; }
+        .od-history-label { color:#f0f3f1; font-size:13px; font-weight:600; }
+        .od-history-note { color:#777f7b; font-size:11px; }
+        .od-history-controls { display:flex; flex-wrap:wrap; gap:6px; padding:12px 16px 0; }
+        .od-history-controls button { display:inline-flex; align-items:center; gap:6px; padding:6px 9px; border:1px solid #343a36; border-radius:7px; background:#202321; color:#9ba39e; font:inherit; font-size:11px; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
+        .od-history-controls button::before { width:7px; height:7px; border-radius:50%; background:var(--metric-color); content:''; opacity:.55; }
+        .od-history-controls button:hover { border-color:#4a514c; color:#eee; }
+        .od-history-controls button[aria-pressed=true] { border-color:var(--metric-color); background:#292d2b; color:#f2f4f3; }
+        .od-history-controls button[aria-pressed=true]::before { opacity:1; box-shadow:0 0 8px var(--metric-color); }
+        .od-history-controls button:focus-visible { outline:2px solid var(--metric-color); outline-offset:2px; }
+        .od-history-reading { display:flex; align-items:flex-end; justify-content:space-between; gap:8px; padding:15px 17px 0; }
+        .od-history-reading-label { display:block; color:#858e88; font-size:11px; }
+        .od-history-current { display:block; margin-top:3px; color:var(--od-chart-color); font-size:22px; font-weight:700; letter-spacing:-.03em; line-height:1.2; }
+        .od-history-sample-count { color:#737c76; font-size:10px; text-align:right; }
+        .od-history-chart { display:block; width:100%; height:188px; margin-top:4px; overflow:visible; }
+        .od-history-chart[hidden] { display:none; }
+        .od-history-gridline { stroke:rgba(255,255,255,.07); stroke-width:1; }
+        .od-history-area { fill:var(--od-chart-color); opacity:.12; }
+        .od-history-line { fill:none; stroke:var(--od-chart-color); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+        .od-history-point { fill:#202523; stroke:var(--od-chart-color); stroke-width:2; }
+        .od-history-axis { fill:#727b76; font-size:10px; }
+        .od-history-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:3px 17px 0; }
+        .od-history-stat { color:#777f7b; font-size:10px; }
+        .od-history-stat b { display:block; margin-top:3px; color:#d5dbd8; font-size:11px; font-weight:600; }
+        .od-history-time { padding:11px 17px 14px; color:#69716d; font-size:10px; }
+        .od-history-no-data { padding:30px 12px; color:#858e88; text-align:center; font-size:12px; }
+        .od-history-empty { margin:0 14px 14px; padding:30px 18px; border:1px dashed rgba(255,255,255,.13); border-radius:10px; color:#929a95; text-align:center; }
+        .od-history-empty strong { display:block; margin-bottom:5px; color:#d7dfda; font-size:13px; }
+        @media (max-width:560px) {
+            .od-history-head { align-items:flex-start; flex-direction:column; }
+            .od-history-grid { grid-template-columns:1fr; padding:0 10px 10px; }
+        }
 
         /* jarak */
         .od-dist { display:flex; align-items:baseline; gap:6px; }
@@ -224,8 +284,96 @@
         </section>
     </div>
 
+    <section class="jn-card od-history">
+        <div class="od-history-head">
+            <div>
+                <div class="od-history-kicker">Monitoring historis</div>
+                <h2 class="od-history-title">Performa & kondisi ONT</h2>
+                <p class="od-history-note">Pilih metrik di tiap grafik untuk melihat tren dari maksimal 48 snapshot terakhir.</p>
+            </div>
+            <span class="od-history-count">{{ $history->count() }} sampel tersimpan</span>
+        </div>
+
+        @if($history->isEmpty())
+            <div class="od-history-empty">
+                <strong>Belum ada data histori</strong>
+                Grafik akan muncul setelah ONT ini tercatat pada proses scrape berikutnya.
+            </div>
+        @else
+            <div class="od-history-grid">
+                @foreach($historyGroups as $group)
+                    @php
+                        $activeMetric = collect($group['metrics'])->first(
+                            fn ($metric) => $history->contains(fn ($sample) => is_numeric($sample->{$metric['field']}))
+                        ) ?? $group['metrics'][0];
+                    @endphp
+                    <article
+                        class="od-history-card"
+                        data-history-panel
+                        data-default-field="{{ $activeMetric['field'] }}"
+                        style="--od-chart-color:{{ $activeMetric['color'] }}"
+                    >
+                        <div class="od-history-card-head">
+                            <div>
+                                <div class="od-history-label">{{ $group['title'] }}</div>
+                                <div class="od-history-note">{{ $group['note'] }}</div>
+                            </div>
+                        </div>
+
+                        <div class="od-history-controls" role="group" aria-label="Pilih metrik {{ $group['title'] }}">
+                            @foreach($group['metrics'] as $metric)
+                                <button
+                                    type="button"
+                                    data-history-metric
+                                    data-field="{{ $metric['field'] }}"
+                                    data-label="{{ $metric['label'] }}"
+                                    data-unit="{{ $metric['unit'] }}"
+                                    data-min="{{ $metric['min'] }}"
+                                    data-max="{{ $metric['max'] }}"
+                                    data-color="{{ $metric['color'] }}"
+                                    style="--metric-color:{{ $metric['color'] }}"
+                                    aria-pressed="{{ $metric['field'] === $activeMetric['field'] ? 'true' : 'false' }}"
+                                >{{ $metric['label'] }}</button>
+                            @endforeach
+                        </div>
+
+                        <div class="od-history-reading">
+                            <div>
+                                <span class="od-history-reading-label" data-current-label></span>
+                                <strong class="od-history-current" data-current></strong>
+                            </div>
+                            <span class="od-history-sample-count" data-sample-count></span>
+                        </div>
+
+                        <svg class="od-history-chart" viewBox="0 0 560 210" role="img" aria-label="Grafik histori {{ $activeMetric['label'] }}">
+                            <line class="od-history-gridline" x1="48" x2="536" y1="26" y2="26"/>
+                            <line class="od-history-gridline" x1="48" x2="536" y1="91" y2="91"/>
+                            <line class="od-history-gridline" x1="48" x2="536" y1="156" y2="156"/>
+                            <text class="od-history-axis" x="42" y="29" text-anchor="end" data-axis-top></text>
+                            <text class="od-history-axis" x="42" y="94" text-anchor="end" data-axis-middle></text>
+                            <text class="od-history-axis" x="42" y="159" text-anchor="end" data-axis-bottom></text>
+                            <polygon class="od-history-area" data-series-area points=""/>
+                            <polyline class="od-history-line" data-series-line points=""/>
+                            <g data-series-points></g>
+                            <text class="od-history-axis" x="48" y="188" data-time-start></text>
+                            <text class="od-history-axis" x="536" y="188" text-anchor="end" data-time-end></text>
+                        </svg>
+
+                        <div class="od-history-no-data" data-no-data hidden>Belum ada sampel untuk metrik ini.</div>
+                        <div class="od-history-stats">
+                            <div class="od-history-stat">Rata-rata<b data-stat-average>—</b></div>
+                            <div class="od-history-stat">Terendah<b data-stat-minimum>—</b></div>
+                            <div class="od-history-stat">Tertinggi<b data-stat-maximum>—</b></div>
+                        </div>
+                        <div class="od-history-time" data-history-range></div>
+                    </article>
+                @endforeach
+            </div>
+        @endif
+    </section>
+
     {{-- ===== Optical: range bar + tren ===== --}}
-    <div class="od-grid" style="margin-bottom:14px;">
+    <div class="od-grid" style="margin-bottom:14px;grid-template-columns:1fr;">
         <section class="jn-card">
             <div class="jn-card-header"><div class="jn-card-title">Optical power</div></div>
             <div class="od-pad od-ranges">
@@ -239,26 +387,6 @@
             </div>
         </section>
 
-{{--        <section class="jn-card od-trend">--}}
-{{--            <div class="jn-card-header"><div class="jn-card-title">Tren ONT Rx Power</div></div>--}}
-{{--            <div class="od-pad">--}}
-{{--                @if($spark)--}}
-{{--                    <svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Tren ONT Rx Power">--}}
-{{--                        <line class="th bad" x1="0" x2="300" y1="{{ $spark['y27'] }}" y2="{{ $spark['y27'] }}"/>--}}
-{{--                        <line class="th warn" x1="0" x2="300" y1="{{ $spark['y25'] }}" y2="{{ $spark['y25'] }}"/>--}}
-{{--                        <polyline class="line" points="{{ $spark['pts'] }}"/>--}}
-{{--                    </svg>--}}
-{{--                    <div class="od-stats">--}}
-{{--                        <span>Min<b>{{ $spark['min'] }} dBm</b></span>--}}
-{{--                        <span>Rata-rata<b>{{ $spark['avg'] }} dBm</b></span>--}}
-{{--                        <span>Maks<b>{{ $spark['max'] }} dBm</b></span>--}}
-{{--                        <span>Sampel<b>{{ $spark['n'] }}</b></span>--}}
-{{--                    </div>--}}
-{{--                @else--}}
-{{--                    <div class="od-empty">Belum ada riwayat optical.<br>Tren muncul setelah ada beberapa pengambilan data.</div>--}}
-{{--                @endif--}}
-{{--            </div>--}}
-{{--        </section>--}}
     </div>
 
     {{-- ===== Detail ===== --}}
@@ -284,15 +412,102 @@
             <pre>{{ json_encode($ont->raw, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}</pre>
         </details>
     @endif
+
+    @push('scripts')
+    <script>
+        (() => {
+            const samples = {{ Illuminate\Support\Js::from($historyPayload) }};
+            const svgNamespace = 'http://www.w3.org/2000/svg';
+
+            const format = value => Number(value).toFixed(1).replace(/\.0$/, '');
+            const setMetricValue = (panel, selector, value, unit) => {
+                panel.querySelector(selector).textContent = `${format(value)} ${unit}`;
+            };
+
+            document.querySelectorAll('[data-history-panel]').forEach(panel => {
+                const buttons = [...panel.querySelectorAll('[data-history-metric]')];
+                const svg = panel.querySelector('.od-history-chart');
+                const line = panel.querySelector('[data-series-line]');
+                const area = panel.querySelector('[data-series-area]');
+                const pointGroup = panel.querySelector('[data-series-points]');
+                const noData = panel.querySelector('[data-no-data]');
+
+                const render = button => {
+                    buttons.forEach(option => option.setAttribute('aria-pressed', option === button ? 'true' : 'false'));
+                    panel.style.setProperty('--od-chart-color', button.dataset.color);
+                    panel.querySelector('[data-current-label]').textContent = button.dataset.label;
+
+                    const values = samples
+                        .map(sample => ({ at: sample.at, value: sample[button.dataset.field] }))
+                        .filter(sample => sample.value !== null && Number.isFinite(sample.value));
+
+                    if (values.length === 0) {
+                        svg.hidden = true;
+                        noData.hidden = false;
+                        panel.querySelector('[data-current]').textContent = '—';
+                        panel.querySelector('[data-sample-count]').textContent = '0 sampel';
+                        panel.querySelector('[data-history-range]').textContent = 'Belum ada data untuk metrik ini.';
+                        panel.querySelector('[data-stat-average]').textContent = '—';
+                        panel.querySelector('[data-stat-minimum]').textContent = '—';
+                        panel.querySelector('[data-stat-maximum]').textContent = '—';
+
+                        return;
+                    }
+
+                    svg.hidden = false;
+                    noData.hidden = true;
+                    const min = Number(button.dataset.min);
+                    const max = Number(button.dataset.max);
+                    const points = values.map((sample, index) => {
+                        const ratio = Math.max(0, Math.min(1, (sample.value - min) / (max - min)));
+
+                        return {
+                            x: values.length === 1 ? 292 : 48 + (index / (values.length - 1) * 488),
+                            y: 156 - (ratio * 130),
+                            ...sample,
+                        };
+                    });
+                    const linePoints = points.map(point => `${point.x},${point.y}`).join(' ');
+                    line.setAttribute('points', linePoints);
+                    area.setAttribute('points', `${linePoints} 536,156 48,156`);
+                    pointGroup.replaceChildren();
+
+                    points.forEach((point, index) => {
+                        const circle = document.createElementNS(svgNamespace, 'circle');
+                        circle.setAttribute('class', 'od-history-point');
+                        circle.setAttribute('cx', point.x);
+                        circle.setAttribute('cy', point.y);
+                        circle.setAttribute('r', index === points.length - 1 ? '4' : '2.5');
+
+                        const title = document.createElementNS(svgNamespace, 'title');
+                        title.textContent = `${point.at} · ${format(point.value)} ${button.dataset.unit}`;
+                        circle.appendChild(title);
+                        pointGroup.appendChild(circle);
+                    });
+
+                    const unit = button.dataset.unit;
+                    const average = values.reduce((sum, sample) => sum + sample.value, 0) / values.length;
+                    const metricMin = Math.min(...values.map(sample => sample.value));
+                    const metricMax = Math.max(...values.map(sample => sample.value));
+                    panel.querySelector('[data-current]').textContent = `${format(values[values.length - 1].value)} ${unit}`;
+                    panel.querySelector('[data-sample-count]').textContent = `${values.length} sampel`;
+                    setMetricValue(panel, '[data-stat-average]', average, unit);
+                    setMetricValue(panel, '[data-stat-minimum]', metricMin, unit);
+                    setMetricValue(panel, '[data-stat-maximum]', metricMax, unit);
+                    panel.querySelector('[data-history-range]').textContent =
+                        `Rentang ${values[0].at} – ${values[values.length - 1].at}`;
+                    panel.querySelector('[data-axis-top]').textContent = format(max);
+                    panel.querySelector('[data-axis-middle]').textContent = format((min + max) / 2);
+                    panel.querySelector('[data-axis-bottom]').textContent = format(min);
+                    panel.querySelector('[data-time-start]').textContent = values[0].at;
+                    panel.querySelector('[data-time-end]').textContent = values[values.length - 1].at;
+                    svg.setAttribute('aria-label', `Grafik histori ${button.dataset.label}`);
+                };
+
+                buttons.forEach(button => button.addEventListener('click', () => render(button)));
+                render(buttons.find(button => button.dataset.field === panel.dataset.defaultField) || buttons[0]);
+            });
+        })();
+    </script>
+    @endpush
 </x-layouts.dashboard>
-
-{{--
-    CATATAN: grafik tren memakai variabel opsional $history (collection/array object
-    dengan kolom ont_rx_power_dbm, urut dari lama ke baru). Contoh di controller:
-
-    $history = OntOpticalLog::where('ont_id', $ont->id)
-        ->latest('created_at')->limit(48)->get()->reverse()->values();
-    return view('dashboard.ont-detail', compact('ont', 'history'));
-
-    Tanpa $history, kartu tren menampilkan pesan kosong (tidak error).
---}}

@@ -1,0 +1,262 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Incident;
+use App\Models\Olt;
+use App\Models\OntSnapshot;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+class IncidentRecorder
+{
+    public function syncMassLos(array $groups, int $threshold): void
+    {
+        $oltIds = Olt::query()
+            ->whereIn('name', collect($groups)->pluck('olt')->unique())
+            ->pluck('id', 'name');
+        $ports = [];
+
+        foreach ($groups as $group) {
+            $oltId = $oltIds->get($group['olt']);
+            if ($oltId === null) {
+                Log::warning('Incident dilewati karena OLT tidak ditemukan.', [
+                    'olt' => $group['olt'],
+                ]);
+
+                continue;
+            }
+
+            $key = $this->portKey($oltId, $group['frame'], $group['slot'], $group['port']);
+            $ports[$key] = [
+                'olt_id' => $oltId,
+                'frame' => $group['frame'],
+                'slot' => $group['slot'],
+                'port' => $group['port'],
+                'onts' => collect($group['onts'] ?? [])->values()->all(),
+            ];
+        }
+
+        $alarmPositions = collect($ports)->flatMap(
+            fn (array $group) => collect($group['onts'])->map(
+                fn (array $ont) => [
+                    'olt_id' => $group['olt_id'],
+                    'frame' => $group['frame'],
+                    'slot' => $group['slot'],
+                    'port' => $group['port'],
+                    'ont_id' => $ont['ontId'],
+                ]
+            )
+        );
+        $alarmSnapshots = $this->snapshotsByPosition($alarmPositions);
+
+        DB::transaction(function () use ($ports, $alarmSnapshots, $threshold): void {
+            $activeIncidents = Incident::query()
+                ->whereNull('resolved_at')
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy(fn (Incident $incident) => $this->portKey(
+                    $incident->olt_id,
+                    $incident->frame,
+                    $incident->slot,
+                    $incident->port
+                ));
+
+            $now = now();
+
+            foreach ($ports as $key => $group) {
+                $incident = $activeIncidents->get($key);
+                if (! $incident && count($group['onts']) < max(1, $threshold)) {
+                    continue;
+                }
+
+                if (! $incident) {
+                    $incident = Incident::query()->create([
+                        'olt_id' => $group['olt_id'],
+                        'frame' => $group['frame'],
+                        'slot' => $group['slot'],
+                        'port' => $group['port'],
+                        'threshold' => max(1, $threshold),
+                        'started_at' => $now,
+                    ]);
+                    $activeIncidents->put($key, $incident);
+                }
+
+                $this->syncIncidentCustomers($incident, $group, $alarmSnapshots, $now);
+            }
+
+            $activeIds = $activeIncidents->pluck('id');
+            if ($activeIds->isEmpty()) {
+                return;
+            }
+
+            $unresolvedCustomers = DB::table('incident_customers')
+                ->whereIn('incident_id', $activeIds)
+                ->whereNull('up_at')
+                ->get();
+            $liveSnapshots = $this->snapshotsByPosition($unresolvedCustomers);
+            $currentlyDown = $this->currentlyDownPositions($ports);
+
+            foreach ($unresolvedCustomers as $customer) {
+                $key = $this->customerKey($customer);
+                if (isset($currentlyDown[$key])) {
+                    continue;
+                }
+
+                $snapshot = $liveSnapshots->get($key);
+                if (! $snapshot
+                    || strtolower((string) $snapshot->run_state) !== 'online'
+                    || ! $snapshot->last_scraped_at) {
+                    continue;
+                }
+
+                $lastScrapedAt = Carbon::parse($snapshot->last_scraped_at);
+                if ($lastScrapedAt->lt(Carbon::parse($customer->down_at))) {
+                    continue;
+                }
+
+                DB::table('incident_customers')
+                    ->where('incident_id', $customer->incident_id)
+                    ->where('olt_id', $customer->olt_id)
+                    ->where('frame', $customer->frame)
+                    ->where('slot', $customer->slot)
+                    ->where('port', $customer->port)
+                    ->where('ont_id', $customer->ont_id)
+                    ->update(['up_at' => $lastScrapedAt]);
+            }
+
+            $stillDownIncidentIds = DB::table('incident_customers')
+                ->whereIn('incident_id', $activeIds)
+                ->whereNull('up_at')
+                ->distinct()
+                ->pluck('incident_id')
+                ->all();
+
+            foreach ($activeIncidents as $incident) {
+                if (! in_array($incident->id, $stillDownIncidentIds)) {
+                    $incident->update(['resolved_at' => $now]);
+                }
+            }
+        });
+    }
+
+    private function syncIncidentCustomers(
+        Incident $incident,
+        array $group,
+        Collection $alarmSnapshots,
+        mixed $now
+    ): void {
+        $existing = DB::table('incident_customers')
+            ->where('incident_id', $incident->id)
+            ->get()
+            ->keyBy(fn (object $customer) => $this->customerKey($customer));
+
+        foreach ($group['onts'] as $ont) {
+            $ontId = (int) $ont['ontId'];
+            $position = [
+                'olt_id' => $group['olt_id'],
+                'frame' => $group['frame'],
+                'slot' => $group['slot'],
+                'port' => $group['port'],
+                'ont_id' => $ontId,
+            ];
+            $key = $this->customerKey($position);
+            $customerId = $alarmSnapshots->get($key)?->customer_id;
+            $customer = $existing->get($key);
+
+            if (! $customer) {
+                DB::table('incident_customers')->insert([
+                    'incident_id' => $incident->id,
+                    ...$position,
+                    'customer_id' => $customerId,
+                    'down_at' => $now,
+                ]);
+
+                continue;
+            }
+
+            $changes = [];
+            if ($customer->up_at !== null) {
+                $changes = [
+                    'down_at' => $now,
+                    'up_at' => null,
+                    'up_email_sent_at' => null,
+                ];
+            }
+            if ($customerId !== null && $customer->customer_id !== $customerId) {
+                $changes['customer_id'] = $customerId;
+            }
+
+            if ($changes !== []) {
+                DB::table('incident_customers')
+                    ->where('incident_id', $incident->id)
+                    ->where('olt_id', $position['olt_id'])
+                    ->where('frame', $position['frame'])
+                    ->where('slot', $position['slot'])
+                    ->where('port', $position['port'])
+                    ->where('ont_id', $position['ont_id'])
+                    ->update($changes);
+            }
+        }
+    }
+
+    private function snapshotsByPosition(iterable $positions): Collection
+    {
+        $positions = collect($positions);
+        $oltIds = $positions->pluck('olt_id')->filter()->unique()->values();
+        $frames = $positions->pluck('frame')->filter(fn ($value) => $value !== null && $value !== '')->unique()->values();
+        $slots = $positions->pluck('slot')->filter(fn ($value) => $value !== null && $value !== '')->unique()->values();
+        $ports = $positions->pluck('port')->filter(fn ($value) => $value !== null && $value !== '')->unique()->values();
+        $ontIds = $positions->pluck('ont_id')->filter(fn ($value) => $value !== null && $value !== '')->unique()->values();
+
+        if ($oltIds->isEmpty() || $frames->isEmpty() || $slots->isEmpty() || $ports->isEmpty() || $ontIds->isEmpty()) {
+            return collect();
+        }
+
+        return OntSnapshot::query()
+            ->whereIn('olt_id', $oltIds)
+            ->whereIn('frame', $frames)
+            ->whereIn('slot', $slots)
+            ->whereIn('port', $ports)
+            ->whereIn('ont_id', $ontIds)
+            ->get(['olt_id', 'frame', 'slot', 'port', 'ont_id', 'customer_id', 'run_state', 'last_scraped_at'])
+            ->keyBy(fn (OntSnapshot $snapshot) => $this->customerKey($snapshot));
+    }
+
+    private function currentlyDownPositions(array $groups): array
+    {
+        $positions = [];
+        foreach ($groups as $group) {
+            foreach ($group['onts'] as $ont) {
+                $positions[$this->customerKey([
+                    'olt_id' => $group['olt_id'],
+                    'frame' => $group['frame'],
+                    'slot' => $group['slot'],
+                    'port' => $group['port'],
+                    'ont_id' => $ont['ontId'],
+                ])] = true;
+            }
+        }
+
+        return $positions;
+    }
+
+    private function portKey(mixed $oltId, mixed $frame, mixed $slot, mixed $port): string
+    {
+        return implode(':', [$oltId, $frame, $slot, $port]);
+    }
+
+    private function customerKey(object|array $position): string
+    {
+        return implode(':', [
+            data_get($position, 'olt_id'),
+            data_get($position, 'frame'),
+            data_get($position, 'slot'),
+            data_get($position, 'port'),
+            data_get($position, 'ont_id'),
+        ]);
+    }
+}

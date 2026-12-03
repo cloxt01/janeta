@@ -2,6 +2,7 @@
 <?php
 
 use App\Jobs\CollectMikrotikLogs;
+use App\Models\Incident;
 use App\Models\MikrotikRouter;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -15,6 +16,13 @@ Schedule::command('janeta:collect-snmp')
     ->everyFiveMinutes()
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/collect-snmp.log'));
+Schedule::command('scraper:incident-ports')
+    ->everyMinute()
+    ->withoutOverlapping()
+    ->when(fn (): bool => (bool) config('scraper.schedule.enabled')
+        && Incident::query()->whereNull('resolved_at')->exists())
+    ->runInBackground()
+    ->appendOutputTo(storage_path('logs/incident-scraper.log'));
 
 Schedule::command('scraper:scrape --all --smart')
     ->everyMinute()
@@ -27,6 +35,7 @@ Schedule::command('scraper:scrape --all --smart')
 | MIKROTIK LOG COLLECTOR
 |--------------------------------------------------------------------------
 */
+
 Schedule::call(function () {
 
     Log::info('[JANETA] Scheduler MikroTik triggered');
@@ -44,7 +53,6 @@ Schedule::call(function () {
                 'router_id' => $router->id,
             ]);
         });
-
 })
     ->everyMinute()
     ->name('janeta-mikrotik-log-collector')

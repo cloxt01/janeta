@@ -167,6 +167,7 @@ final class HuaweiMa5800Scraper implements OltScraper
             if (($msg = $this->parser->failureMessage($out)) !== null) {
                 if (preg_match('/not exist|no ont|does not|not configured|not support/i', $msg)) {
                     $scanned[] = [$f, $s, $p];            // port kosong/valid
+                    $this->checkpoint($checkpoint, [], $key, $progress);
                     $this->say($progress, "Port {$key} [{$pos}]: kosong ({$msg})", 'debug');
                 } else {
                     $errors[] = ['port' => $key, 'error' => $msg];
@@ -180,6 +181,7 @@ final class HuaweiMa5800Scraper implements OltScraper
             $scanned[] = [$f, $s, $p];
             if (! $rows) {
                 $this->say($progress, "Port {$key} [{$pos}]: 0 ONT", 'debug');
+                $this->checkpoint($checkpoint, [], $key, $progress);
 
                 continue;                                   // port valid tapi kosong
             }
@@ -697,11 +699,11 @@ final class HuaweiMa5800Scraper implements OltScraper
     /** Simpan satu port lewat callback checkpoint (jika ada). Kegagalan simpan tidak menghentikan scraping. */
     private function checkpoint(?callable $checkpoint, array $onts, string $key, ?callable $progress): void
     {
-        if (! $checkpoint || ! $onts) {
+        if (! $checkpoint) {
             return;
         }
         try {
-            $checkpoint(array_values($onts));
+            $checkpoint(array_values($onts), $key);
             $this->say($progress, "Port {$key} tersimpan ke DB (".count($onts).' ONT)', 'info');
         } catch (Throwable $e) {
             $this->say($progress, "Checkpoint port {$key} GAGAL: {$e->getMessage()}", 'error');

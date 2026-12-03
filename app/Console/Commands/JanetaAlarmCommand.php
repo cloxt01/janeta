@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Olt;
 use App\Models\OltPortDescription;
+use App\Services\IncidentRecorder;
 use App\Services\OltService;
 use App\Services\TelegramClient;
 use Illuminate\Console\Command;
@@ -17,7 +18,8 @@ class JanetaAlarmCommand extends Command
 
     public function handle(
         OltService $olt,
-        TelegramClient $telegram
+        TelegramClient $telegram,
+        IncidentRecorder $incidentRecorder
     ): int {
         $chatId = config('janeta.alarm_chat_id');
 
@@ -102,6 +104,8 @@ class JanetaAlarmCommand extends Command
                 $this->info(
                     'Total port terdampak: ' . count($grouped)
                 );
+
+                $incidentRecorder->syncMassLos($grouped, $threshold);
 
                 $oltIds = Olt::whereIn(
                     'name',

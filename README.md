@@ -293,6 +293,7 @@ Task terjadwal didefinisikan di `routes/console.php`:
 | Task | Interval | Keterangan |
 |---|---|---|
 | `janeta:collect-snmp` | Setiap 5 menit | Mengumpulkan data SNMP. Output ditulis ke `storage/logs/collect-snmp.log`. |
+| `scraper:incident-ports` | Setiap menit saat ada incident aktif | Memindai status ONT saja pada port terdampak, berjalan di background bersama scrape penuh; output ditulis ke `storage/logs/incident-scraper.log`. |
 | `scraper:scrape --all --smart` | Setiap menit | Scrape OLT aktif yang mengaktifkan SSH; output ditulis ke `storage/logs/scraper.log`. |
 | `janeta-mikrotik-log-collector` | Setiap 1 menit | Mengirim job `CollectMikrotikLogs` ke queue `router` untuk setiap router Mikrotik yang `is_active` dan `api_enabled`. |
 
@@ -305,9 +306,14 @@ Jalankan satu OLT atau seluruh OLT aktif dengan SSH:
 ```bash
 php artisan scraper:scrape 1 --smart
 php artisan scraper:scrape --all --smart
+php artisan scraper:incident-ports
 ```
 
 Jadwal otomatis berjalan tiap menit dan dapat dinonaktifkan dengan `SCRAPER_SCHEDULE_ENABLED=false`. Hanya OLT yang aktif dan `ssh_enabled` yang disertakan. Sesi SSH memakai kredensial SSH yang sudah tersimpan pada konfigurasi OLT; perintah CLI dibatasi ke whitelist read-only.
+
+Saat incident aktif, `scraper:incident-ports` hanya menjalankan `display ont info F S P all` untuk port terdampak dan melewati perintah inisialisasi serta pengambilan detail, optik, WAN, dan model.
+
+Port Monitor membaca ringkasan port terbaru dari `olt_port_snapshots` di koneksi billing. Tabel ini diisi oleh SSH scraper, termasuk port kosong; data per-ONT tetap tersimpan di `ont_snapshots`. Halaman tidak membuat koneksi SNMP atau SSH langsung. OLT tanpa SSH aktif tidak ditampilkan. Buat tabel billing dengan `php artisan migrate --database=billing --path=database/migrations/billing/2026_12_03_000005_create_olt_port_snapshots_table.php`.
 
 Pembacaan WAN aktif secara default dan bisa dimatikan perintah dengan `--no-wan` atau global melalui `SCRAPER_COLLECT_WAN=false`. Jalankan migrasi billing untuk kolom baru: `php artisan migrate --path=database/migrations/billing/2026_12_03_000001_add_wan_ip_address_to_ont_snapshots.php`. Di ONT Inspector, tombol **Remote** membuka `ONT_REMOTE_PORTAL_URL` pada tab baru; `{ip}` diganti dengan IP WAN dan default-nya `http://{ip}`.
 

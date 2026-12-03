@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Ont;
 
 use App\Models\OntSnapshot;
+use App\Models\OntSnapshotLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -70,8 +71,27 @@ class OntSearchController extends \App\Http\Controllers\Controller
 
     public function show(OntSnapshot $snapshot): View
     {
+        $history = OntSnapshotLog::query()
+            ->where('source_snapshot_id', $snapshot->id)
+            ->orderByDesc('captured_at')
+            ->limit(48)
+            ->get([
+                'captured_at',
+                'cpu_percent',
+                'memory_percent',
+                'temperature_c',
+                'ont_rx_power_dbm',
+                'olt_rx_power_dbm',
+                'ont_tx_power_dbm',
+                'voltage_v',
+                'bias_ma',
+            ])
+            ->reverse()
+            ->values();
+
         return view('dashboard.ont-detail', [
             'ont' => $snapshot->load('olt'),
+            'history' => $history,
         ]);
     }
 }
