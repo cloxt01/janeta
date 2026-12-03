@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Incident;
 use App\Models\Olt;
 use App\Models\OltPortDescription;
 use App\Services\IncidentRecorder;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Cache;
 
 class JanetaAlarmCommand extends Command
 {
-    protected $signature = 'janeta:alarms';
+    protected $signature = 'janeta:alarms {--debug : Aktifkan log detail scan OLT}';
 
     protected $description = 'Monitor mass OLT LOS events';
 
@@ -22,6 +23,13 @@ class JanetaAlarmCommand extends Command
         IncidentRecorder $incidentRecorder
     ): int {
         $chatId = config('janeta.alarm_chat_id');
+
+        $debug = (bool) $this->option('debug') || $this->output->isVerbose();
+        if ($debug) {
+            config(['janeta.debug_enabled' => true]);
+            $logPath = storage_path('logs/olt-'.now()->format('Y-m-d').'.log');
+            $this->info("Mode debug aktif. Log detail OLT: {$logPath}");
+        }
 
         if (!$chatId) {
             $this->error('JANETA_ALARM_CHAT_ID belum dikonfigurasi.');
@@ -48,7 +56,49 @@ class JanetaAlarmCommand extends Command
         while (true) {
             try {
                 // Scan seluruh port GPON yang dikonfigurasi.
-                $alarms = $olt->scanActiveAlarms();
+                $scanStartedAt = hrtime(true);
+                if ($debug) {
+                    $this->line('['.now()->format('H:i:s').'] Memulai scan alarm OLT...');
+                }
+
+                $progress = $debug
+                    ? function (string $event, array $context) use ($scanStartedAt): void {
+                        $elapsedSeconds = (int) ((hrtime(true) - $scanStartedAt) / 1_000_000_000);
+                        $elapsed = sprintf(
+                            '%02d:%02d',
+                            intdiv($elapsedSeconds, 60),
+                            $elapsedSeconds % 60
+                        );
+                        $prefix = sprintf('[%s +%s]', now()->format('H:i:s'), $elapsed);
+                        $position = "{$context['frame']}/{$context['slot']}/{$context['port']}";
+                        $progress = "[{$context['index']}/{$context['total']}] {$context['olt']} {$position}";
+
+                        if ($event === 'port.started') {
+                            $this->line("{$prefix} {$progress}: mulai scan");
+
+                            return;
+                        }
+
+                        if ($context['error'] !== null) {
+                            $this->warn("{$prefix} {$progress}: gagal - {$context['error']}");
+
+                            return;
+                        }
+
+                        $duration = number_format($context['duration_ms'] / 1000, 1);
+                        $this->line(
+                            "{$prefix} {$progress}: selesai dalam {$duration} dtk, "
+                            ."{$context['alarm_count']} LOS"
+                        );
+                    }
+                    : null;
+
+                $alarms = $olt->scanActiveAlarms($progress);
+
+                if ($debug) {
+                    $duration = round((hrtime(true) - $scanStartedAt) / 1e9, 2);
+                    $this->line('['.now()->format('H:i:s')."] Scan alarm selesai dalam {$duration} detik.");
+                }
 
                 $this->info(
                     'Total alarm ditemukan: ' . count($alarms)
@@ -105,12 +155,48 @@ class JanetaAlarmCommand extends Command
                     'Total port terdampak: ' . count($grouped)
                 );
 
-                $incidentRecorder->syncMassLos($grouped, $threshold);
-
+                $resolvedIncidents = $incidentRecorder->syncMassLos($grouped, $threshold);
                 $oltIds = Olt::whereIn(
                     'name',
                     collect($grouped)->pluck('olt')->unique()
                 )->pluck('id', 'name');
+                $activeIncidents = Incident::query()
+                    ->whereNull('resolved_at')
+                    ->whereIn('olt_id', $oltIds->values())
+                    ->get(['id', 'olt_id', 'frame', 'slot', 'port'])
+                    ->keyBy(fn (Incident $incident): string => OltPortDescription::positionKey(
+                        $incident->olt_id,
+                        $incident->frame,
+                        $incident->slot,
+                        $incident->port
+                    ));
+
+                foreach ($resolvedIncidents as $incident) {
+                    $oltName = Olt::query()->whereKey($incident['olt_id'])->value('name')
+                        ?? sprintf('ID %s', $incident['olt_id']);
+                    $portCoordinate = implode('/', [
+                        $incident['frame'],
+                        $incident['slot'],
+                        $incident['port'],
+                    ]);
+                    $message = implode("\n", [
+                        '✅ *GANGGUAN SELESAI*',
+                        '',
+                        "• Incident: `#{$incident['id']}`",
+                        "• OLT: `{$oltName}`",
+                        "• Port GPON: `{$portCoordinate}`",
+                        "• ONT terdampak: *{$incident['affected_onts']}*",
+                        "• Mulai: `{$incident['started_at']}`",
+                        "• Selesai: `{$incident['resolved_at']}`",
+                    ]);
+
+                    $telegram->sendMessage($chatId, $message, [[
+                        'text' => 'Buka detail incident',
+                        'url' => route('incidents.show', $incident['id']),
+                    ]]);
+                    $this->info("Notifikasi pemulihan terkirim: {$oltName} {$portCoordinate}");
+                }
+
                 $positions = collect($grouped)->map(fn (array $group) => [
                     'olt_id' => $oltIds->get($group['olt']),
                     'frame' => $group['frame'],
@@ -170,11 +256,24 @@ class JanetaAlarmCommand extends Command
                             $group['slot'],
                             $group['port']
                         ));
+                    $incident = $oltId === null
+                        ? null
+                        : $activeIncidents->get(OltPortDescription::positionKey(
+                            $oltId,
+                            $group['frame'],
+                            $group['slot'],
+                            $group['port']
+                        ));
+
+                    if ($incident === null) {
+                        $this->warn("ID incident tidak ditemukan untuk {$group['olt']} {$portCoordinate}.");
+                    }
 
                     // Susun pesan Telegram.
                     $message =
-                        "🚨 *\GANGGUAN MASSAL (GAMAS)*\n\n"
+                        "🚨 *GANGGUAN MASSAL (GAMAS)*\n\n"
                         ."-----------------------------\n"
+                        . ($incident ? "• Incident: `#{$incident->id}`\n" : '')
                         . "• OLT: `{$group['olt']}`\n"
                         . "• Port GPON: `{$portCoordinate}`\n"
                         . (filled($portDescription) ? "• Deskripsi port: `{$portDescription}`\n" : '')
@@ -200,7 +299,13 @@ class JanetaAlarmCommand extends Command
                     // Kirim notifikasi Telegram.
                     $telegram->sendMessage(
                         $chatId,
-                        $message
+                        $message,
+                        $incident
+                            ? [[
+                                'text' => 'Buka detail incident',
+                                'url' => route('incidents.show', $incident->id),
+                            ]]
+                            : null
                     );
 
                     $this->warn(

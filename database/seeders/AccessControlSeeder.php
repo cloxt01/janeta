@@ -87,7 +87,8 @@ class AccessControlSeeder extends Seeder
 
                 'Tools' => [
                     'tools.port-monitor' => 'Memantau Port',
-                    'tools.ont-inspector' => 'Melihat detail ONT'
+                    'tools.ont-inspector' => 'Melihat detail ONT',
+                    'incident.view' => 'Melihat daftar dan detail incident',
                 ]
             ];
 
@@ -185,6 +186,7 @@ class AccessControlSeeder extends Seeder
                     //Tools
                     'tools.ont-inspector',
                     'tools.port-monitor',
+                    'incident.view',
 
                     // Activity
                     'activity.olt.view',
@@ -244,6 +246,7 @@ class AccessControlSeeder extends Seeder
                     // Tools
                     'tools.port-monitor',
                     'tools.ont-inspector',
+                    'incident.view',
 
 
                     // Location

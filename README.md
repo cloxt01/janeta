@@ -274,13 +274,14 @@ Bot Telegram (long polling):
 php artisan janeta:telegram
 ```
 
-Command alarm membaca alarm aktif dari OLT dan mengirim notifikasi LOS atau dying-gasp ke `JANETA_ALARM_CHAT_ID`:
+Command alarm membaca alarm aktif dari OLT dan mengirim notifikasi ke `JANETA_ALARM_CHAT_ID`. Pesan alarm dan pemulihan menyertakan tombol **Buka detail incident** menuju `/dashboard/incidents/{id}`; domain URL mengikuti konfigurasi `APP_URL`.
 
 ```bash
 php artisan janeta:alarms
+php artisan janeta:alarms --debug
 ```
 
-Pastikan kedua command ini dijalankan sebagai worker/service terpisah.
+Opsi `--debug` (atau `-v`) menampilkan progres dan durasi setiap port di terminal, serta mengaktifkan detail log OLT di `storage/logs/olt-YYYY-MM-DD.log`. Pastikan kedua command ini dijalankan sebagai worker/service terpisah.
 
 ### SSL Telegram pada Windows
 
@@ -292,9 +293,9 @@ Task terjadwal didefinisikan di `routes/console.php`:
 
 | Task | Interval | Keterangan |
 |---|---|---|
-| `janeta:collect-snmp` | Setiap 5 menit | Mengumpulkan data SNMP. Output ditulis ke `storage/logs/collect-snmp.log`. |
+| `janeta:collect-snmp` | Nonaktif | Jadwal otomatis dikomentari di `routes/console.php`. |
 | `scraper:incident-ports` | Setiap menit saat ada incident aktif | Memindai status ONT saja pada port terdampak, berjalan di background bersama scrape penuh; output ditulis ke `storage/logs/incident-scraper.log`. |
-| `scraper:scrape --all --smart` | Setiap menit | Scrape OLT aktif yang mengaktifkan SSH; output ditulis ke `storage/logs/scraper.log`. |
+| `scraper:scrape --all --smart` | Setiap menit | Scrape OLT aktif ber-SSH di background; run berikutnya dilewati jika scrape sebelumnya belum selesai. Output ditulis ke `storage/logs/scraper.log`. |
 | `janeta-mikrotik-log-collector` | Setiap 1 menit | Mengirim job `CollectMikrotikLogs` ke queue `router` untuk setiap router Mikrotik yang `is_active` dan `api_enabled`. |
 
 ### ONT Scraper Huawei
@@ -314,6 +315,8 @@ Jadwal otomatis berjalan tiap menit dan dapat dinonaktifkan dengan `SCRAPER_SCHE
 Saat incident aktif, `scraper:incident-ports` hanya menjalankan `display ont info F S P all` untuk port terdampak dan melewati perintah inisialisasi serta pengambilan detail, optik, WAN, dan model.
 
 Port Monitor membaca ringkasan port terbaru dari `olt_port_snapshots` di koneksi billing. Tabel ini diisi oleh SSH scraper, termasuk port kosong; data per-ONT tetap tersimpan di `ont_snapshots`. Halaman tidak membuat koneksi SNMP atau SSH langsung. OLT tanpa SSH aktif tidak ditampilkan. Buat tabel billing dengan `php artisan migrate --database=billing --path=database/migrations/billing/2026_12_03_000005_create_olt_port_snapshots_table.php`.
+
+Menu Incident di `/dashboard/incidents` menampilkan incident aktif dan selesai, ringkasan port, jumlah ONT terdampak, serta waktu down dan pemulihan per ONT. Akses diberikan kepada role Admin dan Network Operation Center melalui permission `incident.view`; jalankan `php artisan db:seed --class=AccessControlSeeder` untuk memperbarui permission dan role yang sudah ada.
 
 Pembacaan WAN aktif secara default dan bisa dimatikan perintah dengan `--no-wan` atau global melalui `SCRAPER_COLLECT_WAN=false`. Jalankan migrasi billing untuk kolom baru: `php artisan migrate --path=database/migrations/billing/2026_12_03_000001_add_wan_ip_address_to_ont_snapshots.php`. Di ONT Inspector, tombol **Remote** membuka `ONT_REMOTE_PORTAL_URL` pada tab baru; `{ip}` diganti dengan IP WAN dan default-nya `http://{ip}`.
 

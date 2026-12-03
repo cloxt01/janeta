@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccessControlController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\LocationAdminController;
 use App\Http\Controllers\Olt\OltActivityLogController;
 use App\Http\Controllers\OltController;
@@ -57,6 +58,15 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('snapshot')
         ->middleware('permission:ont.remote')
         ->name('dashboard.ont.remote');
+
+    Route::prefix('dashboard/incidents')
+        ->name('incidents.')
+        ->middleware('permission:incident.view')
+        ->controller(IncidentController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{incident}', 'show')->whereNumber('incident')->name('show');
+        });
 
     /*
     |--------------------------------------------------------------------------

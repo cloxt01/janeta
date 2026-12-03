@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 
 class IncidentRecorder
 {
-    public function syncMassLos(array $groups, int $threshold): void
+    public function syncMassLos(array $groups, int $threshold): array
     {
         $oltIds = Olt::query()
             ->whereIn('name', collect($groups)->pluck('olt')->unique())
@@ -52,7 +52,7 @@ class IncidentRecorder
         );
         $alarmSnapshots = $this->snapshotsByPosition($alarmPositions);
 
-        DB::transaction(function () use ($ports, $alarmSnapshots, $threshold): void {
+        return DB::transaction(function () use ($ports, $alarmSnapshots, $threshold): array {
             $activeIncidents = Incident::query()
                 ->whereNull('resolved_at')
                 ->orderBy('id')
@@ -90,7 +90,7 @@ class IncidentRecorder
 
             $activeIds = $activeIncidents->pluck('id');
             if ($activeIds->isEmpty()) {
-                return;
+                return [];
             }
 
             $unresolvedCustomers = DB::table('incident_customers')
@@ -135,11 +135,26 @@ class IncidentRecorder
                 ->pluck('incident_id')
                 ->all();
 
+            $resolvedIncidents = [];
             foreach ($activeIncidents as $incident) {
                 if (! in_array($incident->id, $stillDownIncidentIds)) {
                     $incident->update(['resolved_at' => $now]);
+                    $resolvedIncidents[] = [
+                        'id' => $incident->id,
+                        'olt_id' => $incident->olt_id,
+                        'frame' => $incident->frame,
+                        'slot' => $incident->slot,
+                        'port' => $incident->port,
+                        'started_at' => $incident->started_at->toDateTimeString(),
+                        'resolved_at' => $now->toDateTimeString(),
+                        'affected_onts' => DB::table('incident_customers')
+                            ->where('incident_id', $incident->id)
+                            ->count(),
+                    ];
                 }
             }
+
+            return $resolvedIncidents;
         });
     }
 

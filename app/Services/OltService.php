@@ -2062,7 +2062,7 @@ class OltService
 
 
 
-    public function scanActiveAlarms(): array
+    public function scanActiveAlarms(?callable $progress = null): array
     {
         $this->debug('ssh.alarms_scan.started');
 
@@ -2085,7 +2085,7 @@ class OltService
         $this->debug('ssh.alarms_scan.ports', ['total_ports' => count($ports)]);
 
         try {
-            foreach ($ports as $portInfo) {
+            foreach ($ports as $index => $portInfo) {
                 $olt = $portInfo['olt'];
                 $frame = (string) $portInfo['frame'];
                 $slot = (string) $portInfo['slot'];
@@ -2096,6 +2096,21 @@ class OltService
                 $cacheKey = "olt:alarm-offline:{$olt}:{$coordinate}";
                 $previous = Cache::get($cacheKey, []);
                 $current = [];
+                $scanStartedAt = microtime(true);
+                $alarmCountBefore = count($alarms);
+                $portError = null;
+                $progressContext = [
+                    'index' => $index + 1,
+                    'total' => count($ports),
+                    'olt' => $olt,
+                    'frame' => $frame,
+                    'slot' => $slot,
+                    'port' => $port,
+                ];
+
+                if ($progress !== null) {
+                    $progress('port.started', $progressContext);
+                }
 
                 try {
                     $raw = $this->command($olt, "display ont info {$frame} {$slot} {$port} all") ?? '';
@@ -2207,11 +2222,20 @@ class OltService
                     // Simpan hanya kalau port ini berhasil dibaca sampai habis.
                     Cache::put($cacheKey, $current, now()->addHours(2));
                 } catch (\Throwable $e) {
+                    $portError = $e->getMessage();
                     $this->debug('ssh.alarms_scan.failed', [
                         'olt' => $olt,
                         'port' => $coordinate,
                         'error' => $e->getMessage(),
                     ]);
+                } finally {
+                    if ($progress !== null) {
+                        $progress('port.finished', $progressContext + [
+                            'duration_ms' => round((microtime(true) - $scanStartedAt) * 1000, 2),
+                            'alarm_count' => count($alarms) - $alarmCountBefore,
+                            'error' => $portError,
+                        ]);
+                    }
                 }
                 // Tidak ada close() per port: sesi dipakai ulang.
             }

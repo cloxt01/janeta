@@ -12,10 +12,10 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('janeta:collect-snmp')
-    ->everyFiveMinutes()
-    ->withoutOverlapping()
-    ->appendOutputTo(storage_path('logs/collect-snmp.log'));
+// Schedule::command('janeta:collect-snmp')
+// ->everyFiveMinutes()
+// ->withoutOverlapping()
+// ->appendOutputTo(storage_path('logs/collect-snmp.log'));
 Schedule::command('scraper:incident-ports')
     ->everyMinute()
     ->withoutOverlapping()
@@ -24,11 +24,12 @@ Schedule::command('scraper:incident-ports')
     ->runInBackground()
     ->appendOutputTo(storage_path('logs/incident-scraper.log'));
 
-Schedule::command('scraper:scrape --all --smart')
-    ->everyMinute()
-    ->withoutOverlapping()
-    ->when(fn (): bool => (bool) config('scraper.schedule.enabled'))
-    ->appendOutputTo(storage_path('logs/scraper.log'));
+// Schedule::command('scraper:scrape --all --smart')
+//     ->everyMinute()
+//     ->withoutOverlapping()
+//     ->when(fn (): bool => (bool) config('scraper.schedule.enabled'))
+//     ->runInBackground()
+//     ->appendOutputTo(storage_path('logs/scraper.log'));
 
 /*
 |--------------------------------------------------------------------------

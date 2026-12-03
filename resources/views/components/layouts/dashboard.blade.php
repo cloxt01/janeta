@@ -666,6 +666,18 @@
             ],
         ],
         [
+            'label' => 'Monitoring',
+            'items' => [
+                [
+                    'label' => 'Incident',
+                    'icon' => 'triangle-alert',
+                    'route' => 'incidents.index',
+                    'match' => ['incidents.*'],
+                    'can' => $can('incident.view'),
+                ],
+            ],
+        ],
+        [
             'label' => 'Tools',
             'items' => [
                 // Semua menu tools

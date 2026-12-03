@@ -127,11 +127,14 @@ class IncidentRecorderTest extends TestCase
                 'last_scraped_at' => $recoveredAt,
             ]);
 
-        $recorder->syncMassLos([], 1);
+        $resolvedIncidents = $recorder->syncMassLos([], 1);
 
         $this->assertNotNull($incident->fresh()->resolved_at);
         $this->assertNotNull(DB::table('incident_customers')->first()->up_at);
         $this->assertNull(DB::table('incident_customers')->first()->up_email_sent_at);
+        $this->assertCount(1, $resolvedIncidents);
+        $this->assertSame($incident->id, $resolvedIncidents[0]['id']);
+        $this->assertSame(1, $resolvedIncidents[0]['affected_onts']);
     }
 
     public function test_it_does_not_create_an_incident_below_the_alarm_threshold(): void
