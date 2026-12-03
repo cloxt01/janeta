@@ -281,7 +281,7 @@ php artisan janeta:alarms
 php artisan janeta:alarms --debug
 ```
 
-Opsi `--debug` (atau `-v`) menampilkan progres dan durasi setiap port di terminal, serta mengaktifkan detail log OLT di `storage/logs/olt-YYYY-MM-DD.log`. Pastikan kedua command ini dijalankan sebagai worker/service terpisah.
+Command selalu mencatat ringkasan scan dan pengiriman pesan ke `storage/logs/alarms.log`. Opsi `--debug` (atau `-v`) juga menampilkan progres setiap port di terminal dan mencatat detail per-port ke file tersebut; detail SSH OLT tetap masuk ke `storage/logs/olt-YYYY-MM-DD.log`. Pastikan kedua command ini dijalankan sebagai worker/service terpisah.
 
 ### SSL Telegram pada Windows
 
