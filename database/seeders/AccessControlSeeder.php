@@ -36,6 +36,7 @@ class AccessControlSeeder extends Seeder
                     'ont.search' => 'Mencari ONT',
                     'ont.remote' => 'Membuka Portal Remote ONT',
                 ],
+                
 
                 'Activity' => [
                     'activity.olt.view'      => 'Melihat Aktivitas OLT',
@@ -265,6 +266,7 @@ class AccessControlSeeder extends Seeder
                     'ont.processing',
                     'ont.restart',
                     'location.track',
+                    'incident.view',
                 ],
 
                 // Read only
