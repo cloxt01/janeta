@@ -1,14 +1,13 @@
 <?php
 
 use App\Http\Controllers\AccessControlController;
-use App\Http\Controllers\AuditController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocationAdminController;
 use App\Http\Controllers\Olt\OltActivityLogController;
 use App\Http\Controllers\OltController;
+use App\Http\Controllers\Ont\OntController;
 use App\Http\Controllers\Ont\OntInspectorController;
 use App\Http\Controllers\Ont\OntSearchController;
-use App\Http\Controllers\Ont\OntController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\Router\Mikrotik\MikrotikActivityLogController;
 use App\Http\Controllers\Router\Mikrotik\MikrotikController;
@@ -26,22 +25,23 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [DashboardController::class, 'login'])
         ->name('login');
 
-    Route::post('/login', [DashboardController::class, 'authenticate'])
-        ->name('login.authenticate');
+    Route::post('/api/v1/login', [DashboardController::class, 'authenticate'])
+        ->middleware('api.response')
+        ->name('api.v1.login');
 });
 
 // Authenticated
 Route::middleware('auth')->group(function () {
 
     // Logout
-    Route::post('/logout', [DashboardController::class, 'logout'])
-        ->name('logout');
+    Route::post('/api/v1/logout', [DashboardController::class, 'logout'])
+        ->middleware('api.response')
+        ->name('api.v1.logout');
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->middleware('permission:dashboard.view')
         ->name('dashboard');
-
 
     // ONT Lookup Page
     Route::get('/dashboard/ont', [DashboardController::class, 'ontLookup'])
@@ -55,56 +55,101 @@ Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | ONT PROCESSING
+    | VERSIONED API
     |--------------------------------------------------------------------------
     */
 
-    Route::prefix('ont')
-        ->name('ont.')
-        ->middleware('permission:ont.processing')
+    Route::prefix('api/v1')
+        ->name('api.v1.')
+        ->middleware('api.response')
         ->group(function () {
+            Route::prefix('ont')->name('ont.')->group(function () {
+                Route::get('/search', [OntSearchController::class, 'search'])
+                    ->middleware(['permission:ont.search', 'throttle:60,1'])
+                    ->name('search');
+                Route::post('/control', [OntController::class, 'control'])->name('control');
+                Route::get('/lookup', [OntController::class, 'lookup'])
+                    ->middleware('permission:ont.lookup')
+                    ->name('lookup');
+                Route::get('/processing/{uuid}', [OntController::class, 'processingData'])
+                    ->middleware('permission:ont.processing')
+                    ->name('processing');
+                Route::get('/request-status/{uuid}', [OntController::class, 'requestStatus'])
+                    ->middleware('permission:ont.processing')
+                    ->name('request-status');
+                Route::get('/result/{uuid}', [OntController::class, 'resultData'])
+                    ->middleware('permission:ont.processing')
+                    ->name('result');
+            });
 
-            Route::get('/processing/{uuid}', [OntController::class, 'processing'])
-                ->name('processing');
+            Route::get('/ont-inspector', [OntInspectorController::class, 'data'])
+                ->name('ont-inspector.data');
 
-            Route::get('/request-status/{uuid}', [OntController::class, 'requestStatus'])
-                ->name('request-status');
+            Route::prefix('dashboard/router/mikrotik')
+                ->name('router.mikrotik.')
+                ->controller(MikrotikController::class)
+                ->group(function () {
+                    Route::post('/', 'store')->middleware('permission:router-mikrotik.store')->name('store');
+                    Route::put('/{mikrotik}', 'update')->middleware(['permission:router-mikrotik.update', 'permission:router-mikrotik.view'])->name('update');
+                    Route::post('/capture/{mikrotik?}', 'capture')->middleware('permission:router-mikrotik.capture')->name('capture');
+                    Route::delete('/{mikrotik}', 'destroy')->middleware('permission:router-mikrotik.destroy')->name('destroy');
+                    Route::post('/test-all', 'testAll')->middleware('permission:router-mikrotik.test')->name('test-all');
+                    Route::post('/{mikrotik}/test-connection', 'testConnection')->middleware('permission:router-mikrotik.test')->name('test');
+                });
 
-            Route::get('/result/{uuid}', [OntController::class, 'result'])
-                ->name('result');
+            Route::prefix('dashboard/olts')->name('olts.')->controller(OltController::class)->group(function () {
+                Route::post('/', 'store')->middleware('permission:olt.create')->name('store');
+                Route::put('/{olt}', 'update')->middleware('permission:olt.update')->name('update');
+                Route::delete('/{olt}', 'destroy')->middleware('permission:olt.delete')->name('destroy');
+                Route::post('/{olt}/test', 'test')->middleware('permission:olt.test')->name('test');
+                Route::post('/test-all', 'testAll')->middleware('permission:olt.test')->name('test-all');
+            });
+
+            Route::prefix('dashboard/devices/telegram')->name('telegram.whitelist.')->controller(WhitelistController::class)->group(function () {
+                Route::post('/', 'store')->middleware('permission:telegram.manage')->name('store');
+                Route::put('/{entry}', 'update')->middleware('permission:telegram.manage')->name('update');
+                Route::delete('/{entry}', 'destroy')->middleware('permission:telegram.manage')->name('destroy');
+            });
+
+            Route::prefix('dashboard/users')->name('users.')->controller(UserController::class)->group(function () {
+                Route::post('/', 'store')->middleware('permission:users.create')->name('store');
+                Route::put('/{user}', 'update')->middleware('permission:users.update')->name('update');
+                Route::delete('/{user}', 'destroy')->middleware('permission:users.delete')->name('destroy');
+            });
+
+            Route::put('/settings/profile/password', [PasswordController::class, 'update'])
+                ->name('profile.password.update');
+            Route::post('/admin/users/{user}/reset-password', [PasswordController::class, 'adminReset'])
+                ->middleware('admin')
+                ->name('admin.users.password.reset');
+
+            Route::prefix('dashboard/access')->name('access.')->controller(AccessControlController::class)->group(function () {
+                Route::post('/roles', 'storeRole')->middleware('permission:access.manage')->name('roles.store');
+                Route::put('/roles/{role}', 'updateRole')->middleware('permission:access.manage')->name('roles.update');
+                Route::delete('/roles/{role}', 'destroyRole')->middleware('permission:access.manage')->name('roles.destroy');
+                Route::put('/roles/{role}/permissions', 'updatePermissions')->middleware('permission:access.manage')->name('roles.permissions');
+                Route::put('/users/{user}/roles', 'updateUserRoles')->middleware('permission:access.manage')->name('users.roles');
+                Route::put('/users/{user}/permissions', 'updateUserPermissions')->middleware('permission:access.manage')->name('users.permissions');
+            });
+
+            Route::prefix('location')->name('location.')->group(function () {
+                Route::post('/authorize', [UserLocationController::class, 'authorizeLocation'])
+                    ->middleware(['permission:location.track', 'throttle:10,1'])
+                    ->name('authorize');
+                Route::post('/update', [UserLocationController::class, 'update'])
+                    ->middleware(['permission:location.track', 'throttle:30,1'])
+                    ->name('update');
+                Route::post('/stop', [UserLocationController::class, 'stop'])
+                    ->middleware('permission:location.track')
+                    ->name('stop');
+                Route::post('/revoke', [UserLocationController::class, 'revoke'])
+                    ->middleware('permission:location.track')
+                    ->name('revoke');
+                Route::get('/live/data', [LocationAdminController::class, 'data'])
+                    ->middleware('permission:location.view')
+                    ->name('live.data');
+            });
         });
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | ONT API
-    |--------------------------------------------------------------------------
-    */
-
-    Route::prefix('api/v1/ont')
-        ->name('api.ont.')
-        ->group(function () {
-
-            Route::get('/search', [OntSearchController::class, 'search'])
-                ->middleware(['permission:ont.search', 'throttle:60,1'])
-                ->name('search');
-
-            Route::post('/control', [OntController::class, 'control'])
-                ->name('control');
-
-            Route::get('/lookup', [OntController::class, 'lookup'])
-                ->middleware('permission:ont.lookup')
-                ->name('lookup');
-
-//            Route::get('/check-desc', [OntController::class, 'checkDescription'])
-//                ->middleware('permission:ont.lookup')
-//                ->name('check-desc');
-
-//            Route::get('/version', [OntController::class, 'version'])
-//                ->middleware('permission:ont.lookup')
-//                ->name('version');
-        });
-
 
     /*
     |--------------------------------------------------------------------------
@@ -140,13 +185,7 @@ Route::middleware('auth')->group(function () {
                 ->controller(MikrotikController::class)
                 ->group(function () {
                     Route::get('/', 'index')->middleware('permission:router-mikrotik.view')->name('index');
-                    Route::post('/', 'store')->middleware('permission:router-mikrotik.store')->name('store');
                     Route::get('/{mikrotik}', 'show')->middleware('permission:router-mikrotik.show')->name('show');
-                    Route::put('/{mikrotik}', 'update')->middleware('permission:router-mikrotik.update')->middleware('permission:router-mikrotik.view')->name('update');
-                    Route::post('/capture', 'capture')->middleware('permission:router-mikrotik.capture')->name('capture');
-                    Route::delete('/{mikrotik}', 'destroy')->middleware('permission:router-mikrotik.destroy')->name('destroy');
-                    Route::post('/test-all', 'testAll')->middleware('permission:router-mikrotik.test')->name('test-all');
-                    Route::post('/{mikrotik}/test-connection', 'testConnection')->middleware('permission:router-mikrotik.test')->name('test');
                 });
 
             // Nanti tinggal tambah group vendor lain di sini, misalnya:
@@ -158,7 +197,6 @@ Route::middleware('auth')->group(function () {
             //     });
 
         });
-
 
     Route::prefix('dashboard/tools')
         ->name('tools.')
@@ -176,30 +214,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/', [OltController::class, 'index'])
                 ->middleware('permission:olt.view')
                 ->name('index');
-
-
-
-            Route::post('/', [OltController::class, 'store'])
-                ->middleware('permission:olt.create')
-                ->name('store');
-
-            Route::put('/{olt}', [OltController::class, 'update'])
-                ->middleware('permission:olt.update')
-                ->name('update');
-
-            Route::delete('/{olt}', [OltController::class, 'destroy'])
-                ->middleware('permission:olt.delete')
-                ->name('destroy');
-
-            Route::post('/{olt}/test', [OltController::class, 'test'])
-                ->middleware('permission:olt.test')
-                ->name('test');
-
-            Route::post('/test-all', [OltController::class, 'testAll'])
-                ->middleware('permission:olt.test')
-                ->name('test-all');
         });
-
 
     /*
     |--------------------------------------------------------------------------
@@ -214,20 +229,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/', [WhitelistController::class, 'index'])
                 ->middleware('permission:telegram.view')
                 ->name('index');
-
-            Route::post('/', [WhitelistController::class, 'store'])
-                ->middleware('permission:telegram.manage')
-                ->name('store');
-
-            Route::put('/{entry}', [WhitelistController::class, 'update'])
-                ->middleware('permission:telegram.manage')
-                ->name('update');
-
-            Route::delete('/{entry}', [WhitelistController::class, 'destroy'])
-                ->middleware('permission:telegram.manage')
-                ->name('destroy');
         });
-
 
     /*
     |--------------------------------------------------------------------------
@@ -242,31 +244,10 @@ Route::middleware('auth')->group(function () {
             Route::get('/', [UserController::class, 'index'])
                 ->middleware('permission:users.view')
                 ->name('index');
-
-            Route::post('/', [UserController::class, 'store'])
-                ->middleware('permission:users.create')
-                ->name('store');
-
-            Route::put('/{user}', [UserController::class, 'update'])
-                ->middleware('permission:users.update')
-                ->name('update');
-
-            Route::delete('/{user}', [UserController::class, 'destroy'])
-                ->middleware('permission:users.delete')
-                ->name('destroy');
         });
-
-
 
     Route::get('settings/profile/password', [PasswordController::class, 'index'])
         ->name('profile.password');
-
-    Route::put('settings/profile/password', [PasswordController::class, 'update'])
-        ->name('profile.password.update');
-
-    Route::post('/admin/users/reset-password', [PasswordController::class, 'adminReset'])
-        ->middleware('admin')
-        ->name('admin.users.password.reset');
 
     /*
     |--------------------------------------------------------------------------
@@ -281,33 +262,6 @@ Route::middleware('auth')->group(function () {
             Route::get('/', [AccessControlController::class, 'index'])
                 ->middleware('permission:access.view')
                 ->name('index');
-
-            // Role devices
-            Route::post('/roles', [AccessControlController::class, 'storeRole'])
-                ->middleware('permission:access.manage')
-                ->name('roles.store');
-
-            Route::put('/roles/{role}', [AccessControlController::class, 'updateRole'])
-                ->middleware('permission:access.manage')
-                ->name('roles.update');
-
-            Route::delete('/roles/{role}', [AccessControlController::class, 'destroyRole'])
-                ->middleware('permission:access.manage')
-                ->name('roles.destroy');
-
-            // Role permissions
-            Route::put('/roles/{role}/permissions', [AccessControlController::class, 'updatePermissions'])
-                ->middleware('permission:access.manage')
-                ->name('roles.permissions');
-
-            // User roles
-            Route::put('/users/{user}/roles', [AccessControlController::class, 'updateUserRoles'])
-                ->middleware('permission:access.manage')
-                ->name('users.roles');
-
-            Route::put('/users/{user}/permissions', [AccessControlController::class, 'updateUserPermissions'])
-                ->middleware('permission:access.manage')
-                ->name('users.permissions');
         });
 
 });
@@ -317,22 +271,6 @@ Route::middleware('auth')->group(function () {
 Route::get('/location/permission', fn () => view('location.permission'))
     ->name('location.permission');
 
-Route::post('/location/authorize', [UserLocationController::class, 'authorizeLocation'])
-    ->middleware(['permission:location.track', 'throttle:10,1'])
-    ->name('location.authorize');
-
-Route::prefix('dashboard/location')->name('location.')->group(function () {
-
-    // Update GPS berkala. Klien mengirim tiap ~5 detik (= 12/menit); 30/menit memberi ruang.
-    Route::post('/update', [UserLocationController::class, 'update'])
-        ->middleware(['permission:location.track', 'throttle:30,1'])
-        ->name('update');
-
-    Route::post('/stop', [UserLocationController::class, 'stop'])
-        ->middleware('permission:location.track')
-        ->name('stop');
-});
-
 // ===================== B. SISI ADMIN (di dalam location.required) =====================
 
 Route::prefix('dashboard/location')->name('location.')->group(function () {
@@ -340,14 +278,6 @@ Route::prefix('dashboard/location')->name('location.')->group(function () {
     Route::get('/live', [LocationAdminController::class, 'index'])
         ->middleware('permission:location.view')
         ->name('live');
-
-    Route::post('/revoke', [UserLocationController::class, 'revoke'])
-        ->middleware('permission:location.track')
-        ->name('revoke');
-
-    Route::get('/live/data', [LocationAdminController::class, 'data'])
-        ->middleware('permission:location.view')
-        ->name('live.data');
 
     Route::get('/history/{user}', [LocationAdminController::class, 'history'])
         ->middleware('permission:location.history')

@@ -167,8 +167,8 @@
             </div>
             <div class="od-meta">
                 Data snapshot, bukan realtime ·
-                diperbarui {{ $ont->scraped_at?->diffForHumans() ?? 'tidak diketahui' }}
-                @if($ont->scraped_at) ({{ $ont->scraped_at->format('d M Y H:i') }}) @endif
+                diperbarui {{ $ont->last_scraped_at?->diffForHumans() ?? 'tidak diketahui' }}
+                @if($ont->last_scraped_at) ({{ $ont->last_scraped_at->format('d M Y H:i') }}) @endif
             </div>
         </div>
 

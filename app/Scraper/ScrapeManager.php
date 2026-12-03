@@ -1,0 +1,328 @@
+<?php
+
+namespace App\Scraper;
+
+use App\Models\ApiClient;
+use App\Models\Olt;
+use App\Models\OntSnapshot;
+use App\Models\ScrapeRun;
+use App\Scraper\Cli\CliSessionFactory;
+use App\Scraper\Contracts\CliSession;
+use App\Scraper\Contracts\OltScraper;
+use App\Scraper\Exceptions\OltBusyException;
+use App\Scraper\Exceptions\OltInactiveException;
+use App\Scraper\Exceptions\ScraperException;
+use Closure;
+use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+use Throwable;
+
+/**
+ * Orkestrasi scraping SINKRON (bypass Laravel queue):
+ * lock per-OLT -> buka sesi CLI -> scrape -> (opsional) simpan -> catat scrape_runs.
+ */
+final class ScrapeManager
+{
+    public function __construct(private CliSessionFactory $sessions) {}
+
+    public function findBySerial(Olt $olt, string $serial, array $opts = [], ?bool $save = null, ?ApiClient $client = null): array
+    {
+        [$res, $meta] = $this->execute($olt, 'single_sn', $serial, $client, $save, $opts,
+            fn (OltScraper $s, CliSession $c) => ['onts' => [$s->findBySerial($c, $serial, $opts)]]);
+
+        return ['data' => $res['onts'][0], 'meta' => $meta];
+    }
+
+    public function getOnt(Olt $olt, int $f, int $s, int $p, int $id, array $opts = [], ?bool $save = null, ?ApiClient $client = null): array
+    {
+        [$res, $meta] = $this->execute($olt, 'single_fsp', "{$f}-{$s}-{$p}-{$id}", $client, $save, $opts,
+            fn (OltScraper $sc, CliSession $c) => ['onts' => [$sc->getOnt($c, $f, $s, $p, $id, $opts)]]);
+
+        return ['data' => $res['onts'][0], 'meta' => $meta];
+    }
+
+    public function bulk(Olt $olt, array $opts = [], ?bool $save = null, ?ApiClient $client = null, ?callable $progress = null): array
+    {
+        $opts['ports'] ??= [];
+        $target = $opts['ports'] ? implode(',', $opts['ports']) : 'auto';
+
+        // Checkpoint: scraper menyimpan hasil per port begitu selesai, jadi run yang
+        // terputus (timeout/koneksi) tidak kehilangan semua data dan bisa dilanjutkan (--smart).
+        $save ??= (bool) config('scraper.save_by_default');
+        if ($save) {
+            $opts['checkpoint'] = fn (array $onts) => $this->persist($olt, $onts);
+        }
+        if (($opts['detail'] ?? false) === 'smart') {
+            $opts['detail_known'] = OntSnapshot::where('olt_id', $olt->id)
+                ->whereNotNull('raw')   // raw hanya terisi oleh mode detail
+                ->get(['frame', 'slot', 'port', 'ont_id', 'run_state'])
+                ->mapWithKeys(fn ($o) => ["{$o->frame}/{$o->slot}/{$o->port}/{$o->ont_id}" => $o->run_state])
+                ->all();
+        }
+        if (($opts['model'] ?? false) && ! ($opts['refresh_model'] ?? false)) {
+            // ONT yang sudah punya model tidak diambil ulang (kecuali --refresh-model).
+            $opts['model_known'] = OntSnapshot::where('olt_id', $olt->id)
+                ->whereNotNull('ont_model')
+                ->get(['frame', 'slot', 'port', 'ont_id'])
+                ->mapWithKeys(fn ($o) => ["{$o->frame}/{$o->slot}/{$o->port}/{$o->ont_id}" => true])
+                ->all();
+        }
+        [$res, $meta] = $this->execute($olt, 'bulk', $target, $client, $save, $opts,
+            fn (OltScraper $sc, CliSession $c) => $sc->scrapeAll($c, $opts, $progress));
+
+        return [
+            'data' => [
+                'onts' => $res['onts'],
+                'errors' => $res['errors'],
+                'ports_scanned' => count($res['scanned_ports']),
+            ],
+            'meta' => $meta,
+        ];
+    }
+
+    public function testConnection(Olt $olt, ?ApiClient $client = null): array
+    {
+        [$res, $meta] = $this->execute($olt, 'test', null, $client, false, [],
+            fn (OltScraper $sc, CliSession $c) => ['onts' => [], 'info' => $sc->info($c)]);
+
+        return ['data' => ['connected' => true] + $res['info'], 'meta' => $meta];
+    }
+
+    // ------------------------------------------------------------------
+
+    private function execute(Olt $olt, string $type, ?string $target, ?ApiClient $client, ?bool $save, array $opts, Closure $work): array
+    {
+        if (! $olt->is_active) {
+            throw new OltInactiveException("OLT {$olt->name} dinonaktifkan.");
+        }
+        $save ??= (bool) config('scraper.save_by_default');
+        // CLI/artisan (cron, manual): tanpa batas waktu PHP. HTTP: ikut config.
+        @set_time_limit(PHP_SAPI === 'cli' ? 0 : (int) config('scraper.max_execution_seconds'));
+
+        $lock = Cache::lock("scraper:olt:{$olt->id}", (int) config('scraper.lock.ttl_seconds'));
+        try {
+            $lock->block((int) config('scraper.lock.wait_seconds'));
+        } catch (LockTimeoutException) {
+            $e = new OltBusyException("OLT {$olt->name} sedang digunakan proses scraping lain. Coba lagi sebentar.");
+            $e->retryAfter = 15;
+            throw $e;
+        }
+
+        $t0 = hrtime(true);
+        $run = null;
+        $cli = null;
+        $sessionLock = null;
+
+        try {
+            $sessionLock = $this->acquireSshSlot($olt);
+            $run = ScrapeRun::create([
+                'uuid' => (string) Str::uuid(), 'olt_id' => $olt->id, 'api_client_id' => $client?->id,
+                'type' => $type, 'target' => $target, 'status' => 'running', 'started_at' => now(),
+            ]);
+
+            $scraper = $this->scraperFor($olt);
+            $cli = $this->sessions->make($olt);
+            $cli->open();
+            $scraper->initialize($cli);
+
+            $res = $work($scraper, $cli) + ['errors' => [], 'scanned_ports' => [], 'info' => []];
+
+            if ($save && $res['onts']) {
+                $this->persist($olt, $res['onts']);
+                if (($opts['prune'] ?? false) && $type === 'bulk') {
+                    $this->prune($olt, $res['scanned_ports'], $run->started_at);
+                }
+            }
+            $ms = (int) ((hrtime(true) - $t0) / 1e6);
+            $run->update([
+                'status' => $res['errors'] ? 'partial' : 'success',
+                'total_onts' => count($res['onts']), 'saved' => $save && (bool) $res['onts'],
+                'finished_at' => now(), 'duration_ms' => $ms,
+                'meta' => ['errors' => $res['errors'], 'ports_scanned' => count($res['scanned_ports'])],
+            ]);
+
+            $res['onts'] = array_map(fn ($o) => $this->present($o, (bool) ($opts['raw'] ?? false)), $res['onts']);
+
+            return [$res, [
+                'run_id' => $run->uuid,
+                'olt' => ['id' => $olt->id, 'name' => $olt->name, 'host' => $olt->host],
+                'saved' => $run->saved, 'total' => count($res['onts']),
+                'error_count' => count($res['errors']), 'duration_ms' => $ms,
+            ]];
+        } catch (Throwable $e) {
+            if ($run) {
+                $run->update([
+                    'status' => 'failed', 'error' => Str::limit($e->getMessage(), 1000),
+                    'finished_at' => now(), 'duration_ms' => (int) ((hrtime(true) - $t0) / 1e6),
+                ]);
+            }
+            throw $e;
+        } finally {
+            $cli?->close();
+            $sessionLock?->release();
+            $lock->release();
+        }
+    }
+
+    private function acquireSshSlot(Olt $olt): Lock
+    {
+        $max = max(1, (int) config('janeta.ssh_max_sessions', 3));
+        $wait = max(0, (int) config('scraper.lock.wait_seconds'));
+        $deadline = microtime(true) + $wait;
+
+        do {
+            for ($slot = 1; $slot <= $max; $slot++) {
+                $lock = Cache::lock(
+                    "olt-ssh:{$olt->id}:slot:{$slot}",
+                    (int) config('scraper.lock.ttl_seconds')
+                );
+
+                if ($lock->get()) {
+                    return $lock;
+                }
+            }
+
+            if (microtime(true) < $deadline) {
+                usleep(300_000);
+            }
+        } while (microtime(true) < $deadline);
+
+        $exception = new OltBusyException("Semua sesi SSH OLT {$olt->name} sedang dipakai.");
+        $exception->retryAfter = 15;
+        throw $exception;
+    }
+
+    private function scraperFor(Olt $olt): OltScraper
+    {
+        $driver = (string) config('scraper.driver', 'huawei');
+        $class = config("scraper.drivers.{$driver}");
+        if (! $class) {
+            throw new ScraperException("Driver scraper '{$driver}' belum dikonfigurasi.");
+        }
+
+        return app($class);
+    }
+
+    /**
+     * Upsert snapshot. Tiap baris hanya meng-update kolom yang benar-benar dibawanya, jadi data
+     * dari fase lain (detail, model, optik) tidak tertimpa NULL ketika baris itu hanya dari tabel port.
+     * Baris dikelompokkan per kumpulan kolom karena upsert massal butuh struktur kolom yang sama.
+     */
+    private function persist(Olt $olt, array $onts): void
+    {
+        if (empty($onts)) {
+            return;
+        }
+
+        $uniqueBy = ['olt_id', 'frame', 'slot', 'port', 'ont_id'];
+        $timestamp = now();
+
+        // Kolom turunan/tambahan ditulis eksplisit di sini, jadi tidak perlu diubah di SCRAPE_COLUMNS.
+        $extra = ['customer_id', 'customer_name', 'ont_vendor', 'ont_model', 'ont_sw_version'];
+
+        $allowed = array_flip(array_values(array_unique(array_merge(
+            $uniqueBy,
+            OntSnapshot::SCRAPE_COLUMNS,
+            $extra,
+            ['last_scraped_at']
+        ))));
+
+        // Selalu ada di tabel port pada tiap scan (nilai kosong memang berarti kosong di OLT).
+        $always = ['serial_number', 'control_flag', 'run_state', 'config_state', 'match_state'];
+
+        foreach (array_chunk($onts, 200) as $chunk) {
+            $groups = [];   // signature kolom => baris
+
+            foreach ($chunk as $ont) {
+                foreach (['frame', 'slot', 'port', 'ont_id'] as $field) {
+                    if (! array_key_exists($field, $ont) || $ont[$field] === null) {
+                        throw new \RuntimeException(
+                            "Field {$field} tidak ditemukan untuk ONT ".($ont['serial_number'] ?? 'UNKNOWN')
+                        );
+                    }
+                }
+
+                // description hanya ada pada hasil detail (tabel port tidak memuatnya). Jika baris ini tidak
+                // membawa description, jangan sentuh description/customer_* yang sudah tersimpan.
+                // customer_id / customer_name diturunkan dari description ("1JN202212000120-KASTOR").
+                if (array_key_exists('description', $ont)) {
+                    [$ont['customer_id'], $ont['customer_name']] = $this->splitDescription($ont['description']);
+                }
+
+                $values = [];
+                foreach ($ont as $col => $val) {
+                    if (isset($allowed[$col])) {
+                        $values[$col] = is_array($val) ? json_encode($val, JSON_UNESCAPED_UNICODE) : $val;
+                    }
+                }
+                foreach ($always as $col) {
+                    if (isset($allowed[$col]) && ! array_key_exists($col, $values)) {
+                        $values[$col] = null;
+                    }
+                }
+
+                $values['olt_id'] = $olt->id;
+                $values['last_scraped_at'] = $timestamp;
+
+                ksort($values);
+                $groups[implode('|', array_keys($values))][] = $values;
+            }
+
+            OntSnapshot::query()->getConnection()->transaction(function () use ($groups, $uniqueBy) {
+                foreach ($groups as $rows) {
+                    $columns = array_keys($rows[0]);
+                    $updateColumns = array_values(array_diff($columns, $uniqueBy));
+
+                    OntSnapshot::upsert($rows, $uniqueBy, $updateColumns);
+                }
+            });
+
+            unset($groups, $chunk);
+        }
+    }
+
+    /**
+     * "1JN202212000120-KASTOR" => ['1JN202212000120', 'KASTOR'].
+     * ID dikenali jika diawali angka, minimal 6 karakter alfanumerik, lalu "-".
+     * Selain itu customer_id = null dan seluruh teks menjadi customer_name.
+     *
+     * @return array{0:?string,1:?string}
+     */
+    private function splitDescription(?string $description): array
+    {
+        $d = trim((string) $description);
+        if ($d === '') {
+            return [null, null];
+        }
+        if (preg_match('/^(\d[0-9A-Za-z]{5,})\s*-\s*(.*)$/s', $d, $m)) {
+            $name = trim($m[2]);
+
+            return [$m[1], $name !== '' ? $name : null];
+        }
+
+        return [null, $d];
+    }
+
+    /** Hapus ONT yang tidak ditemukan lagi pada port yang berhasil di-scan. */
+    private function prune(Olt $olt, array $scannedPorts, $startedAt): void
+    {
+        foreach ($scannedPorts as [$f, $s, $p]) {
+            OntSnapshot::where(['olt_id' => $olt->id, 'frame' => $f, 'slot' => $s, 'port' => $p])
+                ->where('last_scraped_at', '<', $startedAt)
+                ->delete();
+        }
+    }
+
+    private function present(array $ont, bool $withRaw): array
+    {
+        $ont['fsp'] = "{$ont['frame']}/{$ont['slot']}/{$ont['port']}";
+        $ont['fspo'] = "{$ont['frame']}-{$ont['slot']}-{$ont['port']}-{$ont['ont_id']}";
+        if (! $withRaw) {
+            unset($ont['raw']);
+        }
+
+        return $ont;
+    }
+}

@@ -17,8 +17,8 @@
 
     {{-- SEARCH --}}
     <form id="ontSearchForm"
-          data-api-url="{{ route('api.ont.lookup') }}"
-          data-processing-url="{{ route('ont.processing', ['uuid' => '__UUID__']) }}"
+          data-api-url="{{ route('api.v1.ont.lookup') }}"
+          data-processing-url="{{ route('api.v1.ont.processing', ['uuid' => '__UUID__']) }}"
           class="mb-6 flex flex-col gap-2 sm:flex-row">
 
         <div class="relative flex-1">
@@ -154,13 +154,12 @@
                 const seq = ++mountSequence;
 
                 const target = new URL(url, window.location.origin);
-                target.searchParams.set('partial', '1');
 
                 const response = await fetch(target, {
                     method: 'GET',
                     credentials: 'same-origin',
                     headers: {
-                        'Accept': 'text/html',
+                        'Accept': 'application/json',
                         'X-Requested-With': 'XMLHttpRequest',
                     },
                 });
@@ -174,7 +173,11 @@
                     );
                 }
 
-                const html = await response.text();
+                const payload = await response.json();
+                if (typeof payload.html !== 'string') {
+                    throw new Error('Respons API tidak berisi tampilan ONT.');
+                }
+                const html = payload.html;
 
                 if (seq !== mountSequence) return false;
 

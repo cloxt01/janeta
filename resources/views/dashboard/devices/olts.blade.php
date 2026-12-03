@@ -131,7 +131,7 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <form method="post" action="{{ route('olts.test-all') }}">
+                <form method="post" action="{{ route('api.v1.olts.test-all') }}">
                     @csrf
                     <button type="submit" class="h-9 rounded-full border border-[#3a3a3a] px-5 text-xs font-semibold text-[#d0d0d0] transition-colors hover:bg-[#2a2a2a]">
                         Test semua koneksi
@@ -183,7 +183,7 @@
                 <p class="mt-0.5 text-[11px] text-[#8a8a8a]">Aktifkan SSH, SNMP, atau keduanya sesuai kemampuan perangkat</p>
             </div>
 
-            <form method="post" action="{{ route('olts.store') }}"
+            <form method="post" action="{{ route('api.v1.olts.store') }}"
                   class="grid grid-cols-1 gap-4 p-5 md:grid-cols-12">
                 @csrf
 
@@ -418,7 +418,7 @@
 
                         {{-- CONFIGURATION --}}
                         <form id="update-olt-{{ $olt->id }}" method="post"
-                              action="{{ route('olts.update', $olt) }}" class="dv-config">
+                              action="{{ route('api.v1.olts.update', $olt) }}" class="dv-config">
                             @csrf
                             @method('PUT')
 
@@ -468,11 +468,11 @@
                     </div>
 
                     {{-- SEPARATE ACTION FORMS --}}
-                    <form id="test-olt-{{ $olt->id }}" method="post" action="{{ route('olts.test', $olt) }}">
+                    <form id="test-olt-{{ $olt->id }}" method="post" action="{{ route('api.v1.olts.test', $olt) }}">
                         @csrf
                     </form>
 
-                    <form id="delete-olt-{{ $olt->id }}" method="post" action="{{ route('olts.destroy', $olt) }}">
+                    <form id="delete-olt-{{ $olt->id }}" method="post" action="{{ route('api.v1.olts.destroy', $olt) }}">
                         @csrf
                         @method('DELETE')
                     </form>

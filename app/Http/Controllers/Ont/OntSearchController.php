@@ -27,7 +27,7 @@ class OntSearchController extends \App\Http\Controllers\Controller
                 'id', 'olt_id', 'frame', 'slot', 'port', 'ont_id',
                 'serial_number', 'serial_text', 'ont_model', 'description',
                 'customer_id', 'customer_name', 'run_state',
-                'ont_rx_power_dbm', 'scraped_at',
+                'cpu_percent', 'memory_percent', 'temperature_c', 'last_scraped_at',
             ])
             ->with('olt:id,name')
             ->where(function ($w) use ($contains) {
@@ -62,7 +62,7 @@ class OntSearchController extends \App\Http\Controllers\Controller
                 'position'      => "{$o->frame}/{$o->slot}/{$o->port}:{$o->ont_id}",
                 'run_state'     => $o->run_state,
                 'rx'            => $o->ont_rx_power_dbm,
-                'scraped_at'    => $o->scraped_at?->diffForHumans(),
+                'last_scraped_at'    => $o->last_scraped_at?->diffForHumans(),
             ]);
 
         return response()->json(['data' => $rows]);

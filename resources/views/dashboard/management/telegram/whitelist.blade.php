@@ -92,7 +92,7 @@
             <p class="mt-0.5 text-[11px] text-[#8a8a8a]">Chat ID yang terdaftar dapat berinteraksi dengan bot JANETA</p>
         </div>
 
-        <form method="POST" action="{{ route('telegram.whitelist.store') }}"
+        <form method="POST" action="{{ route('api.v1.telegram.whitelist.store') }}"
               class="grid grid-cols-1 gap-4 p-5 md:grid-cols-12">
             @csrf
 
@@ -196,7 +196,7 @@
                             <div class="flex flex-wrap items-center justify-end gap-2">
 
                                 <form id="update-{{ $entry->id }}" method="POST"
-                                      action="{{ route('telegram.whitelist.update', $entry) }}">
+                                      action="{{ route('api.v1.telegram.whitelist.update', $entry) }}">
                                     @csrf
                                     @method('PUT')
                                 </form>
@@ -207,7 +207,7 @@
                                     Simpan
                                 </button>
 
-                                <form method="POST" action="{{ route('telegram.whitelist.destroy', $entry) }}"
+                                <form method="POST" action="{{ route('api.v1.telegram.whitelist.destroy', $entry) }}"
                                       onsubmit="return confirm('Yakin ingin menghapus whitelist ini?')">
                                     @csrf
                                     @method('DELETE')

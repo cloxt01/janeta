@@ -1,0 +1,88 @@
+<?php
+
+namespace Tests\Unit;
+
+use App\Models\Olt;
+use App\Scraper\Cli\CliSessionFactory;
+use App\Scraper\Cli\SshCliSession;
+use App\Scraper\Exceptions\CommandRejectedException;
+use App\Scraper\Exceptions\OltConnectionException;
+use App\Scraper\Huawei\HuaweiParser;
+use App\Scraper\Support\SerialNumber;
+use Tests\TestCase;
+
+class HuaweiScraperTest extends TestCase
+{
+    public function test_it_normalizes_huawei_serial_numbers(): void
+    {
+        $this->assertSame('485754430A1B2C3D', SerialNumber::normalize('HWTC-0A1B2C3D'));
+        $this->assertSame('485754430A1B2C3D', SerialNumber::normalize('4857-5443-0a1b-2c3d'));
+        $this->assertNull(SerialNumber::normalize('invalid'));
+    }
+
+    public function test_it_parses_ont_details_and_port_tables(): void
+    {
+        $parser = new HuaweiParser;
+        $detail = $parser->parseOntDetail(
+            "F/S/P : 0/1/0\nONT-ID : 5\nRun state : online\nSN : 485754430A1B2C3D (HWTC-0A1B2C3D)\n"
+        );
+        $rows = $parser->parseOntPortTable(
+            "0/ 1/0  5  485754430A1B2C3D  active online normal match no\n"
+        );
+
+        $this->assertSame([0, 1, 0, 5], [
+            $detail['frame'], $detail['slot'], $detail['port'], $detail['ont_id'],
+        ]);
+        $this->assertSame('online', $detail['run_state']);
+        $this->assertSame('485754430A1B2C3D', $rows[0]['serial_number']);
+        $this->assertSame('match', $rows[0]['match_state']);
+    }
+
+    public function test_it_maps_optical_temperature_to_the_snapshot_column(): void
+    {
+        $columns = config('scraper.huawei.optical_table_columns');
+        $rows = (new HuaweiParser)->parseOpticalTable(
+            "5 -20.51 2.37 -21.30 45 3.28 12\n",
+            $columns
+        );
+
+        $this->assertSame(45.0, $rows[5]['temperature_c']);
+    }
+
+    public function test_it_rejects_non_whitelisted_cli_commands_before_connecting(): void
+    {
+        $session = new SshCliSession('127.0.0.1', 22, 'user', 'password');
+
+        $this->expectException(CommandRejectedException::class);
+        $session->run('system-view');
+    }
+
+    public function test_cli_factory_uses_the_application_ssh_configuration(): void
+    {
+        $olt = new Olt;
+        $olt->setRawAttributes([
+            'name' => 'OLT test',
+            'host' => '127.0.0.1',
+            'ssh_enabled' => true,
+            'ssh_port' => 2222,
+            'ssh_username' => 'netops',
+            'ssh_password' => 'secret',
+            'transport_type' => 'tcp',
+        ]);
+
+        $this->assertInstanceOf(SshCliSession::class, (new CliSessionFactory)->make($olt));
+    }
+
+    public function test_cli_factory_rejects_olts_without_ssh_enabled(): void
+    {
+        $olt = new Olt;
+        $olt->setRawAttributes([
+            'name' => 'OLT test',
+            'ssh_enabled' => false,
+            'transport_type' => 'tcp',
+        ]);
+
+        $this->expectException(OltConnectionException::class);
+        (new CliSessionFactory)->make($olt);
+    }
+}

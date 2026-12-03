@@ -138,7 +138,7 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <form method="post" action="{{ route('router.mikrotik.test-all') }}">
+                <form method="post" action="{{ route('api.v1.router.mikrotik.test-all') }}">
                     @csrf
                     <button type="submit" class="h-9 rounded-full border border-[#3a3a3a] px-5 text-xs font-semibold text-[#d0d0d0] transition-colors hover:bg-[#2a2a2a]">
                         Test semua koneksi
@@ -190,7 +190,7 @@
                 <p class="mt-0.5 text-[11px] text-[#8a8a8a]">Gunakan user khusus dengan akses read-only untuk monitoring</p>
             </div>
 
-            <form method="post" action="{{ route('router.mikrotik.store') }}"
+            <form method="post" action="{{ route('api.v1.router.mikrotik.store') }}"
                   class="grid grid-cols-1 gap-4 p-5 md:grid-cols-12">
                 @csrf
 
@@ -463,7 +463,7 @@
 
                         {{-- CONFIGURATION --}}
                         <form id="update-mt-{{ $device->id }}" method="post"
-                              action="{{ route('router.mikrotik.update', $device) }}" class="dv-config">
+                              action="{{ route('api.v1.router.mikrotik.update', $device) }}" class="dv-config">
                             @csrf
                             @method('PUT')
 
@@ -516,15 +516,15 @@
                     </div>
 
                     {{-- SEPARATE ACTION FORMS --}}
-                    <form id="test-mt-{{ $device->id }}" method="post" action="{{ route('router.mikrotik.test', $device) }}">
+                    <form id="test-mt-{{ $device->id }}" method="post" action="{{ route('api.v1.router.mikrotik.test', $device) }}">
                         @csrf
                     </form>
 
-                    <form id="capture-mt-{{ $device->id }}" method="post" action="{{ route('router.mikrotik.capture', $device) }}">
+                    <form id="capture-mt-{{ $device->id }}" method="post" action="{{ route('api.v1.router.mikrotik.capture', $device) }}">
                         @csrf
                     </form>
 
-                    <form id="delete-mt-{{ $device->id }}" method="post" action="{{ route('router.mikrotik.destroy', $device) }}">
+                    <form id="delete-mt-{{ $device->id }}" method="post" action="{{ route('api.v1.router.mikrotik.destroy', $device) }}">
                         @csrf
                         @method('DELETE')
                     </form>

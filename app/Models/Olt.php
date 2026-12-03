@@ -6,6 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class Olt extends Model
 {
+    protected $hidden = [
+        'password',
+        'ssh_password',
+        'ssh_private_key',
+        'snmp_community',
+    ];
+
     protected $fillable = [
         'name', 'connection_type', 'transport_type', 'host', 'port', 'username', 'password',
         'ssh_enabled', 'ssh_port', 'ssh_username', 'ssh_password', 'ssh_private_key',

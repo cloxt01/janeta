@@ -4,25 +4,26 @@ namespace App\Http\Controllers\Ont;
 
 use App\Models\OntSnapshot;
 use App\Models\Olt;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /*
- * Route (routes/web.php, di dalam group dashboard/auth kamu):
+ * Route (routes/web.php, di dalam group dashboard/auth):
  *
- *   Route::get('/tools/ont-inspector', [OntInspectorController::class, 'index'])
- *       ->name('dashboard.ont-inspector');
+ *   Route::get('/dashboard/tools/ont-inspector', [OntInspectorController::class, 'index'])
+ *       ->name('tools.ont-inspector');
  *
  * Menu sidebar > Tools:
  *   <a href="{{ route('dashboard.ont-inspector') }}">ONT Inspector</a>
  *
  * View: resources/views/dashboard/ont-inspector.blade.php
- * (view detail memakai route 'dashboard.ont.show', ganti di blade jika namanya beda)
+ * View detail memakai route 'dashboard.ont.show'.
  */
 class OntInspectorController extends \App\Http\Controllers\Controller
 {
     private const SORTABLE = [
         'customer_name', 'ont_vendor', 'run_state', 'ont_rx_power_dbm',
-        'cpu_percent', 'memory_percent', 'temperature_c', 'scraped_at',
+        'cpu_percent', 'memory_percent', 'temperature_c', 'last_scraped_at',
     ];
 
     public function index(Request $request)
@@ -33,7 +34,8 @@ class OntInspectorController extends \App\Http\Controllers\Controller
             ->where(fn ($q) => $q->where('ont_rx_power_dbm', '<', -27)->orWhere('ont_rx_power_dbm', '>', -8))
             ->count();
         $cpuHigh = OntSnapshot::where('cpu_percent', '>=', 80)->count();
-        $lastScrape = OntSnapshot::max('scraped_at');
+        $memoryHigh = OntSnapshot::where('memory_percent', '>=', 80)->count();
+        $lastScrape = OntSnapshot::max('last_scraped_at');
 
         // Distribusi brand & model
         $vendorStats = OntSnapshot::selectRaw('ont_vendor as k, COUNT(*) as c')
@@ -57,11 +59,59 @@ class OntInspectorController extends \App\Http\Controllers\Controller
             'temp' => $this->histogram('temperature_c', [30, 40, 50, 60, 65, 80]),
         ];
 
-        // Daftar + filter + sort
-        $sort = in_array($request->query('sort'), self::SORTABLE, true) ? $request->query('sort') : 'cpu_percent';
-        $dir  = $request->query('dir') === 'asc' ? 'asc' : 'desc';
+        $onts = $this->filteredOnts($request, $with);
 
-        $onts = OntSnapshot::with($with)
+        return view('dashboard.ont-inspector', [
+            'total' => $total, 'online' => $online, 'rxBad' => $rxBad, 'cpuHigh' => $cpuHigh,
+            'lastScrape' => $lastScrape,
+            'vendorStats' => $vendorStats, 'modelStats' => $modelStats,
+            'topCpu' => $topCpu, 'topMem' => $topMem, 'worstRx' => $worstRx, 'hottest' => $hottest,
+            'onts' => $onts, 'hist' => $hist,
+            'vendorOptions' => $vendorStats->pluck('k')->filter()->values(),
+            'oltOptions' => Olt::orderBy('name')->pluck('name', 'id'),
+        ]);
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $onts = $this->filteredOnts($request, ['olt:id,name']);
+
+        return response()->json([
+            'data' => $onts->getCollection()->map(fn (OntSnapshot $ont) => [
+                'name' => $ont->customer_name ?: ($ont->serial_text ?: $ont->serial_number),
+                'customer_id' => $ont->customer_id ?: $ont->serial_number,
+                'detail_url' => route('dashboard.ont.show', $ont),
+                'olt_name' => $ont->olt?->name ?? '—',
+                'frame' => $ont->frame,
+                'slot' => $ont->slot,
+                'port' => $ont->port,
+                'ont_id' => $ont->ont_id,
+                'vendor' => $ont->ont_vendor,
+                'model' => $ont->ont_model,
+                'run_state' => $ont->run_state,
+                'rx' => $ont->ont_rx_power_dbm,
+                'cpu' => $ont->cpu_percent,
+                'memory' => $ont->memory_percent,
+                'temperature' => $ont->temperature_c,
+                'updated' => $ont->last_scraped_at?->diffForHumans(),
+            ])->values(),
+            'meta' => [
+                'current_page' => $onts->currentPage(),
+                'last_page' => $onts->lastPage(),
+                'per_page' => $onts->perPage(),
+                'total' => $onts->total(),
+                'from' => $onts->firstItem(),
+                'to' => $onts->lastItem(),
+            ],
+        ]);
+    }
+
+    private function filteredOnts(Request $request, array $with)
+    {
+        $sort = in_array($request->query('sort'), self::SORTABLE, true) ? $request->query('sort') : 'cpu_percent';
+        $dir = $request->query('dir') === 'asc' ? 'asc' : 'desc';
+
+        return OntSnapshot::with($with)
             ->when($request->filled('q'), function ($q) use ($request) {
                 $term = '%'.$request->query('q').'%';
                 $q->where(fn ($w) => $w
@@ -84,16 +134,6 @@ class OntInspectorController extends \App\Http\Controllers\Controller
             ->orderBy($sort, $dir)
             ->paginate(25)
             ->withQueryString();
-
-        return view('dashboard.ont-inspector', [
-            'total' => $total, 'online' => $online, 'rxBad' => $rxBad, 'cpuHigh' => $cpuHigh,
-            'lastScrape' => $lastScrape,
-            'vendorStats' => $vendorStats, 'modelStats' => $modelStats,
-            'topCpu' => $topCpu, 'topMem' => $topMem, 'worstRx' => $worstRx, 'hottest' => $hottest,
-            'onts' => $onts, 'hist' => $hist,
-            'vendorOptions' => $vendorStats->pluck('k')->filter()->values(),
-            'oltOptions' => Olt::orderBy('name')->pluck('name', 'id'),
-        ]);
     }
 
     /**

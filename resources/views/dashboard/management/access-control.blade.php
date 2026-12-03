@@ -551,7 +551,7 @@
                                     </button>
 
                                     <form method="POST"
-                                          action="{{ route('access.roles.destroy', $role) }}"
+                                          action="{{ route('api.v1.access.roles.destroy', $role) }}"
                                           class="ac-delete-role-form"
                                           data-role-name="{{ $role->display_name }}">
                                         @csrf
@@ -571,7 +571,7 @@
 
 
                         {{-- PERMISSION FORM --}}
-                        <form method="POST" action="{{ route('access.roles.permissions', $role) }}">
+                        <form method="POST" action="{{ route('api.v1.access.roles.permissions', $role) }}">
 
                             @csrf
                             @method('PUT')
@@ -828,7 +828,7 @@
                     </div>
 
 
-                    <form id="roleForm" method="POST" action="{{ route('access.roles.store') }}">
+                    <form id="roleForm" method="POST" action="{{ route('api.v1.access.roles.store') }}">
 
                         @csrf
 
@@ -1138,7 +1138,7 @@
                 /* CREATE ROLE */
                 window.openRoleModal = function () {
                     document.getElementById('roleModalTitle').textContent = 'Tambah Role';
-                    document.getElementById('roleForm').action = @js(route('access.roles.store'));
+                    document.getElementById('roleForm').action = @js(route('api.v1.access.roles.store'));
                     document.getElementById('roleMethod').innerHTML = '';
 
                     document.getElementById('roleName').value = '';
@@ -1153,7 +1153,8 @@
                     document.getElementById('roleModalTitle').textContent = 'Edit Role';
 
                     document.getElementById('roleForm').action =
-                        @js(url('/dashboard/access/roles')) + '/' + id;
+                        @js(route('api.v1.access.roles.update', ['role' => '__ROLE__']))
+                            .replace('__ROLE__', encodeURIComponent(id));
 
                     document.getElementById('roleMethod').innerHTML =
                         '<input type="hidden" name="_method" value="PUT">';
@@ -1170,7 +1171,8 @@
                     document.getElementById('userModalName').textContent = name;
 
                     document.getElementById('userRoleForm').action =
-                        @js(url('/dashboard/access/users')) + '/' + id + '/roles';
+                        @js(route('api.v1.access.users.roles', ['user' => '__USER__']))
+                            .replace('__USER__', encodeURIComponent(id));
 
                     const selected = (selectedRoles || []).map(String);
 
@@ -1186,7 +1188,8 @@
                     document.getElementById('userPermissionModalName').textContent = name;
 
                     document.getElementById('userPermissionForm').action =
-                        @js(url('/dashboard/access/users')) + '/' + id + '/permissions';
+                        @js(route('api.v1.access.users.permissions', ['user' => '__USER__']))
+                            .replace('__USER__', encodeURIComponent(id));
 
                     const permissions = directPermissions || {};
 
@@ -1217,12 +1220,20 @@
                 /* SWEETALERT2 DELETE CONFIRMATION (tema gelap) */
                 document.querySelectorAll('.ac-delete-role-form').forEach(form => {
                     form.addEventListener('submit', async event => {
+                        if (form.dataset.apiConfirmed === '1') {
+                            form.dataset.apiConfirmed = '';
+                            return;
+                        }
+
                         event.preventDefault();
 
                         const roleName = form.dataset.roleName || 'role ini';
 
                         if (!window.Swal) {
-                            if (confirm(`Yakin ingin menghapus ${roleName}?`)) form.submit();
+                            if (confirm(`Yakin ingin menghapus ${roleName}?`)) {
+                                form.dataset.apiConfirmed = '1';
+                                form.requestSubmit();
+                            }
                             return;
                         }
 
@@ -1241,7 +1252,10 @@
                             cancelButtonColor: '#3a3a3a'
                         });
 
-                        if (result.isConfirmed) form.submit();
+                        if (result.isConfirmed) {
+                            form.dataset.apiConfirmed = '1';
+                            form.requestSubmit();
+                        }
                     });
                 });
 

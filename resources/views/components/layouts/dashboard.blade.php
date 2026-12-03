@@ -836,7 +836,7 @@
                         <input type="search"
                                id="jnGlobalSearch"
                                autocomplete="off"
-                               data-endpoint="{{ route('api.ont.search') }}"
+                               data-endpoint="{{ route('api.v1.ont.search') }}"
                                placeholder="Cari ONT: SN, ID pelanggan, nama...  ( / )">
 
                         <div class="jn-sr" id="jnSearchResults" hidden></div>
@@ -854,7 +854,7 @@
                     </div>
 
                     <form method="POST"
-                          action="{{ route('logout') }}"
+                          action="{{ route('api.v1.logout') }}"
                           onsubmit="window.__locationTracker?.stop();">
                         @csrf
 

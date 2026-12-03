@@ -1,4 +1,4 @@
-<x-layouts.dashboard title="Riwayat Lokasi">
+\<x-layouts.dashboard title="Riwayat Lokasi">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 

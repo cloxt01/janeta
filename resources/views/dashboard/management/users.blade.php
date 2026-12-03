@@ -90,7 +90,7 @@
             <p class="mt-0.5 text-[11px] text-[#8a8a8a]">Akun baru dapat langsung masuk ke panel JANETA</p>
         </div>
 
-        <form method="POST" action="{{ route('users.store') }}"
+        <form method="POST" action="{{ route('api.v1.users.store') }}"
               class="grid grid-cols-1 gap-4 p-5 md:grid-cols-12">
             @csrf
 
@@ -201,7 +201,7 @@
                             <div class="flex flex-wrap items-center justify-end gap-2">
 
                                 <form id="update-user-{{ $user->id }}" method="POST"
-                                      action="{{ route('users.update', $user) }}">
+                                      action="{{ route('api.v1.users.update', $user) }}">
                                     @csrf
                                     @method('PUT')
                                 </form>
@@ -219,7 +219,7 @@
                                     Reset password
                                 </button>
 
-                                <form method="POST" action="{{ route('users.destroy', $user) }}"
+                                <form method="POST" action="{{ route('api.v1.users.destroy', $user) }}"
                                       onsubmit="return confirm('Yakin ingin menghapus akun {{ addslashes($user->name) }}?')">
                                     @csrf
                                     @method('DELETE')
@@ -361,7 +361,7 @@
             const modal = document.getElementById('resetPasswordModal');
             const form = document.getElementById('resetPasswordForm');
 
-            form.action = `{{ route('admin.users.password.reset') }}`;
+            form.action = `{{ route('api.v1.admin.users.password.reset', ['user' => '__USER__']) }}`.replace('__USER__', encodeURIComponent(id));
             document.getElementById('resetUserId').value = id;
 
             document.getElementById('resetUserName').textContent = name;

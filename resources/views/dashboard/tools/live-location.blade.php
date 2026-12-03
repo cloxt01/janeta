@@ -106,7 +106,7 @@
     @push('scripts')
         <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
         <script>
-            const DATA_URL = @json(route('location.live.data'));
+            const DATA_URL = @json(route('api.v1.location.live.data'));
             const HISTORY_URL = @json(route('location.history', ['user' => '__ID__']));
             const ONLINE_WINDOW_MS = 2 * 60 * 1000;
 

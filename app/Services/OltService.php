@@ -764,6 +764,30 @@ class OltService
         }
     }
 
+    public function ping(string $oltName): array
+    {
+        $startedAt = microtime(true);
+
+        try {
+            $output = $this->command($oltName, 'display version');
+
+            if ($output === null) {
+                return ['ok' => false, 'message' => 'OLT tidak aktif atau tidak ditemukan.'];
+            }
+
+            if ($failure = $this->extractOltFailure($output)) {
+                return ['ok' => false, 'message' => $failure['message']];
+            }
+
+            $ms = round((microtime(true) - $startedAt) * 1000);
+
+            return ['ok' => true, 'message' => "SSH + command OK ({$ms} ms)."];
+        } catch (\Throwable $e) {
+            return ['ok' => false, 'message' => $e->getMessage()];
+        } finally {
+            $this->close($oltName);
+        }
+    }
     private function readOntInfo(string $olt, string $f, string $s, string $p, string $id): ?array
     {
         $info = $this->command($olt, "display ont info {$f} {$s} {$p} {$id}") ?? '';

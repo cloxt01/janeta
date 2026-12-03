@@ -3,16 +3,16 @@
 namespace App\Http\Controllers\Ont;
 
 use App\Http\Controllers\AuditController;
+use App\Http\Controllers\Controller;
 use App\Models\OltServiceRequest;
 use App\Services\Requests\OntRequestService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
-class OntController extends \App\Http\Controllers\Controller
+class OntController extends Controller
 {
     protected AuditController $auditController;
+
     protected OntRequestService $ontRequestService;
 
     public function __construct(
@@ -90,6 +90,7 @@ class OntController extends \App\Http\Controllers\Controller
             ],
         ], 202);
     }
+
     public function lookup(Request $request): JsonResponse
     {
         $operation = 'ont.lookup';
@@ -143,31 +144,27 @@ class OntController extends \App\Http\Controllers\Controller
         ], 202);
     }
 
-    public function processing(Request $http, string $uuid): View|RedirectResponse
+    public function processingData(string $uuid): JsonResponse
     {
         $request = $this->findOwnedRequest($uuid);
 
-        if (! $http->boolean('partial')) {
-            return redirect()->route('dashboard.ont', ['request' => $request->uuid]);
-        }
-
-        return view('layouts.partials.ont.processing', ['request' => $request]);
+        return response()->json([
+            'html' => view('layouts.partials.ont.processing', ['request' => $request])->render(),
+        ]);
     }
 
-    public function result(Request $http, string $uuid): View|RedirectResponse
+    public function resultData(string $uuid): JsonResponse
     {
         $request = $this->findOwnedRequest($uuid);
+        $view = $request->status === 'completed'
+            ? 'layouts.partials.ont.result'
+            : 'layouts.partials.ont.processing';
 
-        if (! $http->boolean('partial')) {
-            return redirect()->route('dashboard.ont', ['request' => $request->uuid]);
-        }
-
-        if ($request->status !== 'completed') {
-            return view('layouts.partials.ont.processing', ['request' => $request]);
-        }
-
-        return view('layouts.partials.ont.result', ['request' => $request]);
+        return response()->json([
+            'html' => view($view, ['request' => $request])->render(),
+        ]);
     }
+
     /**
      * Endpoint untuk membaca status request.
      * Digunakan saat halaman pertama dibuka dan sebagai fallback Reverb.
@@ -178,19 +175,17 @@ class OntController extends \App\Http\Controllers\Controller
 
         return response()->json([
             'request_id' => $request->uuid,
-            'operation'  => $request->operation,
-            'status'     => $request->status,
-            'message'    => $this->statusMessage($request),
-            'result'     => $request->result,
-            'error'      => $request->error,
-            'finished'   => in_array($request->status, [
+            'operation' => $request->operation,
+            'status' => $request->status,
+            'message' => $this->statusMessage($request),
+            'result' => $request->result,
+            'error' => $request->error,
+            'finished' => in_array($request->status, [
                 'completed',
                 'failed',
             ], true),
         ]);
     }
-
-
 
     /**
      * Pastikan request hanya dapat diakses pemiliknya.
@@ -209,11 +204,11 @@ class OntController extends \App\Http\Controllers\Controller
     private function statusMessage(OltServiceRequest $request): string
     {
         return match ($request->status) {
-            'queued'     => 'Requests masuk antrean.',
-            'running'    => 'JANETA sedang memproses request.',
-            'completed'  => 'Proses berhasil diselesaikan.',
-            'failed'     => 'Proses gagal dijalankan.',
-            default      => 'Menunggu status proses.',
+            'queued' => 'Requests masuk antrean.',
+            'running' => 'JANETA sedang memproses request.',
+            'completed' => 'Proses berhasil diselesaikan.',
+            'failed' => 'Proses gagal dijalankan.',
+            default => 'Menunggu status proses.',
         };
     }
 }

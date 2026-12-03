@@ -15,10 +15,10 @@
         if (window.__locationTracker) return; // cegah dobel jalan
         if (!('geolocation' in navigator)) return;
 
-        const UPDATE_URL = @json(route('location.update'));
-        const STOP_URL = @json(route('location.stop'));
+        const UPDATE_URL = @json(route('api.v1.location.update'));
+        const STOP_URL = @json(route('api.v1.location.stop'));
         const PERMISSION_URL = @json(route('location.permission'));
-        const REVOKE_URL = @json(route('location.revoke'));
+        const REVOKE_URL = @json(route('api.v1.location.revoke'));
         const CSRF = document.querySelector('meta[name="csrf-token"]')?.content;
 
         const SEND_INTERVAL_MS = 5000; // kirim maksimal 1x per 5 detik

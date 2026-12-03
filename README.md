@@ -293,7 +293,23 @@ Task terjadwal didefinisikan di `routes/console.php`:
 | Task | Interval | Keterangan |
 |---|---|---|
 | `janeta:collect-snmp` | Setiap 5 menit | Mengumpulkan data SNMP. Output ditulis ke `storage/logs/collect-snmp.log`. |
+| `scraper:scrape --all --smart` | Setiap 30 menit | Scrape OLT aktif yang mengaktifkan SSH; output ditulis ke `storage/logs/scraper.log`. |
 | `janeta-mikrotik-log-collector` | Setiap 1 menit | Mengirim job `CollectMikrotikLogs` ke queue `router` untuk setiap router Mikrotik yang `is_active` dan `api_enabled`. |
+
+### ONT Scraper Huawei
+
+Scraper memakai tabel `olts` di database aplikasi. Snapshot ONT disimpan ke koneksi `billing` (`ont_snapshots`), sedangkan API client dan riwayat scrape disimpan di database aplikasi. Tidak diperlukan koneksi atau variabel `JANETA_DB_*` terpisah.
+
+Jalankan satu OLT atau seluruh OLT aktif dengan SSH:
+
+```bash
+php artisan scraper:scrape 1 --smart
+php artisan scraper:scrape --all --smart
+```
+
+Jadwal otomatis berjalan tiap 30 menit dan dapat dinonaktifkan dengan `SCRAPER_SCHEDULE_ENABLED=false`. Hanya OLT yang aktif dan `ssh_enabled` yang disertakan. Sesi SSH memakai kredensial SSH yang sudah tersimpan pada konfigurasi OLT; perintah CLI dibatasi ke whitelist read-only.
+
+API scraper berada di `/api/v1` dan memerlukan API key. Buat key dengan `php artisan scraper:api-client "Nama client"`; key hanya ditampilkan saat dibuat. Kirim lewat header `X-API-Key`. Endpoint konfigurasi OLT hanya-baca; endpoint scrape menjalankan perintah read-only dan menyimpan snapshot. Pengelolaan konfigurasi OLT tetap melalui aplikasi.
 
 ### Menjalankan scheduler
 

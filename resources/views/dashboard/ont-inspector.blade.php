@@ -218,7 +218,7 @@
         @media (prefers-reduced-motion: reduce) { .oi *, .oi-tip { transition:none !important; } }
     </style>
 
-    <div class="oi" id="oi">
+    <div class="oi" id="oi" data-api-url="{{ route('api.v1.ont-inspector.data') }}">
         <div class="oi-head">
             <div>
                 <div class="oi-crumb">Tools</div>
@@ -327,6 +327,7 @@
         {{-- ===== Daftar ONT ===== --}}
         <section class="oi-card" id="daftar">
             <div class="oi-ch"><div><h3>Daftar ONT</h3><p>Urutkan lewat judul kolom, atau atur kolom yang tampil</p></div></div>
+            <p id="oi-error" role="alert" hidden style="padding:0 20px;color:#e5605c"></p>
 
             <form method="GET" class="oi-filter" style="margin-top:14px;">
                 <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama, ID pelanggan, serial, atau IP" aria-label="Cari ONT">
@@ -352,8 +353,8 @@
                     <option value="rx" @selected(request('issue') === 'rx')>Rx di luar batas</option>
                     <option value="cpu" @selected(request('issue') === 'cpu')>CPU 80% ke atas</option>
                 </select>
+                <input type="hidden" name="model" value="{{ request('model') }}">
                 @if(request()->filled('model'))
-                    <input type="hidden" name="model" value="{{ request('model') }}">
                     <a class="oi-chip" href="{{ request()->fullUrlWithQuery(['model' => null, 'page' => null]) }}#daftar" title="Hapus filter model">Model: {{ request('model') }} ✕</a>
                 @endif
                 <button class="oi-btn primary" type="submit">Terapkan</button>
@@ -375,15 +376,15 @@
                 <table class="oi-table" id="oi-table">
                     <thead>
                     <tr>
-                        <th><a href="{{ $sortUrl('customer_name') }}">Pelanggan {{ $sortMark('customer_name') }}</a></th>
+                        <th><a data-sort="customer_name" href="{{ $sortUrl('customer_name') }}">Pelanggan <span class="oi-sort-mark">{{ $sortMark('customer_name') }}</span></a></th>
                         <th data-col="olt">OLT / Posisi</th>
-                        <th data-col="brand"><a href="{{ $sortUrl('ont_vendor') }}">Brand / Model {{ $sortMark('ont_vendor') }}</a></th>
-                        <th data-col="state"><a href="{{ $sortUrl('run_state') }}">Status {{ $sortMark('run_state') }}</a></th>
-                        <th data-col="rx"><a href="{{ $sortUrl('ont_rx_power_dbm') }}">Rx {{ $sortMark('ont_rx_power_dbm') }}</a></th>
-                        <th data-col="cpu"><a href="{{ $sortUrl('cpu_percent') }}">CPU {{ $sortMark('cpu_percent') }}</a></th>
-                        <th data-col="mem"><a href="{{ $sortUrl('memory_percent') }}">Memory {{ $sortMark('memory_percent') }}</a></th>
-                        <th data-col="temp"><a href="{{ $sortUrl('temperature_c') }}">Suhu {{ $sortMark('temperature_c') }}</a></th>
-                        <th data-col="upd"><a href="{{ $sortUrl('scraped_at') }}">Diperbarui {{ $sortMark('scraped_at') }}</a></th>
+                        <th data-col="brand"><a data-sort="ont_vendor" href="{{ $sortUrl('ont_vendor') }}">Brand / Model <span class="oi-sort-mark">{{ $sortMark('ont_vendor') }}</span></a></th>
+                        <th data-col="state"><a data-sort="run_state" href="{{ $sortUrl('run_state') }}">Status <span class="oi-sort-mark">{{ $sortMark('run_state') }}</span></a></th>
+                        <th data-col="rx"><a data-sort="ont_rx_power_dbm" href="{{ $sortUrl('ont_rx_power_dbm') }}">Rx <span class="oi-sort-mark">{{ $sortMark('ont_rx_power_dbm') }}</span></a></th>
+                        <th data-col="cpu"><a data-sort="cpu_percent" href="{{ $sortUrl('cpu_percent') }}">CPU <span class="oi-sort-mark">{{ $sortMark('cpu_percent') }}</span></a></th>
+                        <th data-col="mem"><a data-sort="memory_percent" href="{{ $sortUrl('memory_percent') }}">Memory <span class="oi-sort-mark">{{ $sortMark('memory_percent') }}</span></a></th>
+                        <th data-col="temp"><a data-sort="temperature_c" href="{{ $sortUrl('temperature_c') }}">Suhu <span class="oi-sort-mark">{{ $sortMark('temperature_c') }}</span></a></th>
+                        <th data-col="upd"><a data-sort="last_scraped_at" href="{{ $sortUrl('last_scraped_at') }}">Diperbarui <span class="oi-sort-mark">{{ $sortMark('last_scraped_at') }}</span></a></th>
                     </tr>
                     </thead>
                     <tbody>
@@ -409,7 +410,7 @@
                                 @endif
                             </td>
                             <td data-col="temp">{{ filled($o->temperature_c) ? $o->temperature_c.' °C' : '—' }}</td>
-                            <td data-col="upd">{{ $o->scraped_at?->diffForHumans() ?? '—' }}</td>
+                            <td data-col="upd">{{ $o->last_scraped_at?->diffForHumans() ?? '—' }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="9"><div class="oi-empty">Tidak ada ONT yang cocok dengan filter ini. Ubah atau reset filter.</div></td></tr>
@@ -472,7 +473,7 @@
             function go(params) {
                 const u = new URL(location.href);
                 Object.keys(params).forEach(k => params[k] == null ? u.searchParams.delete(k) : u.searchParams.set(k, params[k]));
-                u.searchParams.delete('page'); u.hash = 'daftar'; location.href = u.toString();
+                u.searchParams.delete('page'); u.hash = 'daftar'; loadList(u);
             }
 
             // ================= DONUT BRAND =================
@@ -619,6 +620,214 @@
 
             // ================= KOLOM TABEL =================
             const tbl = $('#oi-table'), cols = store.get('cols', {});
+            const form = $('.oi-filter'), body = $('tbody', tbl), foot = $('.oi-foot');
+            const error = $('#oi-error');
+            let listRequest = 0;
+
+            function updateUrl(url, push = true) {
+                url.hash = 'daftar';
+                if (push) history.pushState({}, '', url);
+                else history.replaceState({}, '', url);
+            }
+
+            function cell(text, col) {
+                const td = document.createElement('td');
+                if (col) td.dataset.col = col;
+                td.textContent = text == null || text === '' ? '—' : text;
+                return td;
+            }
+
+            function meterCell(value, col) {
+                const td = document.createElement('td');
+                td.dataset.col = col;
+                if (value == null) {
+                    td.textContent = '—';
+                    return td;
+                }
+                const amount = Number(value);
+                const level = amount >= 90 ? 'bad' : (amount >= 70 ? 'warn' : 'ok');
+                const wrapper = document.createElement('div');
+                wrapper.className = 'oi-cell';
+                const bar = document.createElement('div');
+                bar.className = 'oi-bar';
+                const fill = document.createElement('i');
+                fill.className = level;
+                fill.style.setProperty('--w', Math.min(100, amount) + '%');
+                bar.appendChild(fill);
+                const label = document.createElement('span');
+                label.textContent = amount + '%';
+                wrapper.append(bar, label);
+                td.appendChild(wrapper);
+                return td;
+            }
+
+            function renderRows(rows) {
+                body.replaceChildren();
+                if (!rows.length) {
+                    const tr = document.createElement('tr');
+                    const td = document.createElement('td');
+                    td.colSpan = 9;
+                    td.innerHTML = '<div class="oi-empty">Tidak ada ONT yang cocok dengan filter ini. Ubah atau reset filter.</div>';
+                    tr.appendChild(td);
+                    body.appendChild(tr);
+                    return;
+                }
+
+                rows.forEach(row => {
+                    const tr = document.createElement('tr');
+                    const nameCell = document.createElement('td');
+                    const link = document.createElement('a');
+                    link.className = 'name';
+                    link.href = row.detail_url;
+                    link.textContent = row.name || '—';
+                    const customer = document.createElement('span');
+                    customer.className = 'sub';
+                    customer.textContent = row.customer_id || '—';
+                    nameCell.append(link, customer);
+                    tr.appendChild(nameCell);
+
+                    const oltCell = cell(row.olt_name, 'olt');
+                    const position = document.createElement('span');
+                    position.className = 'sub';
+                    position.textContent = [row.frame, row.slot, row.port].join('/') + ' · ID ' + (row.ont_id ?? '—');
+                    oltCell.appendChild(position);
+                    tr.appendChild(oltCell);
+
+                    const brandCell = cell(row.vendor, 'brand');
+                    const model = document.createElement('span');
+                    model.className = 'sub';
+                    model.textContent = row.model || '—';
+                    brandCell.appendChild(model);
+                    tr.appendChild(brandCell);
+
+                    const stateCell = document.createElement('td');
+                    stateCell.dataset.col = 'state';
+                    const state = document.createElement('span');
+                    state.className = 'oi-st' + (String(row.run_state || '').toLowerCase() === 'online' ? ' ok' : '');
+                    const dot = document.createElement('i');
+                    state.append(dot, document.createTextNode(row.run_state || '-'));
+                    stateCell.appendChild(state);
+                    tr.appendChild(stateCell);
+
+                    const rxCell = document.createElement('td');
+                    rxCell.dataset.col = 'rx';
+                    const rxText = document.createElement('span');
+                    const rx = row.rx == null ? null : Number(row.rx);
+                    const rxClass = rx === null ? 'na' : ((rx < -27 || rx > -8) ? 'bad' : (rx < -25 ? 'warn' : 'ok'));
+                    rxText.className = 'oi-rx ' + rxClass;
+                    rxText.textContent = rx === null ? '—' : rx + ' dBm';
+                    rxCell.appendChild(rxText);
+                    tr.appendChild(rxCell);
+                    tr.append(meterCell(row.cpu, 'cpu'), meterCell(row.memory, 'mem'));
+                    tr.appendChild(cell(row.temperature == null ? null : row.temperature + ' °C', 'temp'));
+                    tr.appendChild(cell(row.updated, 'upd'));
+                    body.appendChild(tr);
+                });
+            }
+
+            function makePageLink(label, page, current, disabled) {
+                const a = document.createElement('a');
+                const url = new URL(location.href);
+                url.searchParams.set('page', page);
+                url.hash = 'daftar';
+                a.href = url.toString();
+                a.textContent = label;
+                a.setAttribute('aria-label', label);
+                if (disabled) a.setAttribute('aria-disabled', 'true');
+                if (page === current) a.setAttribute('aria-current', 'page');
+                return a;
+            }
+
+            function renderPagination(meta) {
+                const count = document.createElement('span');
+                count.textContent = 'Menampilkan ' + (meta.from || 0) + '–' + (meta.to || 0) + ' dari ' + fmt(meta.total) + ' ONT';
+                const nav = document.createElement('nav');
+                nav.setAttribute('aria-label', 'Pagination');
+                nav.appendChild(makePageLink('‹', Math.max(1, meta.current_page - 1), meta.current_page, meta.current_page <= 1));
+                const pages = new Set([1, meta.last_page]);
+                for (let page = Math.max(1, meta.current_page - 1); page <= Math.min(meta.last_page, meta.current_page + 1); page++) pages.add(page);
+                let previous = 0;
+                [...pages].sort((a, b) => a - b).forEach(page => {
+                    if (previous && page - previous > 1) nav.appendChild(document.createTextNode(' … '));
+                    nav.appendChild(makePageLink(String(page), page, meta.current_page, false));
+                    previous = page;
+                });
+                nav.appendChild(makePageLink('›', Math.min(meta.last_page, meta.current_page + 1), meta.current_page, meta.current_page >= meta.last_page));
+                foot.replaceChildren(count, nav);
+            }
+
+            function updateSortLinks(url) {
+                const sort = url.searchParams.get('sort') || 'cpu_percent';
+                const dir = url.searchParams.get('dir') || 'desc';
+                root.querySelectorAll('a[data-sort]').forEach(link => {
+                    const next = new URL(url);
+                    const column = link.dataset.sort;
+                    next.searchParams.set('sort', column);
+                    next.searchParams.set('dir', sort === column && dir === 'desc' ? 'asc' : 'desc');
+                    next.searchParams.delete('page');
+                    next.hash = 'daftar';
+                    link.href = next.toString();
+                    link.querySelector('.oi-sort-mark').textContent = sort === column ? (dir === 'desc' ? '▾' : '▴') : '';
+                });
+            }
+
+            function syncForm(url) {
+                form.querySelectorAll('[name]').forEach(input => {
+                    if (input.type === 'hidden' && input.name === 'model') {
+                        input.value = url.searchParams.get('model') || '';
+                    } else if (input.name !== 'model') {
+                        input.value = url.searchParams.get(input.name) || '';
+                    }
+                });
+            }
+
+            async function loadList(url, push = true) {
+                updateUrl(new URL(url), push);
+                syncForm(url);
+                updateSortLinks(url);
+                const requestId = ++listRequest;
+                error.hidden = true;
+                const endpoint = new URL(root.dataset.apiUrl);
+                endpoint.search = url.search;
+                try {
+                    const response = await fetch(endpoint, {headers: {'Accept': 'application/json'}});
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    const result = await response.json();
+                    if (requestId !== listRequest) return;
+                    renderRows(result.data);
+                    renderPagination(result.meta);
+                } catch (e) {
+                    if (requestId !== listRequest) return;
+                    error.textContent = 'Gagal memuat daftar ONT. Silakan coba lagi.';
+                    error.hidden = false;
+                    console.error('ONT Inspector API request failed:', e);
+                }
+            }
+
+            form.addEventListener('submit', event => {
+                event.preventDefault();
+                const url = new URL(location.href);
+                url.search = new URLSearchParams(new FormData(form)).toString();
+                url.searchParams.delete('page');
+                loadList(url);
+            });
+            tbl.querySelector('thead').addEventListener('click', event => {
+                const link = event.target.closest('a[data-sort]');
+                if (!link) return;
+                event.preventDefault();
+                loadList(new URL(link.href));
+            });
+            foot.addEventListener('click', event => {
+                const link = event.target.closest('a[href]');
+                if (!link || link.getAttribute('aria-disabled') === 'true') {
+                    if (link) event.preventDefault();
+                    return;
+                }
+                event.preventDefault();
+                loadList(new URL(link.href));
+            });
+            window.addEventListener('popstate', () => loadList(new URL(location.href), false));
+
             function applyCol(k, on) { tbl.querySelectorAll('[data-col="' + k + '"]').forEach(c => c.style.display = on ? '' : 'none'); }
             root.querySelectorAll('[data-colchk]').forEach(cb => {
                 const k = cb.dataset.colchk; cb.checked = cols[k] !== false; applyCol(k, cb.checked);

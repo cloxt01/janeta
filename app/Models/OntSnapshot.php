@@ -8,7 +8,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class OntSnapshot extends Model
 {
     protected $connection = 'billing';
+
     protected $table = 'ont_snapshots';
+
+    public const SCRAPE_COLUMNS = [
+        'serial_number', 'serial_text', 'description', 'control_flag', 'run_state',
+        'config_state', 'match_state', 'line_profile', 'service_profile', 'distance_m',
+        'ip_address', 'cpu_percent', 'memory_percent', 'temperature_c',
+        'ont_rx_power_dbm', 'ont_tx_power_dbm', 'olt_rx_power_dbm', 'bias_ma', 'voltage_v',
+        'last_up_time', 'last_down_time', 'last_down_cause', 'online_duration', 'last_optical_at', 'raw',
+    ];
+
     protected $fillable = [
         'olt_id',
         'frame',
@@ -46,7 +56,7 @@ class OntSnapshot extends Model
         'online_duration',
         'raw',
         'last_optical_at',
-        'scraped_at',
+        'last_scraped_at',
     ];
 
     public function olt(): BelongsTo
@@ -60,7 +70,7 @@ class OntSnapshot extends Model
             'ont_dual_band' => 'boolean',
             'raw' => 'array',
             'last_optical_at' => 'datetime',
-            'scraped_at' => 'datetime',
+            'last_scraped_at' => 'datetime',
         ];
     }
 }

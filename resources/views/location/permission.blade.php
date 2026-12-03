@@ -441,7 +441,7 @@
     const allowButton = document.getElementById('allowLocation');
     const statusText = document.getElementById('status');
 
-    const authorizeUrl = @json(route('location.authorize'));
+    const authorizeUrl = @json(route('api.v1.location.authorize'));
     const dashboardUrl = @json(route('dashboard'));
 
     const csrfToken = document

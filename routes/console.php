@@ -1,23 +1,26 @@
 
 <?php
 
+use App\Jobs\CollectMikrotikLogs;
+use App\Models\MikrotikRouter;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
-use App\Jobs\CollectMikrotikLogs;
-use App\Models\MikrotikRouter;
-
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
-
 
 Schedule::command('janeta:collect-snmp')
     ->everyFiveMinutes()
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/collect-snmp.log'));
 
+Schedule::command('scraper:scrape --all --smart')
+    ->everyMinutes()
+    ->withoutOverlapping()
+    ->when(fn (): bool => (bool) config('scraper.schedule.enabled'))
+    ->appendOutputTo(storage_path('logs/scraper.log'));
 
 /*
 |--------------------------------------------------------------------------
@@ -26,7 +29,7 @@ Schedule::command('janeta:collect-snmp')
 */
 Schedule::call(function () {
 
-    \Log::info('[JANETA] Scheduler MikroTik triggered');
+    Log::info('[JANETA] Scheduler MikroTik triggered');
 
     MikrotikRouter::query()
         ->where('is_active', true)
@@ -37,7 +40,7 @@ Schedule::call(function () {
             CollectMikrotikLogs::dispatch($router->id)
                 ->onQueue('router');
 
-            \Log::info('[JANETA] MikroTik job dispatched', [
+            Log::info('[JANETA] MikroTik job dispatched', [
                 'router_id' => $router->id,
             ]);
         });

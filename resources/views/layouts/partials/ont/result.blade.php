@@ -471,7 +471,7 @@
                 <section
                     id="ontControl"
                     class="info-panel overflow-hidden !p-0"
-                    data-url="{{ route('api.ont.control') }}"
+                    data-url="{{ route('api.v1.ont.control') }}"
                     data-csrf="{{ csrf_token() }}"
                     data-olt="{{ $olt }}"
                     data-frame="{{ $frame }}"

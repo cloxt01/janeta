@@ -54,7 +54,7 @@
                 <div class="mb-4 rounded border border-rose-900/50 bg-rose-950/40 px-3 py-2.5 text-xs text-rose-300">{{ $errors->first() }}</div>
             @endif
 
-            <form method="post" action="{{ route('login.authenticate') }}" class="space-y-4">
+            <form method="post" action="{{ route('api.v1.login') }}" class="space-y-4">
                 @csrf
                 <div>
                     <label for="email" class="sr-only">Email</label>
