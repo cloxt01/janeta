@@ -274,7 +274,7 @@ Bot Telegram (long polling):
 php artisan janeta:telegram
 ```
 
-Command alarm membaca alarm aktif dari OLT dan mengirim notifikasi ke `JANETA_ALARM_CHAT_ID`. Pesan alarm dan pemulihan menyertakan tombol **Buka detail incident** menuju `/dashboard/incidents/{id}`; domain URL mengikuti konfigurasi `APP_URL`.
+Command alarm membaca alarm aktif dari OLT dan mengirim notifikasi ke `JANETA_ALARM_CHAT_ID`. Pesan alarm dan pemulihan menyertakan ID serta URL langsung ke `/dashboard/incidents/{id}`; domain URL mengikuti konfigurasi `APP_URL`.
 
 ```bash
 php artisan janeta:alarms

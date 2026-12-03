@@ -160,10 +160,17 @@ class JanetaAlarmCommand extends Command
                     'name',
                     collect($grouped)->pluck('olt')->unique()
                 )->pluck('id', 'name');
-                $activeIncidents = Incident::query()
-                    ->whereNull('resolved_at')
+                $incidentsByPort = Incident::query()
                     ->whereIn('olt_id', $oltIds->values())
+                    ->orderByRaw('CASE WHEN resolved_at IS NULL THEN 0 ELSE 1 END')
+                    ->orderByDesc('id')
                     ->get(['id', 'olt_id', 'frame', 'slot', 'port'])
+                    ->unique(fn (Incident $incident): string => OltPortDescription::positionKey(
+                        $incident->olt_id,
+                        $incident->frame,
+                        $incident->slot,
+                        $incident->port
+                    ))
                     ->keyBy(fn (Incident $incident): string => OltPortDescription::positionKey(
                         $incident->olt_id,
                         $incident->frame,
@@ -179,10 +186,12 @@ class JanetaAlarmCommand extends Command
                         $incident['slot'],
                         $incident['port'],
                     ]);
+                    $incidentUrl = route('incidents.show', $incident['id']);
                     $message = implode("\n", [
                         '✅ *GANGGUAN SELESAI*',
                         '',
                         "• Incident: `#{$incident['id']}`",
+                        "• Detail: {$incidentUrl}",
                         "• OLT: `{$oltName}`",
                         "• Port GPON: `{$portCoordinate}`",
                         "• ONT terdampak: *{$incident['affected_onts']}*",
@@ -190,10 +199,7 @@ class JanetaAlarmCommand extends Command
                         "• Selesai: `{$incident['resolved_at']}`",
                     ]);
 
-                    $telegram->sendMessage($chatId, $message, [[
-                        'text' => 'Buka detail incident',
-                        'url' => route('incidents.show', $incident['id']),
-                    ]]);
+                    $telegram->sendMessage($chatId, $message);
                     $this->info("Notifikasi pemulihan terkirim: {$oltName} {$portCoordinate}");
                 }
 
@@ -258,12 +264,13 @@ class JanetaAlarmCommand extends Command
                         ));
                     $incident = $oltId === null
                         ? null
-                        : $activeIncidents->get(OltPortDescription::positionKey(
+                        : $incidentsByPort->get(OltPortDescription::positionKey(
                             $oltId,
                             $group['frame'],
                             $group['slot'],
                             $group['port']
                         ));
+                    $incidentUrl = $incident ? route('incidents.show', $incident->id) : null;
 
                     if ($incident === null) {
                         $this->warn("ID incident tidak ditemukan untuk {$group['olt']} {$portCoordinate}.");
@@ -274,6 +281,7 @@ class JanetaAlarmCommand extends Command
                         "🚨 *GANGGUAN MASSAL (GAMAS)*\n\n"
                         ."-----------------------------\n"
                         . ($incident ? "• Incident: `#{$incident->id}`\n" : '')
+                        . ($incidentUrl ? "• Detail: {$incidentUrl}\n" : '')
                         . "• OLT: `{$group['olt']}`\n"
                         . "• Port GPON: `{$portCoordinate}`\n"
                         . (filled($portDescription) ? "• Deskripsi port: `{$portDescription}`\n" : '')
@@ -297,16 +305,7 @@ class JanetaAlarmCommand extends Command
                         . "pada port GPON.*";
 
                     // Kirim notifikasi Telegram.
-                    $telegram->sendMessage(
-                        $chatId,
-                        $message,
-                        $incident
-                            ? [[
-                                'text' => 'Buka detail incident',
-                                'url' => route('incidents.show', $incident->id),
-                            ]]
-                            : null
-                    );
+                    $telegram->sendMessage($chatId, $message);
 
                     $this->warn(
                         "MASS LOS: {$group['olt']} "
