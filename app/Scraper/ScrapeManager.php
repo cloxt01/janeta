@@ -109,7 +109,7 @@ final class ScrapeManager
             'wan' => false,
             'detail' => false,
             'model' => false,
-            'initialize' => false,
+            'initialize' => true,
         ], true, null, $progress, true);
     }
 

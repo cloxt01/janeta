@@ -25,17 +25,20 @@ class JanetaBotService
         if (!$message || !isset($message['chat']['id'])) return;
 
         $chatId = (string) $message['chat']['id'];
+        $userId = (string) ($message['from']['id'] ?? '');
         $this->actor = [
-            'tg_user_id' => (string) ($message['from']['id'] ?? ''),
+            'tg_user_id' => $userId,
             'tg_name' => trim(($message['from']['first_name'] ?? '') . ' ' . ($message['from']['last_name'] ?? ''))
                 ?: ($message['from']['username'] ?? 'Telegram User'),
         ];
         $text = trim($message['text'] ?? '');
-        $entry = WhitelistEntry::where('chat_id', $chatId)->first();
+        $entry = $userId === ''
+            ? null
+            : WhitelistEntry::where('chat_id', $userId)->first();
 
         if (!$entry) {
             if (str_starts_with($text, '/')) {
-                $this->send($chatId, "🚫 Akses Ditolak. Anda tidak memiliki izin.\nID Chat Anda: {$chatId}\nMinta Administrator/NOC untuk mendaftarkan ID Anda.");
+                $this->send($chatId, "🚫 Akses Ditolak. Anda tidak memiliki izin.\nID User Telegram: {$userId}\nMinta Administrator/NOC untuk mendaftarkan ID user Anda.");
             }
             return;
         }
@@ -52,7 +55,7 @@ class JanetaBotService
                 '/delete' => $this->deleteUser($chatId, $args, $entry->isAdmin()),
                 '/list' => $this->listUsers($chatId),
                 '/add_admin' => $this->addAdmin($chatId, $args, $entry->isAdmin()),
-                '/delete_admin' => $this->deleteAdmin($chatId, $args, $entry->isAdmin()),
+                '/delete_admin' => $this->deleteAdmin($chatId, $userId, $args, $entry->isAdmin()),
                 '/list_admin' => $this->listAdmins($chatId),
                 '/check' => $this->dispatchAsync($chatId, 'ont.version', ['id' => trim($args)], 'Memeriksa detail ONT...'),
                 '/checksn' => $this->dispatchAsync($chatId, 'ont.serial', ['sn' => strtoupper(trim($args))], 'Memeriksa ONT via Serial Number...'),
@@ -229,14 +232,14 @@ class JanetaBotService
         $this->telegram->sendMessage($chatId, $text, $buttons);
     }
 
-    private function isAdmin(string $chatId): bool
+    private function isAdmin(string $userId): bool
     {
-        return WhitelistEntry::where('chat_id', $chatId)->whereIn('role', WhitelistEntry::ADMIN_ROLES)->exists();
+        return WhitelistEntry::where('chat_id', $userId)->whereIn('role', WhitelistEntry::ADMIN_ROLES)->exists();
     }
 
-    private function isWhitelisted(string $chatId): bool
+    private function isWhitelisted(string $userId): bool
     {
-        return WhitelistEntry::where('chat_id', $chatId)->exists();
+        return WhitelistEntry::where('chat_id', $userId)->exists();
     }
 
     private function adminOnly(string $chatId, bool $isAdmin): bool
@@ -249,9 +252,9 @@ class JanetaBotService
     {
         if (!$this->adminOnly($chatId, $admin)) return;
         [$id, $name] = array_pad(preg_split('/\s+/', trim($args), 2), 2, '');
-        if (!$id || !$name) { $this->send($chatId, '⚠️ Format salah. Contoh: `/add 612345678 Ahmad - Teknisi Lapangan`'); return; }
+        if (!preg_match('/^[1-9][0-9]*$/', $id) || !$name) { $this->send($chatId, '⚠️ Format salah. Masukkan ID user Telegram positif dan nama. Contoh: `/add 612345678 Ahmad - Teknisi Lapangan`'); return; }
         WhitelistEntry::updateOrCreate(['chat_id' => $id], ['name' => $name]);
-        $this->send($chatId, "✅ Berhasil menambahkan pengguna baru!\n👤 Nama: {$name}\n🔑 ID Chat: {$id}");
+        $this->send($chatId, "✅ Berhasil menambahkan pengguna baru!\n👤 Nama: {$name}\n🔑 ID User Telegram: {$id}");
     }
 
     private function deleteUser(string $chatId, string $args, bool $admin): void
@@ -261,12 +264,14 @@ class JanetaBotService
         $user = WhitelistEntry::where('chat_id', $target)->whereNotIn('role', WhitelistEntry::ADMIN_ROLES)->first();
         if (!$user) { $this->send($chatId, '⚠️ User ID tidak ditemukan dalam whitelist.'); return; }
         $user->delete();
-        $this->send($chatId, "🗑️ Berhasil menghapus akses untuk:\n👤 Nama: {$user->name}\n🔑 ID Chat: {$target}");
+        $this->send($chatId, "🗑️ Berhasil menghapus akses untuk:\n👤 Nama: {$user->name}\n🔑 ID User Telegram: {$target}");
     }
 
     private function listUsers(string $chatId): void
     {
-        $users = WhitelistEntry::whereNotNull('name')->get();
+        $users = WhitelistEntry::whereNotNull('name')
+            ->where('chat_id', 'not like', '-%')
+            ->get();
         $text = "📋 *DAFTAR TEKNISI & CS TER-IZINKAN JANGKAUNET*\n\n";
         $this->send($chatId, $users->isEmpty() ? $text . '_Belum ada user yang terdaftar._' : $text . $users->map(fn ($u) => "• `{$u->chat_id}` - {$u->name}\n")->implode(''));
     }
@@ -275,29 +280,34 @@ class JanetaBotService
     {
         if (!$this->adminOnly($chatId, $admin)) return;
         $id = trim($args);
-        if (!$id || !is_numeric($id)) { $this->send($chatId, '⚠️ Format salah. Contoh: `/add_admin 8601271578`'); return; }
+        if (!preg_match('/^[1-9][0-9]*$/', $id)) { $this->send($chatId, '⚠️ Format salah. Masukkan ID user Telegram positif. Contoh: `/add_admin 8601271578`'); return; }
         $existing = WhitelistEntry::where('chat_id', $id)->first();
-        if ($existing?->isAdmin()) { $this->send($chatId, 'ℹ️ ID Chat tersebut sudah berstatus sebagai Admin.'); return; }
+        if ($existing?->isAdmin()) { $this->send($chatId, 'ℹ️ ID User tersebut sudah berstatus sebagai Admin.'); return; }
         WhitelistEntry::updateOrCreate(['chat_id' => $id], ['role' => 'admin']);
-        $this->send($chatId, "👑 Berhasil menambahkan Administrator baru!\n🔑 ID Chat: `{$id}`");
+        $this->send($chatId, "👑 Berhasil menambahkan Administrator baru!\n🔑 ID User Telegram: `{$id}`");
     }
 
-    private function deleteAdmin(string $chatId, string $args, bool $admin): void
+    private function deleteAdmin(string $chatId, string $userId, string $args, bool $admin): void
     {
         if (!$this->adminOnly($chatId, $admin)) return;
         $id = trim($args);
-        if (!$id) { $this->send($chatId, '⚠️ Format salah. Contoh: `/delete_admin 8601271578`'); return; }
-        if ($id === $chatId) { $this->send($chatId, '❌ Anda tidak bisa menghapus status admin Anda sendiri demi keamanan.'); return; }
+        if (!preg_match('/^[1-9][0-9]*$/', $id)) { $this->send($chatId, '⚠️ Format salah. Contoh: `/delete_admin 8601271578`'); return; }
+        if ($id === $userId) { $this->send($chatId, '❌ Anda tidak bisa menghapus status admin Anda sendiri demi keamanan.'); return; }
         $user = WhitelistEntry::where('chat_id', $id)->whereIn('role', WhitelistEntry::ADMIN_ROLES)->first();
-        if (!$user) { $this->send($chatId, '⚠️ ID Chat tersebut tidak ditemukan dalam daftar Admin.'); return; }
+        if (!$user) { $this->send($chatId, '⚠️ ID User tersebut tidak ditemukan dalam daftar Admin.'); return; }
         $user->update(['role' => 'user']);
-        $this->send($chatId, "🗑️ Berhasil menghapus status Admin untuk ID Chat: `{$id}`");
+        $this->send($chatId, "🗑️ Berhasil menghapus status Admin untuk ID User: `{$id}`");
     }
 
     private function listAdmins(string $chatId): void
     {
         $text = "👑 *DAFTAR ADMINISTRATOR NOC JANGKAUNET*\n\n";
-        $this->send($chatId, $text . WhitelistEntry::whereIn('role', WhitelistEntry::ADMIN_ROLES)->get()->values()->map(fn ($u, $i) => ($i + 1) . ". `{$u->chat_id}`\n")->implode(''));
+        $this->send($chatId, $text . WhitelistEntry::whereIn('role', WhitelistEntry::ADMIN_ROLES)
+            ->where('chat_id', 'not like', '-%')
+            ->get()
+            ->values()
+            ->map(fn ($u, $i) => ($i + 1) . ". `{$u->chat_id}`\n")
+            ->implode(''));
     }
 
     private function help(string $name): string
@@ -311,6 +321,7 @@ class JanetaBotService
             . "`/deactive [ID_Customer]` : Nonaktifkan ONT.\n"
             . "`/active [ID_Customer]` : Aktifkan kembali ONT.\n\n"
             . "*ADMINISTRASI*\n"
+            . "Whitelist memakai ID user Telegram; ID grup tidak memberi akses.\n"
             . "`/list` dan `/list_admin` : Lihat whitelist.\n"
             . "`/add`, `/delete`, `/add_admin`, `/delete_admin` : Kelola akses.";
     }

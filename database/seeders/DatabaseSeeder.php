@@ -29,7 +29,6 @@ class DatabaseSeeder extends Seeder
         WhitelistEntry::upsert([
             ['chat_id' => '7444614295',     'name' => 'Ferdi IS',               'role' => 'admin'],
             ['chat_id' => '1169472938',     'name' => 'Ikhsan - Customer Care', 'role' => 'user'],
-            ['chat_id' => '-1004398438467', 'name' => 'Group NOC',              'role' => 'user'],
         ], ['chat_id'], ['name', 'role']);
     }
 }

@@ -35,6 +35,7 @@ class WhitelistController extends Controller
             'chat_id' => [
                 'required',
                 'string',
+                'regex:/^[1-9][0-9]*$/',
                 'max:64',
                 'unique:whitelist_entries,chat_id',
             ],
@@ -43,6 +44,8 @@ class WhitelistController extends Controller
                 'string',
                 'max:255',
             ],
+        ], [
+            'chat_id.regex' => 'ID User Telegram harus berupa angka positif; ID grup tidak dapat digunakan.',
         ]);
 
         $entry = WhitelistEntry::create($data);
@@ -71,6 +74,7 @@ class WhitelistController extends Controller
             'chat_id' => [
                 'required',
                 'string',
+                'regex:/^[1-9][0-9]*$/',
                 'max:64',
                 'unique:whitelist_entries,chat_id,'.$entry->id,
             ],
@@ -79,6 +83,8 @@ class WhitelistController extends Controller
                 'string',
                 'max:255',
             ],
+        ], [
+            'chat_id.regex' => 'ID User Telegram harus berupa angka positif; ID grup tidak dapat digunakan.',
         ]);
 
         $entry->update($data);

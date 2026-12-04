@@ -22,7 +22,7 @@
             </h1>
 
             <p class="mt-2.5 max-w-xl text-xs text-[#a0a0a0]">
-                {{ $totalEntries }} chat terdaftar · kelola akses pengguna dan hak administrator bot Telegram JANETA
+                {{ $totalEntries }} user terdaftar · hanya ID user yang di-whitelist dapat memakai bot Telegram JANETA
             </p>
         </div>
 
@@ -67,7 +67,7 @@
         <div class="border-b border-[#2e2e2e] px-5 py-4 sm:border-b-0 sm:border-r">
             <div class="text-[11px] text-[#8a8a8a]">Total whitelist</div>
             <div class="mt-2 text-2xl font-semibold tracking-tight text-[#f2f2f2]">{{ $totalEntries }}</div>
-            <div class="mt-1 text-[11px] text-[#8a8a8a]">chat terdaftar</div>
+            <div class="mt-1 text-[11px] text-[#8a8a8a]">user terdaftar</div>
         </div>
 
         <div class="border-b border-[#2e2e2e] px-5 py-4 sm:border-b-0 sm:border-r">
@@ -89,7 +89,7 @@
 
         <div class="border-b border-[#2e2e2e] px-5 py-4">
             <h2 class="text-sm font-semibold text-[#f2f2f2]">Tambah whitelist Telegram</h2>
-            <p class="mt-0.5 text-[11px] text-[#8a8a8a]">Chat ID yang terdaftar dapat berinteraksi dengan bot JANETA</p>
+            <p class="mt-0.5 text-[11px] text-[#8a8a8a]">Setiap user harus didaftarkan dengan ID user Telegram; ID grup tidak memberikan akses.</p>
         </div>
 
         <form method="POST" action="{{ route('api.v1.telegram.whitelist.store') }}"
@@ -97,13 +97,13 @@
             @csrf
 
             <div class="md:col-span-4">
-                <label class="mb-1.5 block text-[11px] text-[#8a8a8a]">Chat ID <span class="text-[#f08a8a]">*</span></label>
-                <input type="text" name="chat_id" value="{{ old('chat_id') }}" placeholder="Contoh: 123456789" required class="{{ $field }}">
+                <label class="mb-1.5 block text-[11px] text-[#8a8a8a]">ID User Telegram <span class="text-[#f08a8a]">*</span></label>
+                <input type="text" name="chat_id" value="{{ old('chat_id') }}" placeholder="Contoh: 123456789" inputmode="numeric" pattern="[1-9][0-9]*" required class="{{ $field }}">
             </div>
 
             <div class="md:col-span-4">
-                <label class="mb-1.5 block text-[11px] text-[#8a8a8a]">Nama / Grup</label>
-                <input type="text" name="name" value="{{ old('name') }}" placeholder="Contoh: NOC Team" class="{{ $field }}">
+                <label class="mb-1.5 block text-[11px] text-[#8a8a8a]">Nama User</label>
+                <input type="text" name="name" value="{{ old('name') }}" placeholder="Contoh: Operator NOC" class="{{ $field }}">
             </div>
 
             <div class="md:col-span-2">
@@ -133,7 +133,7 @@
             </div>
 
             <span class="rounded-full border border-[#3a3a3a] bg-[#242424] px-3 py-1 text-[11px] font-medium text-[#c4c4c4]">
-                {{ $totalEntries }} chat
+                {{ $totalEntries }} user
             </span>
         </div>
 
@@ -142,8 +142,8 @@
 
                 <thead class="border-b border-[#2e2e2e] text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8a8a8a]">
                 <tr>
-                    <th class="px-5 py-3.5">Chat ID</th>
-                    <th class="px-5 py-3.5">Nama / Grup</th>
+                    <th class="px-5 py-3.5">ID User Telegram</th>
+                    <th class="px-5 py-3.5">Nama User</th>
                     <th class="px-5 py-3.5">Hak akses</th>
                     <th class="px-5 py-3.5 text-right">Aksi</th>
                 </tr>
@@ -155,7 +155,7 @@
 
                     <tr class="transition-colors hover:bg-[#232323]">
 
-                        {{-- CHAT ID --}}
+                        {{-- USER ID --}}
                         <td class="min-w-[220px] px-5 py-3">
                             <input form="update-{{ $entry->id }}" type="text" name="chat_id"
                                    value="{{ $entry->chat_id }}" required class="{{ $field }} font-mono">
@@ -234,7 +234,7 @@
                                 </div>
                                 <p class="text-sm font-medium text-[#d0d0d0]">Belum ada whitelist</p>
                                 <p class="mt-1 text-xs text-[#8a8a8a]">
-                                    Tambahkan Chat ID Telegram untuk mulai mengelola akses bot.
+                                    Tambahkan ID user Telegram untuk mulai mengelola akses bot.
                                 </p>
                             </div>
                         </td>
