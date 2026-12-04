@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\Incident;
 use App\Models\Olt;
+use App\Services\IncidentRecorder;
+use App\Services\IncidentRecoveryNotifier;
 use App\Scraper\Exceptions\ScraperException;
 use App\Scraper\ScrapeManager;
 use Illuminate\Console\Command;
@@ -14,8 +16,11 @@ class ScrapeIncidentPortsCommand extends Command
 
     protected $description = 'Refresh status ONT only on ports with active incidents.';
 
-    public function handle(ScrapeManager $manager): int
-    {
+    public function handle(
+        ScrapeManager $manager,
+        IncidentRecorder $incidentRecorder,
+        IncidentRecoveryNotifier $incidentNotifier
+    ): int {
         $incidents = Incident::query()
             ->whereNull('resolved_at')
             ->get(['olt_id', 'frame', 'slot', 'port']);
@@ -35,6 +40,7 @@ class ScrapeIncidentPortsCommand extends Command
                 ->all());
         $olts = Olt::query()->whereIn('id', $portsByOlt->keys())->get()->keyBy('id');
         $failed = false;
+        $scannedPorts = [];
 
         foreach ($portsByOlt as $oltId => $ports) {
             $olt = $olts->get($oltId);
@@ -63,10 +69,40 @@ class ScrapeIncidentPortsCommand extends Command
                 foreach ($result['data']['errors'] as $error) {
                     $this->error("  {$error['port']}: {$error['error']}");
                 }
+                $failedPorts = array_column($result['data']['errors'], 'port');
+                foreach ($ports as $port) {
+                    if (in_array($port, $failedPorts, true)) {
+                        continue;
+                    }
+
+                    [$frame, $slot, $portNumber] = array_map('intval', explode('/', $port));
+                    $scannedPorts[] = [
+                        'olt_id' => $olt->id,
+                        'frame' => $frame,
+                        'slot' => $slot,
+                        'port' => $portNumber,
+                    ];
+                }
                 $failed = $failed || (bool) $result['data']['errors'];
             } catch (ScraperException $exception) {
                 $this->error("OLT {$olt->name}: {$exception->getMessage()}");
                 $failed = true;
+            }
+        }
+
+        if ($scannedPorts !== []) {
+            $resolvedIncidents = $incidentRecorder->syncMassLos(
+                [],
+                max(1, (int) config('janeta.alarm_threshold', 8)),
+                $scannedPorts
+            );
+            $sentNotifications = $incidentNotifier->sendResolved($resolvedIncidents);
+
+            if ($resolvedIncidents !== []) {
+                $this->info(count($resolvedIncidents).' incident berhasil ditandai selesai.');
+                if ($sentNotifications < count($resolvedIncidents)) {
+                    $this->warn('Notifikasi resolve tidak terkirim; periksa JANETA_ALARM_CHAT_ID dan alarms.log.');
+                }
             }
         }
 

@@ -274,7 +274,7 @@ Bot Telegram (long polling):
 php artisan janeta:telegram
 ```
 
-Hak akses bot diverifikasi berdasarkan ID user Telegram (`from.id`) untuk pesan dan tombol callback. Daftarkan ID setiap user; ID grup saja tidak memberi akses. Entri grup lama tidak akan mengizinkan anggota grup dan dapat dihapus dari menu whitelist.
+Setiap ID user Telegram (`from.id`) pada whitelist harus ditautkan ke satu akun portal JANETA. Bot memakai role dan permission efektif akun tersebut untuk setiap command dan tombol; entri lama yang belum ditautkan ditolak sampai admin menghubungkannya dari menu whitelist. ID grup saja tidak memberi akses. `/check`, `/checksn`, dan `/findportont` memerlukan `ont.lookup`; `/findport` memerlukan `tools.port-monitor`; `/active` dan `/deactive` memerlukan `ont.lookup` serta permission aktivasi/deaktivasi. Tombol restart, WLAN, aktivasi, dan deaktivasi memakai permission operasi portal masing-masing. Permission diperiksa lagi oleh worker sebelum menjalankan operasi OLT, sehingga perubahan akses portal juga berlaku untuk pekerjaan yang masih antre.
 
 Command alarm membaca alarm aktif dari OLT dan mengirim notifikasi ke `JANETA_ALARM_CHAT_ID`. Pesan alarm dan pemulihan menyertakan ID serta URL langsung ke `/dashboard/incidents/{id}`; domain URL mengikuti konfigurasi `APP_URL`.
 
@@ -314,7 +314,7 @@ php artisan scraper:incident-ports
 
 Jadwal otomatis berjalan tiap menit dan dapat dinonaktifkan dengan `SCRAPER_SCHEDULE_ENABLED=false`. Hanya OLT yang aktif dan `ssh_enabled` yang disertakan. Sesi SSH memakai kredensial SSH yang sudah tersimpan pada konfigurasi OLT; perintah CLI dibatasi ke whitelist read-only.
 
-Saat incident aktif, `scraper:incident-ports` menginisialisasi sesi SSH OLT, lalu hanya mengambil tabel status ONT (`display ont info F S P all`) untuk port terdampak. Pengambilan detail per-ONT, optik, WAN, dan model tetap dilewati.
+Saat incident aktif, `scraper:incident-ports` menginisialisasi sesi SSH OLT, lalu hanya mengambil tabel status ONT (`display ont info F S P all`) untuk port terdampak. Setelah scan port berhasil, status ONT pada port tersebut direkonsiliasi ke incident; incident ditandai selesai dan pesan pemulihan dikirim jika `JANETA_ALARM_CHAT_ID` dikonfigurasi. Port yang gagal discan tidak direkonsiliasi. Pengambilan detail per-ONT, optik, WAN, dan model tetap dilewati.
 
 Port Monitor membaca ringkasan port terbaru dari `olt_port_snapshots` di koneksi billing. Tabel ini diisi oleh SSH scraper, termasuk port kosong; data per-ONT tetap tersimpan di `ont_snapshots`. Halaman tidak membuat koneksi SNMP atau SSH langsung. OLT tanpa SSH aktif tidak ditampilkan. Buat tabel billing dengan `php artisan migrate --database=billing --path=database/migrations/billing/2026_12_03_000005_create_olt_port_snapshots_table.php`.
 

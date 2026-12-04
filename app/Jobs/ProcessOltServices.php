@@ -6,6 +6,9 @@ use App\Events\OltActivityUpdated;
 use App\Events\OltServiceRequestUpdated;
 use App\Models\OltServiceRequest;
 use App\Models\OntAuditLog;
+use App\Models\WhitelistEntry;
+use App\Models\User;
+use App\Support\TelegramBotPermissions;
 use App\Services\BillingService;
 use App\Services\OltService;
 use App\Services\TelegramClient;
@@ -117,6 +120,24 @@ class ProcessOltServices implements ShouldQueue
         $this->notify($task, 'running', 'Proses OLT sedang dijalankan.');
 
         try {
+            $requiredPermissions = TelegramBotPermissions::forOperation($task->operation);
+            if ($requiredPermissions !== []) {
+                $user = $task->user;
+                if (! $user || ! TelegramBotPermissions::allows($user, $requiredPermissions)) {
+                    throw new \RuntimeException('Akses portal untuk operasi ini sudah tidak tersedia.');
+                }
+
+                if (
+                    ! empty($params['tg_user_id'])
+                    && ! WhitelistEntry::query()
+                        ->where('chat_id', (string) $params['tg_user_id'])
+                        ->where('user_id', $user->id)
+                        ->exists()
+                ) {
+                    throw new \RuntimeException('Akses Telegram sudah tidak tertaut ke akun portal ini.');
+                }
+            }
+
             $result = match ($task->operation) {
                 'ont.lookup' => $this->lookupOnt($service, $params),
                 'ont.description' => $service->apiByDescription($params['id']),
@@ -207,7 +228,7 @@ class ProcessOltServices implements ShouldQueue
                 $telegram->sendMessage(
                     $params['chat_id'],
                     $this->formatTelegramResult($task->operation, $result, $billingService),
-                    is_array($result) ? $this->telegramActionButtons($task->operation, $result) : null,
+                    is_array($result) ? $this->telegramActionButtons($task->operation, $result, $task->user) : null,
                     'HTML'
                 );
             });
@@ -529,7 +550,7 @@ class ProcessOltServices implements ShouldQueue
         return "✅ Operasi <code>{$this->telegramEscape($operation)}</code> berhasil diselesaikan.";
     }
 
-    private function telegramActionButtons(string $operation, array $result): ?array
+    private function telegramActionButtons(string $operation, array $result, User $user): ?array
     {
         if (!in_array($operation, ['ont.version', 'ont.lookup', 'ont.serial'], true)) {
             return null;
@@ -559,17 +580,26 @@ class ProcessOltServices implements ShouldQueue
         $runState = strtolower(trim((string) ($result['runState'] ?? '')));
 
         if (in_array($controlFlag, ['deactive', 'deactivated'], true)) {
-            return [[['text' => '🟢 Aktifkan ONT', 'callback_data' => "act_{$coordinate}"]]];
+            return TelegramBotPermissions::allows($user, ['ont.activate'])
+                ? [[['text' => '🟢 Aktifkan ONT', 'callback_data' => "act_{$coordinate}"]]]
+                : null;
         }
 
         if ($runState !== 'online') {
             return null;
         }
 
-        return [
-            [['text' => '🔄 Restart ONT', 'callback_data' => "reboot_{$coordinate}"]],
-            [['text' => '🔴 Nonaktifkan ONT', 'callback_data' => "deact_{$coordinate}"]],
-            [['text' => '📶 Cek WLAN / Wi-Fi', 'callback_data' => "wlan_{$coordinate}"]],
-        ];
+        $buttons = [];
+        if (TelegramBotPermissions::allows($user, ['ont.restart'])) {
+            $buttons[] = [['text' => '🔄 Restart ONT', 'callback_data' => "reboot_{$coordinate}"]];
+        }
+        if (TelegramBotPermissions::allows($user, ['ont.deactivate'])) {
+            $buttons[] = [['text' => '🔴 Nonaktifkan ONT', 'callback_data' => "deact_{$coordinate}"]];
+        }
+        if (TelegramBotPermissions::allows($user, ['ont.control'])) {
+            $buttons[] = [['text' => '📶 Cek WLAN / Wi-Fi', 'callback_data' => "wlan_{$coordinate}"]];
+        }
+
+        return $buttons === [] ? null : $buttons;
     }
 }

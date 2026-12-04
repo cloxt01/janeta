@@ -6,6 +6,7 @@ use App\Models\Incident;
 use App\Models\Olt;
 use App\Models\OltPortDescription;
 use App\Services\IncidentRecorder;
+use App\Services\IncidentRecoveryNotifier;
 use App\Services\OltService;
 use App\Services\TelegramClient;
 use Illuminate\Console\Command;
@@ -21,7 +22,8 @@ class JanetaAlarmCommand extends Command
     public function handle(
         OltService $olt,
         TelegramClient $telegram,
-        IncidentRecorder $incidentRecorder
+        IncidentRecorder $incidentRecorder,
+        IncidentRecoveryNotifier $incidentNotifier
     ): int {
         $chatId = config('janeta.alarm_chat_id');
 
@@ -202,35 +204,11 @@ class JanetaAlarmCommand extends Command
                     'olt_ids' => $oltIds->values()->all(),
                 ]);
 
+                $incidentNotifier->sendResolved($resolvedIncidents);
                 foreach ($resolvedIncidents as $incident) {
-                    $oltName = Olt::query()->whereKey($incident['olt_id'])->value('name')
-                        ?? sprintf('ID %s', $incident['olt_id']);
-                    $portCoordinate = implode('/', [
-                        $incident['frame'],
-                        $incident['slot'],
-                        $incident['port'],
-                    ]);
-                    $incidentUrl = route('incidents.show', $incident['id']);
-                    $message = implode("\n", [
-                        '✅ *GANGGUAN SELESAI*',
-                        '',
-                        "• Incident: `#{$incident['id']}`",
-                        "• Detail: {$incidentUrl}",
-                        "• OLT: `{$oltName}`",
-                        "• Port GPON: `{$portCoordinate}`",
-                        "• ONT terdampak: *{$incident['affected_onts']}*",
-                        "• Mulai: `{$incident['started_at']}`",
-                        "• Selesai: `{$incident['resolved_at']}`",
-                    ]);
-
-                    $telegram->sendMessage($chatId, $message);
-                    $alarmLog->info('Incident recovery notification sent', [
-                        'incident_id' => $incident['id'],
-                        'olt' => $oltName,
-                        'port' => $portCoordinate,
-                        'url' => $incidentUrl,
-                    ]);
-                    $this->info("Notifikasi pemulihan terkirim: {$oltName} {$portCoordinate}");
+                    $this->info(
+                        "Notifikasi pemulihan diproses untuk incident #{$incident['id']}."
+                    );
                 }
 
                 $positions = collect($grouped)->map(fn (array $group) => [

@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Models\WhitelistEntry;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -25,10 +24,5 @@ class DatabaseSeeder extends Seeder
             AccessControlSeeder::class,
             OltPortDescriptionSeeder::class,
         ]);
-
-        WhitelistEntry::upsert([
-            ['chat_id' => '7444614295',     'name' => 'Ferdi IS',               'role' => 'admin'],
-            ['chat_id' => '1169472938',     'name' => 'Ikhsan - Customer Care', 'role' => 'user'],
-        ], ['chat_id'], ['name', 'role']);
     }
 }

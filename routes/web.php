@@ -121,9 +121,9 @@ Route::middleware('auth')->group(function () {
             });
 
             Route::prefix('dashboard/devices/telegram')->name('telegram.whitelist.')->controller(WhitelistController::class)->group(function () {
-                Route::post('/', 'store')->middleware('permission:telegram.manage')->name('store');
-                Route::put('/{entry}', 'update')->middleware('permission:telegram.manage')->name('update');
-                Route::delete('/{entry}', 'destroy')->middleware('permission:telegram.manage')->name('destroy');
+                Route::post('/', 'store')->middleware('permission:telegram.whitelist.manage')->name('store');
+                Route::put('/{entry}', 'update')->middleware('permission:telegram.whitelist.manage')->name('update');
+                Route::delete('/{entry}', 'destroy')->middleware('permission:telegram.whitelist.manage')->name('destroy');
             });
 
             Route::prefix('dashboard/users')->name('users.')->controller(UserController::class)->group(function () {
@@ -242,7 +242,7 @@ Route::middleware('auth')->group(function () {
         ->group(function () {
 
             Route::get('/', [WhitelistController::class, 'index'])
-                ->middleware('permission:telegram.view')
+                ->middleware('permission:telegram.whitelist.view')
                 ->name('index');
         });
 

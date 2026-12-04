@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\WhitelistEntry;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -22,7 +23,9 @@ class WhitelistController extends Controller
     public function index(): View
     {
         return view('dashboard.management.telegram.whitelist', [
-            'entries' => WhitelistEntry::latest()->paginate(15),
+            'entries' => WhitelistEntry::with('user.roles')->latest()->paginate(15),
+            'users' => User::with('roles')->orderBy('name')->get(['id', 'name', 'email']),
+            'canManage' => request()->user()->hasPermission('telegram.whitelist.manage'),
         ]);
     }
 
@@ -39,15 +42,16 @@ class WhitelistController extends Controller
                 'max:64',
                 'unique:whitelist_entries,chat_id',
             ],
-            'name' => [
-                'nullable',
-                'string',
-                'max:255',
+            'user_id' => [
+                'required',
+                'integer',
+                'exists:users,id',
             ],
         ], [
             'chat_id.regex' => 'ID User Telegram harus berupa angka positif; ID grup tidak dapat digunakan.',
         ]);
 
+        $data['name'] = User::findOrFail($data['user_id'])->name;
         $entry = WhitelistEntry::create($data);
 
         $this->auditController->audit(
@@ -78,15 +82,16 @@ class WhitelistController extends Controller
                 'max:64',
                 'unique:whitelist_entries,chat_id,'.$entry->id,
             ],
-            'name' => [
-                'nullable',
-                'string',
-                'max:255',
+            'user_id' => [
+                'required',
+                'integer',
+                'exists:users,id',
             ],
         ], [
             'chat_id.regex' => 'ID User Telegram harus berupa angka positif; ID grup tidak dapat digunakan.',
         ]);
 
+        $data['name'] = User::findOrFail($data['user_id'])->name;
         $entry->update($data);
 
         $this->auditController->audit(

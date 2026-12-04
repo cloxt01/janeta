@@ -4,8 +4,9 @@ namespace App\Services;
 
 use App\Jobs\ProcessOltServices;
 use App\Models\OltServiceRequest;
-use App\Models\OntAuditLog;
+use App\Models\User;
 use App\Models\WhitelistEntry;
+use App\Support\TelegramBotPermissions;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -26,19 +27,14 @@ class JanetaBotService
 
         $chatId = (string) $message['chat']['id'];
         $userId = (string) ($message['from']['id'] ?? '');
-        $this->actor = [
-            'tg_user_id' => $userId,
-            'tg_name' => trim(($message['from']['first_name'] ?? '') . ' ' . ($message['from']['last_name'] ?? ''))
-                ?: ($message['from']['username'] ?? 'Telegram User'),
-        ];
         $text = trim($message['text'] ?? '');
         $entry = $userId === ''
             ? null
-            : WhitelistEntry::where('chat_id', $userId)->first();
+            : WhitelistEntry::with('user')->where('chat_id', $userId)->first();
 
-        if (!$entry) {
+        if (!$entry || ! $entry->user) {
             if (str_starts_with($text, '/')) {
-                $this->send($chatId, "🚫 Akses Ditolak. Anda tidak memiliki izin.\nID User Telegram: {$userId}\nMinta Administrator/NOC untuk mendaftarkan ID user Anda.");
+                $this->send($chatId, "🚫 Akses ditolak. ID Telegram Anda belum ditautkan ke akun portal JANETA.\nID User Telegram: {$userId}\nHubungi administrator portal.");
             }
             return;
         }
@@ -47,15 +43,37 @@ class JanetaBotService
 
         [$command, $args] = array_pad(preg_split('/\s+/', $text, 2), 2, '');
         $command = strtolower(explode('@', $command)[0]);
+        $portalUser = $entry->user;
+        $permissions = TelegramBotPermissions::forCommand($command);
+
+        if (! TelegramBotPermissions::allows($portalUser, $permissions)) {
+            $this->send(
+                $chatId,
+                '🚫 Akses ditolak. Akun portal Anda tidak memiliki permission: '
+                    . implode(', ', $permissions)
+            );
+            return;
+        }
+
+        $this->actor = [
+            'portal_user_id' => $portalUser->id,
+            'tg_user_id' => $userId,
+            'tg_name' => trim(($message['from']['first_name'] ?? '') . ' ' . ($message['from']['last_name'] ?? ''))
+                ?: ($message['from']['username'] ?? 'Telegram User'),
+        ];
 
         try {
             match ($command) {
-                '/start', '/help' => $this->send($chatId, $this->help($message['from']['first_name'] ?? 'Rekan')),
-                '/add' => $this->addUser($chatId, $args, $entry->isAdmin()),
-                '/delete' => $this->deleteUser($chatId, $args, $entry->isAdmin()),
+                '/start', '/help' => $this->send(
+                    $chatId,
+                    $this->help($message['from']['first_name'] ?? 'Rekan', $portalUser)
+                ),
+                '/add', '/delete' => $this->send($chatId, 'Kelola whitelist melalui portal JANETA.'),
+                '/add_admin', '/delete_admin' => $this->send(
+                    $chatId,
+                    'Role dan permission akun diatur melalui portal JANETA.'
+                ),
                 '/list' => $this->listUsers($chatId),
-                '/add_admin' => $this->addAdmin($chatId, $args, $entry->isAdmin()),
-                '/delete_admin' => $this->deleteAdmin($chatId, $userId, $args, $entry->isAdmin()),
                 '/list_admin' => $this->listAdmins($chatId),
                 '/check' => $this->dispatchAsync($chatId, 'ont.version', ['id' => trim($args)], 'Memeriksa detail ONT...'),
                 '/checksn' => $this->dispatchAsync($chatId, 'ont.serial', ['sn' => strtoupper(trim($args))], 'Memeriksa ONT via Serial Number...'),
@@ -115,6 +133,7 @@ class JanetaBotService
 
         $request = OltServiceRequest::create([
             'uuid' => (string) Str::uuid(),
+            'user_id' => $this->actor['portal_user_id'],
             'operation' => $operation,
             'payload' => $payload,
             'status' => 'pending',
@@ -232,98 +251,67 @@ class JanetaBotService
         $this->telegram->sendMessage($chatId, $text, $buttons);
     }
 
-    private function isAdmin(string $userId): bool
-    {
-        return WhitelistEntry::where('chat_id', $userId)->whereIn('role', WhitelistEntry::ADMIN_ROLES)->exists();
-    }
-
-    private function isWhitelisted(string $userId): bool
-    {
-        return WhitelistEntry::where('chat_id', $userId)->exists();
-    }
-
-    private function adminOnly(string $chatId, bool $isAdmin): bool
-    {
-        if (!$isAdmin) $this->send($chatId, '❌ Perintah ini khusus untuk Administrator/NOC.');
-        return $isAdmin;
-    }
-
-    private function addUser(string $chatId, string $args, bool $admin): void
-    {
-        if (!$this->adminOnly($chatId, $admin)) return;
-        [$id, $name] = array_pad(preg_split('/\s+/', trim($args), 2), 2, '');
-        if (!preg_match('/^[1-9][0-9]*$/', $id) || !$name) { $this->send($chatId, '⚠️ Format salah. Masukkan ID user Telegram positif dan nama. Contoh: `/add 612345678 Ahmad - Teknisi Lapangan`'); return; }
-        WhitelistEntry::updateOrCreate(['chat_id' => $id], ['name' => $name]);
-        $this->send($chatId, "✅ Berhasil menambahkan pengguna baru!\n👤 Nama: {$name}\n🔑 ID User Telegram: {$id}");
-    }
-
-    private function deleteUser(string $chatId, string $args, bool $admin): void
-    {
-        if (!$this->adminOnly($chatId, $admin)) return;
-        $target = trim($args);
-        $user = WhitelistEntry::where('chat_id', $target)->whereNotIn('role', WhitelistEntry::ADMIN_ROLES)->first();
-        if (!$user) { $this->send($chatId, '⚠️ User ID tidak ditemukan dalam whitelist.'); return; }
-        $user->delete();
-        $this->send($chatId, "🗑️ Berhasil menghapus akses untuk:\n👤 Nama: {$user->name}\n🔑 ID User Telegram: {$target}");
-    }
-
     private function listUsers(string $chatId): void
     {
-        $users = WhitelistEntry::whereNotNull('name')
-            ->where('chat_id', 'not like', '-%')
+        $users = WhitelistEntry::with('user')
+            ->whereHas('user')
             ->get();
-        $text = "📋 *DAFTAR TEKNISI & CS TER-IZINKAN JANGKAUNET*\n\n";
-        $this->send($chatId, $users->isEmpty() ? $text . '_Belum ada user yang terdaftar._' : $text . $users->map(fn ($u) => "• `{$u->chat_id}` - {$u->name}\n")->implode(''));
-    }
-
-    private function addAdmin(string $chatId, string $args, bool $admin): void
-    {
-        if (!$this->adminOnly($chatId, $admin)) return;
-        $id = trim($args);
-        if (!preg_match('/^[1-9][0-9]*$/', $id)) { $this->send($chatId, '⚠️ Format salah. Masukkan ID user Telegram positif. Contoh: `/add_admin 8601271578`'); return; }
-        $existing = WhitelistEntry::where('chat_id', $id)->first();
-        if ($existing?->isAdmin()) { $this->send($chatId, 'ℹ️ ID User tersebut sudah berstatus sebagai Admin.'); return; }
-        WhitelistEntry::updateOrCreate(['chat_id' => $id], ['role' => 'admin']);
-        $this->send($chatId, "👑 Berhasil menambahkan Administrator baru!\n🔑 ID User Telegram: `{$id}`");
-    }
-
-    private function deleteAdmin(string $chatId, string $userId, string $args, bool $admin): void
-    {
-        if (!$this->adminOnly($chatId, $admin)) return;
-        $id = trim($args);
-        if (!preg_match('/^[1-9][0-9]*$/', $id)) { $this->send($chatId, '⚠️ Format salah. Contoh: `/delete_admin 8601271578`'); return; }
-        if ($id === $userId) { $this->send($chatId, '❌ Anda tidak bisa menghapus status admin Anda sendiri demi keamanan.'); return; }
-        $user = WhitelistEntry::where('chat_id', $id)->whereIn('role', WhitelistEntry::ADMIN_ROLES)->first();
-        if (!$user) { $this->send($chatId, '⚠️ ID User tersebut tidak ditemukan dalam daftar Admin.'); return; }
-        $user->update(['role' => 'user']);
-        $this->send($chatId, "🗑️ Berhasil menghapus status Admin untuk ID User: `{$id}`");
+        $text = "📋 DAFTAR AKUN PORTAL TERTAUT\n\n";
+        $this->send(
+            $chatId,
+            $users->isEmpty()
+                ? $text . 'Belum ada user yang terdaftar.'
+                : $text . $users->map(fn ($u) => "• {$u->user->name} — Telegram ID: {$u->chat_id}\n")->implode('')
+        );
     }
 
     private function listAdmins(string $chatId): void
     {
-        $text = "👑 *DAFTAR ADMINISTRATOR NOC JANGKAUNET*\n\n";
-        $this->send($chatId, $text . WhitelistEntry::whereIn('role', WhitelistEntry::ADMIN_ROLES)
-            ->where('chat_id', 'not like', '-%')
+        $text = "DAFTAR ADMINISTRATOR PORTAL TERTAUT\n\n";
+        $admins = WhitelistEntry::with('user')
+            ->whereHas('user.roles', fn ($query) => $query->whereIn('roles.name', ['admin', 'super-admin']))
             ->get()
-            ->values()
-            ->map(fn ($u, $i) => ($i + 1) . ". `{$u->chat_id}`\n")
-            ->implode(''));
+            ->values();
+
+        $this->send(
+            $chatId,
+            $admins->isEmpty()
+                ? $text . 'Belum ada administrator yang ditautkan.'
+                : $text . $admins->map(fn ($entry, $index) => ($index + 1) . ". {$entry->user->name} — Telegram ID: {$entry->chat_id}\n")->implode('')
+        );
     }
 
-    private function help(string $name): string
+    private function help(string $name, User $user): string
     {
-        return "🚀 *JANETA - JangkauNet NetOps Assistant*\nHalo *{$name}*, berikut adalah daftar perintah Anda:\n\n"
-            . "*OPERASIONAL GPON OLT*\n"
-            . "`/check [ID_Customer]` : Cek redaman, fisik ONT, dan status WAN Internet.\n"
-            . "`/checksn [Serial_Number]` : Cek redaman & WAN berdasarkan Serial Number.\n"
-            . "`/findport [NAMA_OLT] [Frame]/[Slot]/[Port]` : Statistik port OLT.\n"
-            . "`/findportont [Frame]/[Slot]/[Port] [ONT_ID]` : Cek ONT spesifik.\n"
-            . "`/deactive [ID_Customer]` : Nonaktifkan ONT.\n"
-            . "`/active [ID_Customer]` : Aktifkan kembali ONT.\n\n"
-            . "*ADMINISTRASI*\n"
-            . "Whitelist memakai ID user Telegram; ID grup tidak memberi akses.\n"
-            . "`/list` dan `/list_admin` : Lihat whitelist.\n"
-            . "`/add`, `/delete`, `/add_admin`, `/delete_admin` : Kelola akses.";
+        $commands = [
+            '/check [ID_Customer] : Cek detail ONT.' => '/check',
+            '/checksn [Serial_Number] : Cek ONT berdasarkan serial number.' => '/checksn',
+            '/findport [NAMA_OLT] [Frame]/[Slot]/[Port] : Statistik port OLT.' => '/findport',
+            '/findportont [Frame]/[Slot]/[Port] [ONT_ID] : Cek ONT spesifik.' => '/findportont',
+            '/deactive [ID_Customer] : Nonaktifkan ONT.' => '/deactive',
+            '/active [ID_Customer] : Aktifkan kembali ONT.' => '/active',
+            '/list : Lihat akun portal yang tertaut.' => '/list',
+            '/list_admin : Lihat administrator portal yang tertaut.' => '/list_admin',
+        ];
+        $available = [];
+        foreach ($commands as $description => $command) {
+            if (TelegramBotPermissions::allows($user, TelegramBotPermissions::forCommand($command))) {
+                $available[] = $description;
+            }
+        }
+
+        $help = "🚀 JANETA - JangkauNet NetOps Assistant\nHalo {$name}, berikut perintah yang dapat Anda gunakan:\n\n";
+        if ($available !== []) {
+            $help .= implode("\n", $available) . "\n\n";
+        } else {
+            $help .= "Tidak ada perintah operasional yang diizinkan untuk akun Anda.\n\n";
+        }
+
+        if (TelegramBotPermissions::allows($user, ['telegram.whitelist.manage'])) {
+            $help .= "Whitelist dikelola melalui portal JANETA. Role dan permission mengikuti akun portal tertaut.";
+        }
+
+        return $help;
     }
 
     private function callback(array $callback): void
@@ -332,13 +320,38 @@ class JanetaBotService
         $chatId = (string) ($callback['message']['chat']['id'] ?? '');
         $fromId = (string) ($callback['from']['id'] ?? '');
         $fromName = $callback['from']['first_name'] ?? null;
-        $this->actor = ['tg_user_id' => $fromId, 'tg_name' => $fromName ?? 'Telegram User'];
         $messageId = $callback['message']['message_id'] ?? null;
 
-        if (!$this->isWhitelisted($fromId)) {
-            $this->telegram->answerCallback($callback['id'], 'Akses ditolak', true);
+        $entry = $fromId === ''
+            ? null
+            : WhitelistEntry::with('user')->where('chat_id', $fromId)->first();
+        if (! $entry || ! $entry->user) {
+            $this->telegram->answerCallback($callback['id'] ?? '', 'Akun portal belum ditautkan', true);
             return;
         }
+
+        $requiredPermissions = match (true) {
+            str_starts_with($data, 'reboot_') => ['ont.restart'],
+            str_starts_with($data, 'wlan_') => ['ont.control'],
+            str_starts_with($data, 'deact_'), str_starts_with($data, 'deactok_') => ['ont.deactivate'],
+            str_starts_with($data, 'act_') => ['ont.activate'],
+            str_starts_with($data, 'cancel_') => [],
+            default => null,
+        };
+        if ($requiredPermissions === null) {
+            $this->telegram->answerCallback($callback['id'] ?? '', 'Perintah tidak dikenali', true);
+            return;
+        }
+        if (! TelegramBotPermissions::allows($entry->user, $requiredPermissions)) {
+            $this->telegram->answerCallback($callback['id'] ?? '', 'Permission portal tidak mencukupi', true);
+            return;
+        }
+
+        $this->actor = [
+            'portal_user_id' => $entry->user->id,
+            'tg_user_id' => $fromId,
+            'tg_name' => $fromName ?? 'Telegram User',
+        ];
 
         $parts = explode('_', $data);
         [, $olt, $f, $s, $p, $id] = array_pad($parts, 6, '');
@@ -398,13 +411,5 @@ class JanetaBotService
                 }
             }
         }
-    }
-    private function audit(string $chatId, ?string $name, string $action, string $olt, string $f, string $s, string $p, string $id, array $result): void
-    {
-        OntAuditLog::create([
-            'chat_id' => $chatId, 'user_name' => $name, 'action' => $action,
-            'olt' => $olt, 'frame' => $f, 'slot' => $s, 'port' => $p, 'ont_id' => $id,
-            'ok' => $result['ok'], 'message' => $result['message'] ?? null,
-        ]);
     }
 }

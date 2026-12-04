@@ -12,8 +12,12 @@ use Illuminate\Support\Facades\Log;
 
 class IncidentRecorder
 {
-    public function syncMassLos(array $groups, int $threshold): array
+    public function syncMassLos(array $groups, int $threshold, ?array $portScope = null): array
     {
+        if ($portScope === []) {
+            return [];
+        }
+
         $oltIds = Olt::query()
             ->whereIn('name', collect($groups)->pluck('olt')->unique())
             ->pluck('id', 'name');
@@ -52,7 +56,7 @@ class IncidentRecorder
         );
         $alarmSnapshots = $this->snapshotsByPosition($alarmPositions);
 
-        return DB::transaction(function () use ($ports, $alarmSnapshots, $threshold): array {
+        return DB::transaction(function () use ($ports, $alarmSnapshots, $threshold, $portScope): array {
             $activeIncidents = Incident::query()
                 ->whereNull('resolved_at')
                 ->orderBy('id')
@@ -64,6 +68,19 @@ class IncidentRecorder
                     $incident->slot,
                     $incident->port
                 ));
+
+            if ($portScope !== null) {
+                $scopedPortKeys = collect($portScope)
+                    ->map(fn (array $position) => $this->portKey(
+                        $position['olt_id'],
+                        $position['frame'],
+                        $position['slot'],
+                        $position['port']
+                    ))
+                    ->flip();
+                $activeIncidents = $activeIncidents
+                    ->filter(fn (Incident $incident, string $key) => $scopedPortKeys->has($key));
+            }
 
             $now = now();
 

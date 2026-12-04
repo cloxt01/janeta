@@ -155,4 +155,56 @@ class IncidentRecorderTest extends TestCase
         $this->assertSame(0, Incident::query()->count());
         $this->assertSame(0, DB::table('incident_customers')->count());
     }
+
+    public function test_it_only_resolves_scanned_incident_ports_when_a_port_scope_is_given(): void
+    {
+        $olt = Olt::query()->create(['name' => 'TEST-OLT']);
+        $downAt = now()->subMinute();
+        $incidentIds = [];
+
+        foreach ([2, 3] as $port) {
+            $incident = Incident::query()->create([
+                'olt_id' => $olt->id,
+                'frame' => 0,
+                'slot' => 1,
+                'port' => $port,
+                'threshold' => 1,
+                'started_at' => $downAt,
+            ]);
+            $incidentIds[$port] = $incident->id;
+
+            DB::table('incident_customers')->insert([
+                'incident_id' => $incident->id,
+                'olt_id' => $olt->id,
+                'frame' => 0,
+                'slot' => 1,
+                'port' => $port,
+                'ont_id' => 5,
+                'customer_id' => "CUST-{$port}",
+                'down_at' => $downAt,
+            ]);
+            DB::connection('billing')->table('ont_snapshots')->insert([
+                'olt_id' => $olt->id,
+                'frame' => 0,
+                'slot' => 1,
+                'port' => $port,
+                'ont_id' => 5,
+                'customer_id' => "CUST-{$port}",
+                'run_state' => 'online',
+                'last_scraped_at' => now(),
+            ]);
+        }
+
+        $resolvedIncidents = app(IncidentRecorder::class)->syncMassLos([], 1, [[
+            'olt_id' => $olt->id,
+            'frame' => 0,
+            'slot' => 1,
+            'port' => 2,
+        ]]);
+
+        $this->assertCount(1, $resolvedIncidents);
+        $this->assertSame($incidentIds[2], $resolvedIncidents[0]['id']);
+        $this->assertNotNull(Incident::query()->findOrFail($incidentIds[2])->resolved_at);
+        $this->assertNull(Incident::query()->findOrFail($incidentIds[3])->resolved_at);
+    }
 }
