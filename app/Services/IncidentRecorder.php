@@ -145,30 +145,36 @@ class IncidentRecorder
                     ->update(['up_at' => $lastScrapedAt]);
             }
 
-            $stillDownIncidentIds = DB::table('incident_customers')
+            $stillDownCounts = DB::table('incident_customers')
                 ->whereIn('incident_id', $activeIds)
                 ->whereNull('up_at')
-                ->distinct()
-                ->pluck('incident_id')
-                ->all();
+                ->select('incident_id', DB::raw('COUNT(*) as down_count'))
+                ->groupBy('incident_id')
+                ->pluck('down_count', 'incident_id');
 
             $resolvedIncidents = [];
             foreach ($activeIncidents as $incident) {
-                if (! in_array($incident->id, $stillDownIncidentIds)) {
-                    $incident->update(['resolved_at' => $now]);
-                    $resolvedIncidents[] = [
-                        'id' => $incident->id,
-                        'olt_id' => $incident->olt_id,
-                        'frame' => $incident->frame,
-                        'slot' => $incident->slot,
-                        'port' => $incident->port,
-                        'started_at' => $incident->started_at->toDateTimeString(),
-                        'resolved_at' => $now->toDateTimeString(),
-                        'affected_onts' => DB::table('incident_customers')
-                            ->where('incident_id', $incident->id)
-                            ->count(),
-                    ];
+                $downCount = (int) ($stillDownCounts->get($incident->id) ?? 0);
+                $incidentThreshold = max(1, (int) $incident->threshold);
+                if ($downCount >= $incidentThreshold) {
+                    continue;
                 }
+
+                $incident->update(['resolved_at' => $now]);
+                $resolvedIncidents[] = [
+                    'id' => $incident->id,
+                    'olt_id' => $incident->olt_id,
+                    'frame' => $incident->frame,
+                    'slot' => $incident->slot,
+                    'port' => $incident->port,
+                    'started_at' => $incident->started_at->toDateTimeString(),
+                    'resolved_at' => $now->toDateTimeString(),
+                    'affected_onts' => DB::table('incident_customers')
+                        ->where('incident_id', $incident->id)
+                        ->count(),
+                    'down_onts' => $downCount,
+                    'threshold' => $incidentThreshold,
+                ];
             }
 
             return $resolvedIncidents;

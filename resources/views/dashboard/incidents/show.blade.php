@@ -49,6 +49,11 @@
                     <p class="mt-1.5 text-[13px] text-[#ddd]">{{ $durationLabel }}</p>
                 </div>
             </div>
+            @if($incident->resolved_at && $downCount > 0)
+                <p class="border-t border-[#262626] px-5 py-3 text-xs text-[#999] sm:px-6">
+                    Incident selesai dengan {{ number_format($downCount) }} ONT down, di bawah threshold {{ number_format($incident->threshold) }}. ONT tersebut belum dihitung pulih.
+                </p>
+            @endif
         </section>
 
         <section class="overflow-hidden rounded-xl border border-[#2a2a2a] bg-[#1c1c1c]">

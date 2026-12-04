@@ -156,6 +156,54 @@ class IncidentRecorderTest extends TestCase
         $this->assertSame(0, DB::table('incident_customers')->count());
     }
 
+    public function test_it_resolves_when_remaining_down_onts_fall_below_the_incident_threshold(): void
+    {
+        $olt = Olt::query()->create(['name' => 'TEST-OLT']);
+        $downAt = now()->subMinute();
+        $incident = Incident::query()->create([
+            'olt_id' => $olt->id,
+            'frame' => 0,
+            'slot' => 1,
+            'port' => 2,
+            'threshold' => 2,
+            'started_at' => $downAt,
+        ]);
+
+        foreach ([5, 6] as $ontId) {
+            DB::table('incident_customers')->insert([
+                'incident_id' => $incident->id,
+                'olt_id' => $olt->id,
+                'frame' => 0,
+                'slot' => 1,
+                'port' => 2,
+                'ont_id' => $ontId,
+                'down_at' => $downAt,
+            ]);
+        }
+        OntSnapshot::query()->insert([
+            'olt_id' => $olt->id,
+            'frame' => 0,
+            'slot' => 1,
+            'port' => 2,
+            'ont_id' => 5,
+            'run_state' => 'online',
+            'last_scraped_at' => now(),
+        ]);
+
+        $resolvedIncidents = app(IncidentRecorder::class)->syncMassLos([], 99, [[
+            'olt_id' => $olt->id,
+            'frame' => 0,
+            'slot' => 1,
+            'port' => 2,
+        ]]);
+
+        $this->assertNotNull($incident->fresh()->resolved_at);
+        $this->assertSame(1, DB::table('incident_customers')->whereNull('up_at')->count());
+        $this->assertCount(1, $resolvedIncidents);
+        $this->assertSame(1, $resolvedIncidents[0]['down_onts']);
+        $this->assertSame(2, $resolvedIncidents[0]['threshold']);
+    }
+
     public function test_it_only_resolves_scanned_incident_ports_when_a_port_scope_is_given(): void
     {
         $olt = Olt::query()->create(['name' => 'TEST-OLT']);

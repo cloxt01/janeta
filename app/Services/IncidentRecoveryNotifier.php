@@ -41,6 +41,7 @@ class IncidentRecoveryNotifier
                 "• OLT: `{$oltName}`",
                 "• Port GPON: `{$portCoordinate}`",
                 "• ONT terdampak: *{$incident['affected_onts']}*",
+                "• Sisa ONT down: *{$incident['down_onts']}* (threshold: *{$incident['threshold']}*)",
                 "• Mulai: `{$incident['started_at']}`",
                 "• Selesai: `{$incident['resolved_at']}`",
             ]);
@@ -50,6 +51,8 @@ class IncidentRecoveryNotifier
                 'incident_id' => $incident['id'],
                 'olt' => $oltName,
                 'port' => $portCoordinate,
+                'down_onts' => $incident['down_onts'],
+                'threshold' => $incident['threshold'],
                 'url' => $incidentUrl,
             ]);
         }
