@@ -861,9 +861,7 @@ class OltService
             'wanAccessType' => $value('/IPv4\s+access\s+type\s*:\s*([^\r\n]+)/i', '-'), 'wanIp' => $value('/IPv4\s+address\s*:\s*([.\d]+)/i', '-'),
             'wanSubnet' => $value('/Subnet\s+mask\s*:\s*([.\d]+)/i', '-'), 'wanGateway' => $value('/Default\s+gateway\s*:\s*([.\d]+)/i', '-'),
             'wanDns1' => $value('/Primary\s+DNS\s*:\s*([.\d]+)/i', '-'), 'wanDns2' => $value('/Secondary\s+DNS\s*:\s*([.\d]+)/i', '-'),
-            'lastDownCause' => strtolower($data['state']) === 'online'
-                ? null
-                : $infoValue('/Last\s+down\s+cause\s*:\s*([^\r\n]+)/i'),
+            'lastDownCause' => $infoValue('/Last\s+down\s+cause\s*:\s*([^\r\n]+)/i'),
             'lastUpTime' => $this->normalizeDateTime($infoValue('/Last\s+up\s+time\s*:\s*([^\r\n]+)/i')),
         ]);
     }
