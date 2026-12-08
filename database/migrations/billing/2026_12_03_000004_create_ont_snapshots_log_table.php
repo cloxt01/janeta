@@ -50,7 +50,6 @@ return new class extends Migration
             $table->string('last_down_time')->nullable();
             $table->string('last_down_cause')->nullable();
             $table->string('online_duration')->nullable();
-            $table->json('raw')->nullable();
             $table->dateTime('last_optical_at')->nullable();
             $table->dateTime('last_scraped_at')->nullable();
             $table->dateTime('created_at')->nullable();

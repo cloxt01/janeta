@@ -18,4 +18,16 @@ class ScraperScheduleTest extends TestCase
         $this->assertTrue($event->runInBackground);
         $this->assertTrue($event->withoutOverlapping);
     }
+
+    public function test_snapshot_history_pruning_runs_daily_without_overlapping(): void
+    {
+        $event = collect(app(Schedule::class)->events())->first(
+            fn ($event): bool => str_contains($event->command ?? '', 'scraper:prune-snapshot-history')
+        );
+
+        $this->assertNotNull($event, 'The snapshot history pruning schedule is missing.');
+        $this->assertSame('30 2 * * *', $event->expression);
+        $this->assertTrue($event->runInBackground);
+        $this->assertTrue($event->withoutOverlapping);
+    }
 }

@@ -7,6 +7,7 @@ return [
 
     // Default: simpan snapshot ke koneksi billing. Override per-request dengan save=0|1.
     'save_by_default' => (bool) env('SCRAPER_SAVE_DEFAULT', true),
+    'history_retention_days' => (int) env('SCRAPER_HISTORY_RETENTION_DAYS', 30),
     'schedule' => [
         'enabled' => (bool) env('SCRAPER_SCHEDULE_ENABLED', true),
     ],
