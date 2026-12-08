@@ -475,6 +475,7 @@ class ProcessOltServices implements ShouldQueue
             $sn = $this->telegramEscape($result['sn'] ?? '-');
             $runState = $this->telegramEscape(strtoupper((string) ($result['runState'] ?? '-')));
             $lastUpTime = $this->telegramEscape($result['lastUpTime'] ?? '-');
+            $lastDownTime = $this->telegramEscape($result['lastDownTime'] ?? '-');
             $lastDownCause = $this->telegramEscape($result['lastDownCause'] ?? '-');
 
             $customer = "=== <b>HASIL PENGECEKAN ONT JANGKAUNET</b> ===\n\n"
@@ -535,6 +536,7 @@ class ProcessOltServices implements ShouldQueue
                 . "Voltage: <i>{$e('voltage')} V</i>\n"
                 . "Status ONT: <code>{$runState}</code>\n"
                 . "Last Up Time: <code>{$lastUpTime}</code>\n"
+                . "Last Down Time: <code>{$lastDownTime}</code>\n"
                 . "Last Down Cause: <code>{$lastDownCause}</code>\n\n"
                 . "<b>[ STATUS WAN INTERNET ]</b>\n"
                 . "Connection Type: <code>{$e('wanConnType')}</code>\n"

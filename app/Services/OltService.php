@@ -862,6 +862,7 @@ class OltService
             'wanSubnet' => $value('/Subnet\s+mask\s*:\s*([.\d]+)/i', '-'), 'wanGateway' => $value('/Default\s+gateway\s*:\s*([.\d]+)/i', '-'),
             'wanDns1' => $value('/Primary\s+DNS\s*:\s*([.\d]+)/i', '-'), 'wanDns2' => $value('/Secondary\s+DNS\s*:\s*([.\d]+)/i', '-'),
             'lastDownCause' => $infoValue('/Last\s+down\s+cause\s*:\s*([^\r\n]+)/i'),
+            'lastDownTime' => $this->normalizeDateTime($infoValue('/Last\s+down\s+time\s*:\s*([^\r\n]+)/i')),
             'lastUpTime' => $this->normalizeDateTime($infoValue('/Last\s+up\s+time\s*:\s*([^\r\n]+)/i')),
         ]);
     }
