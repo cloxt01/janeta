@@ -78,6 +78,25 @@ return [
             ]) : [],
         ],
 
+        // Database billing (tbl_customers dst.). WAJIB user read-only; dipakai
+        // hanya oleh janeta:sync-customers. Kosongkan BILLING_DB_HOST untuk menonaktifkan.
+        'billing' => [
+            'driver' => 'mysql',
+            'host' => env('BILLING_DB_HOST'),
+            'port' => env('BILLING_DB_PORT', '3306'),
+            'database' => env('BILLING_DB_DATABASE'),
+            'username' => env('BILLING_DB_USERNAME'),
+            'password' => env('BILLING_DB_PASSWORD', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'strict' => true,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                PDO::MYSQL_ATTR_SSL_CA => env('BILLING_DB_SSL_CA'),
+                PDO::ATTR_TIMEOUT => 10,
+            ]) : [],
+        ],
+
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),

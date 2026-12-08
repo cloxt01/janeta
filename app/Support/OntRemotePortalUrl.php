@@ -10,7 +10,7 @@ final class OntRemotePortalUrl
             return null;
         }
 
-        $template = (string) config('janeta.ont_remote_portal_url', 'http://{ip}');
+        $template = (string) config('janeta.ont_remote_portal_url', 'https://{ip}');
         if (! str_contains($template, '{ip}')) {
             return null;
         }

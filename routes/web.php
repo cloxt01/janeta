@@ -4,6 +4,7 @@ use App\Http\Controllers\AccessControlController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\LocationAdminController;
+use App\Http\Controllers\Network\OdpController;
 use App\Http\Controllers\Olt\OltActivityLogController;
 use App\Http\Controllers\OltController;
 use App\Http\Controllers\Ont\OntController;
@@ -222,6 +223,18 @@ Route::middleware('auth')->group(function () {
                 ->middleware('permission:tools.port-monitor')
                 ->name('port-monitor');
         });
+
+    Route::prefix('dashboard/network/odps')
+        ->name('network.odps.')
+        ->group(function () {
+            Route::get('/', [OdpController::class, 'index'])
+                ->middleware('permission:network.odps.view')
+                ->name('index');
+            Route::post('/import', [OdpController::class, 'import'])
+                ->middleware('permission:network.odps.import')
+                ->name('import');
+        });
+
     Route::prefix('dashboard/olts')
         ->name('olts.')
         ->group(function () {

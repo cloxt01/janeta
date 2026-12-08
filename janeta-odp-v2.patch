@@ -1,0 +1,1128 @@
+diff --git a/.env.example b/.env.example
+index a54e876..02a8213 100644
+--- a/.env.example
++++ b/.env.example
+@@ -107,3 +107,13 @@ VITE_REVERB_APP_KEY="${REVERB_APP_KEY}"
+ VITE_REVERB_HOST="${REVERB_HOST}"
+ VITE_REVERB_PORT="${REVERB_PORT}"
+ VITE_REVERB_SCHEME="${REVERB_SCHEME}"
++
++# Database billing (read-only!) untuk janeta:sync-customers.
++# Pakai user khusus dengan GRANT SELECT pada kolom yang dibutuhkan saja,
++# dibatasi ke IP server JANETA. Jangan pakai user root.
++BILLING_DB_HOST=
++BILLING_DB_PORT=3306
++BILLING_DB_DATABASE=
++BILLING_DB_USERNAME=
++BILLING_DB_PASSWORD=
++BILLING_DB_SSL_CA=
+diff --git a/app/Console/Commands/JanetaImportKmzCommand.php b/app/Console/Commands/JanetaImportKmzCommand.php
+new file mode 100644
+index 0000000..6520592
+--- /dev/null
++++ b/app/Console/Commands/JanetaImportKmzCommand.php
+@@ -0,0 +1,52 @@
++<?php
++
++namespace App\Console\Commands;
++
++use App\Services\Network\KmzImporter;
++use Illuminate\Console\Command;
++
++class JanetaImportKmzCommand extends Command
++{
++    protected $signature = 'janeta:import-kmz
++        {file : Path ke file .kmz atau .kml}
++        {--dry-run : Hanya tampilkan ringkasan, tidak menyimpan ke database}';
++
++    protected $description = 'Impor titik ODP dari KMZ masterplan ke tabel odps';
++
++    public function handle(KmzImporter $importer): int
++    {
++        $file = (string) $this->argument('file');
++
++        try {
++            $rows = $importer->parse($file);
++        } catch (\Throwable $e) {
++            $this->error($e->getMessage());
++
++            return self::FAILURE;
++        }
++
++        $s = $importer->summarize($rows);
++
++        $this->info("Titik ODP-like ditemukan: {$s['total']} (bernama {$s['named']}, belum bernama {$s['unnamed']})");
++
++        foreach (['branch' => 'Per cabang', 'kind' => 'Per jenis folder', 'splitter' => 'Per splitter',
++            'rk' => 'Per RK', 'cluster' => 'Cluster terbanyak'] as $key => $title) {
++            $this->newLine();
++            $this->line("<options=bold>{$title}</>");
++            $this->table(['Nilai', 'Jumlah'], collect($s[$key])->map(fn ($n, $k) => [$k, $n])->values()->all());
++        }
++
++        if ($this->option('dry-run')) {
++            $this->newLine();
++            $this->comment('Dry-run: tidak ada yang disimpan.');
++
++            return self::SUCCESS;
++        }
++
++        $saved = $importer->import($file);
++        $this->newLine();
++        $this->info("Tersimpan/diperbarui: {$saved} baris.");
++
++        return self::SUCCESS;
++    }
++}
+diff --git a/app/Console/Commands/JanetaSyncCustomersCommand.php b/app/Console/Commands/JanetaSyncCustomersCommand.php
+new file mode 100644
+index 0000000..1867efe
+--- /dev/null
++++ b/app/Console/Commands/JanetaSyncCustomersCommand.php
+@@ -0,0 +1,92 @@
++<?php
++
++namespace App\Console\Commands;
++
++use App\Models\CustomerCache;
++use App\Support\AddressParser;
++use Illuminate\Console\Command;
++use Illuminate\Support\Facades\DB;
++
++class JanetaSyncCustomersCommand extends Command
++{
++    protected $signature = 'janeta:sync-customers
++        {--dry-run : Baca dan tampilkan ringkasan tanpa menyimpan}
++        {--chunk=1000 : Jumlah baris per batch}';
++
++    protected $description = 'Sinkron data pelanggan non-sensitif dari database billing (read-only) ke customers_cache';
++
++    /**
++     * Hanya kolom ini yang pernah dibaca. Nama, telepon, email, password, dan VA
++     * TIDAK diambil. Jangan ganti ke select('*').
++     */
++    private const COLUMNS = [
++        'customer_id', 'kode_isp', 'branch_id', 'area_id', 'sub_area_id', 'status_customer', 'address',
++    ];
++
++    public function handle(): int
++    {
++        if (! config('database.connections.billing.host')) {
++            $this->error('Koneksi billing belum dikonfigurasi (BILLING_DB_HOST dst. di .env).');
++
++            return self::FAILURE;
++        }
++
++        $dry = (bool) $this->option('dry-run');
++        $stats = ['read' => 0, 'skipped' => 0, 'parsed' => 0, 'unparsed' => 0];
++        $now = now();
++
++        try {
++            DB::connection('billing')
++                ->table('tbl_customers')
++                ->select(self::COLUMNS)
++                ->whereNotNull('customer_id')
++                ->orderBy('customer_id')
++                ->chunk(max(100, (int) $this->option('chunk')), function ($rows) use ($dry, $now, &$stats) {
++                    $batch = [];
++
++                    foreach ($rows as $row) {
++                        $stats['read']++;
++                        $addr = AddressParser::parse($row->address);
++
++                        $addr['blok'] !== null ? $stats['parsed']++ : $stats['unparsed']++;
++
++                        $batch[] = [
++                            'customer_id' => (string) $row->customer_id,
++                            'kode_isp' => $row->kode_isp,
++                            'branch_id' => $row->branch_id,
++                            'area_id' => $row->area_id,
++                            'sub_area_id' => $row->sub_area_id,
++                            'status_customer' => $row->status_customer,
++                            'address' => $row->address,
++                            'jalan' => $addr['jalan'],
++                            'blok' => $addr['blok'],
++                            'nomor' => $addr['nomor'],
++                            'synced_at' => $now,
++                            'created_at' => $now,
++                            'updated_at' => $now,
++                        ];
++                    }
++
++                    if (! $dry && $batch) {
++                        CustomerCache::upsert(
++                            $batch,
++                            ['customer_id'],
++                            ['kode_isp', 'branch_id', 'area_id', 'sub_area_id', 'status_customer',
++                                'address', 'jalan', 'blok', 'nomor', 'synced_at', 'updated_at']
++                        );
++                    }
++                });
++        } catch (\Throwable $e) {
++            // Pesan pengecualian PDO bisa memuat host/user; tampilkan ringkas.
++            $this->error('Gagal membaca database billing: '.class_basename($e));
++            report($e);
++
++            return self::FAILURE;
++        }
++
++        $this->info("Dibaca: {$stats['read']} pelanggan. Blok terbaca: {$stats['parsed']}, tidak terbaca: {$stats['unparsed']}.");
++        $dry ? $this->comment('Dry-run: tidak ada yang disimpan.') : $this->info('Tersimpan ke customers_cache.');
++
++        return self::SUCCESS;
++    }
++}
+diff --git a/app/Models/AreaKmzMap.php b/app/Models/AreaKmzMap.php
+new file mode 100644
+index 0000000..711ea51
+--- /dev/null
++++ b/app/Models/AreaKmzMap.php
+@@ -0,0 +1,18 @@
++<?php
++
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Model;
++
++class AreaKmzMap extends Model
++{
++    protected $fillable = [
++        'area_id', 'sub_area_id', 'area_name', 'sub_area_name',
++        'branch', 'kmz_hint', 'confidence', 'confirmed',
++    ];
++
++    protected function casts(): array
++    {
++        return ['confirmed' => 'boolean'];
++    }
++}
+diff --git a/app/Models/CustomerCache.php b/app/Models/CustomerCache.php
+new file mode 100644
+index 0000000..46f6e19
+--- /dev/null
++++ b/app/Models/CustomerCache.php
+@@ -0,0 +1,20 @@
++<?php
++
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Model;
++
++class CustomerCache extends Model
++{
++    protected $table = 'customers_cache';
++
++    protected $fillable = [
++        'customer_id', 'kode_isp', 'branch_id', 'area_id', 'sub_area_id',
++        'status_customer', 'address', 'jalan', 'blok', 'nomor', 'synced_at',
++    ];
++
++    protected function casts(): array
++    {
++        return ['synced_at' => 'datetime'];
++    }
++}
+diff --git a/app/Models/Odp.php b/app/Models/Odp.php
+new file mode 100644
+index 0000000..b641cbc
+--- /dev/null
++++ b/app/Models/Odp.php
+@@ -0,0 +1,23 @@
++<?php
++
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Model;
++
++class Odp extends Model
++{
++    protected $fillable = [
++        'source_hash', 'branch', 'rk', 'out_port', 'cluster', 'kind', 'name', 'is_named',
++        'splitter', 'latitude', 'longitude', 'folder_path', 'olt_name', 'pon_port', 'imported_at',
++    ];
++
++    protected function casts(): array
++    {
++        return [
++            'is_named' => 'boolean',
++            'latitude' => 'float',
++            'longitude' => 'float',
++            'imported_at' => 'datetime',
++        ];
++    }
++}
+diff --git a/app/Services/Network/KmzImporter.php b/app/Services/Network/KmzImporter.php
+new file mode 100644
+index 0000000..375284c
+--- /dev/null
++++ b/app/Services/Network/KmzImporter.php
+@@ -0,0 +1,299 @@
++<?php
++
++namespace App\Services\Network;
++
++use App\Models\Odp;
++use DOMDocument;
++use DOMElement;
++use DOMXPath;
++use RuntimeException;
++use ZipArchive;
++
++/**
++ * Membaca KMZ/KML masterplan dan mengekstrak titik ODP.
++ *
++ * Penamaan di KMZ tidak seragam (DP, ODP, ODP 1x16 (20), TUBE 1, dst.), jadi
++ * yang dipakai sebagai penanda adalah NAMA FOLDER langsung dari titik, bukan
++ * nama titiknya. Titik tanpa nama ("Penanda letak Tanpa Nama") tetap diimpor
++ * dengan is_named = false supaya bisa dilengkapi lewat peta.
++ */
++class KmzImporter
++{
++    private const KML_NS = 'http://www.opengis.net/kml/2.2';
++
++    /** Batas ukuran KML setelah diekstrak, sebagai pengaman zip bomb. */
++    private const MAX_KML_BYTES = 64 * 1024 * 1024;
++
++    /**
++     * @return array<int, array<string, mixed>> baris siap simpan ke tabel odps
++     */
++    public function parse(string $path): array
++    {
++        $dom = new DOMDocument;
++
++        // LIBXML_NONET: tidak mengambil resource eksternal. Entity tidak diekspansi.
++        if (! @$dom->loadXML($this->readKml($path), LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR)) {
++            throw new RuntimeException('KML tidak valid atau rusak.');
++        }
++
++        $xpath = new DOMXPath($dom);
++        $xpath->registerNamespace('k', self::KML_NS);
++
++        $root = $xpath->query('/k:kml/k:Document | /k:kml/k:Folder')->item(0);
++
++        if (! $root instanceof DOMElement) {
++            throw new RuntimeException('Struktur KML tidak dikenali (Document/Folder tidak ditemukan).');
++        }
++
++        $rows = [];
++        $this->walk($root, $xpath, [$this->name($root, $xpath)], $rows);
++
++        return array_values($rows);
++    }
++
++    /**
++     * Impor ke database (idempoten: dicocokkan lewat source_hash).
++     *
++     * @return int jumlah baris yang diproses
++     */
++    public function import(string $path): int
++    {
++        $rows = $this->parse($path);
++        $now = now();
++
++        foreach (array_chunk($rows, 500) as $chunk) {
++            $chunk = array_map(fn (array $r) => $r + [
++                'imported_at' => $now,
++                'created_at' => $now,
++                'updated_at' => $now,
++            ], $chunk);
++
++            // olt_name & pon_port sengaja tidak ditimpa: itu hasil pemetaan, bukan data KMZ.
++            Odp::upsert(
++                $chunk,
++                ['source_hash'],
++                ['branch', 'rk', 'out_port', 'cluster', 'kind', 'name', 'is_named', 'splitter',
++                    'latitude', 'longitude', 'folder_path', 'imported_at', 'updated_at']
++            );
++        }
++
++        return count($rows);
++    }
++
++    /**
++     * Ringkasan untuk laporan command.
++     *
++     * @param  array<int, array<string, mixed>>  $rows
++     */
++    public function summarize(array $rows): array
++    {
++        $by = fn (string $key) => collect($rows)->groupBy(fn ($r) => $r[$key] ?? '(kosong)')->map->count()->sortDesc()->all();
++
++        return [
++            'total' => count($rows),
++            'named' => count(array_filter($rows, fn ($r) => $r['is_named'])),
++            'unnamed' => count(array_filter($rows, fn ($r) => ! $r['is_named'])),
++            'branch' => $by('branch'),
++            'kind' => $by('kind'),
++            'splitter' => $by('splitter'),
++            'rk' => $by('rk'),
++            'cluster' => array_slice($by('cluster'), 0, 15, true),
++        ];
++    }
++
++    private function walk(DOMElement $node, DOMXPath $xpath, array $path, array &$rows): void
++    {
++        foreach ($node->childNodes as $child) {
++            if (! $child instanceof DOMElement || $child->namespaceURI !== self::KML_NS) {
++                continue;
++            }
++
++            if (in_array($child->localName, ['Folder', 'Document'], true)) {
++                $this->walk($child, $xpath, [...$path, $this->name($child, $xpath)], $rows);
++
++                continue;
++            }
++
++            if ($child->localName !== 'Placemark') {
++                continue;
++            }
++
++            $row = $this->placemark($child, $xpath, $path);
++
++            if ($row !== null) {
++                $rows[$row['source_hash']] = $row;
++            }
++        }
++    }
++
++    /** @param  string[]  $path */
++    private function placemark(DOMElement $pm, DOMXPath $xpath, array $path): ?array
++    {
++        $coords = $xpath->query('k:Point/k:coordinates', $pm)->item(0)?->textContent;
++
++        if ($coords === null) {
++            return null; // garis (kabel) dan polygon tidak relevan untuk tabel odps
++        }
++
++        $leaf = end($path) ?: '';
++        $kind = $this->kind($leaf);
++
++        if ($kind === null) {
++            return null; // tiang, closure, HH, dll.
++        }
++
++        [$lon, $lat] = array_map('floatval', array_pad(explode(',', trim($coords)), 2, 0));
++
++        if ($lat === 0.0 && $lon === 0.0) {
++            return null;
++        }
++
++        $rawName = trim($this->name($pm, $xpath));
++        $named = $rawName !== '' && ! preg_match('/^(penanda letak|untitled)/i', $rawName);
++        $folderPath = implode(' > ', array_slice($path, 1));
++
++        return [
++            'source_hash' => sha1(implode('|', [$folderPath, $rawName, round($lat, 6), round($lon, 6)])),
++            'branch' => $this->branch($path),
++            'rk' => $this->rk($path),
++            'out_port' => $this->outPort($path),
++            'cluster' => $this->cluster($path),
++            'kind' => $kind,
++            'name' => $named ? $rawName : null,
++            'is_named' => $named,
++            'splitter' => $this->splitter($leaf),
++            'latitude' => $lat,
++            'longitude' => $lon,
++            'folder_path' => $folderPath,
++        ];
++    }
++
++    /**
++     * Nama cluster/kawasan: folder bermakna terdekat di atas folder ODP.
++     * Folder generik (DP, ODP, FO DISTRIBUSI, kode RK) dilewati, dan awalan
++     * "OUT n" dibuang ("OUT 5 Bugel Mas Indah" -> "Bugel Mas Indah").
++     *
++     * @param  string[]  $path
++     */
++    private function cluster(array $path): ?string
++    {
++        for ($i = count($path) - 2; $i >= 1; $i--) {
++            $segment = trim(preg_replace('/^\s*OUT\s*\d+\s*/i', '', preg_replace('/\.kmz$/i', '', $path[$i])));
++
++            if ($segment === '' || preg_match(
++                '/^(odp|dp|tube|fo\b|rk$|distribusi|jalur|akses|kabel|\d+\s*(core|c)\b|(JLN|JGK)-DTI-B\d+|new branch|ftth|masterplan)/i',
++                $segment
++            )) {
++                continue;
++            }
++
++            return $segment;
++        }
++
++        return null;
++    }
++
++    private function kind(string $folder): ?string
++    {
++        return match (true) {
++            (bool) preg_match('/^\s*odp\b/i', $folder) => 'odp',
++            (bool) preg_match('/^\s*dp\b/i', $folder) => 'dp',
++            (bool) preg_match('/^\s*tube\b/i', $folder) => 'tube',
++            default => null,
++        };
++    }
++
++    private function splitter(string $folder): ?string
++    {
++        return preg_match('/1\s*[x:×]\s*(8|16)\b/i', $folder, $m) ? '1:'.$m[1] : null;
++    }
++
++    /** @param  string[]  $path */
++    private function branch(array $path): ?string
++    {
++        foreach ($path as $segment) {
++            if (preg_match('/JGK-DTI|DUTA INDAH/i', $segment)) {
++                return 'DTI';
++            }
++
++            if (preg_match('/batavia/i', $segment)) {
++                return 'BATAVIA';
++            }
++        }
++
++        return null;
++    }
++
++    /** @param  string[]  $path */
++    private function rk(array $path): ?string
++    {
++        foreach ($path as $segment) {
++            if (preg_match('/^(JLN|JGK)-DTI-B\d+/i', trim($segment), $m)) {
++                return strtoupper($m[0]);
++            }
++        }
++
++        return null;
++    }
++
++    /** @param  string[]  $path */
++    private function outPort(array $path): ?string
++    {
++        foreach ($path as $segment) {
++            if (preg_match('/^\s*OUT\s*(\d+)/i', $segment, $m)) {
++                return 'OUT '.$m[1];
++            }
++        }
++
++        return null;
++    }
++
++    private function name(DOMElement $node, DOMXPath $xpath): string
++    {
++        return trim((string) $xpath->query('k:name', $node)->item(0)?->textContent);
++    }
++
++    private function readKml(string $path): string
++    {
++        if (! is_file($path) || ! is_readable($path)) {
++            throw new RuntimeException("File tidak ditemukan atau tidak bisa dibaca: {$path}");
++        }
++
++        if (! str_ends_with(strtolower($path), '.kmz')) {
++            return (string) file_get_contents($path, false, null, 0, self::MAX_KML_BYTES);
++        }
++
++        $zip = new ZipArchive;
++
++        if ($zip->open($path) !== true) {
++            throw new RuntimeException('KMZ tidak bisa dibuka (bukan zip yang valid).');
++        }
++
++        try {
++            $entry = null;
++
++            for ($i = 0; $i < $zip->numFiles; $i++) {
++                $stat = $zip->statIndex($i);
++
++                if ($stat !== false && str_ends_with(strtolower($stat['name']), '.kml')) {
++                    // doc.kml adalah entri utama; pilih itu bila ada.
++                    if ($entry === null || strtolower(basename($stat['name'])) === 'doc.kml') {
++                        $entry = $stat;
++                    }
++                }
++            }
++
++            if ($entry === null) {
++                throw new RuntimeException('KMZ tidak berisi file .kml.');
++            }
++
++            if ($entry['size'] > self::MAX_KML_BYTES) {
++                throw new RuntimeException('KML di dalam KMZ terlalu besar.');
++            }
++
++            return (string) $zip->getFromName($entry['name']);
++        } finally {
++            $zip->close();
++        }
++    }
++}
+diff --git a/app/Support/AddressParser.php b/app/Support/AddressParser.php
+new file mode 100644
+index 0000000..3176d9d
+--- /dev/null
++++ b/app/Support/AddressParser.php
+@@ -0,0 +1,59 @@
++<?php
++
++namespace App\Support;
++
++/**
++ * Memecah alamat pelanggan perumahan menjadi jalan / blok / nomor.
++ *
++ *   "JALAN MELATI V BLOK F6 NOMOR 5" => jalan "MELATI V", blok "F6", nomor "5"
++ *
++ * Alamat yang polanya tidak dikenali dibiarkan null (bukan ditebak), supaya
++ * pengelompokan per blok tidak tercemar data yang salah.
++ */
++class AddressParser
++{
++    /** @return array{jalan: ?string, blok: ?string, nomor: ?string} */
++    public static function parse(?string $address): array
++    {
++        $out = ['jalan' => null, 'blok' => null, 'nomor' => null];
++
++        $s = strtoupper(trim((string) preg_replace('/\s+/', ' ', (string) $address)));
++
++        if ($s === '') {
++            return $out;
++        }
++
++        $blokPos = null;
++
++        if (preg_match('/\bBL(?:OK|K)\.?\s*([A-Z0-9]+(?:[-\/][A-Z0-9]+)?)/', $s, $m, PREG_OFFSET_CAPTURE)) {
++            $blokPos = $m[0][1];
++            $token = $m[1][0];
++
++            // "C5/12" = blok C5 nomor 12 (bila nomor tidak disebut terpisah).
++            if (str_contains($token, '/')) {
++                [$token, $slashNo] = explode('/', $token, 2);
++            }
++
++            $out['blok'] = str_replace('-', '', $token);
++        }
++
++        if (preg_match('/\b(?:NOMOR|NMR|NO)\b\.?\s*:?\s*(\d+[A-Z]?(?:[-\/][0-9A-Z]+)?)/', $s, $n, PREG_OFFSET_CAPTURE)) {
++            $out['nomor'] = $n[1][0];
++            $noPos = $n[0][1];
++        } elseif (isset($slashNo)) {
++            $out['nomor'] = $slashNo;
++        }
++
++        // Jalan = teks sebelum BLOK (atau sebelum NO bila tidak ada blok).
++        $cut = $blokPos ?? ($noPos ?? null);
++        $street = $cut !== null ? substr($s, 0, $cut) : null;
++
++        if ($street !== null) {
++            $street = preg_replace('/^(?:JALAN|JLN|JL)\b\.?\s*/', '', trim($street));
++            $street = trim($street, ' ,.-');
++            $out['jalan'] = $street !== '' ? $street : null;
++        }
++
++        return $out;
++    }
++}
+diff --git a/config/database.php b/config/database.php
+index 95d4e56..7362e3f 100644
+--- a/config/database.php
++++ b/config/database.php
+@@ -78,6 +78,25 @@
+             ]) : [],
+         ],
+ 
++        // Database billing (tbl_customers dst.). WAJIB user read-only; dipakai
++        // hanya oleh janeta:sync-customers. Kosongkan BILLING_DB_HOST untuk menonaktifkan.
++        'billing' => [
++            'driver' => 'mysql',
++            'host' => env('BILLING_DB_HOST'),
++            'port' => env('BILLING_DB_PORT', '3306'),
++            'database' => env('BILLING_DB_DATABASE'),
++            'username' => env('BILLING_DB_USERNAME'),
++            'password' => env('BILLING_DB_PASSWORD', ''),
++            'charset' => 'utf8mb4',
++            'collation' => 'utf8mb4_unicode_ci',
++            'prefix' => '',
++            'strict' => true,
++            'options' => extension_loaded('pdo_mysql') ? array_filter([
++                PDO::MYSQL_ATTR_SSL_CA => env('BILLING_DB_SSL_CA'),
++                PDO::ATTR_TIMEOUT => 10,
++            ]) : [],
++        ],
++
+         'mariadb' => [
+             'driver' => 'mariadb',
+             'url' => env('DB_URL'),
+diff --git a/database/migrations/2026_12_07_100000_create_odps_table.php b/database/migrations/2026_12_07_100000_create_odps_table.php
+new file mode 100644
+index 0000000..0741799
+--- /dev/null
++++ b/database/migrations/2026_12_07_100000_create_odps_table.php
+@@ -0,0 +1,42 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        // ODP hasil impor KMZ masterplan. Satu baris = satu titik di peta.
++        Schema::create('odps', function (Blueprint $table) {
++            $table->id();
++            // Kunci idempotensi impor: sha1(jalur folder | nama | koordinat).
++            $table->string('source_hash', 40)->unique();
++            $table->string('branch', 20)->nullable();        // DTI | BATAVIA (dari folder teratas KMZ)
++            $table->string('rk', 40)->nullable();            // mis. JLN-DTI-B03
++            $table->string('out_port', 20)->nullable();      // mis. "OUT 4" bila ada di jalur folder
++            $table->string('cluster')->nullable();           // folder induk langsung dari folder ODP
++            $table->string('kind', 10)->default('odp');      // odp | dp | tube
++            $table->string('name')->nullable();              // null bila belum bernama
++            $table->boolean('is_named')->default(false);
++            $table->string('splitter', 10)->nullable();      // 1:8 | 1:16
++            $table->decimal('latitude', 10, 7);
++            $table->decimal('longitude', 10, 7);
++            $table->text('folder_path');
++            // Diisi nanti (pemetaan ke port PON).
++            $table->string('olt_name')->nullable();
++            $table->string('pon_port', 20)->nullable();      // frame/slot/port
++            $table->timestamp('imported_at')->nullable();
++            $table->timestamps();
++
++            $table->index(['branch', 'cluster']);
++            $table->index('is_named');
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('odps');
++    }
++};
+diff --git a/database/migrations/2026_12_07_100100_create_area_kmz_maps_table.php b/database/migrations/2026_12_07_100100_create_area_kmz_maps_table.php
+new file mode 100644
+index 0000000..c2cd527
+--- /dev/null
++++ b/database/migrations/2026_12_07_100100_create_area_kmz_maps_table.php
+@@ -0,0 +1,32 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        // Pemetaan area/sub-area billing (tbl_area, tbl_area_sub) ke folder KMZ.
++        Schema::create('area_kmz_maps', function (Blueprint $table) {
++            $table->id();
++            $table->unsignedInteger('area_id');
++            $table->unsignedInteger('sub_area_id')->nullable();
++            $table->string('area_name');
++            $table->string('sub_area_name')->nullable();
++            $table->string('branch', 20)->nullable();         // DTI | BATAVIA
++            $table->string('kmz_hint')->nullable();           // kata kunci folder/cluster di KMZ
++            $table->string('confidence', 10)->default('none'); // high | review | none
++            $table->boolean('confirmed')->default(false);     // sudah dicek manusia
++            $table->timestamps();
++
++            $table->unique(['area_id', 'sub_area_id']);
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('area_kmz_maps');
++    }
++};
+diff --git a/database/migrations/2026_12_07_100200_create_customers_cache_table.php b/database/migrations/2026_12_07_100200_create_customers_cache_table.php
+new file mode 100644
+index 0000000..295e0f4
+--- /dev/null
++++ b/database/migrations/2026_12_07_100200_create_customers_cache_table.php
+@@ -0,0 +1,36 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        // Salinan minimal data pelanggan untuk pemetaan ONT -> ODP.
++        // SENGAJA tidak menyimpan nama, telepon, email, password, maupun VA.
++        Schema::create('customers_cache', function (Blueprint $table) {
++            $table->id();
++            $table->string('customer_id')->unique();
++            $table->string('kode_isp')->nullable()->index();
++            $table->unsignedInteger('branch_id')->nullable();
++            $table->unsignedInteger('area_id')->nullable()->index();
++            $table->unsignedInteger('sub_area_id')->nullable()->index();
++            $table->string('status_customer', 30)->nullable();
++            $table->text('address')->nullable();
++            $table->string('jalan')->nullable();
++            $table->string('blok', 20)->nullable();
++            $table->string('nomor', 20)->nullable();
++            $table->timestamp('synced_at')->nullable();
++            $table->timestamps();
++
++            $table->index(['sub_area_id', 'jalan', 'blok']);
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('customers_cache');
++    }
++};
+diff --git a/database/seeders/AreaKmzMapSeeder.php b/database/seeders/AreaKmzMapSeeder.php
+new file mode 100644
+index 0000000..711cbe0
+--- /dev/null
++++ b/database/seeders/AreaKmzMapSeeder.php
+@@ -0,0 +1,75 @@
++<?php
++
++namespace Database\Seeders;
++
++use App\Models\AreaKmzMap;
++use Illuminate\Database\Seeder;
++
++/**
++ * Pemetaan awal tbl_area (billing) -> folder KMZ masterplan 05-10-2026.
++ *
++ * confidence:
++ *   high   = nama area sama/hampir sama dengan folder KMZ
++ *   review = kemungkinan besar benar tapi perlu dicek manusia
++ *   none   = tidak ditemukan di KMZ ini (mungkin belum dibangun / ada di file lain)
++ *
++ * Baris yang sudah di-set confirmed = true TIDAK ditimpa seeder ini.
++ */
++class AreaKmzMapSeeder extends Seeder
++{
++    /** [area_id, area_name, branch, kmz_hint, confidence] */
++    private const AREAS = [
++        [1,  'DUTA_INDAH_RESIDENCE',              'DTI',     'Duta Indah',          'high'],
++        [2,  'TAMAN_GEBANG',                      'DTI',     'Taman Gebang',        'review'],
++        [4,  'JL_GATOT_SUBROTO',                  'DTI',     'Gatsu',               'review'],
++        [8,  'KERONCONG_PERMAI',                  'DTI',     null,                  'none'],
++        [13, 'PABUARAN_RESIDENCE',                'DTI',     'Pabuaran Residence',  'high'],
++        [14, 'GRAND_BATAVIA',                     'BATAVIA', 'GrandBatavia',        'review'],
++        [15, 'ROYAL_BATAVIA',                     'BATAVIA', 'Royal Batavia',       'high'],
++        [18, 'JL_PRABU_KIANSANTANG',              'DTI',     'Kian Santang',        'review'],
++        [19, 'UWUNG_JAYA_TAMAN_CIBODAS',          'DTI',     'Taman Cibodas Uwung', 'review'],
++        [23, 'KAWASAN_BISNIS_DUTA_INDAH_SENTOHA', 'DTI',     'Duta Indah Sentoha',  'high'],
++        [33, 'BUGEL_MAS_INDAH',                   'DTI',     'Bugel Mas Indah',     'high'],
++        [34, 'PONDOK_ARUM',                       'DTI',     'Pondok Arum',         'high'],
++        [35, 'PANORAMA_CIBODAS',                  'DTI',     'Panorama Cibodas',    'high'],
++        [36, 'GARDEN_CITY_RESIDENCE',             'DTI',     'Garden City',         'review'],
++        [37, 'VILLA_TANGERANG',                   'DTI',     'Villa Tangerang',     'high'],
++        [38, 'WISMA_HARAPAN',                     'DTI',     'Wisma Harapan',       'high'],
++        [39, 'SANGIANG_JAYA_TAMAN_CIBODAS',       'DTI',     'Tamci Sangiang',      'review'],
++        [42, 'KAWASAN_INDUSTRI_MEKAR_JAYA',       'DTI',     null,                  'none'],
++        [43, 'JL_ARYA_KAMUNING',                  'DTI',     null,                  'none'],
++        [44, 'GRIYA_SANGIANG_MAS',                'DTI',     null,                  'none'],
++        [48, 'JL_MOH_TOHA',                       'DTI',     'Mtoha',               'review'],
++        [50, 'JL_ARIA_SANTIKA',                   'DTI',     null,                  'none'],
++        [51, 'JL_ARYA_WANGSAKARA',                'DTI',     'Aryawangsakarya',     'high'],
++        [53, 'GRIYA_JATIUWUNG',                   'DTI',     null,                  'none'],
++        [54, 'ORCHID_PARK_RESIDENCE',             'DTI',     'Orchid',              'review'],
++        [55, 'JL_PRABU_SILIWANGI',                'DTI',     null,                  'none'],
++        [57, 'JL_BENUA_INDAH',                    'DTI',     null,                  'none'],
++        [58, 'TAMAN_DANAU_INDAH',                 'DTI',     null,                  'none'],
++        [60, 'GRAHA_TELUK_JAKARTA',               null,      null,                  'none'],
++        [61, 'GRAND_BATAVIA_2',                   'BATAVIA', 'GrandBatavia2',       'review'],
++        [62, 'MAYAPADA_TOWER_1',                  null,      null,                  'none'],
++    ];
++
++    public function run(): void
++    {
++        foreach (self::AREAS as [$id, $name, $branch, $hint, $confidence]) {
++            $existing = AreaKmzMap::where('area_id', $id)->whereNull('sub_area_id')->first();
++
++            if ($existing?->confirmed) {
++                continue;
++            }
++
++            AreaKmzMap::updateOrCreate(
++                ['area_id' => $id, 'sub_area_id' => null],
++                [
++                    'area_name' => $name,
++                    'branch' => $branch,
++                    'kmz_hint' => $hint,
++                    'confidence' => $confidence,
++                ]
++            );
++        }
++    }
++}
+diff --git a/tests/Feature/KmzImporterTest.php b/tests/Feature/KmzImporterTest.php
+new file mode 100644
+index 0000000..3758996
+--- /dev/null
++++ b/tests/Feature/KmzImporterTest.php
+@@ -0,0 +1,108 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Models\Odp;
++use App\Services\Network\KmzImporter;
++use Illuminate\Foundation\Testing\RefreshDatabase;
++use Tests\TestCase;
++use ZipArchive;
++
++class KmzImporterTest extends TestCase
++{
++    use RefreshDatabase;
++
++    private function makeKmz(): string
++    {
++        $pm = fn (string $name, float $lon, float $lat) => "<Placemark><name>{$name}</name><Point><coordinates>{$lon},{$lat},0</coordinates></Point></Placemark>";
++
++        $kml = <<<KML
++<?xml version="1.0" encoding="UTF-8"?>
++<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ROOT</name>
++  <Folder><name>FTTH BRANCH JANGKAU DUTA INDAH (JGK-DTI)</name>
++    <Folder><name>RK</name><Folder><name>JLN-DTI-B03</name><Folder><name>FO DISTRIBUSI</name>
++      <Folder><name>OUT 4 Panorama Cibodas</name>
++        <Folder><name>ODP 1x16 (12)</name>
++          {$pm('DP01', 106.60, -6.20)}
++          {$pm('Penanda letak Tanpa Nama', 106.61, -6.21)}
++        </Folder>
++        <Folder><name>TIANG</name>{$pm('T7', 106.62, -6.22)}</Folder>
++      </Folder>
++    </Folder></Folder></Folder>
++  </Folder>
++  <Folder><name>New Branch Batavia.kmz</name>
++    <Folder><name>Royal Batavia</name>
++      <Folder><name>ODP 1:8</name>{$pm('A1', 106.70, -6.30)}</Folder>
++      <Folder><name>KABEL</name><Placemark><name>12C</name><LineString><coordinates>106.7,-6.3 106.71,-6.31</coordinates></LineString></Placemark></Folder>
++    </Folder>
++  </Folder>
++</Document></kml>
++KML;
++
++        $path = tempnam(sys_get_temp_dir(), 'kmz').'.kmz';
++        $zip = new ZipArchive;
++        $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE);
++        $zip->addFromString('doc.kml', $kml);
++        $zip->close();
++
++        return $path;
++    }
++
++    public function test_parse_extracts_only_odp_points_with_metadata(): void
++    {
++        $rows = collect((new KmzImporter)->parse($this->makeKmz()));
++
++        $this->assertCount(3, $rows); // tiang dan kabel tidak ikut
++
++        $named = $rows->firstWhere('name', 'DP01');
++        $this->assertSame('DTI', $named['branch']);
++        $this->assertSame('JLN-DTI-B03', $named['rk']);
++        $this->assertSame('OUT 4', $named['out_port']);
++        $this->assertSame('Panorama Cibodas', $named['cluster']);
++        $this->assertSame('1:16', $named['splitter']);
++        $this->assertSame('odp', $named['kind']);
++        $this->assertTrue($named['is_named']);
++        $this->assertEqualsWithDelta(-6.20, $named['latitude'], 0.00001);
++        $this->assertEqualsWithDelta(106.60, $named['longitude'], 0.00001);
++
++        $unnamed = $rows->firstWhere('is_named', false);
++        $this->assertNull($unnamed['name']);
++
++        $batavia = $rows->firstWhere('name', 'A1');
++        $this->assertSame('BATAVIA', $batavia['branch']);
++        $this->assertSame('1:8', $batavia['splitter']);
++        $this->assertSame('Royal Batavia', $batavia['cluster']);
++    }
++
++    public function test_import_is_idempotent_and_keeps_pon_mapping(): void
++    {
++        $kmz = $this->makeKmz();
++        $importer = new KmzImporter;
++
++        $importer->import($kmz);
++        $this->assertSame(3, Odp::count());
++
++        // Hasil pemetaan manual tidak boleh hilang saat KMZ diimpor ulang.
++        Odp::where('name', 'DP01')->update(['olt_name' => 'DUTA', 'pon_port' => '0/3/5']);
++
++        $importer->import($kmz);
++
++        $this->assertSame(3, Odp::count());
++        $this->assertSame('0/3/5', Odp::where('name', 'DP01')->value('pon_port'));
++    }
++
++    public function test_invalid_file_fails_cleanly(): void
++    {
++        $this->expectException(\RuntimeException::class);
++        (new KmzImporter)->parse('/nonexistent/file.kmz');
++    }
++
++    public function test_command_dry_run_does_not_write(): void
++    {
++        $this->artisan('janeta:import-kmz', ['file' => $this->makeKmz(), '--dry-run' => true])
++            ->expectsOutputToContain('Titik ODP-like ditemukan: 3')
++            ->assertExitCode(0);
++
++        $this->assertSame(0, Odp::count());
++    }
++}
+diff --git a/tests/Feature/SyncCustomersTest.php b/tests/Feature/SyncCustomersTest.php
+new file mode 100644
+index 0000000..ee8c38f
+--- /dev/null
++++ b/tests/Feature/SyncCustomersTest.php
+@@ -0,0 +1,101 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Models\CustomerCache;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Foundation\Testing\RefreshDatabase;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Schema;
++use Tests\TestCase;
++
++class SyncCustomersTest extends TestCase
++{
++    use RefreshDatabase;
++
++    protected function setUp(): void
++    {
++        parent::setUp();
++
++        // sqlite in-memory sebagai pengganti database billing.
++        config(['database.connections.billing' => [
++            'driver' => 'sqlite', 'database' => ':memory:', 'host' => 'test', 'prefix' => '',
++        ]]);
++        DB::purge('billing');
++
++        Schema::connection('billing')->create('tbl_customers', function (Blueprint $t) {
++            $t->id();
++            $t->string('customer_id')->nullable();
++            $t->string('kode_isp')->nullable();
++            $t->integer('branch_id')->nullable();
++            $t->integer('area_id')->nullable();
++            $t->integer('sub_area_id')->nullable();
++            $t->string('status_customer')->nullable();
++            $t->string('address')->nullable();
++            // Kolom sensitif: tidak boleh pernah tersalin.
++            $t->string('fullname')->nullable();
++            $t->string('password')->nullable();
++            $t->string('phonenumber')->nullable();
++            $t->string('email')->nullable();
++            $t->string('va_bca')->nullable();
++        });
++    }
++
++    public function test_sync_copies_only_non_sensitive_columns_and_parses_address(): void
++    {
++        DB::connection('billing')->table('tbl_customers')->insert([
++            'customer_id' => 'C-001', 'kode_isp' => 'ISP1', 'branch_id' => 1, 'area_id' => 39, 'sub_area_id' => 14,
++            'status_customer' => 'Active', 'address' => 'JALAN MELATI V BLOK F6 NOMOR 5',
++            'fullname' => 'SECRET NAME', 'password' => 'SECRET-PASS', 'phonenumber' => '0812', 'email' => 'x@y.z', 'va_bca' => '999',
++        ]);
++        // customer_id kosong harus dilewati.
++        DB::connection('billing')->table('tbl_customers')->insert(['customer_id' => null, 'address' => 'harus dilewati']);
++
++        $this->artisan('janeta:sync-customers')->assertExitCode(0);
++
++        $this->assertSame(1, CustomerCache::count());
++
++        $c = CustomerCache::first();
++        $this->assertSame('C-001', $c->customer_id);
++        $this->assertSame(39, $c->area_id);
++        $this->assertSame(14, $c->sub_area_id);
++        $this->assertSame('MELATI V', $c->jalan);
++        $this->assertSame('F6', $c->blok);
++        $this->assertSame('5', $c->nomor);
++
++        // Tidak ada kolom sensitif di tabel cache, dan tidak ada nilainya di baris.
++        $columns = Schema::getColumnListing('customers_cache');
++        foreach (['fullname', 'password', 'phonenumber', 'email', 'va_bca'] as $forbidden) {
++            $this->assertNotContains($forbidden, $columns);
++        }
++        $this->assertStringNotContainsString('SECRET', json_encode($c->getAttributes()));
++    }
++
++    public function test_sync_is_idempotent(): void
++    {
++        DB::connection('billing')->table('tbl_customers')->insert([
++            'customer_id' => 'C-001', 'address' => 'JALAN MELATI V BLOK F6 NOMOR 5',
++        ]);
++
++        $this->artisan('janeta:sync-customers')->assertExitCode(0);
++        $this->artisan('janeta:sync-customers')->assertExitCode(0);
++
++        $this->assertSame(1, CustomerCache::count());
++    }
++
++    public function test_dry_run_writes_nothing(): void
++    {
++        DB::connection('billing')->table('tbl_customers')->insert(['customer_id' => 'C-001', 'address' => 'X']);
++
++        $this->artisan('janeta:sync-customers', ['--dry-run' => true])->assertExitCode(0);
++
++        $this->assertSame(0, CustomerCache::count());
++    }
++
++    public function test_fails_when_billing_not_configured(): void
++    {
++        config(['database.connections.billing.host' => null]);
++
++        $this->artisan('janeta:sync-customers')->assertExitCode(1);
++    }
++}
+diff --git a/tests/Unit/AddressParserTest.php b/tests/Unit/AddressParserTest.php
+new file mode 100644
+index 0000000..638e78e
+--- /dev/null
++++ b/tests/Unit/AddressParserTest.php
+@@ -0,0 +1,39 @@
++<?php
++
++namespace Tests\Unit;
++
++use App\Support\AddressParser;
++use PHPUnit\Framework\Attributes\DataProvider;
++use PHPUnit\Framework\TestCase;
++
++class AddressParserTest extends TestCase
++{
++    public static function cases(): array
++    {
++        return [
++            'format standar' => ['JALAN MELATI V BLOK F6 NOMOR 5', 'MELATI V', 'F6', '5'],
++            'singkatan jl dan no' => ['Jl. Mawar 3 Blok A2 No 10', 'MAWAR 3', 'A2', '10'],
++            'blok bertanda hubung' => ['JLN KENANGA BLOK B-12 NO.7', 'KENANGA', 'B12', '7'],
++            'blok/nomor digabung' => ['JALAN ANGGREK BLOK C5/12', 'ANGGREK', 'C5', '12'],
++            'blk dan nmr' => ['JL DAHLIA BLK D3 NMR 21', 'DAHLIA', 'D3', '21'],
++            'spasi berlebih' => ['  JALAN   SERUNI   BLOK  E1   NOMOR  9 ', 'SERUNI', 'E1', '9'],
++            'tanpa blok' => ['JALAN RAYA SERANG NO 12', 'RAYA SERANG', null, '12'],
++            'kosong' => ['', null, null, null],
++            'tak dikenali' => ['PERUMAHAN ASRI RT 01', null, null, null],
++        ];
++    }
++
++    #[DataProvider('cases')]
++    public function test_parse(string $address, ?string $jalan, ?string $blok, ?string $nomor): void
++    {
++        $this->assertSame(
++            ['jalan' => $jalan, 'blok' => $blok, 'nomor' => $nomor],
++            AddressParser::parse($address)
++        );
++    }
++
++    public function test_null_address_is_safe(): void
++    {
++        $this->assertSame(['jalan' => null, 'blok' => null, 'nomor' => null], AddressParser::parse(null));
++    }
++}

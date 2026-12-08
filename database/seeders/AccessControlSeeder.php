@@ -76,6 +76,11 @@ class AccessControlSeeder extends Seeder
                     'location.history' => 'Melihat Riwayat Lokasi',
                 ],
 
+                'Network' => [
+                    'network.odps.view' => 'Melihat Peta ODP',
+                    'network.odps.import' => 'Mengimpor KMZ/KML ODP',
+                ],
+
                 'Router' => [
                     'router-mikrotik.view'    => 'Melihat Router MikroTik',
                     'router-mikrotik.show'    => 'Melihat Detail Router MikroTik',
@@ -188,6 +193,8 @@ class AccessControlSeeder extends Seeder
                     'tools.ont-inspector',
                     'tools.port-monitor',
                     'incident.view',
+                    'network.odps.view',
+                    'network.odps.import',
 
                     // Activity
                     'activity.olt.view',
@@ -248,6 +255,7 @@ class AccessControlSeeder extends Seeder
                     'tools.port-monitor',
                     'tools.ont-inspector',
                     'incident.view',
+                    'network.odps.view',
 
 
                     // Location

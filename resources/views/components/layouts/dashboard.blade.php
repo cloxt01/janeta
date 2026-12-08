@@ -663,6 +663,13 @@
                     'match' => ['location.live', 'location.history'],
                     'can' => $can('location.view'),
                 ],
+                [
+                    'label' => 'Peta ODP',
+                    'icon' => 'map',
+                    'route' => 'network.odps.index',
+                    'match' => ['network.odps.*'],
+                    'can' => $can('network.odps.view'),
+                ],
             ],
         ],
         [
