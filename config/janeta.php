@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'ont_remote_portal_url' => env('ONT_REMOTE_PORTAL_URL', 'http://{ip}'),
+    'ont_remote_portal_url' => env('ONT_REMOTE_PORTAL_URL', 'https://{ip}'),
 
     'telegram' => [
         'token' => env('TELEGRAM_BOT_TOKEN'),
