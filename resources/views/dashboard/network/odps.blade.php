@@ -185,10 +185,23 @@
             }
 
             var map = L.map(mapElement, {scrollWheelZoom: false});
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            var mapTheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+            var tileUrl = function (theme) {
+                return theme === 'light'
+                    ? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
+                    : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+            };
+            var mapTiles = L.tileLayer(tileUrl(mapTheme), {
                 maxZoom: 19,
-                attribution: '&copy; OpenStreetMap contributors'
+                attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
             }).addTo(map);
+
+            window.addEventListener('janeta:themechange', function (event) {
+                var nextTheme = event.detail && event.detail.theme === 'light' ? 'light' : 'dark';
+                if (nextTheme === mapTheme) return;
+                mapTheme = nextTheme;
+                mapTiles.setUrl(tileUrl(mapTheme));
+            });
 
             var bounds = [];
             points.forEach(function (point) {
