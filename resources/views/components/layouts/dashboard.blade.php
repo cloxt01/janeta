@@ -2295,5 +2295,12 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 :root[data-theme="light"] .jn-main [class*="hover:text-white"]:hover { color:var(--jn-text-strong)!important; }
 </style>
 
+
+<style id="janeta-processing-translucent-status">
+:root[data-theme="light"] .jn-main #processingApp [class~="bg-[#2a1717]/40"] { background:#fff0f1!important; }
+:root[data-theme="light"] .jn-main #processingApp [class~="bg-[#5e2b2b]/40"] { background:#fff0f1!important; }
+:root[data-theme="light"] .jn-main #processingApp [class~="border-[#5e2b2b]/70"] { border-color:#f3c5cb!important; }
+</style>
+
 </body>
 </html>
