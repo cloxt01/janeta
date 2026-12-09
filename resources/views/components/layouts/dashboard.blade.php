@@ -1739,6 +1739,47 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 :root[data-theme="light"] .jn-main #processingApp [class~="bg-[#2a1717]/40"] { background:#fff0f1!important; }
 :root[data-theme="light"] .jn-main #processingApp [class~="bg-[#5e2b2b]/40"] { background:#fff0f1!important; }
 :root[data-theme="light"] .jn-main #processingApp [class~="border-[#5e2b2b]/70"] { border-color:#f3c5cb!important; }
+
+/* Shared Reverb connection indicator used by every realtime-enabled page. */
+.jn-realtime-status {
+    display:inline-flex; align-items:center; gap:8px; min-height:30px;
+    max-width:100%; padding:5px 11px; border:1px solid var(--jn-border);
+    border-radius:999px; background:var(--jn-surface-2); color:var(--jn-text-muted);
+    font-size:11px; font-weight:600; line-height:1.2; white-space:nowrap;
+}
+.jn-realtime-status__dot {
+    display:block; width:7px; height:7px; flex:0 0 7px;
+    border-radius:50%; background:var(--jn-subtle);
+}
+.jn-realtime-status[data-state="connected"] {
+    color:var(--jn-ok); border-color:var(--jn-ok-border); background:var(--jn-ok-bg);
+}
+.jn-realtime-status[data-state="connected"] .jn-realtime-status__dot {
+    background:var(--jn-ok-dot); box-shadow:0 0 0 3px color-mix(in srgb,var(--jn-ok) 16%,transparent);
+}
+.jn-realtime-status[data-state="connecting"],
+.jn-realtime-status[data-state="initialized"] {
+    color:var(--jn-primary); border-color:color-mix(in srgb,var(--jn-primary) 28%,var(--jn-border));
+    background:var(--jn-primary-soft);
+}
+.jn-realtime-status[data-state="connecting"] .jn-realtime-status__dot,
+.jn-realtime-status[data-state="initialized"] .jn-realtime-status__dot { background:var(--jn-primary); animation:jn-pulse 1.2s ease-in-out infinite; }
+.jn-realtime-status[data-state="unavailable"] {
+    color:var(--jn-warn); border-color:var(--jn-warn-border); background:var(--jn-warn-bg);
+}
+.jn-realtime-status[data-state="unavailable"] .jn-realtime-status__dot { background:var(--jn-warn); }
+.jn-realtime-status[data-state="disconnected"],
+.jn-realtime-status[data-state="failed"],
+.jn-realtime-status[data-state="error"] {
+    color:var(--jn-danger); border-color:var(--jn-danger-border); background:var(--jn-danger-bg);
+}
+.jn-realtime-status[data-state="disconnected"] .jn-realtime-status__dot,
+.jn-realtime-status[data-state="failed"] .jn-realtime-status__dot,
+.jn-realtime-status[data-state="error"] .jn-realtime-status__dot { background:var(--jn-danger-dot); }
+@media(max-width:600px) {
+    .jn-realtime-status { font-size:10px; padding:5px 9px; }
+}
+
 </style>
 
 
