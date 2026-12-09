@@ -43,10 +43,16 @@ function normalizeState(state) {
     return Object.hasOwn(labels, state) ? state : 'unavailable';
 }
 
-function renderRealtimeIndicators() {
-    document.querySelectorAll('[data-realtime-status]').forEach((element) => {
-        const state = normalizeState(currentState);
-        const label = labels[state];
+function renderRealtimeIndicators(root = document) {
+    const elements = [];
+
+    if (root?.matches?.('[data-realtime-status]')) elements.push(root);
+    root?.querySelectorAll?.('[data-realtime-status]')?.forEach(element => elements.push(element));
+
+    const state = normalizeState(currentState);
+    const label = labels[state];
+
+    elements.forEach((element) => {
         const text = element.querySelector('[data-realtime-label]');
 
         if (element.dataset.state !== state) element.dataset.state = state;
@@ -54,7 +60,7 @@ function renderRealtimeIndicators() {
         if (element.getAttribute('aria-label') !== label) {
             element.setAttribute('aria-label', label);
         }
-        element.title = label;
+        if (element.title !== label) element.title = label;
     });
 }
 
@@ -128,6 +134,14 @@ if (document.readyState === 'loading') {
 }
 
 if (typeof MutationObserver !== 'undefined') {
-    const observer = new MutationObserver(renderRealtimeIndicators);
+    const observer = new MutationObserver((records) => {
+        records.forEach(record => {
+            record.addedNodes.forEach(node => {
+                if (node.nodeType === Node.ELEMENT_NODE) {
+                    renderRealtimeIndicators(node);
+                }
+            });
+        });
+    });
     observer.observe(document.documentElement, { childList: true, subtree: true });
 }
