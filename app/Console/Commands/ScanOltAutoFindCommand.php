@@ -54,7 +54,7 @@ class ScanOltAutoFindCommand extends Command
             : OltProvisionRequest::where('status', 'waiting_autofind')->get();
         foreach ($waiting as $request) {
             try {
-                DB::transaction(function () use ($request) {
+                DB::transaction(function () use ($request, $scanStartedAt) {
                     $locked = OltProvisionRequest::whereKey($request->id)->lockForUpdate()->first();
                     if (!$locked || $locked->status !== 'waiting_autofind') return;
 
