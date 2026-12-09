@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api\\Concerns;
+namespace App\Http\Controllers\Api\Concerns;
 
-use App\\Models\\ApiClient;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
+use App\Models\ApiClient;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 trait RespondsWithEnvelope
 {
