@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Jobs\ProcessAutoProvision;
+use App\Events\AutoProvisionStatusUpdated;
 use App\Models\Olt;
 use App\Models\OltOntAutofind;
 use App\Models\OltProvisionRequest;
@@ -70,6 +71,9 @@ class ScanOltAutoFindCommand extends Command
                             'status' => 'failed',
                             'last_error' => 'SN ditemukan pada lebih dari satu OLT. Provisioning otomatis dihentikan untuk mencegah salah registrasi.',
                         ]);
+                        DB::afterCommit(fn () => AutoProvisionStatusUpdated::dispatch(
+                            $locked->fresh(), 'SN ditemukan pada lebih dari satu OLT; provisioning dihentikan.'
+                        ));
                         return;
                     }
 
@@ -82,6 +86,9 @@ class ScanOltAutoFindCommand extends Command
                             'last_error' => null,
                         ]);
                         ProcessAutoProvision::dispatch($locked->id)->onQueue('olt')->afterCommit();
+                        DB::afterCommit(fn () => AutoProvisionStatusUpdated::dispatch(
+                            $locked->fresh(), 'AutoFind menemukan SN. Provisioning masuk antrean.'
+                        ));
                         $this->info('Auto provision queued: '.$locked->serial_number);
                     }
                 });
