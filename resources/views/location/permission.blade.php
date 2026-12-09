@@ -33,15 +33,6 @@
             --muted:#64748b; --text:#17243a; --primary:#164194; --primary-hover:#1d50ad;
             --card:rgba(255,255,255,.96);
         }
-        :root {
-            color-scheme: dark;
-            --bg: #080808;
-            --surface: #0c0c0c;
-            --border: #262626;
-            --muted: #888;
-            --text: #ededed;
-        }
-
         * {
             box-sizing: border-box;
         }
