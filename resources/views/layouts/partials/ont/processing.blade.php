@@ -1,1107 +1,637 @@
-{{--processing--}}
+{{-- ONT Processing --}}
 
 <div
     id="processingApp"
-    class="pr-hero mx-auto flex min-h-[70vh] w-full max-w-4xl flex-col items-center justify-center px-4 py-10 sm:px-8"
+    class="ont-processing mx-auto w-full"
     data-request-id="{{ $request->uuid }}"
     data-status-url="{{ route('api.v1.ont.request-status', $request->uuid) }}"
     data-result-url="{{ route('api.v1.ont.result', $request->uuid) }}"
     data-channel-user="{{ auth()->id() }}"
     data-created-ms="{{ $request->created_at ? $request->created_at->timestamp * 1000 : '' }}"
 >
-
-    {{-- STATUS --}}
-    <div class="mb-6 flex flex-wrap items-center justify-center gap-3 sm:mb-7">
-
-        <span id="pillWrap" class="pr-pill" data-tone="amber">
-            <i class="pr-pulse-dot"></i>
+    <div class="ont-processing__top">
+        <span id="pillWrap" class="ont-processing__pill" data-tone="amber">
+            <span class="ont-processing__pill-dot" aria-hidden="true"></span>
             <span id="pillText">SENDING</span>
         </span>
 
-        <span class="text-[10px] font-medium uppercase tracking-widest text-[#777]">
+        <span class="ont-processing__operation">
             {{ strtoupper(str_replace('.', ' · ', $request->operation)) }}
         </span>
 
         @include('layouts.partials.realtime-status')
-
     </div>
 
-    {{-- HERO --}}
-    <div class="flex w-full flex-col items-center text-center">
-
-        <div id="janetaStage" class="jb-stage relative">
-
-            {{-- ROBOT --}}
-            <div class="jb-robot absolute inset-0">
-
-                <div class="jb-glow"></div>
-
-                <svg id="janetaNetwork"
-                     viewBox="0 0 160 160"
-                     class="relative h-full w-full overflow-visible"
-                     aria-hidden="true">
-
-                    <defs>
-                        <linearGradient id="jbBody" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#f2f4f6"/>
-                            <stop offset="1" stop-color="#b8c0c9"/>
-                        </linearGradient>
-
-                        <linearGradient id="jbArm" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#8a9099"/>
-                            <stop offset="1" stop-color="#4f545c"/>
-                        </linearGradient>
-
-                        <linearGradient id="jbScan" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0" stop-color="#00a34a" stop-opacity="0"/>
-                            <stop offset=".5" stop-color="#4cd286" stop-opacity=".6"/>
-                            <stop offset="1" stop-color="#00a34a" stop-opacity="0"/>
-                        </linearGradient>
-
-                        <clipPath id="jbVisorClip">
-                            <rect x="46" y="50" width="68" height="32" rx="16"/>
-                        </clipPath>
-                    </defs>
-
-                    <ellipse class="jb-shadow"
-                             cx="80" cy="150" rx="40" ry="6"
-                             fill="#00a34a" opacity=".22"/>
-
-                    <g class="jb-float">
-
-                        <g fill="none"
-                           stroke="url(#jbArm)"
-                           stroke-width="7"
-                           stroke-linecap="round">
-
-                            <path class="jb-arm" style="--d:-.2s;--t:2s"
-                                  d="M46 86 C32 102 50 116 38 136"/>
-
-                            <path class="jb-arm" style="--d:-.9s;--t:1.8s"
-                                  d="M59 88 C50 104 66 118 55 138"/>
-
-                            <path class="jb-arm" style="--d:-.5s;--t:2.2s"
-                                  d="M72 90 C66 106 78 120 70 140"/>
-
-                            <path class="jb-arm" style="--d:-1.3s;--t:2s"
-                                  d="M88 90 C94 106 82 120 90 140"/>
-
-                            <path class="jb-arm" style="--d:-.7s;--t:1.9s"
-                                  d="M101 88 C110 104 94 118 105 138"/>
-
-                            <path class="jb-arm" style="--d:-1.1s;--t:2.1s"
-                                  d="M114 86 C128 102 110 116 122 136"/>
-
-                        </g>
-
-                        <line x1="80" y1="25" x2="80" y2="13"
-                              stroke="#8a9099"
-                              stroke-width="3"
-                              stroke-linecap="round"/>
-
-                        <circle class="jb-ping"
-                                cx="80" cy="10" r="4"
-                                fill="#00a34a"/>
-
-                        <path d="M34 86 V64 C34 40 54 24 80 24 C106 24 126 40 126 64 V86 Q126 93 119 93 H41 Q34 93 34 86 Z"
-                              fill="url(#jbBody)"
-                              stroke="#6b717a"
-                              stroke-width="1.5"/>
-
-                        <path d="M46 52 C52 38 66 31 80 31"
-                              fill="none"
-                              stroke="#fff"
-                              stroke-opacity=".9"
-                              stroke-width="3"
-                              stroke-linecap="round"/>
-
-                        <rect x="46" y="50" width="68" height="32" rx="16"
-                              fill="#0b0d10"
-                              stroke="#1e2126"/>
-
-                        <g clip-path="url(#jbVisorClip)">
-                            <rect class="jb-scan"
-                                  x="30" y="50" width="22" height="32"
-                                  fill="url(#jbScan)"/>
-                        </g>
-
-                        <ellipse class="jb-eye"
-                                 cx="66" cy="66" rx="5" ry="6.5"
-                                 fill="#4cd286"/>
-
-                        <ellipse class="jb-eye"
-                                 cx="94" cy="66" rx="5" ry="6.5"
-                                 fill="#4cd286"/>
-
-                    </g>
-                </svg>
-
+    <section class="ont-processing__intro" aria-live="polite">
+        <div class="ont-processing__video-wrap">
+            <video
+                id="processingVideo"
+                class="ont-processing__video"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                disablepictureinpicture
+                aria-label="Animasi loading JANETA"
+            >
+                <source src="{{ asset('videos/jangkau-loading.mp4') }}" type="video/mp4">
+            </video>
+            <div id="processingVideoFallback" class="ont-processing__video-fallback" hidden>
+                <i data-lucide="loader-circle" class="h-8 w-8"></i>
+                <span>Memproses permintaan…</span>
             </div>
-
-            {{-- TERMINAL ICON --}}
-            <div id="terminalIcon"
-                 class="absolute inset-0 hidden items-center justify-center">
-
-                <div id="terminalIconInner"
-                     class="flex h-[70px] w-[70px] items-center justify-center rounded-full bg-[#202020] ring-1 ring-[#484848]">
-
-                    <svg id="successIcon"
-                         class="hidden h-8 w-8 text-[#4cd286]"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2">
-
-                        <path d="M5 12l5 5L20 7"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"/>
-
-                    </svg>
-
-                    <svg id="failedIcon"
-                         class="hidden h-8 w-8 text-[#f08a8a]"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2">
-
-                        <path d="M18 6L6 18M6 6l12 12"
-                              stroke-linecap="round"/>
-
-                    </svg>
-
-                </div>
-            </div>
-
         </div>
 
-        {{-- TITLE --}}
-        <h2 id="stageTitle"
-            class="jb-fade mt-4 text-xl font-semibold tracking-tight text-[#f2f2f2] sm:text-2xl">
+        <h2 id="stageTitle" class="ont-processing__title">
             Mengirim request ke JANETA
         </h2>
-
-        {{-- DESCRIPTION --}}
-        <p id="stageMessage"
-           class="jb-fade mt-2 max-w-lg px-3 text-center text-sm leading-relaxed text-[#858585]">
+        <p id="stageMessage" class="ont-processing__message">
             Request sedang dikirim dan divalidasi.
         </p>
-
-        {{-- HINT --}}
-        <p id="hintText"
-           class="mt-2 min-h-[16px] text-[11px] text-[#666]">
+        <p id="hintText" class="ont-processing__hint">
             Menghubungi JANETA…
         </p>
+    </section>
 
-    </div>
-
-
-    {{-- PIPELINE --}}
-    <div class="mt-10 w-full max-w-4xl sm:mt-12">
-
-        <div class="pr-pipeline" id="pipeline">
-
-            {{-- STEP 1 --}}
-            <div class="pr-node"
-                 data-node
-                 style="--c:#4cd286"
-                 data-state="active">
-
-                <div class="pr-dot">
-
-                    <i data-lucide="send"></i>
-
-                    <svg class="pr-check"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2.6">
-
-                        <path d="M5 12l5 5L20 7"/>
-
-                    </svg>
-
-                </div>
-
-                <div class="pr-node-label">Kirim</div>
-
-                <div class="pr-node-sub" data-sub>
-                    Mengirim…
-                </div>
-
+    <section class="ont-processing__details" aria-label="Detail tahapan proses">
+        <div class="ont-processing__details-head">
+            <div>
+                <h3 class="ont-processing__details-title">Detail proses</h3>
+                <p class="ont-processing__details-caption">Status setiap tahap permintaan ONT</p>
             </div>
-
-            <div class="pr-seg" data-seg>
-                <i class="pr-fill"></i>
-            </div>
-
-
-            {{-- STEP 2 --}}
-            <div class="pr-node"
-                 data-node
-                 style="--c:#e0b04c"
-                 data-state="pending">
-
-                <div class="pr-dot">
-
-                    <i data-lucide="layers"></i>
-
-                    <svg class="pr-check"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2.6">
-
-                        <path d="M5 12l5 5L20 7"/>
-
-                    </svg>
-
-                </div>
-
-                <div class="pr-node-label">Antrean</div>
-
-                <div class="pr-node-sub" data-sub>
-                    Menunggu
-                </div>
-
-            </div>
-
-            <div class="pr-seg" data-seg>
-                <i class="pr-fill"></i>
-            </div>
-
-
-            {{-- STEP 3 --}}
-            <div class="pr-node"
-                 data-node
-                 style="--c:#4cd286"
-                 data-state="pending">
-
-                <div class="pr-dot">
-
-                    <i data-lucide="server"></i>
-
-                    <svg class="pr-check"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2.6">
-
-                        <path d="M5 12l5 5L20 7"/>
-
-                    </svg>
-
-                </div>
-
-                <div class="pr-node-label">Proses OLT</div>
-
-                <div class="pr-node-sub" data-sub>
-                    Menunggu
-                </div>
-
-            </div>
-
-            <div class="pr-seg" data-seg>
-                <i class="pr-fill"></i>
-            </div>
-
-
-            {{-- STEP 4 --}}
-            <div class="pr-node"
-                 data-node
-                 style="--c:#4cd286"
-                 data-state="pending">
-
-                <div class="pr-dot">
-
-                    <i data-lucide="clipboard-check"></i>
-
-                    <svg class="pr-check"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2.6">
-
-                        <path d="M5 12l5 5L20 7"/>
-
-                    </svg>
-
-                </div>
-
-                <div class="pr-node-label">Hasil</div>
-
-                <div class="pr-node-sub" data-sub>
-                    Menunggu
-                </div>
-
-            </div>
-
+            <span class="ont-processing__details-count">4 tahap</span>
         </div>
 
-
-        {{-- PROGRESS --}}
-        <div class="mt-8 w-full">
-
-            <div class="mb-2 flex items-center justify-between text-[11px]">
-
-                <span id="progressLabel"
-                      class="font-medium text-[#aaa]">
-                    Mengirim ke JANETA
-                </span>
-
-                <span id="progressPct"
-                      class="font-mono tabular-nums text-[#777]">
-                    8%
-                </span>
-
-            </div>
-
-            <div class="h-1 w-full overflow-hidden rounded-full bg-[#292929]">
-
-                <div id="progressBar"
-                     class="jb-bar h-full rounded-full bg-[#00a34a]"
-                     style="width:8%">
+        <div id="pipeline" class="ont-processing__steps">
+            <div class="ont-processing__step" data-node data-state="active">
+                <span class="ont-processing__step-index" aria-hidden="true">01</span>
+                <div class="ont-processing__step-copy">
+                    <div class="ont-processing__step-title">Kirim request</div>
+                    <div class="ont-processing__step-sub" data-sub>Mengirim ke JANETA…</div>
                 </div>
-
+                <span class="ont-processing__step-state" data-step-state>Berlangsung</span>
             </div>
 
+            <div class="ont-processing__step" data-node data-state="pending">
+                <span class="ont-processing__step-index" aria-hidden="true">02</span>
+                <div class="ont-processing__step-copy">
+                    <div class="ont-processing__step-title">Antrean JANETA</div>
+                    <div class="ont-processing__step-sub" data-sub>Menunggu tahap sebelumnya</div>
+                </div>
+                <span class="ont-processing__step-state" data-step-state>Menunggu</span>
+            </div>
+
+            <div class="ont-processing__step" data-node data-state="pending">
+                <span class="ont-processing__step-index" aria-hidden="true">03</span>
+                <div class="ont-processing__step-copy">
+                    <div class="ont-processing__step-title">Proses di OLT</div>
+                    <div class="ont-processing__step-sub" data-sub>Menunggu tahap sebelumnya</div>
+                </div>
+                <span class="ont-processing__step-state" data-step-state>Menunggu</span>
+            </div>
+
+            <div class="ont-processing__step" data-node data-state="pending">
+                <span class="ont-processing__step-index" aria-hidden="true">04</span>
+                <div class="ont-processing__step-copy">
+                    <div class="ont-processing__step-title">Menyiapkan hasil</div>
+                    <div class="ont-processing__step-sub" data-sub>Menunggu tahap sebelumnya</div>
+                </div>
+                <span class="ont-processing__step-state" data-step-state>Menunggu</span>
+            </div>
         </div>
+    </section>
 
-    </div>
-
-
-    {{-- REQUEST ID --}}
-    <div class="mt-10 flex w-full max-w-2xl flex-wrap items-center justify-center gap-x-3 gap-y-2 border-t border-[#2a2a2a] pt-5 sm:mt-12">
-
-        <span class="text-[10px] font-semibold uppercase tracking-widest text-[#777]">
-            Request ID :
-        </span>
-
-        <span id="requestIdText"
-              class="max-w-full break-all font-mono text-[11px] text-[#999]">
-            {{ $request->uuid }}
-        </span>
-
-        <button type="button"
-                id="copyId"
-                class="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium text-[#999] transition hover:text-[#4cd286]">
-
-            <i data-lucide="copy" class="h-3 w-3"></i>
-
-            <span id="copyLabel">Salin</span>
-
+    <div class="ont-processing__request">
+        <div class="ont-processing__request-copy">
+            <span class="ont-processing__request-label">Request ID</span>
+            <span id="requestIdText" class="ont-processing__request-id">{{ $request->uuid }}</span>
+        </div>
+        <button type="button" id="copyId" class="ont-processing__copy">
+            <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+            <span id="copyLabel">Salin ID</span>
         </button>
-
     </div>
 
-
-    {{-- ERROR PANEL --}}
-    <div id="errorPanel"
-         class="mt-7 hidden w-full max-w-2xl rounded-xl border border-[#5e2b2b] bg-[#2a1717]/40 p-5">
-
-        <div class="flex items-start gap-3">
-
-            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#5e2b2b]/40">
-
-                <i data-lucide="alert-circle"
-                   class="h-5 w-5 text-[#f08a8a]">
-                </i>
-
-            </div>
-
-            <div class="min-w-0 flex-1">
-
-                <h3 class="text-sm font-semibold text-[#f08a8a]">
-                    Request gagal diproses
-                </h3>
-
-                <p id="errorMessage"
-                   class="mt-2 break-words text-xs leading-relaxed text-[#d99b9b]">
-                </p>
-
-                <div class="mt-4 rounded-lg border border-[#5e2b2b]/70 bg-black/20 p-3">
-
-                    <p class="text-[10px] font-semibold uppercase tracking-wider text-[#999]">
-                        Informasi untuk laporan
-                    </p>
-
-                    <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
-
-                        <span class="break-all font-mono text-[11px] text-[#aaa]">
-                            {{ $request->uuid }}
-                        </span>
-
-                        <button type="button"
-                                id="copyErrorInfo"
-                                class="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium text-[#f08a8a] transition hover:text-white">
-
-                            <i data-lucide="copy" class="h-3 w-3"></i>
-
-                            <span id="copyErrorLabel">
-                                Salin informasi
-                            </span>
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-                <p class="mt-3 text-[11px] leading-relaxed text-[#999]">
-                    Silakan salin informasi di atas dan laporkan kepada administrator JANETA untuk pemeriksaan lebih lanjut.
-                </p>
-
-                <a href="{{ route('dashboard') }}"
-                   class="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#f08a8a] transition hover:text-white">
-
-                    <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
-
-                    Kembali ke dashboard
-
-                </a>
-
-            </div>
-
+    <div id="errorPanel" class="ont-processing__error" hidden>
+        <div class="ont-processing__error-icon">
+            <i data-lucide="alert-circle" class="h-5 w-5"></i>
         </div>
+        <div class="min-w-0 flex-1">
+            <h3 class="ont-processing__error-title">Request gagal diproses</h3>
+            <p id="errorMessage" class="ont-processing__error-message"></p>
 
+            <div class="ont-processing__error-meta">
+                <div>
+                    <p class="ont-processing__error-label">Informasi untuk laporan</p>
+                    <p class="ont-processing__error-id">{{ $request->uuid }}</p>
+                </div>
+                <button type="button" id="copyErrorInfo" class="ont-processing__error-copy">
+                    <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+                    <span id="copyErrorLabel">Salin informasi</span>
+                </button>
+            </div>
+
+            <p class="ont-processing__error-help">
+                Salin informasi di atas dan laporkan kepada administrator JANETA untuk pemeriksaan lebih lanjut.
+            </p>
+            <a href="{{ route('dashboard') }}" class="ont-processing__back">
+                <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
+                Kembali ke dashboard
+            </a>
+        </div>
     </div>
-
 </div>
 
 
-{{-- =====================================================
-     STYLES
-====================================================== --}}
-
 <style>
-
-    /* MAIN */
-
-    #processingApp {
-        width: 100%;
-        max-width: 960px;
-        margin-inline: auto;
+    :root[data-theme="dark"] #processingApp.ont-processing {
+        --op-success:#4cd286;
+        --op-success-bg:rgba(47,191,113,.12);
+        --op-success-border:rgba(47,191,113,.30);
+        --op-warning:#e0b155;
+        --op-warning-bg:rgba(224,177,85,.12);
+        --op-warning-border:rgba(224,177,85,.30);
+        --op-danger:#f08a8a;
+        --op-danger-bg:rgba(229,96,92,.12);
+        --op-danger-border:rgba(229,96,92,.30);
     }
 
-    .pr-hero {
-        background:
-            radial-gradient(
-                ellipse 65% 35% at 50% 0%,
-                rgba(0, 163, 74, .055),
-                transparent 100%
-            );
+    :root[data-theme="light"] #processingApp.ont-processing {
+        --op-success:#087443;
+        --op-success-bg:#eaf7ef;
+        --op-success-border:#b8dec7;
+        --op-warning:#946200;
+        --op-warning-bg:#fff7df;
+        --op-warning-border:#f2d58a;
+        --op-danger:#b42335;
+        --op-danger-bg:#fff0f1;
+        --op-danger-border:#f3c5cb;
     }
 
+    #processingApp.ont-processing {
+        --op-border:var(--jn-border);
+        --op-surface:var(--jn-panel);
+        --op-surface-2:var(--jn-surface-2);
+        --op-text:var(--jn-text-strong);
+        --op-muted:var(--jn-text-muted);
+        --op-primary:var(--jn-primary);
+        --op-primary-soft:var(--jn-primary-soft);
+        --op-success:var(--jn-ok);
+        --op-success-bg:var(--jn-ok-bg);
+        --op-success-border:var(--jn-ok-border);
+        --op-warning:var(--jn-warn);
+        --op-warning-bg:var(--jn-warn-bg);
+        --op-warning-border:var(--jn-warn-border);
+        --op-danger:var(--jn-danger);
+        --op-danger-bg:var(--jn-danger-bg);
+        --op-danger-border:var(--jn-danger-border);
 
-    /* ROBOT */
-
-    .jb-stage {
-        width: 128px;
-        height: 128px;
-        flex: 0 0 128px;
-        margin-inline: auto;
+        width:100%;
+        max-width:760px;
+        margin:24px auto;
+        padding:clamp(18px,3vw,30px);
+        color:var(--op-text);
+        background:var(--op-surface);
+        border:1px solid var(--op-border);
+        border-radius:20px;
+        box-shadow:0 12px 36px rgba(2,12,27,.045);
     }
 
-    .jb-glow {
-        position: absolute;
-        inset: 14% 14% 20%;
-        border-radius: 9999px;
-        background: radial-gradient(
-            closest-side,
-            rgba(0,163,74,.30),
-            transparent 70%
-        );
-        filter: blur(14px);
-        animation: jb-glow 3.2s ease-in-out infinite;
+    .ont-processing__top {
+        display:flex;
+        flex-wrap:wrap;
+        align-items:center;
+        justify-content:center;
+        gap:9px;
     }
 
-    .jb-float {
-        animation: jb-float 3.2s ease-in-out infinite;
+    .ont-processing__pill {
+        display:inline-flex;
+        min-height:27px;
+        align-items:center;
+        gap:7px;
+        padding:4px 10px;
+        border:1px solid var(--op-warning-border);
+        border-radius:999px;
+        color:var(--op-warning);
+        background:var(--op-warning-bg);
+        font-size:9px;
+        font-weight:750;
+        letter-spacing:.075em;
+        white-space:nowrap;
     }
 
-    .jb-shadow {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: jb-shadow 3.2s ease-in-out infinite;
+    .ont-processing__pill-dot {
+        width:6px;
+        height:6px;
+        flex:0 0 6px;
+        border-radius:50%;
+        background:currentColor;
     }
 
-    .jb-arm {
-        transform-box: fill-box;
-        transform-origin: 50% 0;
-        animation: jb-sway var(--t,2s) ease-in-out var(--d,0s) infinite alternate;
+    .ont-processing__pill[data-tone="blue"] {
+        color:var(--op-primary);
+        background:var(--op-primary-soft);
+        border-color:color-mix(in srgb,var(--op-primary) 28%,var(--op-border));
     }
 
-    .jb-eye {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: jb-blink 4s ease-in-out infinite;
+    .ont-processing__pill[data-tone="green"],
+    .ont-processing__pill[data-tone="done"] {
+        color:var(--op-success);
+        background:var(--op-success-bg);
+        border-color:var(--op-success-border);
     }
 
-    .jb-scan {
-        animation: jb-scan 2.4s cubic-bezier(.45,0,.55,1) infinite;
+    .ont-processing__pill[data-tone="red"] {
+        color:var(--op-danger);
+        background:var(--op-danger-bg);
+        border-color:var(--op-danger-border);
     }
 
-    .jb-ping {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: jb-ping 1.6s ease-in-out infinite;
+    .ont-processing__operation {
+        color:var(--op-muted);
+        font-size:9px;
+        font-weight:650;
+        letter-spacing:.09em;
+        text-transform:uppercase;
     }
 
-    .jb-robot {
-        transition: opacity .45s ease, transform .45s ease;
+    .ont-processing__intro {
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        padding:22px 8px 25px;
+        text-align:center;
     }
 
-    .jb-stage.jb-done .jb-robot {
-        opacity: 0;
-        transform: scale(.92);
-        pointer-events: none;
+    .ont-processing__video-wrap {
+        display:flex;
+        width:100%;
+        min-height:140px;
+        align-items:center;
+        justify-content:center;
+        margin-bottom:14px;
     }
 
-    #terminalIcon:not(.hidden) {
-        animation: jb-fade .5s cubic-bezier(.22,1,.36,1);
+    .ont-processing__video {
+        display:block;
+        width:min(232px,62vw);
+        max-height:148px;
+        height:auto;
+        object-fit:contain;
+        border:0;
+        outline:0;
+        background:transparent;
     }
 
-    .jb-fade {
-        animation: jb-fade .5s cubic-bezier(.22,1,.36,1);
+    .ont-processing__video-fallback {
+        display:flex;
+        min-height:120px;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        gap:9px;
+        color:var(--op-muted);
+        font-size:11px;
     }
 
-
-    /* STATUS PILL */
-
-    .pr-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        border: 1px solid #3a3a3a;
-        border-radius: 999px;
-        background: #242424;
-        padding: 5px 12px;
-        color: #8a8a8a;
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: .08em;
-        transition: all .3s;
+    .ont-processing__title {
+        margin:0;
+        color:var(--op-text);
+        font-size:clamp(18px,2.5vw,22px);
+        font-weight:700;
+        letter-spacing:-.025em;
+        line-height:1.3;
     }
 
-    .pr-pill[data-tone="amber"] {
-        background: #2a2314;
-        border-color: #5a4a1f;
-        color: #e0b04c;
+    .ont-processing__message {
+        max-width:540px;
+        margin:8px 0 0;
+        color:var(--op-muted);
+        font-size:12px;
+        line-height:1.7;
     }
 
-    .pr-pill[data-tone="green"],
-    .pr-pill[data-tone="done"] {
-        background: #14281d;
-        border-color: #1f5a38;
-        color: #4cd286;
+    .ont-processing__hint {
+        min-height:16px;
+        margin:9px 0 0;
+        color:var(--op-primary);
+        font-size:10px;
+        font-weight:600;
+        line-height:1.5;
     }
 
-    .pr-pill[data-tone="red"] {
-        background: #2a1717;
-        border-color: #5e2b2b;
-        color: #f08a8a;
+    .ont-processing__details {
+        overflow:hidden;
+        border:1px solid var(--op-border);
+        border-radius:13px;
+        background:var(--op-surface-2);
     }
 
-    .pr-pulse-dot {
-        position: relative;
-        width: 6px;
-        height: 6px;
-        flex: 0 0 6px;
-        border-radius: 50%;
-        background: currentColor;
+    .ont-processing__details-head {
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:12px;
+        padding:13px 15px;
+        border-bottom:1px solid var(--op-border);
     }
 
-    .pr-pulse-dot::after {
-        content: "";
-        position: absolute;
-        inset: -4px;
-        border-radius: 50%;
-        border: 1px solid currentColor;
-        animation: pr-ripple 1.8s ease-out infinite;
+    .ont-processing__details-title {
+        margin:0;
+        color:var(--op-text);
+        font-size:11px;
+        font-weight:700;
     }
 
-    .pr-pill[data-tone="done"] .pr-pulse-dot::after,
-    .pr-pill[data-tone="red"] .pr-pulse-dot::after {
-        animation: none;
-        opacity: 0;
+    .ont-processing__details-caption {
+        margin:3px 0 0;
+        color:var(--op-muted);
+        font-size:9px;
     }
 
-
-    /* PIPELINE */
-
-    .pr-pipeline {
-        display: grid;
-        width: 100%;
-        grid-template-columns:
-            minmax(56px, 76px)
-            minmax(16px, 1fr)
-            minmax(56px, 76px)
-            minmax(16px, 1fr)
-            minmax(56px, 76px)
-            minmax(16px, 1fr)
-            minmax(56px, 76px);
-        align-items: start;
-        justify-content: center;
-        column-gap: 0;
+    .ont-processing__details-count {
+        display:inline-flex;
+        min-height:23px;
+        align-items:center;
+        padding:0 8px;
+        border:1px solid var(--op-border);
+        border-radius:999px;
+        color:var(--op-muted);
+        font-size:9px;
+        font-weight:650;
+        white-space:nowrap;
     }
 
-    .pr-node {
-        display: flex;
-        min-width: 0;
-        width: 100%;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
+    .ont-processing__steps { padding:5px 14px; }
+
+    .ont-processing__step {
+        display:grid;
+        grid-template-columns:32px minmax(0,1fr) auto;
+        align-items:center;
+        gap:11px;
+        min-height:58px;
+        padding:8px 2px;
+        border-bottom:1px solid color-mix(in srgb,var(--op-border) 70%,transparent);
     }
 
-    .pr-dot {
-        position: relative;
-        display: grid;
-        place-items: center;
-        width: 52px;
-        height: 52px;
-        flex-shrink: 0;
-        border: 1px solid #3a3a3a;
-        border-radius: 999px;
-        background: #242424;
-        color: #6f6f6f;
-        transition:
-            background .4s,
-            border-color .4s,
-            color .4s,
-            box-shadow .4s;
+    .ont-processing__step:last-child { border-bottom:0; }
+
+    .ont-processing__step-index {
+        display:grid;
+        width:30px;
+        height:30px;
+        place-items:center;
+        border:1px solid var(--op-border);
+        border-radius:9px;
+        color:var(--op-muted);
+        background:var(--op-surface);
+        font-size:9px;
+        font-weight:750;
+        font-variant-numeric:tabular-nums;
     }
 
-    .pr-dot > svg,
-    .pr-dot > i {
-        width: 19px;
-        height: 19px;
+    .ont-processing__step-copy { min-width:0; }
+
+    .ont-processing__step-title {
+        color:var(--op-muted);
+        font-size:11px;
+        font-weight:650;
+        line-height:1.4;
     }
 
-    .pr-dot .pr-check {
-        position: absolute;
-        inset: 0;
-        display: none;
-        width: 19px;
-        height: 19px;
-        margin: auto;
+    .ont-processing__step-sub {
+        margin-top:3px;
+        color:var(--op-muted);
+        font-size:9px;
+        line-height:1.45;
     }
 
-    .pr-node-label {
-        margin-top: 12px;
-        color: #6f6f6f;
-        font-size: 12px;
-        font-weight: 600;
-        line-height: 1.4;
-        white-space: nowrap;
-        transition: color .3s;
+    .ont-processing__step-state {
+        color:var(--op-muted);
+        font-size:9px;
+        font-weight:650;
+        white-space:nowrap;
     }
 
-    .pr-node-sub {
-        margin-top: 5px;
-        color: #555;
-        font-size: 10px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        line-height: 1.4;
-        white-space: nowrap;
-        transition: color .3s;
+    .ont-processing__step[data-state="active"] .ont-processing__step-index {
+        color:var(--op-primary);
+        border-color:color-mix(in srgb,var(--op-primary) 42%,var(--op-border));
+        background:var(--op-primary-soft);
     }
 
-
-    /* ACTIVE */
-
-    .pr-node[data-state="active"] .pr-dot {
-        border-color: var(--c);
-        color: var(--c);
-        background: color-mix(in srgb, var(--c) 13%, #1c1c1c);
-        box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 12%, transparent);
+    .ont-processing__step[data-state="active"] .ont-processing__step-title,
+    .ont-processing__step[data-state="active"] .ont-processing__step-state {
+        color:var(--op-primary);
     }
 
-    .pr-node[data-state="active"] .pr-dot::before,
-    .pr-node[data-state="active"] .pr-dot::after {
-        content: "";
-        position: absolute;
-        inset: -1px;
-        border: 1px solid var(--c);
-        border-radius: 999px;
-        animation: pr-node-ripple 2.2s ease-out infinite;
+    .ont-processing__step[data-state="done"] .ont-processing__step-index {
+        color:var(--op-success);
+        border-color:var(--op-success-border);
+        background:var(--op-success-bg);
     }
 
-    .pr-node[data-state="active"] .pr-dot::after {
-        animation-delay: 1.1s;
+    .ont-processing__step[data-state="done"] .ont-processing__step-title,
+    .ont-processing__step[data-state="done"] .ont-processing__step-state {
+        color:var(--op-success);
     }
 
-    .pr-node[data-state="active"] .pr-node-label {
-        color: #f2f2f2;
+    .ont-processing__step[data-state="failed"] .ont-processing__step-index,
+    .ont-processing__step[data-state="failed"] .ont-processing__step-title,
+    .ont-processing__step[data-state="failed"] .ont-processing__step-state {
+        color:var(--op-danger);
+        border-color:var(--op-danger-border);
     }
 
-    .pr-node[data-state="active"] .pr-node-sub {
-        color: var(--c);
+    .ont-processing__request {
+        display:flex;
+        flex-wrap:wrap;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+        margin-top:15px;
+        padding:12px 14px;
+        border:1px solid var(--op-border);
+        border-radius:11px;
+        background:var(--op-surface-2);
     }
 
-
-    /* DONE */
-
-    .pr-node[data-state="done"] .pr-dot {
-        border-color: #0b8a3e;
-        background: #0b8a3e;
-        color: #fff;
+    .ont-processing__request-copy {
+        display:flex;
+        min-width:0;
+        flex-direction:column;
+        gap:4px;
     }
 
-    .pr-node[data-state="done"] .pr-dot > svg:not(.pr-check),
-    .pr-node[data-state="done"] .pr-dot > i {
-        display: none;
+    .ont-processing__request-label,
+    .ont-processing__error-label {
+        color:var(--op-muted);
+        font-size:8px;
+        font-weight:750;
+        letter-spacing:.09em;
+        text-transform:uppercase;
     }
 
-    .pr-node[data-state="done"] .pr-dot .pr-check {
-        display: block;
-        animation: pr-pop .35s cubic-bezier(.22,1,.36,1);
+    .ont-processing__request-id {
+        overflow-wrap:anywhere;
+        color:var(--op-text);
+        font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+        font-size:10px;
     }
 
-    .pr-node[data-state="done"] .pr-node-label {
-        color: #c4c4c4;
+    .ont-processing__copy,
+    .ont-processing__error-copy {
+        display:inline-flex;
+        min-height:30px;
+        align-items:center;
+        gap:6px;
+        padding:0 9px;
+        border:1px solid var(--op-border);
+        border-radius:8px;
+        color:var(--op-muted);
+        background:var(--op-surface);
+        font-size:9px;
+        font-weight:650;
+        cursor:pointer;
     }
 
-    .pr-node[data-state="done"] .pr-node-sub {
-        color: #6f9f84;
+    .ont-processing__copy:hover,
+    .ont-processing__error-copy:hover {
+        color:var(--op-primary);
+        border-color:var(--op-primary);
     }
 
-
-    /* FAILED */
-
-    .pr-node[data-state="failed"] .pr-dot {
-        border-color: #ef4444;
-        background: #2a1717;
-        color: #f08a8a;
+    .ont-processing__error {
+        display:flex;
+        gap:12px;
+        margin-top:15px;
+        padding:15px;
+        border:1px solid var(--op-danger-border);
+        border-radius:12px;
+        color:var(--op-danger);
+        background:var(--op-danger-bg);
     }
 
-    .pr-node[data-state="failed"] .pr-node-label,
-    .pr-node[data-state="failed"] .pr-node-sub {
-        color: #f08a8a;
+    .ont-processing__error[hidden],
+    .ont-processing__video-fallback[hidden] { display:none!important; }
+
+    .ont-processing__error-icon {
+        display:grid;
+        width:34px;
+        height:34px;
+        flex:0 0 34px;
+        place-items:center;
+        border:1px solid var(--op-danger-border);
+        border-radius:10px;
+        color:var(--op-danger);
+        background:var(--op-surface);
     }
 
-
-    /* CONNECTOR */
-
-    .pr-seg {
-        position: relative;
-        width: 100%;
-        height: 2px;
-        min-width: 0;
-        margin-top: 25px;
-        overflow: hidden;
-        border-radius: 2px;
-        background: #2c2c2c;
+    .ont-processing__error-title {
+        margin:0;
+        color:var(--op-danger);
+        font-size:11px;
+        font-weight:750;
     }
 
-    .pr-fill {
-        position: absolute;
-        inset: 0;
-        transform: scaleX(var(--f,0));
-        transform-origin: left;
-        background: linear-gradient(90deg,#00a34a,#4cd286);
-        transition: transform .9s cubic-bezier(.22,1,.36,1);
+    .ont-processing__error-message {
+        margin:7px 0 0;
+        color:var(--op-text);
+        font-size:10px;
+        line-height:1.6;
+        overflow-wrap:anywhere;
     }
 
-    .pr-seg[data-flow="on"]::before,
-    .pr-seg[data-flow="on"]::after {
-        content: "";
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        width: 36px;
-        background: linear-gradient(
-            90deg,
-            transparent,
-            #4cd286,
-            transparent
-        );
-        animation: pr-flow 1.5s linear infinite;
+    .ont-processing__error-meta {
+        display:flex;
+        flex-wrap:wrap;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+        margin-top:12px;
+        padding:10px;
+        border:1px solid var(--op-danger-border);
+        border-radius:9px;
+        background:var(--op-surface);
     }
 
-    .pr-seg[data-flow="on"]::after {
-        animation-delay: -.75s;
+    .ont-processing__error-id {
+        margin:4px 0 0;
+        color:var(--op-text);
+        font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+        font-size:9px;
+        overflow-wrap:anywhere;
     }
 
-    .pr-seg[data-flow="on"][data-tone="amber"]::before,
-    .pr-seg[data-flow="on"][data-tone="amber"]::after {
-        background: linear-gradient(
-            90deg,
-            transparent,
-            #e0b04c,
-            transparent
-        );
+    .ont-processing__error-copy {
+        color:var(--op-danger);
+        border-color:var(--op-danger-border);
     }
 
-
-    /* PROGRESS */
-
-    .jb-bar {
-        position: relative;
-        min-width: 0;
-        transition:
-            width .9s cubic-bezier(.22,1,.36,1),
-            background-color .4s;
+    .ont-processing__error-help {
+        margin:10px 0 0;
+        color:var(--op-muted);
+        font-size:9px;
+        line-height:1.6;
     }
 
-    .jb-bar::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-            90deg,
-            transparent,
-            rgba(255,255,255,.35),
-            transparent
-        );
-        transform: translateX(-100%);
-        animation: jb-shimmer 1.6s linear infinite;
+    .ont-processing__back {
+        display:inline-flex;
+        align-items:center;
+        gap:6px;
+        margin-top:12px;
+        color:var(--op-danger);
+        font-size:10px;
+        font-weight:700;
     }
 
-    .jb-bar[data-state="failed"] {
-        background-color: #ef4444;
-    }
+    .ont-processing__back:hover { text-decoration:underline; }
 
-    .jb-bar[data-state="failed"]::after,
-    .jb-bar[data-state="done"]::after {
-        display: none;
-        animation: none;
-    }
-
-
-    /* ERROR */
-
-    #errorPanel {
-        animation: jb-fade .4s ease-out;
-    }
-
-
-    /* ANIMATIONS */
-
-    @keyframes jb-float {
-        0%,100% { transform: translateY(0); }
-        50% { transform: translateY(-6px); }
-    }
-
-    @keyframes jb-shadow {
-        0%,100% {
-            transform: scale(1);
-            opacity: .22;
-        }
-        50% {
-            transform: scale(.85);
-            opacity: .12;
-        }
-    }
-
-    @keyframes jb-glow {
-        0%,100% {
-            opacity: .7;
-            transform: scale(1);
-        }
-        50% {
-            opacity: 1;
-            transform: scale(1.08);
-        }
-    }
-
-    @keyframes jb-sway {
-        from { transform: rotate(-7deg); }
-        to { transform: rotate(7deg); }
-    }
-
-    @keyframes jb-blink {
-        0%,92%,100% { transform: scaleY(1); }
-        95% { transform: scaleY(.1); }
-    }
-
-    @keyframes jb-scan {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(70px); }
-    }
-
-    @keyframes jb-ping {
-        0%,100% {
-            transform: scale(1);
-            opacity: 1;
-        }
-        50% {
-            transform: scale(1.5);
-            opacity: .5;
-        }
-    }
-
-    @keyframes jb-shimmer {
-        to { transform: translateX(100%); }
-    }
-
-    @keyframes jb-fade {
-        from {
-            opacity: 0;
-            transform: translateY(6px);
-        }
-        to {
-            opacity: 1;
-            transform: none;
-        }
-    }
-
-    @keyframes pr-ripple {
-        0% {
-            transform: scale(.6);
-            opacity: .9;
-        }
-        100% {
-            transform: scale(2.2);
-            opacity: 0;
-        }
-    }
-
-    @keyframes pr-node-ripple {
-        0% {
-            transform: scale(1);
-            opacity: .7;
-        }
-        100% {
-            transform: scale(1.7);
-            opacity: 0;
-        }
-    }
-
-    @keyframes pr-flow {
-        from { left: -40px; }
-        to { left: 100%; }
-    }
-
-    @keyframes pr-pop {
-        from {
-            transform: scale(.4);
-            opacity: 0;
-        }
-        to {
-            transform: scale(1);
-            opacity: 1;
-        }
-    }
-
-
-    /* RESPONSIVE */
-
-    @media (max-width: 640px) {
-
-        #processingApp {
-            min-height: 65vh;
-            padding-inline: 16px;
+    @media(max-width:600px) {
+        #processingApp.ont-processing {
+            margin:12px auto;
+            padding:15px;
+            border-radius:15px;
         }
 
-        .jb-stage {
-            width: 112px;
-            height: 112px;
-            flex-basis: 112px;
+        .ont-processing__top { gap:7px; }
+
+        .ont-processing__video-wrap {
+            min-height:112px;
+            margin-bottom:12px;
         }
 
-        .pr-pipeline {
-            grid-template-columns:
-                minmax(48px, 60px)
-                minmax(10px, 1fr)
-                minmax(48px, 60px)
-                minmax(10px, 1fr)
-                minmax(48px, 60px)
-                minmax(10px, 1fr)
-                minmax(48px, 60px);
+        .ont-processing__video {
+            width:min(190px,64vw);
+            max-height:118px;
         }
 
-        .pr-dot {
-            width: 42px;
-            height: 42px;
+        .ont-processing__intro { padding:17px 2px 20px; }
+        .ont-processing__steps { padding:4px 10px; }
+
+        .ont-processing__step {
+            grid-template-columns:29px minmax(0,1fr) auto;
+            gap:9px;
+            min-height:54px;
         }
 
-        .pr-dot > svg,
-        .pr-dot > i {
-            width: 16px;
-            height: 16px;
-        }
-
-        .pr-dot .pr-check {
-            width: 17px;
-            height: 17px;
-        }
-
-        .pr-seg {
-            margin-top: 20px;
-        }
-
-        .pr-node-label {
-            margin-top: 9px;
-            font-size: 10px;
-            white-space: normal;
-        }
-
-        .pr-node-sub {
-            font-size: 9px;
-            white-space: normal;
-        }
+        .ont-processing__step-index { width:27px; height:27px; }
+        .ont-processing__step-title { font-size:10px; }
+        .ont-processing__step-sub,.ont-processing__step-state { font-size:8px; }
+        .ont-processing__request { align-items:flex-start; }
     }
 
-    @media (max-width: 380px) {
-
-        .pr-pipeline {
-            grid-template-columns:
-                minmax(42px, 50px)
-                minmax(8px, 1fr)
-                minmax(42px, 50px)
-                minmax(8px, 1fr)
-                minmax(42px, 50px)
-                minmax(8px, 1fr)
-                minmax(42px, 50px);
-        }
-
-        .pr-dot {
-            width: 38px;
-            height: 38px;
-        }
-
-        .pr-seg {
-            margin-top: 18px;
-        }
-
-        .pr-node-label {
-            font-size: 9px;
-        }
-
-        .pr-node-sub {
-            font-size: 8px;
+    @media(prefers-reduced-motion:reduce) {
+        #processingApp *,
+        #processingApp *::before,
+        #processingApp *::after {
+            scroll-behavior:auto!important;
+            animation:none!important;
+            transition:none!important;
         }
     }
-
-    @media (prefers-reduced-motion: reduce) {
-
-        .jb-glow,
-        .jb-float,
-        .jb-shadow,
-        .jb-arm,
-        .jb-eye,
-        .jb-scan,
-        .jb-ping,
-        .jb-bar::after,
-        .jb-fade,
-        .pr-pulse-dot::after,
-        .pr-dot::before,
-        .pr-dot::after,
-        .pr-seg::before,
-        .pr-seg::after,
-        #terminalIcon:not(.hidden) {
-            animation: none !important;
-        }
-    }
-
 </style>
-
-
-{{-- =====================================================
-     JAVASCRIPT
-====================================================== --}}
 
 <script>
     (() => {
@@ -1121,31 +651,19 @@
         const userId = root.dataset.channelUser;
 
         const nodes = [...root.querySelectorAll('[data-node]')];
-        const segs = [...root.querySelectorAll('[data-seg]')];
 
         const el = {
-            stage: $('janetaStage'),
             title: $('stageTitle'),
             message: $('stageMessage'),
             hint: $('hintText'),
-
             pill: $('pillWrap'),
             pillText: $('pillText'),
-
-            bar: $('progressBar'),
-            pct: $('progressPct'),
-            label: $('progressLabel'),
-
-            terminal: $('terminalIcon'),
-            ok: $('successIcon'),
-            bad: $('failedIcon'),
-
+            video: $('processingVideo'),
+            videoFallback: $('processingVideoFallback'),
             errorPanel: $('errorPanel'),
             errorMessage: $('errorMessage'),
-
             copyId: $('copyId'),
             copyLabel: $('copyLabel'),
-
             copyError: $('copyErrorInfo'),
             copyErrorLabel: $('copyErrorLabel'),
         };
@@ -1163,7 +681,6 @@
                     'Menghubungi JANETA…',
                     'Memvalidasi request…'
                 ],
-                cap: 14
             },
             {
                 key: 'Antrean',
@@ -1176,11 +693,10 @@
                     'Request tersimpan di antrean JANETA',
                     'Menunggu worker mengambil request…'
                 ],
-                cap: 50
             },
             {
                 key: 'Proses OLT',
-                tone: 'green',
+                tone: 'blue',
                 pill: 'RUNNING',
                 label: 'Diproses OLT',
                 title: 'OLT sedang memproses',
@@ -1190,7 +706,6 @@
                     'Menunggu respons perangkat…',
                     'Membaca data dari OLT…'
                 ],
-                cap: 92
             },
             {
                 key: 'Hasil',
@@ -1202,11 +717,8 @@
                 hints: [
                     'Menyiapkan hasil…'
                 ],
-                cap: 100
             }
         ];
-
-        const PCT_START = [8, 24, 56, 100];
 
         let stage = 0;
         let target = 0;
@@ -1216,11 +728,9 @@
         let failed = false;
         let redirected = false;
 
-        let pct = 8;
         let hintIndex = 0;
 
         let pollTimer = null;
-        let tickerTimer = null;
         let hintTimer = null;
         let redirectTimer = null;
 
@@ -1296,26 +806,14 @@
             }
         }
 
-        function replay(element) {
-            if (!element) return;
-
-            element.classList.remove('jb-fade');
-
-            void element.offsetWidth;
-
-            element.classList.add('jb-fade');
-        }
-
         function setCopy(title, message) {
 
             if (el.title && el.title.textContent !== title) {
                 setText(el.title, title);
-                replay(el.title);
             }
 
             if (el.message && el.message.textContent !== message) {
                 setText(el.message, message);
-                replay(el.message);
             }
         }
 
@@ -1325,141 +823,52 @@
         // --------------------------------------------------
 
         function render() {
-
             nodes.forEach((node, i) => {
+                let state = i < stage ? 'done' : i === stage ? 'active' : 'pending';
 
-                let state =
-                    i < stage
-                        ? 'done'
-                        : i === stage
-                            ? 'active'
-                            : 'pending';
-
-                if (finished && !failed) {
-                    state = 'done';
-                }
-
-                if (failed && i === stage) {
-                    state = 'failed';
-                }
+                if (finished && !failed) state = 'done';
+                if (failed && i === stage) state = 'failed';
 
                 node.dataset.state = state;
 
                 const sub = node.querySelector('[data-sub]');
-
-                if (!sub) return;
+                const status = node.querySelector('[data-step-state]');
 
                 if (state === 'done') {
-
-                    sub.textContent =
-                        spent[i] != null
-                            ? `✓ ${secs(spent[i])}`
-                            : '✓ Selesai';
-
+                    const duration = spent[i];
+                    if (sub) sub.textContent = duration != null
+                        ? 'Selesai dalam ' + secs(duration)
+                        : 'Selesai';
+                    if (status) status.textContent = 'Selesai';
                 } else if (state === 'active') {
-
-                    sub.textContent = [
-                        'Mengirim…',
-                        'Menunggu…',
-                        'Berjalan…',
-                        'Menyiapkan…'
+                    if (sub) sub.textContent = [
+                        'Request divalidasi dan dikirim',
+                        'Menunggu worker mengambil request',
+                        'Perintah sedang dijalankan di perangkat',
+                        'Menyiapkan data hasil',
                     ][i];
-
+                    if (status) status.textContent = 'Berlangsung';
                 } else if (state === 'failed') {
-
-                    sub.textContent = 'Gagal';
-
+                    if (sub) sub.textContent = 'Tahap ini gagal diproses';
+                    if (status) status.textContent = 'Gagal';
                 } else {
-
-                    sub.textContent = 'Menunggu';
-
+                    if (sub) sub.textContent = 'Menunggu tahap sebelumnya';
+                    if (status) status.textContent = 'Menunggu';
                 }
-
             });
-
-
-            // CONNECTORS
-
-            segs.forEach((seg, i) => {
-
-                const fill = seg.querySelector('.pr-fill');
-
-                const filled =
-                    finished && !failed
-                        ? true
-                        : i < stage;
-
-                if (fill) {
-                    fill.style.setProperty(
-                        '--f',
-                        filled ? 1 : 0
-                    );
-                }
-
-                const flowing =
-                    !finished &&
-                    !failed &&
-                    i === stage;
-
-                seg.dataset.flow = flowing ? 'on' : 'off';
-
-                seg.dataset.tone =
-                    STAGES[Math.min(stage, 3)].tone;
-
-            });
-
-
-            // STATUS
 
             const cfg = STAGES[Math.min(stage, 3)];
 
             if (failed) {
-
-                if (el.pill) {
-                    el.pill.dataset.tone = 'red';
-                }
-
+                if (el.pill) el.pill.dataset.tone = 'red';
                 setText(el.pillText, 'FAILED');
-                setText(el.label, 'Request gagal');
-
             } else if (finished) {
-
-                if (el.pill) {
-                    el.pill.dataset.tone = 'done';
-                }
-
+                if (el.pill) el.pill.dataset.tone = 'done';
                 setText(el.pillText, 'DONE');
-                setText(el.label, 'Selesai');
-
             } else {
-
-                if (el.pill) {
-                    el.pill.dataset.tone = cfg.tone;
-                }
-
+                if (el.pill) el.pill.dataset.tone = cfg.tone;
                 setText(el.pillText, cfg.pill);
-                setText(el.label, cfg.label);
-
             }
-
-
-            // PROGRESS
-
-            if (el.bar) {
-
-                el.bar.style.width = pct + '%';
-
-                el.bar.dataset.state =
-                    failed
-                        ? 'failed'
-                        : finished
-                            ? 'done'
-                            : 'running';
-
-            }
-
-            setText(el.pct, Math.round(pct) + '%');
-
         }
 
 
@@ -1481,7 +890,6 @@
 
             stage = next;
             hintIndex = 0;
-            pct = Math.max(pct, PCT_START[stage]);
 
             const cfg = STAGES[stage];
             setCopy(cfg.title, cfg.msg);
@@ -1524,13 +932,11 @@
         function stopTimers() {
 
             clearTimeout(pollTimer);
-            clearInterval(tickerTimer);
             clearInterval(hintTimer);
 
             clearTimeout(redirectTimer);
 
             pollTimer = null;
-            tickerTimer = null;
             hintTimer = null;
             redirectTimer = null;
 
@@ -1567,7 +973,6 @@
 
             stage = 3;
             finished = true;
-            pct = 100;
 
             setCopy(
                 STAGES[3].title,
@@ -1575,23 +980,6 @@
             );
 
             setText(el.hint, 'Selesai · membuka hasil');
-
-            if (el.stage) {
-                el.stage.classList.add('jb-done');
-            }
-
-            if (el.terminal) {
-                el.terminal.classList.remove('hidden');
-                el.terminal.classList.add('flex');
-            }
-
-            if (el.ok) {
-                el.ok.classList.remove('hidden');
-            }
-
-            if (el.bad) {
-                el.bad.classList.add('hidden');
-            }
 
             log('Request selesai');
 
@@ -1624,25 +1012,8 @@
 
             setText(el.hint, 'Proses dihentikan');
 
-            if (el.stage) {
-                el.stage.classList.add('jb-done');
-            }
-
-            if (el.terminal) {
-                el.terminal.classList.remove('hidden');
-                el.terminal.classList.add('flex');
-            }
-
-            if (el.bad) {
-                el.bad.classList.remove('hidden');
-            }
-
-            if (el.ok) {
-                el.ok.classList.add('hidden');
-            }
-
             if (el.errorPanel) {
-                el.errorPanel.classList.remove('hidden');
+                el.errorPanel.hidden = false;
             }
 
             setText(el.errorMessage, reason);
@@ -1933,38 +1304,16 @@
         // TICKER
         // --------------------------------------------------
 
-        function startTicker() {
-
-            tickerTimer = setInterval(() => {
-
-                if (finished) return;
-
-                const cap = STAGES[stage].cap;
-
-                pct += (cap - pct) * 0.035;
-
-                if (el.bar) {
-                    el.bar.style.width = pct + '%';
-                }
-
-                setText(el.pct, Math.round(pct) + '%');
-
-            }, 1000);
-
-
+        function startHintCycle() {
             hintTimer = setInterval(() => {
-
                 if (finished) return;
 
                 const hints = STAGES[stage].hints;
-
                 hintIndex = (hintIndex + 1) % hints.length;
-
                 setText(el.hint, hints[hintIndex]);
-
-            }, 3200);
-
+            }, 4200);
         }
+
         fetch(statusUrl, {
             headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
             credentials: 'same-origin',
@@ -2070,6 +1419,16 @@
 
         setText(el.hint, STAGES[0].hints[0]);
 
+        if (el.video) {
+            el.video.play().catch(() => {
+                if (el.videoFallback) el.videoFallback.hidden = false;
+            });
+            el.video.addEventListener('error', () => {
+                el.video.hidden = true;
+                if (el.videoFallback) el.videoFallback.hidden = false;
+            }, { once: true });
+        }
+
         render();
 
         const reverbReady = setupReverb();
@@ -2078,7 +1437,7 @@
             startFallback();
         }
 
-        startTicker();
+        startHintCycle();
 
 
         // Berikan waktu agar tahap pengiriman terlihat.
