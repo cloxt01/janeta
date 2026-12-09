@@ -25,7 +25,7 @@
         </div>
 
         <button type="button" id="toggleAddUser"
-                class="h-9 rounded-full bg-[#0b8a3e] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#0da048]">
+                class="h-9 rounded-full bg-[#164194] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#1d50ad]">
             Tambah pengguna
         </button>
     </div>
@@ -123,7 +123,7 @@
 
             <div class="flex items-end md:col-span-2">
                 <button type="submit"
-                        class="h-9 w-full rounded-full bg-[#0b8a3e] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#0da048]">
+                        class="h-9 w-full rounded-full bg-[#164194] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#1d50ad]">
                     Tambah
                 </button>
             </div>
@@ -207,7 +207,7 @@
                                 </form>
 
                                 <button type="submit" form="update-user-{{ $user->id }}"
-                                        class="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#0b8a3e] px-4 text-[11px] font-semibold text-white transition-colors hover:bg-[#0da048]">
+                                        class="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#164194] px-4 text-[11px] font-semibold text-white transition-colors hover:bg-[#1d50ad]">
                                     <i data-lucide="save" class="h-3.5 w-3.5"></i>
                                     Simpan
                                 </button>
@@ -340,7 +340,7 @@
 
                     <button type="submit"
                             onclick="return confirm('Yakin reset password user ini ke 12345678?')"
-                            class="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0b8a3e] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#0da048]">
+                            class="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#164194] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#1d50ad]">
                         <i data-lucide="key-round" class="h-3.5 w-3.5"></i>
                         Ya, reset password
                     </button>
