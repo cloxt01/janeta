@@ -21,6 +21,8 @@ class AutoProvisionController extends Controller
 
     /**
      * GET /api/v1/provisioning/packages
+     * 
+     * Mengambil daftar paket layanan yang aktif untuk provisioning.
      */
     public function packages(): JsonResponse
     {
@@ -35,9 +37,7 @@ class AutoProvisionController extends Controller
     /**
      * POST /api/v1/provisioning/requests
      *
-     * Menyimpan permintaan provisioning. Jika SN sudah terlihat pada AutoFind,
-     * job langsung dimasukkan ke antrean OLT. Jika belum, scheduler AutoFind
-     * akan melanjutkan proses saat SN ditemukan.
+     * Menyimpan ke antrean provisioning.
      */
     public function store(StoreAutoProvisionRequest $request): JsonResponse
     {
@@ -172,6 +172,8 @@ class AutoProvisionController extends Controller
 
     /**
      * GET /api/v1/provisioning/requests
+     * 
+     * Mengambil daftar permintaan provisioning dengan filter opsional.
      */
     public function index(IndexAutoProvisionRequest $request): JsonResponse
     {
