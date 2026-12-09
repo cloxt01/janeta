@@ -111,7 +111,11 @@
             const ONLINE_WINDOW_MS = 2 * 60 * 1000;
 
             // Ganti URL ini bila ingin memakai penyedia tile lain (MapTiler, Stadia, OpenFreeMap, dll).
-            const MAP_STYLE_URL = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
+            const LIGHT_MAP_STYLE_URL = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
+            const DARK_MAP_STYLE_URL = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
+            const MAP_STYLE_URL = document.documentElement.dataset.theme === 'light'
+                ? LIGHT_MAP_STYLE_URL
+                : DARK_MAP_STYLE_URL;
 
             const locations = new Map();   // user_id -> data lokasi
             let clockOffset = 0;           // server - browser (ms)
@@ -137,7 +141,28 @@
                 offset: 14,
             });
 
-            map.on('load', () => {
+            const onUsersMouseEnter = (e) => {
+                map.getCanvas().style.cursor = 'pointer';
+                const f = e.features && e.features[0];
+                if (!f) return;
+                hoverPopup
+                    .setLngLat(f.geometry.coordinates)
+                    .setText(f.properties.name || '-')
+                    .addTo(map);
+            };
+
+            const onUsersMouseLeave = () => {
+                map.getCanvas().style.cursor = '';
+                hoverPopup.remove();
+            };
+
+            const installMapLayers = () => {
+                if (map.getSource('users')) {
+                    mapReady = true;
+                    render();
+                    return;
+                }
+
                 map.addSource('users', {
                     type: 'geojson',
                     data: {type: 'FeatureCollection', features: []},
@@ -168,23 +193,26 @@
                     },
                 });
 
-                map.on('mouseenter', 'users-dot', (e) => {
-                    map.getCanvas().style.cursor = 'pointer';
-                    const f = e.features && e.features[0];
-                    if (!f) return;
-                    hoverPopup
-                        .setLngLat(f.geometry.coordinates)
-                        .setText(f.properties.name || '-')
-                        .addTo(map);
-                });
-
-                map.on('mouseleave', 'users-dot', () => {
-                    map.getCanvas().style.cursor = '';
-                    hoverPopup.remove();
-                });
+                map.off('mouseenter', 'users-dot', onUsersMouseEnter);
+                map.off('mouseleave', 'users-dot', onUsersMouseLeave);
+                map.on('mouseenter', 'users-dot', onUsersMouseEnter);
+                map.on('mouseleave', 'users-dot', onUsersMouseLeave);
 
                 mapReady = true;
                 render();
+            };
+
+            map.on('load', installMapLayers);
+            map.on('style.load', installMapLayers);
+
+            window.addEventListener('janeta:themechange', (event) => {
+                const styleUrl = event.detail?.theme === 'light'
+                    ? LIGHT_MAP_STYLE_URL
+                    : DARK_MAP_STYLE_URL;
+
+                mapReady = false;
+                hoverPopup.remove();
+                map.setStyle(styleUrl);
             });
 
             // ---------- Util ----------
