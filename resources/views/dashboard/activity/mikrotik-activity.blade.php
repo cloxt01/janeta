@@ -61,7 +61,7 @@
                 <p class="mt-0.5 text-[11px] text-[#8a8a8a]">Billing, configuration and network events</p>
             </div>
 
-            <span class="text-[11px] font-medium text-[#00a34a]">Live</span>
+            <span id="mikrotikLastUpdate" class="text-[11px] text-[#8a8a8a]">Belum ada event baru</span>
 
         </div>
 
@@ -205,6 +205,7 @@
 
                 const body = document.getElementById('activity-log-body');
                 const count = document.getElementById('log-count');
+                const lastUpdate = document.getElementById('mikrotikLastUpdate');
 
                 function el(tag, className = '', text = null) {
                     const node = document.createElement(tag);
@@ -295,6 +296,7 @@
                     }
 
                     count.textContent = Number(count.textContent || 0) + 1;
+                    if (lastUpdate) lastUpdate.textContent = 'Event terakhir ' + new Date().toLocaleTimeString('id-ID');
 
                     setTimeout(() => {
                         row.classList.remove('bg-[#12331f]');
