@@ -970,581 +970,6 @@
         }
 
     </style>
-</head>
-
-<body>
-@php
-    $user = auth()->user();
-
-    $can = fn (string $permission) => $user->hasPermission($permission);
-
-    $initials = collect(preg_split('/\s+/', trim($user->name)))
-        ->filter()
-        ->take(2)
-        ->map(fn ($part) => mb_substr($part, 0, 1))
-        ->implode('');
-
-    $sections = [
-        [
-            'label' => 'Workspace',
-            'items' => [
-                [
-                    'label' => 'Dashboard',
-                    'icon' => 'layout-dashboard',
-                    'route' => 'dashboard',
-                    'match' => ['dashboard'],
-                    'can' => $can('dashboard.view'),
-                ],
-                [
-                    'label' => 'Cari ONT',
-                    'icon' => 'search',
-                    'route' => 'dashboard.ont',
-                    'match' => ['dashboard.ont'],
-                    'can' => $can('ont.lookup'),
-                ],
-            ],
-        ],
-        [
-            'label' => 'Network',
-            'items' => [
-                [
-                    'label' => 'Perangkat',
-                    'icon' => 'server',
-                    'match' => ['olts.*', 'router.*'],
-                    'children' => [
-                        [
-                            'label' => 'OLT Management',
-                            'icon' => 'server',
-                            'route' => 'olts.index',
-                            'match' => ['olts.index'],
-                            'can' => $can('olt.view'),
-                        ],
-                        [
-                            'label' => 'Router Management',
-                            'icon' => 'cpu',
-                            'match' => ['router.*'],
-                            'children' => [
-                                [
-                                    'label' => 'MikroTik',
-                                    'icon' => 'router',
-                                    'route' => 'router.mikrotik.index',
-                                    'match' => ['router.mikrotik.*'],
-                                    'can' => $can('router-mikrotik.view'),
-                                ],
-                            ],
-                        ],
-                    ],
-                ],
-                [
-                    'label' => 'Live Location',
-                    'icon' => 'map-pin',
-                    'route' => 'location.live',
-                    'match' => ['location.live', 'location.history'],
-                    'can' => $can('location.view'),
-                ],
-                [
-                    'label' => 'Peta ODP',
-                    'icon' => 'map',
-                    'route' => 'network.odps.index',
-                    'match' => ['network.odps.*'],
-                    'can' => $can('network.odps.view'),
-                ],
-            ],
-        ],
-        [
-            'label' => 'Monitoring',
-            'items' => [
-                [
-                    'label' => 'Incident',
-                    'icon' => 'triangle-alert',
-                    'route' => 'incidents.index',
-                    'match' => ['incidents.*'],
-                    'can' => $can('incident.view'),
-                ],
-            ],
-        ],
-        [
-            'label' => 'Tools',
-            'items' => [
-                // Semua menu tools
-                [
-                    'label' => 'Port Monitor',
-                    'icon' => 'activity',
-                    'route' => 'tools.port-monitor',
-                    'match' => ['tools.port-monitor'],
-                    'can' => $can('tools.port-monitor'),
-                ],
-                [
-                    'label' => 'Auto Provision',
-                    'icon' => 'plug-zap',
-                    'route' => 'auto-provision.index',
-                    'match' => ['auto-provision.*'],
-                    'can' => $can('tools.auto-provision'),
-                ],
-                [
-                    'label' => 'ONT Inspector',
-                    'icon' => 'activity',
-                    'route' => 'tools.ont-inspector',
-                    'match' => ['tools.ont-inspector'],
-                    'can' => $can('tools.ont-inspector'),
-                ],
-            ],
-        ],
-        [
-            'label' => 'Activity',
-            'items' => [
-                [
-                    'label' => 'OLT Activity',
-                    'icon' => 'server',
-                    'route' => 'olt-activity',
-                    'match' => ['olt-activity'],
-                    'can' => $can('activity.olt.view'),
-                ],
-                [
-                    'label' => 'MikroTik Activity',
-                    'icon' => 'router',
-                    'route' => 'router-activity',
-                    'match' => ['router-activity'],
-                    'can' => $can('activity.mikrotik.view'),
-                ],
-                [
-                    'label' => 'User Activity',
-                    'icon' => 'shield-check',
-                    'route' => 'user-activity',
-                    'match' => ['user-activity'],
-                    'can' => $can('activity.user.view'),
-                ],
-            ],
-        ],
-        [
-            'label' => 'Management',
-            'items' => [
-                [
-                    'label' => 'Telegram',
-                    'icon' => 'send',
-                    'route' => 'telegram.whitelist.index',
-                    'match' => ['telegram.whitelist.*'],
-                    'can' => $can('telegram.whitelist.view'),
-                ],
-                [
-                    'label' => 'Pengguna',
-                    'icon' => 'users',
-                    'route' => 'users.index',
-                    'match' => ['users.*'],
-                    'can' => $can('users.view'),
-                ],
-                [
-                    'label' => 'Access Control',
-                    'icon' => 'shield-check',
-                    'route' => 'access.index',
-                    'match' => ['access.*'],
-                    'can' => $can('access.view'),
-                ],
-            ],
-        ],
-    ];
-
-    $filterItems = function (array $items) use (&$filterItems) {
-        return collect($items)
-            ->filter(fn ($item) => $item['can'] ?? true)
-            ->map(function ($item) use (&$filterItems) {
-                if (isset($item['children'])) {
-                    $item['children'] = $filterItems($item['children'])->all();
-                }
-
-                return $item;
-            })
-            ->filter(fn ($item) =>
-                !isset($item['children']) || count($item['children']) > 0
-            )
-            ->values();
-    };
-
-    foreach ($sections as &$section) {
-        $section['items'] = $filterItems($section['items'])->all();
-    }
-    unset($section);
-
-    $sections = array_values(array_filter(
-        $sections,
-        fn ($section) => count($section['items']) > 0
-    ));
-    $isActive = fn (array $item) =>
-    !empty($item['match']) &&
-    request()->routeIs(...$item['match']);
-
-    $canTrack = $can('location.track');
-@endphp
-
-<div class="jn-app">
-
-    {{-- SIDEBAR --}}
-    <aside class="jn-sidebar" id="jnSidebar">
-
-        <a href="{{ route('dashboard') }}" class="jn-sidebar-brand">
-                <img style="width: 150px;" src="{{ asset('images/jangkau-logo-light.png') }}" alt="JANETA">
-        </a>
-
-        <div class="jn-sidebar-scroll">
-
-            @foreach($sections as $section)
-                <section class="jn-sidebar-section">
-
-                    <div class="jn-section-label">
-                        {{ $section['label'] }}
-                    </div>
-
-                    @include('layouts.partials.sidebar-items', [
-                        'items' => $section['items'],
-                        'depth' => 0,
-                        'isActive' => $isActive,
-                    ])
-
-                </section>
-            @endforeach
-
-        </div>
-
-        <div class="jn-sidebar-footer">
-            JangkauNet NetOps Assistant
-            <span class="float-right">v1.0</span>
-        </div>
-
-    </aside>
-
-    <div class="jn-sidebar-backdrop" id="jnSidebarBackdrop"></div>
-
-    {{-- WORKSPACE --}}
-    <div class="jn-workspace">
-
-        {{-- TOPBAR --}}
-        <header class="jn-topbar">
-
-            <div class="jn-topbar-left">
-                <button type="button"
-                        class="jn-mobile-toggle"
-                        id="jnSidebarToggle"
-                        aria-label="Toggle sidebar">
-                    <i data-lucide="menu"></i>
-                </button>
-
-                <div class="jn-page-heading">
-                    {{ $title ?? 'Dashboard' }}
-                </div>
-            </div>
-
-            <div class="jn-topbar-right">
-
-                <button type="button"
-                        class="jn-theme-toggle"
-                        id="jnThemeToggle"
-                        aria-label="Ganti tema"
-                        aria-pressed="false"
-                        title="Ganti tema">
-                    <i data-lucide="sun"></i>
-                </button>
-
-                @if($can('ont.search'))
-                    <div class="jn-global-search">
-                        <i data-lucide="search"></i>
-                        <input type="search"
-                               id="jnGlobalSearch"
-                               autocomplete="off"
-                               data-endpoint="{{ route('api.v1.ont.search') }}"
-                               placeholder="Cari ONT: SN, ID pelanggan, nama...  ( / )">
-
-                        <div class="jn-sr" id="jnSearchResults" hidden></div>
-                    </div>
-                @endif
-
-                <div class="jn-account">
-
-                    <span class="jn-account-name" title="{{ $user->name }}">
-                        {{ $user->name }}
-                    </span>
-
-                    <div class="jn-avatar" title="{{ $user->name }}">
-                        {{ $initials }}
-                    </div>
-
-                    <form method="POST"
-                          action="{{ route('api.v1.logout') }}"
-                          onsubmit="window.__locationTracker?.stop();">
-                        @csrf
-
-                        <button type="submit"
-                                class="jn-logout"
-                                title="Keluar"
-                                aria-label="Keluar">
-                            <i data-lucide="log-out"></i>
-                        </button>
-                    </form>
-
-                </div>
-            </div>
-
-        </header>
-
-        {{-- MAIN CONTENT --}}
-        <main class="jn-main">
-
-            @if(session('success'))
-                <div class="jn-alert jn-alert-success">
-                    <i data-lucide="check-circle" class="inline-block w-4 h-4 mr-2"></i>
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="jn-alert jn-alert-error">
-                    <i data-lucide="alert-circle" class="inline-block w-4 h-4 mr-2"></i>
-                    {{ session('error') }}
-                </div>
-            @endif
-
-            @if($errors->any())
-                <div class="jn-alert jn-alert-error">
-                    <ul class="list-inside list-disc space-y-1">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            {{ $slot }}
-
-        </main>
-
-    </div>
-</div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const sidebar = document.getElementById('jnSidebar');
-        const toggle = document.getElementById('jnSidebarToggle');
-        const backdrop = document.getElementById('jnSidebarBackdrop');
-        const themeToggle = document.getElementById('jnThemeToggle');
-        const root = document.documentElement;
-
-        const applyTheme = (theme, persist = false) => {
-            root.dataset.theme = theme;
-            window.dispatchEvent(new CustomEvent('janeta:themechange', { detail: { theme } }));
-            if (persist) {
-                try { localStorage.setItem('janeta-theme', theme); } catch (_) {}
-            }
-            if (themeToggle) {
-                const nextIcon = theme === 'dark' ? 'sun' : 'moon';
-                themeToggle.innerHTML = `<i data-lucide="${nextIcon}"></i>`;
-                themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
-                themeToggle.title = theme === 'dark' ? 'Aktifkan light mode' : 'Aktifkan dark mode';
-                themeToggle.setAttribute('aria-label', themeToggle.title);
-                window.lucide?.createIcons();
-            }
-        };
-
-        applyTheme(root.dataset.theme || 'dark');
-        themeToggle?.addEventListener('click', () => {
-            applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
-        });
-
-        const closeSidebar = () => {
-            sidebar?.classList.remove('open');
-            backdrop?.classList.remove('show');
-        };
-
-        toggle?.addEventListener('click', () => {
-            sidebar?.classList.toggle('open');
-            backdrop?.classList.toggle('show');
-        });
-
-        backdrop?.addEventListener('click', closeSidebar);
-
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape') {
-                closeSidebar();
-            }
-        });
-
-        // Close sibling dropdowns only at the same nesting level.
-        document.querySelectorAll('.jn-nav-group').forEach(group => {
-            group.addEventListener('toggle', () => {
-                if (!group.open) return;
-
-                [...group.parentElement.children]
-                    .filter(el =>
-                        el !== group &&
-                        el.matches('.jn-nav-group') &&
-                        el.open
-                    )
-                    .forEach(el => el.removeAttribute('open'));
-            });
-        });
-
-        // Close mobile sidebar after navigation.
-        sidebar?.querySelectorAll('a.jn-nav-item').forEach(link => {
-            link.addEventListener('click', closeSidebar);
-        });
-
-        window.lucide?.createIcons();
-
-        (() => {
-            const input = document.getElementById('jnGlobalSearch');
-            const box = document.getElementById('jnSearchResults');
-            if (!input || !box) return;
-
-            let timer, ctrl, active = -1;
-
-            const el = (tag, cls, text) => {
-                const e = document.createElement(tag);
-                if (cls) e.className = cls;
-                if (text != null) e.textContent = text;
-                return e;
-            };
-
-            const hide = () => { box.hidden = true; active = -1; };
-            const items = () => [...box.querySelectorAll('.jn-sr-item')];
-
-            const setActive = (i) => {
-                const list = items();
-                if (!list.length) return;
-                active = (i + list.length) % list.length;
-                list.forEach((a, n) => a.classList.toggle('active', n === active));
-                list[active].scrollIntoView({ block: 'nearest' });
-            };
-
-            const message = (text) => {
-                box.replaceChildren(el('div', 'jn-sr-empty', text));
-                box.hidden = false;
-            };
-
-            const render = (rows, q) => {
-                if (!rows.length) return message(`Tidak ada hasil untuk "${q}"`);
-
-                box.replaceChildren(...rows.map(r => {
-                    const a = el('a', 'jn-sr-item');
-                    a.href = r.url;
-
-                    const top = el('div', 'jn-sr-top');
-                    top.append(
-                        el('span', 'jn-sr-title', r.customer_name || r.description || r.serial_text || r.serial_number),
-                        el('span',
-                            'jn-sr-badge' + ((r.run_state || '').toLowerCase() === 'online' ? ' ok' : ''),
-                            r.run_state || '-')
-                    );
-
-                    const sub = [
-                        r.customer_id,
-                        r.serial_text || r.serial_number,
-                        r.olt && `${r.olt} ${r.position}`,
-                        r.rx != null && `${r.rx} dBm`,
-                    ].filter(Boolean).join(' · ');
-
-                    a.append(top, el('div', 'jn-sr-sub', sub));
-                    return a;
-                }));
-
-                box.hidden = false;
-                active = -1;
-            };
-
-            const run = async (q) => {
-                ctrl?.abort();
-                ctrl = new AbortController();
-
-                try {
-                    const res = await fetch(`${input.dataset.endpoint}?q=${encodeURIComponent(q)}`, {
-                        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                        signal: ctrl.signal,
-                    });
-
-                    if (res.status === 429) return message('Terlalu banyak request, coba sebentar lagi.');
-                    if (!res.ok) return message('Gagal mencari, coba lagi.');
-
-                    render((await res.json()).data, q);
-                } catch (e) {
-                    if (e.name !== 'AbortError') message('Gagal mencari, coba lagi.');
-                }
-            };
-
-            input.addEventListener('input', () => {
-                clearTimeout(timer);
-                const q = input.value.trim();
-
-                if (q.length < 3) { ctrl?.abort(); return hide(); }
-                timer = setTimeout(() => run(q), 250);
-            });
-
-            input.addEventListener('focus', () => { if (box.children.length) box.hidden = false; });
-
-            input.addEventListener('keydown', (e) => {
-                if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
-                else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
-                else if (e.key === 'Enter') {
-                    const list = items();
-                    const target = list[active] ?? list[0];
-                    if (target) { e.preventDefault(); target.click(); }
-                }
-                else if (e.key === 'Escape') { hide(); input.blur(); }
-            });
-
-            document.addEventListener('click', (e) => {
-                if (!e.target.closest('.jn-global-search')) hide();
-            });
-
-            // shortcut "/" untuk fokus ke search
-            document.addEventListener('keydown', (e) => {
-                if (e.key !== '/' || e.ctrlKey || e.metaKey) return;
-                if (e.target.matches('input, textarea, select, [contenteditable]')) return;
-                e.preventDefault();
-                input.focus();
-            });
-        })();
-    });
-</script>
-
-@if($canTrack)
-    @include('location._tracker')
-@endif
-
-@stack('scripts')
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <style id="janeta-theme-system">
 /* ===== janeta-design-refresh ===== */
 /* JANETA DESIGN SYSTEM — cohesive dark/light surfaces */
@@ -2315,6 +1740,582 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 :root[data-theme="light"] .jn-main #processingApp [class~="bg-[#5e2b2b]/40"] { background:#fff0f1!important; }
 :root[data-theme="light"] .jn-main #processingApp [class~="border-[#5e2b2b]/70"] { border-color:#f3c5cb!important; }
 </style>
+
+
+    </head>
+
+<body>
+@php
+    $user = auth()->user();
+
+    $can = fn (string $permission) => $user->hasPermission($permission);
+
+    $initials = collect(preg_split('/\s+/', trim($user->name)))
+        ->filter()
+        ->take(2)
+        ->map(fn ($part) => mb_substr($part, 0, 1))
+        ->implode('');
+
+    $sections = [
+        [
+            'label' => 'Workspace',
+            'items' => [
+                [
+                    'label' => 'Dashboard',
+                    'icon' => 'layout-dashboard',
+                    'route' => 'dashboard',
+                    'match' => ['dashboard'],
+                    'can' => $can('dashboard.view'),
+                ],
+                [
+                    'label' => 'Cari ONT',
+                    'icon' => 'search',
+                    'route' => 'dashboard.ont',
+                    'match' => ['dashboard.ont'],
+                    'can' => $can('ont.lookup'),
+                ],
+            ],
+        ],
+        [
+            'label' => 'Network',
+            'items' => [
+                [
+                    'label' => 'Perangkat',
+                    'icon' => 'server',
+                    'match' => ['olts.*', 'router.*'],
+                    'children' => [
+                        [
+                            'label' => 'OLT Management',
+                            'icon' => 'server',
+                            'route' => 'olts.index',
+                            'match' => ['olts.index'],
+                            'can' => $can('olt.view'),
+                        ],
+                        [
+                            'label' => 'Router Management',
+                            'icon' => 'cpu',
+                            'match' => ['router.*'],
+                            'children' => [
+                                [
+                                    'label' => 'MikroTik',
+                                    'icon' => 'router',
+                                    'route' => 'router.mikrotik.index',
+                                    'match' => ['router.mikrotik.*'],
+                                    'can' => $can('router-mikrotik.view'),
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+                [
+                    'label' => 'Live Location',
+                    'icon' => 'map-pin',
+                    'route' => 'location.live',
+                    'match' => ['location.live', 'location.history'],
+                    'can' => $can('location.view'),
+                ],
+                [
+                    'label' => 'Peta ODP',
+                    'icon' => 'map',
+                    'route' => 'network.odps.index',
+                    'match' => ['network.odps.*'],
+                    'can' => $can('network.odps.view'),
+                ],
+            ],
+        ],
+        [
+            'label' => 'Monitoring',
+            'items' => [
+                [
+                    'label' => 'Incident',
+                    'icon' => 'triangle-alert',
+                    'route' => 'incidents.index',
+                    'match' => ['incidents.*'],
+                    'can' => $can('incident.view'),
+                ],
+            ],
+        ],
+        [
+            'label' => 'Tools',
+            'items' => [
+                // Semua menu tools
+                [
+                    'label' => 'Port Monitor',
+                    'icon' => 'activity',
+                    'route' => 'tools.port-monitor',
+                    'match' => ['tools.port-monitor'],
+                    'can' => $can('tools.port-monitor'),
+                ],
+                [
+                    'label' => 'Auto Provision',
+                    'icon' => 'plug-zap',
+                    'route' => 'auto-provision.index',
+                    'match' => ['auto-provision.*'],
+                    'can' => $can('tools.auto-provision'),
+                ],
+                [
+                    'label' => 'ONT Inspector',
+                    'icon' => 'activity',
+                    'route' => 'tools.ont-inspector',
+                    'match' => ['tools.ont-inspector'],
+                    'can' => $can('tools.ont-inspector'),
+                ],
+            ],
+        ],
+        [
+            'label' => 'Activity',
+            'items' => [
+                [
+                    'label' => 'OLT Activity',
+                    'icon' => 'server',
+                    'route' => 'olt-activity',
+                    'match' => ['olt-activity'],
+                    'can' => $can('activity.olt.view'),
+                ],
+                [
+                    'label' => 'MikroTik Activity',
+                    'icon' => 'router',
+                    'route' => 'router-activity',
+                    'match' => ['router-activity'],
+                    'can' => $can('activity.mikrotik.view'),
+                ],
+                [
+                    'label' => 'User Activity',
+                    'icon' => 'shield-check',
+                    'route' => 'user-activity',
+                    'match' => ['user-activity'],
+                    'can' => $can('activity.user.view'),
+                ],
+            ],
+        ],
+        [
+            'label' => 'Management',
+            'items' => [
+                [
+                    'label' => 'Telegram',
+                    'icon' => 'send',
+                    'route' => 'telegram.whitelist.index',
+                    'match' => ['telegram.whitelist.*'],
+                    'can' => $can('telegram.whitelist.view'),
+                ],
+                [
+                    'label' => 'Pengguna',
+                    'icon' => 'users',
+                    'route' => 'users.index',
+                    'match' => ['users.*'],
+                    'can' => $can('users.view'),
+                ],
+                [
+                    'label' => 'Access Control',
+                    'icon' => 'shield-check',
+                    'route' => 'access.index',
+                    'match' => ['access.*'],
+                    'can' => $can('access.view'),
+                ],
+            ],
+        ],
+    ];
+
+    $filterItems = function (array $items) use (&$filterItems) {
+        return collect($items)
+            ->filter(fn ($item) => $item['can'] ?? true)
+            ->map(function ($item) use (&$filterItems) {
+                if (isset($item['children'])) {
+                    $item['children'] = $filterItems($item['children'])->all();
+                }
+
+                return $item;
+            })
+            ->filter(fn ($item) =>
+                !isset($item['children']) || count($item['children']) > 0
+            )
+            ->values();
+    };
+
+    foreach ($sections as &$section) {
+        $section['items'] = $filterItems($section['items'])->all();
+    }
+    unset($section);
+
+    $sections = array_values(array_filter(
+        $sections,
+        fn ($section) => count($section['items']) > 0
+    ));
+    $isActive = fn (array $item) =>
+    !empty($item['match']) &&
+    request()->routeIs(...$item['match']);
+
+    $canTrack = $can('location.track');
+@endphp
+
+<div class="jn-app">
+
+    {{-- SIDEBAR --}}
+    <aside class="jn-sidebar" id="jnSidebar">
+
+        <a href="{{ route('dashboard') }}" class="jn-sidebar-brand">
+                <img style="width: 150px;" src="{{ asset('images/jangkau-logo-light.png') }}" alt="JANETA">
+        </a>
+
+        <div class="jn-sidebar-scroll">
+
+            @foreach($sections as $section)
+                <section class="jn-sidebar-section">
+
+                    <div class="jn-section-label">
+                        {{ $section['label'] }}
+                    </div>
+
+                    @include('layouts.partials.sidebar-items', [
+                        'items' => $section['items'],
+                        'depth' => 0,
+                        'isActive' => $isActive,
+                    ])
+
+                </section>
+            @endforeach
+
+        </div>
+
+        <div class="jn-sidebar-footer">
+            JangkauNet NetOps Assistant
+            <span class="float-right">v1.0</span>
+        </div>
+
+    </aside>
+
+    <div class="jn-sidebar-backdrop" id="jnSidebarBackdrop"></div>
+
+    {{-- WORKSPACE --}}
+    <div class="jn-workspace">
+
+        {{-- TOPBAR --}}
+        <header class="jn-topbar">
+
+            <div class="jn-topbar-left">
+                <button type="button"
+                        class="jn-mobile-toggle"
+                        id="jnSidebarToggle"
+                        aria-label="Toggle sidebar">
+                    <i data-lucide="menu"></i>
+                </button>
+
+                <div class="jn-page-heading">
+                    {{ $title ?? 'Dashboard' }}
+                </div>
+            </div>
+
+            <div class="jn-topbar-right">
+
+                <button type="button"
+                        class="jn-theme-toggle"
+                        id="jnThemeToggle"
+                        aria-label="Ganti tema"
+                        aria-pressed="false"
+                        title="Ganti tema">
+                    <i data-lucide="sun"></i>
+                </button>
+
+                @if($can('ont.search'))
+                    <div class="jn-global-search">
+                        <i data-lucide="search"></i>
+                        <input type="search"
+                               id="jnGlobalSearch"
+                               autocomplete="off"
+                               data-endpoint="{{ route('api.v1.ont.search') }}"
+                               placeholder="Cari ONT: SN, ID pelanggan, nama...  ( / )">
+
+                        <div class="jn-sr" id="jnSearchResults" hidden></div>
+                    </div>
+                @endif
+
+                <div class="jn-account">
+
+                    <span class="jn-account-name" title="{{ $user->name }}">
+                        {{ $user->name }}
+                    </span>
+
+                    <div class="jn-avatar" title="{{ $user->name }}">
+                        {{ $initials }}
+                    </div>
+
+                    <form method="POST"
+                          action="{{ route('api.v1.logout') }}"
+                          onsubmit="window.__locationTracker?.stop();">
+                        @csrf
+
+                        <button type="submit"
+                                class="jn-logout"
+                                title="Keluar"
+                                aria-label="Keluar">
+                            <i data-lucide="log-out"></i>
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+
+        </header>
+
+        {{-- MAIN CONTENT --}}
+        <main class="jn-main">
+
+            @if(session('success'))
+                <div class="jn-alert jn-alert-success">
+                    <i data-lucide="check-circle" class="inline-block w-4 h-4 mr-2"></i>
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="jn-alert jn-alert-error">
+                    <i data-lucide="alert-circle" class="inline-block w-4 h-4 mr-2"></i>
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="jn-alert jn-alert-error">
+                    <ul class="list-inside list-disc space-y-1">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            {{ $slot }}
+
+        </main>
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const sidebar = document.getElementById('jnSidebar');
+        const toggle = document.getElementById('jnSidebarToggle');
+        const backdrop = document.getElementById('jnSidebarBackdrop');
+        const themeToggle = document.getElementById('jnThemeToggle');
+        const root = document.documentElement;
+
+        const applyTheme = (theme, persist = false) => {
+            root.dataset.theme = theme;
+            window.dispatchEvent(new CustomEvent('janeta:themechange', { detail: { theme } }));
+            if (persist) {
+                try { localStorage.setItem('janeta-theme', theme); } catch (_) {}
+            }
+            if (themeToggle) {
+                const nextIcon = theme === 'dark' ? 'sun' : 'moon';
+                themeToggle.innerHTML = `<i data-lucide="${nextIcon}"></i>`;
+                themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+                themeToggle.title = theme === 'dark' ? 'Aktifkan light mode' : 'Aktifkan dark mode';
+                themeToggle.setAttribute('aria-label', themeToggle.title);
+                window.lucide?.createIcons();
+            }
+        };
+
+        applyTheme(root.dataset.theme || 'dark');
+        themeToggle?.addEventListener('click', () => {
+            applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
+        });
+
+        const closeSidebar = () => {
+            sidebar?.classList.remove('open');
+            backdrop?.classList.remove('show');
+        };
+
+        toggle?.addEventListener('click', () => {
+            sidebar?.classList.toggle('open');
+            backdrop?.classList.toggle('show');
+        });
+
+        backdrop?.addEventListener('click', closeSidebar);
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                closeSidebar();
+            }
+        });
+
+        // Close sibling dropdowns only at the same nesting level.
+        document.querySelectorAll('.jn-nav-group').forEach(group => {
+            group.addEventListener('toggle', () => {
+                if (!group.open) return;
+
+                [...group.parentElement.children]
+                    .filter(el =>
+                        el !== group &&
+                        el.matches('.jn-nav-group') &&
+                        el.open
+                    )
+                    .forEach(el => el.removeAttribute('open'));
+            });
+        });
+
+        // Close mobile sidebar after navigation.
+        sidebar?.querySelectorAll('a.jn-nav-item').forEach(link => {
+            link.addEventListener('click', closeSidebar);
+        });
+
+        window.lucide?.createIcons();
+
+        (() => {
+            const input = document.getElementById('jnGlobalSearch');
+            const box = document.getElementById('jnSearchResults');
+            if (!input || !box) return;
+
+            let timer, ctrl, active = -1;
+
+            const el = (tag, cls, text) => {
+                const e = document.createElement(tag);
+                if (cls) e.className = cls;
+                if (text != null) e.textContent = text;
+                return e;
+            };
+
+            const hide = () => { box.hidden = true; active = -1; };
+            const items = () => [...box.querySelectorAll('.jn-sr-item')];
+
+            const setActive = (i) => {
+                const list = items();
+                if (!list.length) return;
+                active = (i + list.length) % list.length;
+                list.forEach((a, n) => a.classList.toggle('active', n === active));
+                list[active].scrollIntoView({ block: 'nearest' });
+            };
+
+            const message = (text) => {
+                box.replaceChildren(el('div', 'jn-sr-empty', text));
+                box.hidden = false;
+            };
+
+            const render = (rows, q) => {
+                if (!rows.length) return message(`Tidak ada hasil untuk "${q}"`);
+
+                box.replaceChildren(...rows.map(r => {
+                    const a = el('a', 'jn-sr-item');
+                    a.href = r.url;
+
+                    const top = el('div', 'jn-sr-top');
+                    top.append(
+                        el('span', 'jn-sr-title', r.customer_name || r.description || r.serial_text || r.serial_number),
+                        el('span',
+                            'jn-sr-badge' + ((r.run_state || '').toLowerCase() === 'online' ? ' ok' : ''),
+                            r.run_state || '-')
+                    );
+
+                    const sub = [
+                        r.customer_id,
+                        r.serial_text || r.serial_number,
+                        r.olt && `${r.olt} ${r.position}`,
+                        r.rx != null && `${r.rx} dBm`,
+                    ].filter(Boolean).join(' · ');
+
+                    a.append(top, el('div', 'jn-sr-sub', sub));
+                    return a;
+                }));
+
+                box.hidden = false;
+                active = -1;
+            };
+
+            const run = async (q) => {
+                ctrl?.abort();
+                ctrl = new AbortController();
+
+                try {
+                    const res = await fetch(`${input.dataset.endpoint}?q=${encodeURIComponent(q)}`, {
+                        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        signal: ctrl.signal,
+                    });
+
+                    if (res.status === 429) return message('Terlalu banyak request, coba sebentar lagi.');
+                    if (!res.ok) return message('Gagal mencari, coba lagi.');
+
+                    render((await res.json()).data, q);
+                } catch (e) {
+                    if (e.name !== 'AbortError') message('Gagal mencari, coba lagi.');
+                }
+            };
+
+            input.addEventListener('input', () => {
+                clearTimeout(timer);
+                const q = input.value.trim();
+
+                if (q.length < 3) { ctrl?.abort(); return hide(); }
+                timer = setTimeout(() => run(q), 250);
+            });
+
+            input.addEventListener('focus', () => { if (box.children.length) box.hidden = false; });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+                else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+                else if (e.key === 'Enter') {
+                    const list = items();
+                    const target = list[active] ?? list[0];
+                    if (target) { e.preventDefault(); target.click(); }
+                }
+                else if (e.key === 'Escape') { hide(); input.blur(); }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.jn-global-search')) hide();
+            });
+
+            // shortcut "/" untuk fokus ke search
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== '/' || e.ctrlKey || e.metaKey) return;
+                if (e.target.matches('input, textarea, select, [contenteditable]')) return;
+                e.preventDefault();
+                input.focus();
+            });
+        })();
+    });
+</script>
+
+@if($canTrack)
+    @include('location._tracker')
+@endif
+
+@stack('scripts')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 </body>
 </html>
