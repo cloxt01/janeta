@@ -18,3 +18,7 @@ Broadcast::channel('location-monitoring', function ($user) {
 });
 
 
+
+Broadcast::channel('auto-provision', function ($user) {
+    return $user->hasPermission('tools.auto-provision');
+});
