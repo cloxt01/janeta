@@ -248,6 +248,17 @@ Route::middleware('auth')->group(function () {
     Route::prefix('dashboard/auto-provision')->name('auto-provision.')->controller(AutoProvisionController::class)->group(function () {
         Route::get('/', 'index')->middleware('permission:olt.provision.view')->name('index');
         Route::post('/', 'store')->middleware(['permission:olt.provision.execute', 'throttle:10,1'])->name('store');
+        Route::post('/{provisionRequest}/retry', 'retry')->middleware('permission:olt.provision.execute')->name('retry');
+        Route::post('/{provisionRequest}/cancel', 'cancel')->middleware('permission:olt.provision.execute')->name('cancel');
+    });
+
+    // Internal API memakai session auth + cookie + CSRF, bukan Sanctum.
+    Route::prefix('api/v1/olt/provision')->name('api.v1.olt.provision.')->controller(AutoProvisionController::class)->group(function () {
+        Route::get('/packages', 'packages')->middleware('permission:olt.provision.view')->name('packages');
+        Route::get('/requests', 'requests')->middleware('permission:olt.provision.view')->name('requests');
+        Route::post('/requests', 'store')->middleware(['permission:olt.provision.execute', 'throttle:10,1'])->name('store');
+        Route::post('/requests/{provisionRequest}/retry', 'retry')->middleware('permission:olt.provision.execute')->name('retry');
+        Route::post('/requests/{provisionRequest}/cancel', 'cancel')->middleware('permission:olt.provision.execute')->name('cancel');
     });
 
     /*

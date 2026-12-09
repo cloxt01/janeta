@@ -1,168 +1,195 @@
 <?php
 
-namespace App\Http\Controllers\Olt;
+namespace App\\Http\\Controllers\\Olt;
 
-use App\Http\Controllers\Controller;
-use App\Models\Olt;
-use App\Models\OltOntAutofind;
-use App\Models\OltProvisionLog;
-use App\Models\OltServicePackage;
-use App\Services\OltService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\View\View;
-use Illuminate\Http\RedirectResponse;
+use App\\Http\\Controllers\\Controller;
+use App\\Jobs\\ProcessAutoProvision;
+use App\\Models\\Olt;
+use App\\Models\\OltOntAutofind;
+use App\\Models\\OltProvisionRequest;
+use App\\Models\\OltServicePackage;
+use Illuminate\\Http\\JsonResponse;
+use Illuminate\\Http\\Request;
+use Illuminate\\Http\\RedirectResponse;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\View\\View;
 
 class AutoProvisionController extends Controller
 {
-    public function index(Request $request): View
+    public function index(): View
     {
-        $query = OltOntAutofind::with('olt')->whereIn('status', ['pending', 'error']);
-        if ($request->filled('olt')) $query->where('olt_id', $request->integer('olt'));
         return view('dashboard.olt.auto-provision', [
-            'onts' => $query->orderByDesc('last_seen_at')->paginate(30)->withQueryString(),
-            'olts' => Olt::where('is_active', true)->orderBy('name')->get(),
-            'packages' => OltServicePackage::where('is_active', true)->orderBy('id')->get(),
+            'packages' => OltServicePackage::where('is_active', true)->orderBy('name')->get(),
+            'requests' => OltProvisionRequest::with(['package', 'olt'])
+                ->latest()->paginate(30),
         ]);
     }
 
-    public function store(Request $request, OltService $service): RedirectResponse
+    public function packages(): JsonResponse
     {
-        $validated = $request->validate([
-            'autofind_id' => [
-                'required',
-                'integer',
-                'exists:olt_ont_autofind,id',
-            ],
-            'package_id' => [
-                'required',
-                'integer',
-                'exists:olt_service_packages,id',
-            ],
-            'customer_id' => [
-                'required',
-                'string',
-                'max:32',
-                'regex:/^[A-Za-z0-9_.-]+$/',
+        return response()->json([
+            'success' => true,
+            'data' => OltServicePackage::where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name', 'ont_lineprofile_id', 'ont_srvprofile_id', 'gemport', 'vlan_id']),
+        ]);
+    }
+
+    public function requests(): JsonResponse
+    {
+        $requests = OltProvisionRequest::with(['package:id,name', 'olt:id,name'])
+            ->latest()->paginate(30);
+
+        return response()->json([
+            'success' => true,
+            'data' => $requests->items(),
+            'pagination' => [
+                'current_page' => $requests->currentPage(),
+                'last_page' => $requests->lastPage(),
+                'total' => $requests->total(),
             ],
         ]);
+    }
 
-        $result = DB::transaction(function () use ($validated) {
-            $ont = OltOntAutofind::whereKey($validated['autofind_id'])
-                ->lockForUpdate()
-                ->firstOrFail();
+    public function store(Request $request): RedirectResponse|JsonResponse
+    {
+        $data = $request->validate([
+            'serial_number' => ['required', 'string', 'min:8', 'max:32', 'regex:/^[A-Za-z0-9]+$/'],
+            'package_id' => ['required', 'integer', 'exists:olt_service_packages,id'],
+            'customer_id' => ['nullable', 'string', 'max:32', 'regex:/^[A-Za-z0-9_.-]+$/'],
+        ]);
 
-            if (!in_array($ont->status, ['pending', 'error'], true)) {
-                abort(422, 'ONT tidak berada pada status Pending atau Error.');
+        $sn = strtoupper($data['serial_number']);
+        $package = OltServicePackage::whereKey($data['package_id'])
+            ->where('is_active', true)->firstOrFail();
+
+        foreach (['ont_lineprofile_id', 'ont_srvprofile_id', 'gemport', 'vlan_id'] as $field) {
+            if ((int) $package->{$field} < 1) {
+                $message = 'Paket belum lengkap. Periksa Line Profile ID, Service Profile ID, GEM Port, dan VLAN.';
+                return $request->expectsJson()
+                    ? response()->json(['success' => false, 'message' => $message], 422)
+                    : back()->withErrors(['provision' => $message])->withInput();
+            }
+        }
+
+        $record = DB::transaction(function () use ($sn, $data, $request) {
+            $existing = OltProvisionRequest::where('serial_number', $sn)->lockForUpdate()->first();
+
+            if ($existing && in_array($existing->status, ['waiting_autofind', 'matched', 'processing', 'completed'], true)) {
+                return ['conflict' => true, 'request' => $existing];
             }
 
-            $package = OltServicePackage::whereKey($validated['package_id'])
-                ->where('is_active', true)
-                ->firstOrFail();
-
-            // Paket wajib memiliki semua parameter provisioning.
-            if (
-                !$package->ont_lineprofile_id ||
-                !$package->ont_srvprofile_id ||
-                !$package->gemport ||
-                !$package->vlan_id
-            ) {
-                abort(
-                    422,
-                    'Konfigurasi OLT Service Package belum lengkap. Periksa Line Profile ID, Service Profile ID, GEM Port, dan VLAN.'
-                );
-            }
-
-            $ont->update([
-                'status' => 'processing',
-                'last_error' => null,
-            ]);
-
-            return [$ont, $package];
-        });
-
-        [$ont, $package] = $result;
-
-        try {
-            $olt = Olt::findOrFail($ont->olt_id);
-
-            $provision = $service->provisionAutoFindOnt([
-                'olt_name' => $olt->name,
-
-                'frame' => $ont->frame,
-                'slot' => $ont->slot,
-                'port' => $ont->port,
-
-                'serial_number' => $ont->serial_number,
-                'customer_id' => $validated['customer_id'],
-
-                // Konfigurasi diambil dari OltServicePackage.
-                'ont_lineprofile_id' => $package->ont_lineprofile_id,
-                'ont_srvprofile_id' => $package->ont_srvprofile_id,
-                'gemport' => $package->gemport,
-                'vlan_id' => $package->vlan_id,
-            ]);
-
-            foreach ($provision['commands'] as [$command, $output]) {
-                $step = match (true) {
-                    str_starts_with($command, 'ont add') => 'ont_add',
-                    str_starts_with($command, 'service-port') => 'service_port',
-                    str_starts_with($command, 'display ont info') => 'profile_check',
-                    default => 'check',
-                };
-
-                OltProvisionLog::create([
-                    'olt_id' => $olt->id,
-                    'serial_number' => $ont->serial_number,
-                    'customer_id' => $validated['customer_id'],
-                    'package_id' => $package->id,
-                    'step' => $step,
-                    'success' => !preg_match(
-                        '/Failure\s*:|Error\s*:|Unknown command|Parameter error/i',
-                        $output
-                    ),
-                    'command' => $command,
-                    'output' => $output,
-                ]);
-            }
-
-            $ont->update([
-                'status' => 'done',
-                'last_error' => null,
-            ]);
-
-            return back()->with(
-                'success',
-                "ONT {$ont->serial_number} berhasil diprovision. ONT-ID {$provision['ont_id']}."
+            $record = OltProvisionRequest::updateOrCreate(
+                ['serial_number' => $sn],
+                [
+                    'package_id' => $data['package_id'],
+                    'customer_id' => $data['customer_id'] ?? null,
+                    'created_by' => $request->user()->id,
+                    'status' => 'waiting_autofind',
+                    'autofind_id' => null,
+                    'olt_id' => null,
+                    'ont_id' => null,
+                    'last_error' => null,
+                ]
             );
 
-        } catch (\Throwable $e) {
-            $ont->update([
-                'status' => 'error',
-                'last_error' => $e->getMessage(),
-            ]);
+            $found = OltOntAutofind::where('serial_number', $sn)
+                ->whereIn('status', ['pending', 'error'])
+                ->orderByDesc('last_seen_at')
+                ->get();
 
-            OltProvisionLog::create([
-                'olt_id' => $ont->olt_id,
-                'serial_number' => $ont->serial_number,
-                'customer_id' => $validated['customer_id'],
-                'package_id' => $package->id,
-                'step' => 'provision',
-                'success' => false,
-                'command' => null,
-                'output' => $e->getMessage(),
-            ]);
+            $oltIds = $found->pluck('olt_id')->unique()->values();
 
-            Log::error('Auto provision failed', [
-                'autofind_id' => $ont->id,
-                'package_id' => $package->id,
-                'error' => $e->getMessage(),
-            ]);
+            if ($oltIds->count() > 1) {
+                $record->update([
+                    'status' => 'failed',
+                    'last_error' => 'SN ditemukan pada lebih dari satu OLT. Tentukan OLT secara manual sebelum provisioning.',
+                ]);
+            } elseif ($oltIds->count() === 1) {
+                $ont = $found->first();
+                $record->update([
+                    'status' => 'matched',
+                    'autofind_id' => $ont->id,
+                    'olt_id' => $ont->olt_id,
+                ]);
+                ProcessAutoProvision::dispatch($record->id)->onQueue('olt')->afterCommit();
+            }
 
-            return back()
-                ->withErrors(['provision' => 'Provision gagal: '.$e->getMessage()])
-                ->withInput();
+            return ['conflict' => false, 'request' => $record->fresh()];
+        });
+
+        if ($record['conflict']) {
+            $message = 'SN ini sudah memiliki permintaan aktif atau sudah selesai.';
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'code' => 'DUPLICATE_SERIAL_NUMBER', 'message' => $message], 409)
+                : back()->withErrors(['provision' => $message])->withInput();
         }
+
+        $created = $record['request'];
+        $message = $created->status === 'matched'
+            ? 'SN sudah ditemukan. Provisioning otomatis masuk antrean.'
+            : ($created->status === 'failed' ? $created->last_error : 'Permintaan tersimpan. Menunggu AutoFind menemukan SN.');
+
+        return $request->expectsJson()
+            ? response()->json([
+                'success' => true,
+                'message' => $message,
+                'data' => [
+                    'id' => $created->id,
+                    'serial_number' => $created->serial_number,
+                    'package' => $package->name,
+                    'status' => $created->status,
+                ],
+            ], 201)
+            : back()->with('success', $message);
+    }
+
+    public function retry(Request $request, OltProvisionRequest $provisionRequest): RedirectResponse|JsonResponse
+    {
+        abort_unless(in_array($provisionRequest->status, ['failed'], true), 409, 'Hanya permintaan gagal yang dapat diulang.');
+
+        $matched = OltOntAutofind::where('serial_number', $provisionRequest->serial_number)
+            ->whereIn('status', ['pending', 'error'])
+            ->orderByDesc('last_seen_at')
+            ->get();
+        $oltIds = $matched->pluck('olt_id')->unique();
+
+        if ($oltIds->count() !== 1) {
+            $message = $oltIds->isEmpty()
+                ? 'ONT belum ditemukan kembali oleh AutoFind.'
+                : 'SN ditemukan pada lebih dari satu OLT; retry dibatalkan.';
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'message' => $message], 409)
+                : back()->withErrors(['provision' => $message]);
+        }
+
+        $ont = $matched->first();
+        $provisionRequest->update([
+            'status' => 'matched',
+            'autofind_id' => $ont->id,
+            'olt_id' => $ont->olt_id,
+            'ont_id' => null,
+            'last_error' => null,
+        ]);
+        ProcessAutoProvision::dispatch($provisionRequest->id)->onQueue('olt');
+
+        return $request->expectsJson()
+            ? response()->json(['success' => true, 'message' => 'Retry provisioning masuk antrean.'])
+            : back()->with('success', 'Retry provisioning masuk antrean.');
+    }
+
+    public function cancel(Request $request, OltProvisionRequest $provisionRequest): RedirectResponse|JsonResponse
+    {
+        if (!in_array($provisionRequest->status, ['waiting_autofind', 'failed'], true)) {
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'message' => 'Permintaan yang sudah matched/processing/completed tidak dapat dibatalkan.'], 409)
+                : back()->withErrors(['provision' => 'Permintaan tidak dapat dibatalkan pada status ini.']);
+        }
+
+        $provisionRequest->update(['status' => 'cancelled']);
+
+        return $request->expectsJson()
+            ? response()->json(['success' => true, 'message' => 'Permintaan dibatalkan.'])
+            : back()->with('success', 'Permintaan dibatalkan.');
     }
 }
