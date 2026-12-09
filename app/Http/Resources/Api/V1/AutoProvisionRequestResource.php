@@ -1,0 +1,25 @@
+<?php
+
+namespace App\\Http\\Resources\\Api\\V1;
+
+use Illuminate\\Http\\Request;
+use Illuminate\\Http\\Resources\\Json\\JsonResource;
+
+class AutoProvisionRequestResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'serial_number' => $this->serial_number,
+            'customer_id' => $this->customer_id,
+            'package' => $this->package?->name,
+            'olt' => $this->olt?->name,
+            'ont_id' => $this->ont_id,
+            'status' => $this->status,
+            'last_error' => $this->last_error,
+            'created_at' => $this->created_at?->toIso8601String(),
+            'updated_at' => $this->updated_at?->toIso8601String(),
+        ];
+    }
+}
