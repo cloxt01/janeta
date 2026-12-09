@@ -113,9 +113,8 @@
             // Ganti URL ini bila ingin memakai penyedia tile lain (MapTiler, Stadia, OpenFreeMap, dll).
             const LIGHT_MAP_STYLE_URL = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
             const DARK_MAP_STYLE_URL = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
-            const MAP_STYLE_URL = document.documentElement.dataset.theme === 'light'
-                ? LIGHT_MAP_STYLE_URL
-                : DARK_MAP_STYLE_URL;
+            let mapTheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+            const MAP_STYLE_URL = mapTheme === 'light' ? LIGHT_MAP_STYLE_URL : DARK_MAP_STYLE_URL;
 
             const locations = new Map();   // user_id -> data lokasi
             let clockOffset = 0;           // server - browser (ms)
@@ -206,9 +205,11 @@
             map.on('style.load', installMapLayers);
 
             window.addEventListener('janeta:themechange', (event) => {
-                const styleUrl = event.detail?.theme === 'light'
-                    ? LIGHT_MAP_STYLE_URL
-                    : DARK_MAP_STYLE_URL;
+                const nextTheme = event.detail?.theme === 'light' ? 'light' : 'dark';
+                if (nextTheme === mapTheme) return;
+
+                mapTheme = nextTheme;
+                const styleUrl = mapTheme === 'light' ? LIGHT_MAP_STYLE_URL : DARK_MAP_STYLE_URL;
 
                 mapReady = false;
                 hoverPopup.remove();
