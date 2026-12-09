@@ -145,10 +145,21 @@
 
             const map = L.map('historyMap').setView([-2.5, 118], 5);
 
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            let mapTheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+            const tileUrl = theme => theme === 'light'
+                ? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
+                : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+            const mapTiles = L.tileLayer(tileUrl(mapTheme), {
                 maxZoom: 19,
-                attribution: '&copy; OpenStreetMap',
+                attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
             }).addTo(map);
+
+            window.addEventListener('janeta:themechange', event => {
+                const nextTheme = event.detail?.theme === 'light' ? 'light' : 'dark';
+                if (nextTheme === mapTheme) return;
+                mapTheme = nextTheme;
+                mapTiles.setUrl(tileUrl(mapTheme));
+            });
 
             const markers = [];
 
