@@ -102,7 +102,7 @@
 
 @push('scripts')
 <script>
-(() => {
+document.addEventListener('DOMContentLoaded', () => {
     const tableBody = document.querySelector('[data-request-table]') || document.querySelector('tbody');
     const notice = document.getElementById('provisionLiveNotice');
     if (!tableBody) return;
@@ -185,7 +185,7 @@
     window.addEventListener('beforeunload', () => {
         window.Echo?.leave('auto-provision');
     }, { once: true });
-})();
+});
 </script>
 @endpush
 
