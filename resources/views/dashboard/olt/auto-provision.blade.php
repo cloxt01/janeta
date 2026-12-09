@@ -96,8 +96,11 @@
             border:1px solid transparent; border-radius:999px;
             font-size:9px; font-weight:750; letter-spacing:.035em; white-space:nowrap;
         }
-        .provision-status.is-completed,.provision-status.is-matched {
+        .provision-status.is-completed {
             color:#087443; background:#eaf7ef; border-color:#b8dec7;
+        }
+        .provision-status.is-matched {
+            color:#164194; background:#edf4ff; border-color:#c7d9f6;
         }
         .provision-status.is-waiting {
             color:#946200; background:#fff7df; border-color:#f2d58a;
@@ -142,9 +145,11 @@
             .provision-list-meta { width:100%; justify-content:flex-start; }
             .provision-footer { padding:12px 15px; }
         }
-        :root[data-theme="dark"] .provision-status.is-completed,
-        :root[data-theme="dark"] .provision-status.is-matched {
+        :root[data-theme="dark"] .provision-status.is-completed {
             color:#4cd286; background:rgba(47,191,113,.12); border-color:rgba(47,191,113,.3);
+        }
+        :root[data-theme="dark"] .provision-status.is-matched {
+            color:#8db7ff; background:rgba(22,65,148,.22); border-color:rgba(91,139,214,.35);
         }
         :root[data-theme="dark"] .provision-status.is-waiting {
             color:#e0b155; background:rgba(224,177,85,.12); border-color:rgba(224,177,85,.3);
@@ -347,6 +352,47 @@
                     cancelled: 'is-cancelled',
                 }[status] || 'is-waiting');
 
+                const retryUrlTemplate = @json(route('auto-provision.retry', ['provisionRequest' => '__ID__']));
+                const cancelUrlTemplate = @json(route('auto-provision.cancel', ['provisionRequest' => '__ID__']));
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+                function actionForm(label, url, className = '') {
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = url;
+
+                    const token = document.createElement('input');
+                    token.type = 'hidden';
+                    token.name = '_token';
+                    token.value = csrfToken;
+
+                    const button = document.createElement('button');
+                    button.type = 'submit';
+                    button.className = 'provision-action ' + className;
+                    button.textContent = label;
+
+                    form.append(token, button);
+                    return form;
+                }
+
+                function actionElements(payload) {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'provision-actions';
+
+                    const id = encodeURIComponent(String(payload.id));
+                    const retryUrl = retryUrlTemplate.replace('__ID__', id);
+                    const cancelUrl = cancelUrlTemplate.replace('__ID__', id);
+
+                    if (payload.status === 'failed') {
+                        wrapper.append(actionForm('Retry', retryUrl, 'is-retry'));
+                        wrapper.append(actionForm('Cancel', cancelUrl));
+                    } else if (payload.status === 'waiting_autofind') {
+                        wrapper.append(actionForm('Cancel', cancelUrl));
+                    }
+
+                    return wrapper;
+                }
+
                 const formatDate = (value) => {
                     if (!value) return '—';
                     const date = new Date(value);
@@ -403,10 +449,22 @@
                     pill.textContent = labels[payload.status] || String(payload.status || 'UNKNOWN').toUpperCase();
                     cells[3].replaceChildren(pill);
 
-                    const detail = document.createElement('div');
-                    detail.className = payload.last_error ? 'provision-error' : 'provision-last-update';
-                    detail.textContent = payload.last_error || payload.message || 'Status diperbarui.';
-                    cells[5].replaceChildren(detail);
+                    const detailItems = [];
+                    if (payload.last_error || payload.message) {
+                        const detail = document.createElement('div');
+                        detail.className = payload.last_error ? 'provision-error' : 'provision-last-update';
+                        detail.textContent = payload.last_error || payload.message;
+                        detailItems.push(detail);
+                    }
+                    const actions = actionElements(payload);
+                    if (actions.childElementCount) detailItems.push(actions);
+                    if (!detailItems.length) {
+                        const empty = document.createElement('span');
+                        empty.className = 'provision-secondary';
+                        empty.textContent = '—';
+                        detailItems.push(empty);
+                    }
+                    cells[5].replaceChildren(...detailItems);
 
                     if (notice) {
                         notice.textContent = 'Update terakhir ' + new Date().toLocaleTimeString('id-ID');
