@@ -77,7 +77,6 @@ class ProcessAutoProvision implements ShouldQueue
             }
 
             $request->update(['status' => 'processing', 'last_error' => null]);
-            AutoProvisionStatusUpdated::dispatch($request->fresh(), 'ONT sedang diprovision ke OLT.');
 
             return $request->fresh();
         });
@@ -85,6 +84,8 @@ class ProcessAutoProvision implements ShouldQueue
         if (!$request) {
             return;
         }
+
+        AutoProvisionStatusUpdated::dispatch($request, 'ONT sedang diprovision ke OLT.');
 
         $autofind = OltOntAutofind::find($request->autofind_id);
         $package = OltServicePackage::whereKey($request->package_id)
