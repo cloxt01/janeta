@@ -30,7 +30,59 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
 
+    <script>
+        (() => {
+            try {
+                const saved = localStorage.getItem('janeta-theme');
+                const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+                document.documentElement.dataset.theme = saved === 'light' || saved === 'dark'
+                    ? saved : (systemDark ? 'dark' : 'light');
+            } catch (_) {
+                document.documentElement.dataset.theme = 'dark';
+            }
+        })();
+    </script>
     <style>
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --login-bg:#0b1220; --login-card:#111d30; --login-border:#263750;
+            --login-text:#f5f8ff; --login-muted:#9aabc2; --login-input:#16243a;
+        }
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --login-bg:#f4f7fc; --login-card:#fff; --login-border:#dce4f0;
+            --login-text:#17243a; --login-muted:#64748b; --login-input:#f7f9fd;
+        }
+        .login-page {
+            background:var(--login-bg)!important;
+            color:var(--login-text)!important;
+        }
+        .login-card {
+            width:min(100%,360px);
+            padding:28px;
+            border:1px solid var(--login-border);
+            border-radius:20px;
+            background:var(--login-card);
+            box-shadow:0 18px 55px rgba(2,12,27,.12);
+        }
+        .login-input {
+            border:1px solid var(--login-border)!important;
+            background:var(--login-input)!important;
+            color:var(--login-text)!important;
+        }
+        .login-input::placeholder { color:var(--login-muted)!important; }
+        .login-input:focus {
+            border-color:#164194!important;
+            box-shadow:0 0 0 3px rgba(22,65,148,.16)!important;
+            outline:0;
+        }
+        .login-button { background:#164194!important; color:#fff!important; }
+        .login-button:hover { background:#1d50ad!important; }
+        .login-button:focus-visible { outline:3px solid rgba(46,111,211,.32); outline-offset:2px; }
+        .login-page label { color:var(--login-muted)!important; }
+        .login-page input[type=checkbox] { accent-color:#164194; }
+        :root[data-theme="light"] .login-page [class*="bg-rose-950"] { background:#fff0f1!important; }
+        :root[data-theme="light"] .login-page [class*="text-rose-300"] { color:#b42335!important; }
         .login-page { background: #08090C; color: #f8fafc; }
         .login-card { width: min(100%, 320px); }
         .login-input { border: 1px solid #334155; background: #0f172a; color: #f8fafc; }
