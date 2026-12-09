@@ -2,6 +2,7 @@
 <?php
 
 use App\Jobs\CollectMikrotikLogs;
+use App\Console\Commands\ScanOltAutoFindCommand;
 use App\Models\Incident;
 use App\Models\MikrotikRouter;
 use Illuminate\Foundation\Inspiring;
@@ -58,3 +59,10 @@ Schedule::call(function () {
     ->everyMinute()
     ->name('janeta-mikrotik-log-collector')
     ->withoutOverlapping(1);
+
+
+// Huawei ONT AutoFind: dijalankan berkala tanpa queue agar tidak mengganggu antrean service OLT.
+Schedule::command('janeta:olt-autofind')
+    ->everyMinute()
+    ->withoutOverlapping(2)
+    ->appendOutputTo(storage_path('logs/olt-autofind.log'));

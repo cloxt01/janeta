@@ -405,3 +405,19 @@ WantedBy=multi-user.target
 ---
 
 Maintained by [@cloxt01](https://github.com/cloxt01)
+
+
+## Auto Provision Huawei ONT
+
+Fitur Auto Provision membaca `display ont autofind all` dari seluruh OLT SSH aktif setiap menit melalui scheduler (`janeta:olt-autofind`). ONT baru disimpan ke `olt_ont_autofind`; menu Auto Provision menampilkan status Pending/Error. Operator memilih paket dan mengisi customer ID untuk menjalankan `ont add` serta `service-port`.
+
+Jalankan migrasi dan seeder:
+
+```bash
+php artisan migrate
+php artisan db:seed --class=OltServicePackageSeeder
+php artisan db:seed --class=AccessControlSeeder
+php artisan schedule:work
+```
+
+Worker tidak digunakan untuk AutoFind/provision; proses memakai SSH session dan semaphore internal `OltService`. Paket menggunakan `service_id` yang sama untuk line profile dan service profile, serta `vlan_id` untuk service-port.

@@ -1,0 +1,486 @@
+diff --git a/README.md b/README.md
+index 7fc2875..35386a6 100644
+--- a/README.md
++++ b/README.md
+@@ -405,3 +405,19 @@ ## Troubleshooting
+ ---
+ 
+ Maintained by [@cloxt01](https://github.com/cloxt01)
++
++
++## Auto Provision Huawei ONT
++
++Fitur Auto Provision membaca `display ont autofind all` dari seluruh OLT SSH aktif setiap menit melalui scheduler (`janeta:olt-autofind`). ONT baru disimpan ke `olt_ont_autofind`; menu Auto Provision menampilkan status Pending/Error. Operator memilih paket dan mengisi customer ID untuk menjalankan `ont add` serta `service-port`.
++
++Jalankan migrasi dan seeder:
++
++```bash
++php artisan migrate
++php artisan db:seed --class=OltServicePackageSeeder
++php artisan db:seed --class=AccessControlSeeder
++php artisan schedule:work
++```
++
++Worker tidak digunakan untuk AutoFind/provision; proses memakai SSH session dan semaphore internal `OltService`. Paket menggunakan `service_id` yang sama untuk line profile dan service profile, serta `vlan_id` untuk service-port.
+diff --git a/app/Console/Commands/ScanOltAutoFindCommand.php b/app/Console/Commands/ScanOltAutoFindCommand.php
+new file mode 100644
+index 0000000..51e68e6
+--- /dev/null
++++ b/app/Console/Commands/ScanOltAutoFindCommand.php
+@@ -0,0 +1,44 @@
++<?php
++
++namespace App\Console\Commands;
++
++use App\Models\Olt;
++use App\Models\OltOntAutofind;
++use App\Services\OltService;
++use Illuminate\Console\Command;
++use Illuminate\Support\Facades\Log;
++
++class ScanOltAutoFindCommand extends Command
++{
++    protected $signature = 'janeta:olt-autofind {--olt= : Scan satu OLT berdasarkan nama}';
++    protected $description = 'Scan Huawei ONT AutoFind dari seluruh OLT SSH aktif';
++
++    public function handle(OltService $service): int
++    {
++        $query = Olt::query()->where('is_active', true)->where('connection_type', 'ssh')->where('ssh_enabled', true);
++        if ($name = $this->option('olt')) $query->where('name', strtoupper($name));
++        $failed = false;
++        foreach ($query->orderBy('id')->get() as $olt) {
++            try {
++                $found = $service->scanAutoFind($olt->name);
++                $seen = [];
++                foreach ($found as $item) {
++                    $seen[] = $item['serial_number'];
++                    $row = OltOntAutofind::firstOrNew(['olt_id'=>$olt->id, 'serial_number'=>$item['serial_number']]);
++                    if (!$row->exists) $row->first_seen_at = now();
++                    if (!in_array($row->status, ['done', 'processing'], true)) $row->status = 'pending';
++                    $row->fill($item);
++                    $row->last_seen_at = now();
++                    $row->save();
++                }
++                // Jangan menghapus baris yang tidak terlihat lagi; status pending dipertahankan sebagai histori.
++                $this->info($olt->name.': '.count($found).' ONT ditemukan.');
++            } catch (\Throwable $e) {
++                $failed = true;
++                Log::error('OLT AutoFind scan failed', ['olt'=>$olt->name, 'error'=>$e->getMessage()]);
++                $this->error($olt->name.': '.$e->getMessage());
++            }
++        }
++        return $failed ? self::FAILURE : self::SUCCESS;
++    }
++}
+diff --git a/app/Http/Controllers/Olt/AutoProvisionController.php b/app/Http/Controllers/Olt/AutoProvisionController.php
+new file mode 100644
+index 0000000..e2b6903
+--- /dev/null
++++ b/app/Http/Controllers/Olt/AutoProvisionController.php
+@@ -0,0 +1,77 @@
++<?php
++
++namespace App\Http\Controllers\Olt;
++
++use App\Http\Controllers\Controller;
++use App\Models\Olt;
++use App\Models\OltOntAutofind;
++use App\Models\OltProvisionLog;
++use App\Models\OltServicePackage;
++use App\Services\OltService;
++use Illuminate\Http\Request;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Log;
++use Illuminate\View\View;
++use Illuminate\Http\RedirectResponse;
++
++class AutoProvisionController extends Controller
++{
++    public function index(Request $request): View
++    {
++        $query = OltOntAutofind::with('olt')->whereIn('status', ['pending', 'error']);
++        if ($request->filled('olt')) $query->where('olt_id', $request->integer('olt'));
++        return view('dashboard.olt.auto-provision', [
++            'onts' => $query->orderByDesc('last_seen_at')->paginate(30)->withQueryString(),
++            'olts' => Olt::where('is_active', true)->orderBy('name')->get(),
++            'packages' => OltServicePackage::where('is_active', true)->orderBy('id')->get(),
++        ]);
++    }
++
++    public function store(Request $request, OltService $service): RedirectResponse
++    {
++        $validated = $request->validate([
++            'autofind_id' => ['required', 'integer', 'exists:olt_ont_autofind,id'],
++            'package_id' => ['required', 'integer', 'exists:olt_service_packages,id'],
++            'customer_id' => ['required', 'string', 'max:32', 'regex:/^[A-Za-z0-9_.-]+$/'],
++        ]);
++        $result = DB::transaction(function () use ($validated) {
++            $ont = OltOntAutofind::whereKey($validated['autofind_id'])->lockForUpdate()->firstOrFail();
++            if (!in_array($ont->status, ['pending', 'error'], true)) {
++                abort(422, 'ONT tidak berada pada status Pending atau Error.');
++            }
++            $ont->update(['status'=>'processing', 'last_error'=>null]);
++            $package = OltServicePackage::whereKey($validated['package_id'])->where('is_active', true)->firstOrFail();
++            return [$ont, $package];
++        });
++        [$ont, $package] = $result;
++
++        try {
++            $olt = Olt::findOrFail($ont->olt_id);
++            $provision = $service->provisionAutoFindOnt([
++                'olt_name'=>$olt->name, 'frame'=>$ont->frame, 'slot'=>$ont->slot, 'port'=>$ont->port,
++                'serial_number'=>$ont->serial_number, 'service_id'=>$package->service_id,
++                'vlan_id'=>$package->vlan_id, 'customer_id'=>$validated['customer_id'],
++            ]);
++            foreach ($provision['commands'] as [$command, $output]) {
++                OltProvisionLog::create([
++                    'olt_id'=>$olt->id, 'serial_number'=>$ont->serial_number,
++                    'customer_id'=>$validated['customer_id'], 'package_id'=>$package->id,
++                    'step'=>str_starts_with($command, 'ont add') ? 'ont_add' : (str_starts_with($command, 'service-port') ? 'service_port' : 'check'),
++                    'success'=>!preg_match('/Failure\s*:|Error\s*:|Unknown command|Parameter error/i', $output),
++                    'command'=>$command, 'output'=>$output,
++                ]);
++            }
++            $ont->update(['status'=>'done', 'last_error'=>null]);
++            return back()->with('success', "ONT {$ont->serial_number} berhasil diprovision. ONT-ID {$provision['ont_id']}.");
++        } catch (\Throwable $e) {
++            $ont->update(['status'=>'error', 'last_error'=>$e->getMessage()]);
++            OltProvisionLog::create([
++                'olt_id'=>$ont->olt_id, 'serial_number'=>$ont->serial_number,
++                'customer_id'=>$validated['customer_id'], 'package_id'=>$package->id,
++                'step'=>'provision', 'success'=>false, 'command'=>null, 'output'=>$e->getMessage(),
++            ]);
++            Log::error('Auto provision failed', ['autofind_id'=>$ont->id, 'error'=>$e->getMessage()]);
++            return back()->withErrors(['provision'=>'Provision gagal: '.$e->getMessage()])->withInput();
++        }
++    }
++}
+diff --git a/app/Models/OltOntAutofind.php b/app/Models/OltOntAutofind.php
+new file mode 100644
+index 0000000..304a9f1
+--- /dev/null
++++ b/app/Models/OltOntAutofind.php
+@@ -0,0 +1,17 @@
++<?php
++
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Model;
++
++class OltOntAutofind extends Model
++{
++    public $timestamps = false;
++    protected $table = 'olt_ont_autofind';
++    protected $guarded = [];
++    protected function casts(): array
++    {
++        return ['first_seen_at' => 'datetime', 'last_seen_at' => 'datetime'];
++    }
++    public function olt() { return $this->belongsTo(Olt::class); }
++}
+diff --git a/app/Models/OltProvisionLog.php b/app/Models/OltProvisionLog.php
+new file mode 100644
+index 0000000..eb62b0c
+--- /dev/null
++++ b/app/Models/OltProvisionLog.php
+@@ -0,0 +1,12 @@
++<?php
++
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Model;
++
++class OltProvisionLog extends Model
++{
++    public $timestamps = false;
++    protected $table = 'olt_provision_logs';
++    protected $guarded = [];
++}
+diff --git a/app/Models/OltServicePackage.php b/app/Models/OltServicePackage.php
+new file mode 100644
+index 0000000..78a8d1f
+--- /dev/null
++++ b/app/Models/OltServicePackage.php
+@@ -0,0 +1,13 @@
++<?php
++
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Model;
++
++class OltServicePackage extends Model
++{
++    public $timestamps = false;
++    protected $table = 'olt_service_packages';
++    protected $guarded = [];
++    protected function casts(): array { return ['is_active' => 'boolean']; }
++}
+diff --git a/app/Services/OltService.php b/app/Services/OltService.php
+index 8e4788f..b6433f8 100644
+--- a/app/Services/OltService.php
++++ b/app/Services/OltService.php
+@@ -2260,4 +2260,136 @@ public function scanActiveAlarms(?callable $progress = null): array
+         return $alarms;
+     }
+ 
++
++    /**
++     * Membaca daftar ONT yang ditemukan otomatis oleh Huawei MA5800.
++     * Koneksi/session mengikuti semaphore SSH yang sudah digunakan JANETA.
++     */
++    public function scanAutoFind(string $oltName): array
++    {
++        $olt = $this->activeOlt($oltName);
++        if (!$olt) {
++            throw new \RuntimeException("OLT {$oltName} tidak aktif atau tidak ditemukan.");
++        }
++        if ($olt->connection_type !== 'ssh' || !$olt->ssh_enabled) {
++            throw new \RuntimeException("OLT {$oltName} tidak menggunakan koneksi SSH.");
++        }
++
++        try {
++            $raw = $this->command($olt->name, 'display ont autofind all') ?? '';
++            if (preg_match('/Failure\\s*:\\s*The automatically found ONTs do not exist/i', $raw)) {
++                return [];
++            }
++            if (preg_match('/Failure\\s*:|Unknown command|Parameter error/i', $raw)) {
++                throw new \RuntimeException('Gagal membaca AutoFind OLT: '.trim($raw));
++            }
++
++            $rows = [];
++            $blocks = preg_split('/(?=^\\s*F\\/S\\/P\\s*:)/mi', str_replace(["\r\n", "\r"], "\n", $raw));
++            foreach ($blocks as $block) {
++                if (!preg_match('/F\\/S\\/P\\s*:\\s*(\\d+)\\s*\\/\\s*(\\d+)\\s*\\/\\s*(\\d+)/i', $block, $loc)) {
++                    continue;
++                }
++                if (!preg_match('/(?:Ont\\s*)?SN\\s*:\\s*([A-F0-9]{8,32})/i', $block, $sn)) {
++                    continue;
++                }
++                $rows[] = [
++                    'frame' => (int) $loc[1], 'slot' => (int) $loc[2], 'port' => (int) $loc[3],
++                    'serial_number' => strtoupper($sn[1]),
++                    'vendor_id' => $this->field($block, '/VendorID\\s*:\\s*([^\\r\\n]+)/i', ''),
++                    'equipment_id' => $this->field($block, '/EquipmentID\\s*:\\s*([^\\r\\n]+)/i', ''),
++                    'ont_mac' => $this->field($block, '/(?:Ont\\s*)?MAC\\s*:\\s*([^\\r\\n]+)/i', ''),
++                    'autofind_time' => $this->field($block, '/(?:AutoFind|Autofind)\\s*(?:time)?\\s*:\\s*([^\\r\\n]+)/i', ''),
++                ];
++            }
++            return collect($rows)->unique('serial_number')->values()->all();
++        } finally {
++            $this->close($olt->name);
++        }
++    }
++
++    /** Provision ONT; if ONT was already added at this exact PON location, reuse its ONT-ID. */
++    public function provisionAutoFindOnt(array $data): array
++    {
++        $oltName = strtoupper((string) $data['olt_name']);
++        $frame = (int) $data['frame']; $slot = (int) $data['slot']; $port = (int) $data['port'];
++        $sn = strtoupper((string) $data['serial_number']);
++        $serviceId = (int) $data['service_id']; $vlanId = (int) $data['vlan_id'];
++        $customerId = trim((string) $data['customer_id']);
++        $desc = preg_replace('/[^A-Za-z0-9_. -]/', '', $customerId) ?: $sn;
++        $desc = substr($desc, 0, 32);
++        $olt = $this->activeOlt($oltName);
++        if (!$olt || $olt->connection_type !== 'ssh' || !$olt->ssh_enabled) {
++            throw new \RuntimeException("OLT {$oltName} tidak aktif atau bukan OLT SSH.");
++        }
++        if (!preg_match('/^[A-F0-9]{8,32}$/', $sn)) {
++            throw new \InvalidArgumentException('Format serial number ONT tidak valid.');
++        }
++
++        $commands = [];
++        try {
++            // Cek SN global lebih dahulu untuk mencegah registrasi ganda di PON lain.
++            $checkCommand = "display ont info by-sn {$sn}";
++            $check = $this->command($oltName, $checkCommand) ?? '';
++            $commands[] = [$checkCommand, $check];
++            if (preg_match('/Unknown command|Parameter error/i', $check)
++                || (preg_match('/Failure\\s*:/i', $check) && !preg_match('/does not exist|not exist|not found/i', $check))) {
++                throw new \RuntimeException('Gagal memeriksa serial number pada OLT: '.trim($check));
++            }
++            $existing = null;
++            if (preg_match('/F\\/S\\/P\\s*:\\s*(\\d+)\\s*\\/\\s*(\\d+)\\s*\\/\\s*(\\d+)/i', $check, $loc)
++                && preg_match('/ONT-ID\\s*:\\s*(\\d+)/i', $check, $id)) {
++                $existing = ['frame'=>(int)$loc[1], 'slot'=>(int)$loc[2], 'port'=>(int)$loc[3], 'ont_id'=>(int)$id[1]];
++            } elseif (preg_match('/(?:^|\\n)\\s*(\\d+)\\s*\\/\\s*(\\d+)\\s*\\/\\s*(\\d+)\\s+(\\d+)\\s+'.preg_quote($sn, '/').'/i', $check, $m)) {
++                $existing = ['frame'=>(int)$m[1], 'slot'=>(int)$m[2], 'port'=>(int)$m[3], 'ont_id'=>(int)$m[4]];
++            }
++            if (str_contains(strtoupper($check), $sn) && !$existing) {
++                throw new \RuntimeException('ONT dengan serial number ini terdeteksi di OLT, tetapi lokasi/ONT-ID tidak dapat dibaca. Registrasi dibatalkan untuk mencegah duplikasi.');
++            }
++            if ($existing && ($existing['frame'] !== $frame || $existing['slot'] !== $slot || $existing['port'] !== $port)) {
++                throw new \RuntimeException("Serial number {$sn} sudah terdaftar pada GPON {$existing['frame']}/{$existing['slot']}/{$existing['port']} ONT-ID {$existing['ont_id']}.");
++            }
++
++            $ontId = $existing['ont_id'] ?? null;
++            if (!$ontId) {
++                foreach (["config", "interface gpon {$frame}/{$slot}"] as $cmd) {
++                    $out = $this->command($oltName, $cmd) ?? ''; $commands[] = [$cmd, $out];
++                    if (preg_match('/Failure\\s*:|Error\\s*:|Unknown command|Parameter error/i', $out)) {
++                        throw new \RuntimeException('Gagal menyiapkan interface GPON: '.trim($out));
++                    }
++                }
++                $add = 'ont add '.$port.' sn-auth '.$sn.' omci ont-lineprofile-id '.$serviceId.' ont-srvprofile-id '.$serviceId.' desc "'.$desc.'"';
++                $out = $this->command($oltName, $add) ?? ''; $commands[] = [$add, $out];
++                if (preg_match('/Failure\\s*:\\s*SN already exists/i', $out)) {
++                    throw new \RuntimeException("Serial number {$sn} sudah digunakan ONT lain. Periksa registrasi ONT di OLT.");
++                }
++                if (preg_match('/Failure\\s*:|Error\\s*:|Unknown command|Parameter error/i', $out)) {
++                    throw new \RuntimeException('Registrasi ONT gagal: '.trim($out));
++                }
++                if (!preg_match('/ONTID\\s*:\\s*(\\d+)/i', $out, $id)) {
++                    throw new \RuntimeException('Perintah ont add belum memberikan ONT-ID. Output: '.trim($out));
++                }
++                $ontId = (int) $id[1];
++                $quit = $this->command($oltName, 'quit') ?? ''; $commands[] = ['quit', $quit];
++            } else {
++                // ONT sudah terdaftar pada lokasi yang sama; masuk config mode untuk service-port.
++                $configOut = $this->command($oltName, 'config') ?? '';
++                $commands[] = ['config', $configOut];
++                if (preg_match('/Failure\\s*:|Error\\s*:|Unknown command|Parameter error/i', $configOut)) {
++                    throw new \RuntimeException('Gagal masuk configuration mode: '.trim($configOut));
++                }
++            }
++
++            $servicePort = "service-port vlan {$vlanId} gpon {$frame}/{$slot}/{$port} ont {$ontId} gemport 11 multi-service user-vlan {$vlanId} tag-transform translate";
++            $spOut = $this->command($oltName, $servicePort) ?? ''; $commands[] = [$servicePort, $spOut];
++            if (preg_match('/Failure\\s*:|Error\\s*:|Unknown command|Parameter error/i', $spOut)
++                && !preg_match('/already exists|already exist|has existed/i', $spOut)) {
++                throw new \RuntimeException('ONT berhasil terdaftar (ONT-ID '.$ontId.'), tetapi pembuatan service-port gagal: '.trim($spOut));
++            }
++            return ['ont_id'=>$ontId, 'already_registered'=>(bool)$existing, 'commands'=>$commands];
++        } finally {
++            $this->close($oltName);
++        }
++    }
++
+ }
+diff --git a/database/seeders/AccessControlSeeder.php b/database/seeders/AccessControlSeeder.php
+index f6d45b4..879bb92 100644
+--- a/database/seeders/AccessControlSeeder.php
++++ b/database/seeders/AccessControlSeeder.php
+@@ -50,6 +50,8 @@ public function run(): void
+                     'olt.update' => 'Mengubah OLT',
+                     'olt.delete' => 'Menghapus OLT',
+                     'olt.test'   => 'Testing Koneksi OLT',
++                    'olt.provision.view' => 'Melihat Auto Provision ONT',
++                    'olt.provision.execute' => 'Menjalankan Auto Provision ONT',
+                 ],
+ 
+                 'Telegram' => [
+@@ -207,6 +209,8 @@ public function run(): void
+                     'olt.update',
+                     'olt.delete',
+                     'olt.test',
++                    'olt.provision.view',
++                    'olt.provision.execute',
+ 
+                     // Telegram
+                     'telegram.whitelist.view',
+@@ -257,6 +261,9 @@ public function run(): void
+                     'incident.view',
+                     'network.odps.view',
+ 
++                    // OLT Auto Provision
++                    'olt.provision.view',
++                    'olt.provision.execute',
+ 
+                     // Location
+                     'location.track',
+diff --git a/resources/views/components/layouts/dashboard.blade.php b/resources/views/components/layouts/dashboard.blade.php
+index fbcedec..9a99f1c 100644
+--- a/resources/views/components/layouts/dashboard.blade.php
++++ b/resources/views/components/layouts/dashboard.blade.php
+@@ -640,6 +640,13 @@
+                             'match' => ['olts.index'],
+                             'can' => $can('olt.view'),
+                         ],
++                        [
++                            'label' => 'Auto Provision',
++                            'icon' => 'plug-zap',
++                            'route' => 'auto-provision.index',
++                            'match' => ['auto-provision.*'],
++                            'can' => $can('olt.provision.view'),
++                        ],
+                         [
+                             'label' => 'Router Management',
+                             'icon' => 'cpu',
+diff --git a/resources/views/dashboard/olt/auto-provision.blade.php b/resources/views/dashboard/olt/auto-provision.blade.php
+new file mode 100644
+index 0000000..54ae15f
+--- /dev/null
++++ b/resources/views/dashboard/olt/auto-provision.blade.php
+@@ -0,0 +1,25 @@
++<x-layouts.dashboard title="Auto Provision">
++    <div class="mx-auto max-w-7xl space-y-5 px-4 py-5 text-sm text-gray-200">
++        <div class="flex flex-wrap items-center justify-between gap-3">
++            <div><h1 class="text-xl font-semibold text-white">Auto Provision ONT</h1><p class="mt-1 text-xs text-gray-400">ONT yang ditemukan oleh Huawei AutoFind dan menunggu registrasi</p></div>
++            <span class="rounded-full border border-emerald-900 bg-emerald-950/50 px-3 py-1 text-xs text-emerald-300">Scheduler: setiap menit</span>
++        </div>
++        @if(session('success'))<div class="rounded-xl border border-emerald-800 bg-emerald-950/40 p-3 text-emerald-300">{{ session('success') }}</div>@endif
++        @if($errors->has('provision'))<div class="rounded-xl border border-red-800 bg-red-950/40 p-3 text-red-300">{{ $errors->first('provision') }}</div>@endif
++        <form method="GET" class="flex flex-wrap items-end gap-3 rounded-xl border border-white/10 bg-[#17191d] p-4">
++            <label class="min-w-56 flex-1 text-xs text-gray-400">Filter OLT<select name="olt" class="mt-1 w-full rounded-lg border border-white/10 bg-[#0d0f12] px-3 py-2 text-sm text-white"><option value="">Semua OLT</option>@foreach($olts as $olt)<option value="{{ $olt->id }}" @selected(request('olt') == $olt->id)>{{ $olt->name }}</option>@endforeach</select></label>
++            <button class="rounded-lg border border-white/15 px-4 py-2 text-xs text-white hover:bg-white/5">Filter</button>
++            <a href="{{ route('auto-provision.index') }}" class="px-2 py-2 text-xs text-gray-400">Reset</a>
++        </form>
++        <div class="overflow-hidden rounded-xl border border-white/10 bg-[#17191d]">
++            <div class="flex items-center justify-between border-b border-white/10 px-4 py-3"><div class="font-medium text-white">ONT Pending / Error</div><div class="text-xs text-gray-500">{{ $onts->total() }} data</div></div>
++            @if($onts->isEmpty())<div class="p-10 text-center text-sm text-gray-500">Belum ada ONT AutoFind yang menunggu registrasi.</div>@else
++            <div class="overflow-x-auto"><table class="w-full min-w-[980px] text-left text-xs"><thead class="bg-black/20 text-gray-500"><tr><th class="px-4 py-3">OLT / PON</th><th class="px-4 py-3">Serial Number</th><th class="px-4 py-3">Vendor / Model</th><th class="px-4 py-3">MAC</th><th class="px-4 py-3">Ditemukan</th><th class="px-4 py-3">Status / Error</th><th class="px-4 py-3">Provision</th></tr></thead><tbody class="divide-y divide-white/5">
++            @foreach($onts as $ont)<tr class="align-top"><td class="px-4 py-4"><div class="font-medium text-white">{{ $ont->olt?->name ?? 'OLT dihapus' }}</div><div class="mt-1 font-mono text-gray-500">{{ $ont->frame }}/{{ $ont->slot }}/{{ $ont->port }}</div></td><td class="px-4 py-4 font-mono text-white">{{ $ont->serial_number }}</td><td class="px-4 py-4"><div>{{ $ont->vendor_id ?: '-' }}</div><div class="mt-1 text-gray-500">{{ $ont->equipment_id ?: '-' }}</div></td><td class="px-4 py-4 font-mono text-gray-400">{{ $ont->ont_mac ?: '-' }}</td><td class="px-4 py-4 text-gray-400">{{ $ont->last_seen_at?->format('d/m/Y H:i:s') ?: '-' }}</td><td class="px-4 py-4"><span class="rounded-full px-2 py-1 {{ $ont->status === 'error' ? 'bg-red-950 text-red-300' : 'bg-amber-950 text-amber-300' }}">{{ strtoupper($ont->status) }}</span>@if($ont->last_error)<p class="mt-2 max-w-xs whitespace-normal text-red-300">{{ $ont->last_error }}</p>@endif</td><td class="px-4 py-4">
++                @if($ont->olt)<form method="POST" action="{{ route('auto-provision.store') }}" class="grid min-w-56 gap-2">@csrf<input type="hidden" name="autofind_id" value="{{ $ont->id }}"><input name="customer_id" value="{{ old('customer_id') }}" required maxlength="32" pattern="[A-Za-z0-9_.-]+" placeholder="ID pelanggan / deskripsi" class="rounded-lg border border-white/10 bg-[#0d0f12] px-3 py-2 text-xs text-white"><select name="package_id" required class="rounded-lg border border-white/10 bg-[#0d0f12] px-3 py-2 text-xs text-white"><option value="">Pilih paket</option>@foreach($packages as $package)<option value="{{ $package->id }}" @selected(old('package_id') == $package->id)>{{ $package->name }} · Profile {{ $package->service_id }} · VLAN {{ $package->vlan_id }}</option>@endforeach</select><button class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-600" onclick="return confirm('Registrasikan ONT {{ $ont->serial_number }} dan buat service-port?')">Registrasikan ONT</button></form>@else<span class="text-gray-500">OLT tidak tersedia</span>@endif
++            </td></tr>@endforeach
++            </tbody></table></div><div class="border-t border-white/10 px-4 py-3">{{ $onts->links() }}</div>@endif
++        </div>
++        <p class="text-xs leading-5 text-gray-500">Catatan: service_id digunakan sebagai ont-lineprofile-id sekaligus ont-srvprofile-id. Service-port memakai gemport 11 dan VLAN paket. Pastikan profil dan VLAN sudah tersedia di OLT.</p>
++    </div>
++</x-layouts.dashboard>
+diff --git a/routes/console.php b/routes/console.php
+index c3e6bd6..2335f18 100644
+--- a/routes/console.php
++++ b/routes/console.php
+@@ -2,6 +2,7 @@
+ <?php
+ 
+ use App\Jobs\CollectMikrotikLogs;
++use App\Console\Commands\ScanOltAutoFindCommand;
+ use App\Models\Incident;
+ use App\Models\MikrotikRouter;
+ use Illuminate\Foundation\Inspiring;
+@@ -58,3 +59,10 @@
+     ->everyMinute()
+     ->name('janeta-mikrotik-log-collector')
+     ->withoutOverlapping(1);
++
++
++// Huawei ONT AutoFind: dijalankan berkala tanpa queue agar tidak mengganggu antrean service OLT.
++Schedule::command('janeta:olt-autofind')
++    ->everyMinute()
++    ->withoutOverlapping(2)
++    ->appendOutputTo(storage_path('logs/olt-autofind.log'));
+diff --git a/routes/web.php b/routes/web.php
+index d0f08af..cbfc04d 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -6,6 +6,7 @@
+ use App\Http\Controllers\LocationAdminController;
+ use App\Http\Controllers\Network\OdpController;
+ use App\Http\Controllers\Olt\OltActivityLogController;
++use App\Http\Controllers\Olt\AutoProvisionController;
+ use App\Http\Controllers\OltController;
+ use App\Http\Controllers\Ont\OntController;
+ use App\Http\Controllers\Ont\OntInspectorController;
+@@ -244,6 +245,11 @@
+                 ->name('index');
+         });
+ 
++    Route::prefix('dashboard/auto-provision')->name('auto-provision.')->controller(AutoProvisionController::class)->group(function () {
++        Route::get('/', 'index')->middleware('permission:olt.provision.view')->name('index');
++        Route::post('/', 'store')->middleware(['permission:olt.provision.execute', 'throttle:10,1'])->name('store');
++    });
++
+     /*
+     |--------------------------------------------------------------------------
+     | TELEGRAM WHITELIST

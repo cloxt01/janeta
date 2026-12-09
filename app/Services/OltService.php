@@ -2260,4 +2260,393 @@ class OltService
         return $alarms;
     }
 
+
+    /**
+     * Membaca daftar ONT yang ditemukan otomatis oleh Huawei MA5800.
+     * Koneksi/session mengikuti semaphore SSH yang sudah digunakan JANETA.
+     */
+    public function scanAutoFind(string $oltName): array
+    {
+        $olt = $this->activeOlt($oltName);
+        if (!$olt) {
+            throw new \RuntimeException("OLT {$oltName} tidak aktif atau tidak ditemukan.");
+        }
+        if ($olt->connection_type !== 'ssh' || !$olt->ssh_enabled) {
+            throw new \RuntimeException("OLT {$oltName} tidak menggunakan koneksi SSH.");
+        }
+
+        try {
+            $raw = $this->command($olt->name, 'display ont autofind all') ?? '';
+            if (preg_match('/Failure\\s*:\\s*The automatically found ONTs do not exist/i', $raw)) {
+                return [];
+            }
+            if (preg_match('/Failure\\s*:|Unknown command|Parameter error/i', $raw)) {
+                throw new \RuntimeException('Gagal membaca AutoFind OLT: '.trim($raw));
+            }
+
+            $rows = [];
+            $blocks = preg_split('/(?=^\\s*F\\/S\\/P\\s*:)/mi', str_replace(["\r\n", "\r"], "\n", $raw));
+            foreach ($blocks as $block) {
+                if (!preg_match('/F\\/S\\/P\\s*:\\s*(\\d+)\\s*\\/\\s*(\\d+)\\s*\\/\\s*(\\d+)/i', $block, $loc)) {
+                    continue;
+                }
+                if (!preg_match('/(?:Ont\\s*)?SN\\s*:\\s*([A-F0-9]{8,32})/i', $block, $sn)) {
+                    continue;
+                }
+                $rows[] = [
+                    'frame' => (int) $loc[1], 'slot' => (int) $loc[2], 'port' => (int) $loc[3],
+                    'serial_number' => strtoupper($sn[1]),
+                    'vendor_id' => $this->field($block, '/VendorID\\s*:\\s*([^\\r\\n]+)/i', ''),
+                    'equipment_id' => $this->field($block, '/EquipmentID\\s*:\\s*([^\\r\\n]+)/i', ''),
+                    'ont_mac' => $this->field($block, '/(?:Ont\\s*)?MAC\\s*:\\s*([^\\r\\n]+)/i', ''),
+                    'autofind_time' => $this->field($block, '/(?:AutoFind|Autofind)\\s*(?:time)?\\s*:\\s*([^\\r\\n]+)/i', ''),
+                ];
+            }
+            return collect($rows)->unique('serial_number')->values()->all();
+        } finally {
+            $this->close($olt->name);
+        }
+    }
+
+    
+    public function provisionAutoFindOnt(array $data): array
+    {
+        $oltName = strtoupper((string) $data['olt_name']);
+
+        $frame = (int) $data['frame'];
+        $slot = (int) $data['slot'];
+        $port = (int) $data['port'];
+
+        $sn = strtoupper((string) $data['serial_number']);
+        $customerId = trim((string) $data['customer_id']);
+
+        $lineProfileId = (int) $data['ont_lineprofile_id'];
+        $srvProfileId = (int) $data['ont_srvprofile_id'];
+        $gemport = (int) $data['gemport'];
+        $vlanId = (int) $data['vlan_id'];
+
+        if (
+            $lineProfileId < 1 ||
+            $srvProfileId < 1 ||
+            $gemport < 1 ||
+            $vlanId < 1
+        ) {
+            throw new \InvalidArgumentException(
+                'Konfigurasi Line Profile, Service Profile, GEM Port, atau VLAN tidak valid.'
+            );
+        }
+
+        $desc = preg_replace('/[^A-Za-z0-9_. -]/', '', $customerId) ?: $sn;
+        $desc = substr($desc, 0, 32);
+
+        $olt = $this->activeOlt($oltName);
+
+        if (!$olt || $olt->connection_type !== 'ssh' || !$olt->ssh_enabled) {
+            throw new \RuntimeException(
+                "OLT {$oltName} tidak aktif atau bukan OLT SSH."
+            );
+        }
+
+        if (!preg_match('/^[A-F0-9]{8,32}$/', $sn)) {
+            throw new \InvalidArgumentException(
+                'Format serial number ONT tidak valid.'
+            );
+        }
+
+        $commands = [];
+
+        try {
+            /*
+            * 1. Cek serial number secara global.
+            */
+            $checkCommand = "display ont info by-sn {$sn}";
+            $check = $this->command($oltName, $checkCommand) ?? '';
+
+            $commands[] = [$checkCommand, $check];
+
+            if (
+                preg_match('/Unknown command|Parameter error/i', $check) ||
+                (
+                    preg_match('/Failure\s*:/i', $check) &&
+                    !preg_match('/does not exist|not exist|not found/i', $check)
+                )
+            ) {
+                throw new \RuntimeException(
+                    'Gagal memeriksa serial number pada OLT: '.trim($check)
+                );
+            }
+
+            $existing = null;
+
+            if (
+                preg_match(
+                    '/F\/S\/P\s*:\s*(\d+)\s*\/\s*(\d+)\s*\/\s*(\d+)/i',
+                    $check,
+                    $loc
+                ) &&
+                preg_match('/ONT-ID\s*:\s*(\d+)/i', $check, $id)
+            ) {
+                $existing = [
+                    'frame' => (int) $loc[1],
+                    'slot' => (int) $loc[2],
+                    'port' => (int) $loc[3],
+                    'ont_id' => (int) $id[1],
+                ];
+            } elseif (
+                preg_match(
+                    '/(?:^|\n)\s*(\d+)\s*\/\s*(\d+)\s*\/\s*(\d+)\s+(\d+)\s+'.preg_quote($sn, '/').'/i',
+                    $check,
+                    $m
+                )
+            ) {
+                $existing = [
+                    'frame' => (int) $m[1],
+                    'slot' => (int) $m[2],
+                    'port' => (int) $m[3],
+                    'ont_id' => (int) $m[4],
+                ];
+            }
+
+            $hasSerialRecord = preg_match(
+                '/(?:^|\R)\s*(?:ONT\s*)?SN\s*:\s*'.preg_quote($sn, '/').'\b/im',
+                $check
+            ) === 1;
+
+            if (
+                $hasSerialRecord &&
+                !$existing &&
+                !preg_match('/required ONT does not exist|ONT does not exist/i', $check)
+            ) {
+                throw new \RuntimeException(
+                    'ONT dengan serial number ini terdeteksi di OLT, tetapi lokasi/ONT-ID tidak dapat dibaca. Registrasi dibatalkan untuk mencegah duplikasi.'
+                );
+            }
+
+            if (
+                $existing &&
+                (
+                    $existing['frame'] !== $frame ||
+                    $existing['slot'] !== $slot ||
+                    $existing['port'] !== $port
+                )
+            ) {
+                throw new \RuntimeException(
+                    "Serial number {$sn} sudah terdaftar pada GPON ".
+                    "{$existing['frame']}/{$existing['slot']}/{$existing['port']} ".
+                    "ONT-ID {$existing['ont_id']}."
+                );
+            }
+
+            /*
+            * 2. Registrasi ONT jika belum terdaftar.
+            */
+            $ontId = $existing['ont_id'] ?? null;
+
+            if (!$ontId) {
+                foreach ([
+                    'config',
+                    "interface gpon {$frame}/{$slot}",
+                ] as $cmd) {
+                    $out = $this->command($oltName, $cmd) ?? '';
+                    $commands[] = [$cmd, $out];
+
+                    if (
+                        preg_match(
+                            '/Failure\s*:|Error\s*:|Unknown command|Parameter error/i',
+                            $out
+                        )
+                    ) {
+                        throw new \RuntimeException(
+                            'Gagal menyiapkan interface GPON: '.trim($out)
+                        );
+                    }
+                }
+
+                $add = 'ont add '.$port.
+                    ' sn-auth '.$sn.
+                    ' omci'.
+                    ' ont-lineprofile-id '.$lineProfileId.
+                    ' ont-srvprofile-id '.$srvProfileId.
+                    ' desc "'.$desc.'"';
+
+                $out = $this->command($oltName, $add) ?? '';
+                $commands[] = [$add, $out];
+
+                if (preg_match('/Failure\s*:\s*SN already exists/i', $out)) {
+                    throw new \RuntimeException(
+                        "Serial number {$sn} sudah digunakan ONT lain. Periksa registrasi ONT di OLT."
+                    );
+                }
+
+                if (
+                    preg_match(
+                        '/Failure\s*:|Error\s*:|Unknown command|Parameter error/i',
+                        $out
+                    )
+                ) {
+                    throw new \RuntimeException(
+                        'Registrasi ONT gagal: '.trim($out)
+                    );
+                }
+
+                if (!preg_match('/ONTID\s*:\s*(\d+)/i', $out, $id)) {
+                    throw new \RuntimeException(
+                        'Perintah ont add belum memberikan ONT-ID. Output: '.trim($out)
+                    );
+                }
+
+                $ontId = (int) $id[1];
+
+                $quit = $this->command($oltName, 'quit') ?? '';
+                $commands[] = ['quit', $quit];
+
+            } else {
+                $configOut = $this->command($oltName, 'config') ?? '';
+                $commands[] = ['config', $configOut];
+
+                if (
+                    preg_match(
+                        '/Failure\s*:|Error\s*:|Unknown command|Parameter error/i',
+                        $configOut
+                    )
+                ) {
+                    throw new \RuntimeException(
+                        'Gagal masuk configuration mode: '.trim($configOut)
+                    );
+                }
+            }
+
+            /*
+            * 3. Baca profile aktual ONT.
+            */
+            $profileCommand = "display ont info {$frame} {$slot} {$port} {$ontId}";
+            $profileOutput = $this->command($oltName, $profileCommand) ?? '';
+
+            $commands[] = [$profileCommand, $profileOutput];
+
+            if (
+                preg_match(
+                    '/Failure\s*:|Error\s*:|Unknown command|Parameter error/i',
+                    $profileOutput
+                )
+            ) {
+                throw new \RuntimeException(
+                    'Gagal membaca konfigurasi profile ONT: '.trim($profileOutput)
+                );
+            }
+
+            $actualLineProfile = null;
+            $actualSrvProfile = null;
+
+            if (
+                preg_match(
+                    '/(?:ONT\s+)?Line\s+Profile\s+ID\s*:\s*(\d+)/i',
+                    $profileOutput,
+                    $lineMatch
+                )
+            ) {
+                $actualLineProfile = (int) $lineMatch[1];
+            }
+
+            if (
+                preg_match(
+                    '/(?:ONT[-\s]*)?(?:SRV|Service)\s+Profile\s+ID\s*:\s*(\d+)/i',
+                    $profileOutput,
+                    $srvMatch
+                )
+            ) {
+                $actualSrvProfile = (int) $srvMatch[1];
+            }
+
+            if ($actualLineProfile === null || $actualSrvProfile === null) {
+                throw new \RuntimeException(
+                    'Tidak dapat memverifikasi profile ONT. '.
+                    'Output OLT tidak menampilkan Line Profile ID dan Service Profile ID. '.
+                    'Provisioning service-port dibatalkan untuk keamanan.'
+                );
+            }
+
+            /*
+            * 4. Validasi profile aktual terhadap OltServicePackage.
+            */
+            if (
+                $actualLineProfile !== $lineProfileId ||
+                $actualSrvProfile !== $srvProfileId
+            ) {
+                throw new \RuntimeException(
+                    "SERVICE PROFILE MISMATCH\n\n".
+                    "ONT berhasil terdaftar, tetapi profile tidak sesuai dengan paket layanan.\n\n".
+                    "ONT-ID: {$ontId}\n".
+                    "GPON: {$frame}/{$slot}/{$port}\n\n".
+                    "Profile aktual ONT:\n".
+                    "Line Profile ID: {$actualLineProfile}\n".
+                    "Service Profile ID: {$actualSrvProfile}\n\n".
+                    "Profile yang diharapkan dari paket:\n".
+                    "Line Profile ID: {$lineProfileId}\n".
+                    "Service Profile ID: {$srvProfileId}\n\n".
+                    "Service-port tidak dibuat. Periksa konfigurasi profile ONT."
+                );
+            }
+
+            /*
+            * 5. Buat service-port menggunakan GEM Port dari paket.
+            */
+            $servicePort = "service-port vlan {$vlanId}".
+                " gpon {$frame}/{$slot}/{$port}".
+                " ont {$ontId}".
+                " gemport {$gemport}".
+                " multi-service".
+                " user-vlan {$vlanId}".
+                " tag-transform translate";
+
+            $spOut = $this->command($oltName, $servicePort) ?? '';
+            $commands[] = [$servicePort, $spOut];
+
+            if (
+                preg_match(
+                    '/Failure\s*:|Error\s*:|Unknown command|Parameter error/i',
+                    $spOut
+                ) &&
+                !preg_match('/already exists|already exist|has existed/i', $spOut)
+            ) {
+                if (
+                    preg_match(
+                        '/GEM index does not exist|T-CONT binding.*does not bind a DBA profile/i',
+                        $spOut
+                    )
+                ) {
+                    throw new \RuntimeException(
+                        "GEM PORT CONFIGURATION ERROR\n\n".
+                        "ONT berhasil terdaftar dan profile ONT sudah sesuai.\n".
+                        "Namun GEM Port {$gemport} tidak tersedia atau T-CONT belum terikat DBA Profile.\n\n".
+                        "Line Profile ID: {$actualLineProfile}\n".
+                        "GEM Port: {$gemport}\n".
+                        "VLAN: {$vlanId}\n\n".
+                        "Periksa konfigurasi GEM Port dan T-CONT pada OLT."
+                    );
+                }
+
+                throw new \RuntimeException(
+                    'ONT berhasil terdaftar (ONT-ID '.$ontId.
+                    '), tetapi pembuatan service-port gagal: '.trim($spOut)
+                );
+            }
+
+            return [
+                'ont_id' => $ontId,
+                'already_registered' => (bool) $existing,
+                'line_profile_id' => $actualLineProfile,
+                'srv_profile_id' => $actualSrvProfile,
+                'gemport' => $gemport,
+                'vlan_id' => $vlanId,
+                'commands' => $commands,
+            ];
+
+        } finally {
+            $this->close($oltName);
+        }
+    }
+
+
+    
 }

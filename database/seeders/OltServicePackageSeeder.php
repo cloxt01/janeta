@@ -10,18 +10,59 @@ class OltServicePackageSeeder extends Seeder
     public function run(): void
     {
         $packages = [
-            ['name' => 'Stater',    'service_id' => 10, 'vlan_id' => 100],
-            ['name' => 'Basic',     'service_id' => 11, 'vlan_id' => 110],
-            ['name' => 'Pro',       'service_id' => 12, 'vlan_id' => 120],
-            ['name' => 'Lite',      'service_id' => 15, 'vlan_id' => 99],
-            ['name' => 'Superlite', 'service_id' => 15, 'vlan_id' => 98],
+            [
+                'name' => 'Stater',
+                'service_id' => 10,
+                'ont_lineprofile_id' => 10,
+                'ont_srvprofile_id' => 10,
+                'gemport' => 10,
+                'vlan_id' => 100,
+            ],
+            [
+                'name' => 'Basic',
+                'service_id' => 11,
+                'ont_lineprofile_id' => 11,
+                'ont_srvprofile_id' => 11,
+                'gemport' => 11,
+                'vlan_id' => 110,
+            ],
+            [
+                'name' => 'Pro',
+                'service_id' => 12,
+                'ont_lineprofile_id' => 12,
+                'ont_srvprofile_id' => 12,
+                'gemport' => 12,
+                'vlan_id' => 120,
+            ],
+            [
+                'name' => 'Lite',
+                'service_id' => 15,
+                'ont_lineprofile_id' => 15,
+                'ont_srvprofile_id' => 15,
+                'gemport' => 15,
+                'vlan_id' => 99,
+            ],
+            [
+                'name' => 'Superlite',
+                'service_id' => 15,
+                'ont_lineprofile_id' => 15,
+                'ont_srvprofile_id' => 15,
+                'gemport' => 15,
+                'vlan_id' => 98,
+            ],
         ];
 
-        foreach ($packages as $p) {
-            // idempotent: aman dijalankan berulang
+        foreach ($packages as $package) {
             DB::table('olt_service_packages')->updateOrInsert(
-                ['name' => $p['name']],
-                ['service_id' => $p['service_id'], 'vlan_id' => $p['vlan_id'], 'is_active' => 1]
+                ['name' => $package['name']],
+                [
+                    'service_id' => $package['service_id'],
+                    'ont_lineprofile_id' => $package['ont_lineprofile_id'],
+                    'ont_srvprofile_id' => $package['ont_srvprofile_id'],
+                    'gemport' => $package['gemport'],
+                    'vlan_id' => $package['vlan_id'],
+                    'is_active' => true,
+                ]
             );
         }
     }

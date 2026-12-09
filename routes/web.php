@@ -6,6 +6,7 @@ use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\LocationAdminController;
 use App\Http\Controllers\Network\OdpController;
 use App\Http\Controllers\Olt\OltActivityLogController;
+use App\Http\Controllers\Olt\AutoProvisionController;
 use App\Http\Controllers\OltController;
 use App\Http\Controllers\Ont\OntController;
 use App\Http\Controllers\Ont\OntInspectorController;
@@ -243,6 +244,11 @@ Route::middleware('auth')->group(function () {
                 ->middleware('permission:olt.view')
                 ->name('index');
         });
+
+    Route::prefix('dashboard/auto-provision')->name('auto-provision.')->controller(AutoProvisionController::class)->group(function () {
+        Route::get('/', 'index')->middleware('permission:olt.provision.view')->name('index');
+        Route::post('/', 'store')->middleware(['permission:olt.provision.execute', 'throttle:10,1'])->name('store');
+    });
 
     /*
     |--------------------------------------------------------------------------

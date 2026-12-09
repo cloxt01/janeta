@@ -641,6 +641,13 @@
                             'can' => $can('olt.view'),
                         ],
                         [
+                            'label' => 'Auto Provision',
+                            'icon' => 'plug-zap',
+                            'route' => 'auto-provision.index',
+                            'match' => ['auto-provision.*'],
+                            'can' => $can('olt.provision.view'),
+                        ],
+                        [
                             'label' => 'Router Management',
                             'icon' => 'cpu',
                             'match' => ['router.*'],

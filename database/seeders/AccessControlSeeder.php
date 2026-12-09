@@ -50,6 +50,8 @@ class AccessControlSeeder extends Seeder
                     'olt.update' => 'Mengubah OLT',
                     'olt.delete' => 'Menghapus OLT',
                     'olt.test'   => 'Testing Koneksi OLT',
+                    'olt.provision.view' => 'Melihat Auto Provision ONT',
+                    'olt.provision.execute' => 'Menjalankan Auto Provision ONT',
                 ],
 
                 'Telegram' => [
@@ -207,6 +209,8 @@ class AccessControlSeeder extends Seeder
                     'olt.update',
                     'olt.delete',
                     'olt.test',
+                    'olt.provision.view',
+                    'olt.provision.execute',
 
                     // Telegram
                     'telegram.whitelist.view',
@@ -257,6 +261,9 @@ class AccessControlSeeder extends Seeder
                     'incident.view',
                     'network.odps.view',
 
+                    // OLT Auto Provision
+                    'olt.provision.view',
+                    'olt.provision.execute',
 
                     // Location
                     'location.track',
