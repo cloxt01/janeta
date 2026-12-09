@@ -2165,6 +2165,10 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 
 
 <style id="janeta-overview-and-legacy-utility-fix">
+/* ONT Inspector remote action is an action link, not a success state. */
+.jn-main .oi .oi-remote-form button { color:var(--jn-primary)!important; }
+.jn-main .oi .oi-remote-form button:hover { color:var(--jn-primary-hover)!important; }
+
 /* Overview uses these small semantic wrappers; define them in the active theme
    rather than relying on an unbundled legacy stylesheet. */
 .jn-main .jn-stat-card {
