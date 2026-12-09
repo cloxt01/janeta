@@ -2050,5 +2050,85 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 }
 </style>
 
+
+<style id="janeta-theme-audit-fixups">
+/* Contrast corrections for nested button labels and icon-only controls. */
+.jn-main .jn-btn-primary *, .jn-main .dv-btn-primary *, .jn-main .ac-btn-primary *,
+.jn-main .od-btn.primary *, .jn-main .h-btn-primary *,
+.jn-main button[class*="bg-[#164194]"] *, .jn-main a[class*="bg-[#164194]"] *,
+.jn-main button[class*="bg-[#0b8a3e]"] *, .jn-main a[class*="bg-[#0b8a3e]"] {
+  color:#fff!important;
+}
+:root[data-theme="light"] .jn-main [class*="hover:text-white"]:hover {
+  color:var(--jn-text-strong)!important;
+}
+
+/* Preserve success / warning / failure semantics inside ONT result popovers
+   even when legacy utility classes contain dark-mode colors. */
+:root[data-theme="light"] .jn-main .popup-dialog [class*="bg-[#14281d]"],
+:root[data-theme="light"] .jn-main .popup-dialog [class*="bg-[#17291e]"],
+:root[data-theme="light"] .jn-main .popup-dialog [class*="bg-[#1b3a28]"] { background:#eaf7ef!important; }
+:root[data-theme="light"] .jn-main .popup-dialog [class*="border-[#294333]"],
+:root[data-theme="light"] .jn-main .popup-dialog [class*="border-[#1f5a38]"] { border-color:#b8dec7!important; }
+:root[data-theme="light"] .jn-main .popup-dialog [class*="text-[#4cd286]"],
+:root[data-theme="light"] .jn-main .popup-dialog [class*="text-[#65d995]"] { color:#087443!important; }
+:root[data-theme="light"] .jn-main .popup-dialog [class*="bg-[#2a1717]"] { background:#fff0f1!important; }
+:root[data-theme="light"] .jn-main .popup-dialog [class*="border-[#5e2b2b]"] { border-color:#f3c5cb!important; }
+:root[data-theme="light"] .jn-main .popup-dialog [class*="text-[#f08a8a]"] { color:#b42335!important; }
+:root[data-theme="light"] .jn-main .popup-dialog [class*="bg-[#2a2314]"],
+:root[data-theme="light"] .jn-main .popup-dialog [class*="bg-[#2a2417]"] { background:#fff7df!important; }
+:root[data-theme="light"] .jn-main .popup-dialog [class*="text-[#e0b04c]"],
+:root[data-theme="light"] .jn-main .popup-dialog [class*="text-[#e0b155]"] { color:#946200!important; }
+
+/* Customer identity is an information panel; brand accent remains JANETA blue. */
+.jn-main .customer-identity [class*="text-[#4cd286]"],
+.jn-main .customer-identity [class*="bg-[#1b3a28]"] { color:var(--jn-primary)!important; }
+.jn-main .customer-identity [class*="bg-[#1b3a28]"] { background:var(--jn-active)!important; }
+
+/* Map canvas backgrounds and Leaflet chrome inherit the active surface.
+   Geographic tiles stay map imagery and are not recolored by the UI theme. */
+.jn-main #odpMap,.jn-main #map,.jn-main #historyMap { background:var(--jn-surface-2)!important; }
+.jn-main .history-page .leaflet-control-attribution {
+  background:color-mix(in srgb,var(--jn-panel) 92%,transparent)!important;
+  color:var(--jn-text-muted)!important;
+}
+.jn-main .history-page .leaflet-control-attribution a { color:var(--jn-primary)!important; }
+.jn-main .history-page .leaflet-bar a {
+  color:var(--jn-text)!important; background:var(--jn-panel)!important; border-color:var(--jn-border)!important;
+}
+.jn-main .history-page .leaflet-bar a:hover { color:var(--jn-primary)!important; background:var(--jn-panel-hover)!important; }
+.jn-main .history-page .leaflet-popup-content-wrapper,
+.jn-main .history-page .leaflet-popup-tip {
+  color:var(--jn-text)!important; background:var(--jn-panel)!important;
+}
+.jn-main .history-page .leaflet-tooltip {
+  color:var(--jn-text-strong)!important; background:var(--jn-panel)!important; border-color:var(--jn-border)!important;
+}
+
+/* Access Control modal is teleported to body by JS, so keep its controls theme-aware. */
+.ac-modal .ac-card { background:var(--jn-panel)!important; border-color:var(--jn-border)!important; color:var(--jn-text)!important; }
+.ac-modal .ac-input { color:var(--jn-text-strong)!important; background:var(--jn-surface-2)!important; border-color:var(--jn-border)!important; }
+.ac-modal .ac-input::placeholder { color:var(--jn-text-muted)!important; }
+.ac-modal .ac-input:focus { border-color:var(--jn-primary)!important; box-shadow:0 0 0 3px var(--jn-primary-soft)!important; }
+.ac-modal .ac-check { accent-color:var(--jn-primary)!important; }
+.ac-modal .ac-btn-primary *, .ac-modal .ac-btn-primary { color:#fff!important; }
+.ac-modal .ac-btn-primary:hover { background:var(--jn-primary-hover)!important; border-color:var(--jn-primary-hover)!important; }
+
+/* Status pills on devices and activity remain semantic while neutral actions stay neutral. */
+:root[data-theme="light"] .jn-main .dv-pill.online { color:#087443!important; background:#eaf7ef!important; border-color:#b8dec7!important; }
+:root[data-theme="light"] .jn-main .dv-pill.offline { color:#b42335!important; background:#fff0f1!important; border-color:#f3c5cb!important; }
+:root[data-theme="light"] .jn-main .dv-pill.unknown { color:#946200!important; background:#fff7df!important; border-color:#f2d58a!important; }
+.jn-main .dv-btn-danger,.jn-main .ac-btn-danger {
+  color:#b42335;
+}
+:root[data-theme="dark"] .jn-main .dv-btn-danger,
+:root[data-theme="dark"] .jn-main .ac-btn-danger { color:#f08a8a; }
+.jn-main .dv-btn-danger:hover:not(:disabled),
+.jn-main .ac-btn-danger:hover:not(:disabled) { background:var(--jn-danger-bg-hover); }
+
+/* Keep the detailed chassis drawing intentionally dark, but make surrounding labels readable. */
+.jn-main .chassis-label,.jn-main .slot-group-head small,.jn-main .sfp-num { color:#aebbd0; }
+</style>
+
 </body>
 </html>
