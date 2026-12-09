@@ -7,6 +7,7 @@ use App\Models\OltOntAutofind;
 use App\Models\OltProvisionLog;
 use App\Models\OltProvisionRequest;
 use App\Models\OltServicePackage;
+use App\Events\AutoProvisionStatusUpdated;
 use App\Services\OltService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
