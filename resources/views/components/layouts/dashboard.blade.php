@@ -605,41 +605,70 @@
             }
         }
 
-        /* JANETA THEME SYSTEM */
+        /* JANETA THEME SYSTEM — shared content surfaces */
+        :root {
+            color-scheme: dark;
+            --jn-primary: #164194;
+            --jn-primary-hover: #1d50ad;
+            --jn-primary-soft: rgba(22,65,148,.18);
+            --jn-accent: var(--jn-primary);
+            --jn-accent-hover: var(--jn-primary-hover);
+            --jn-accent-soft: var(--jn-primary-soft);
+        }
         :root[data-theme="light"] {
             color-scheme: light;
-            --jn-bg: #f4f6f8;
+            --jn-bg: #f3f6fb;
             --jn-sidebar: #ffffff;
             --jn-panel: #ffffff;
             --jn-panel-hover: #f1f5f9;
-            --jn-text: #1f2937;
+            --jn-surface: #ffffff;
+            --jn-surface-2: #f8fafc;
+            --jn-active: #e8eef9;
+            --jn-border: #dbe3ef;
+            --jn-border-soft: rgba(15,23,42,.08);
+            --jn-line: #e2e8f0;
+            --jn-line-soft: #edf1f6;
+            --jn-line-input: #cbd5e1;
+            --jn-text: #334155;
+            --jn-text-strong: #172033;
+            --jn-text-muted: #64748b;
             --jn-muted: #64748b;
             --jn-subtle: #94a3b8;
-            --jn-border: #e2e8f0;
-            --jn-border-soft: rgba(15,23,42,.08);
-            --jn-green-soft: rgba(0,163,74,.10);
+            --jn-accent: #164194;
+            --jn-accent-hover: #1d50ad;
+            --jn-accent-soft: rgba(22,65,148,.10);
+            --jn-ok-bg: #ecfdf5;
+            --jn-ok-border: #a7f3d0;
+            --jn-danger-bg: #fff1f2;
+            --jn-danger-border: #fecdd3;
+            --jn-warn-bg: #fffbeb;
+            --jn-warn-border: #fde68a;
         }
 
+        :root[data-theme="light"] html,
         :root[data-theme="light"] body { background: var(--jn-bg); color: var(--jn-text); }
         :root[data-theme="light"] .jn-sidebar,
-        :root[data-theme="light"] .jn-card { background: var(--jn-panel); }
-        :root[data-theme="light"] .jn-sidebar-brand,
-        :root[data-theme="light"] .jn-sidebar-footer { border-color: var(--jn-border); }
+        :root[data-theme="light"] .jn-card,
+        :root[data-theme="light"] .jn-section { background: #fff; }
+        :root[data-theme="light"] .jn-sidebar-brand { background: #fff; }
+        :root[data-theme="light"] .jn-topbar { background: rgba(255,255,255,.94); }
         :root[data-theme="light"] .jn-brand-name,
         :root[data-theme="light"] .jn-page-heading,
-        :root[data-theme="light"] .jn-card-title { color: #172033; }
+        :root[data-theme="light"] .jn-card-title,
+        :root[data-theme="light"] .jn-section-title,
+        :root[data-theme="light"] .jn-row dd { color: #172033; }
         :root[data-theme="light"] .jn-section-label,
         :root[data-theme="light"] .jn-sidebar-footer,
         :root[data-theme="light"] .jn-breadcrumb,
-        :root[data-theme="light"] .jn-card-description { color: #64748b; }
+        :root[data-theme="light"] .jn-card-description,
+        :root[data-theme="light"] .jn-section-sub,
+        :root[data-theme="light"] .jn-row dt { color: #64748b; }
         :root[data-theme="light"] .jn-nav-item,
         :root[data-theme="light"] .jn-nav-group > summary { color: #475569; }
         :root[data-theme="light"] .jn-nav-item:hover,
         :root[data-theme="light"] .jn-nav-group > summary:hover { background: #f1f5f9; color: #0f172a; }
         :root[data-theme="light"] .jn-nav-item.active,
-        :root[data-theme="light"] .jn-nav-group.active > summary { background: #e8f3ec; color: #166534; }
-        :root[data-theme="light"] .jn-nav-children { border-color: #e2e8f0; }
-        :root[data-theme="light"] .jn-topbar { background: rgba(255,255,255,.94); }
+        :root[data-theme="light"] .jn-nav-group.active > summary { background: #e8eef9; color: #164194; }
         :root[data-theme="light"] .jn-global-search,
         :root[data-theme="light"] .jn-sr { background: #fff; color: #64748b; }
         :root[data-theme="light"] .jn-global-search input { color: #1e293b; }
@@ -649,54 +678,85 @@
         :root[data-theme="light"] .jn-sr-item.active { background: #f1f5f9; }
         :root[data-theme="light"] .jn-account-name { color: #64748b; }
         :root[data-theme="light"] .jn-avatar { background: #e2e8f0; color: #334155; }
-        :root[data-theme="light"] .jn-mobile-toggle { color: #334155; }
-        :root[data-theme="light"] .jn-logout { color: #64748b; }
+        :root[data-theme="light"] .jn-mobile-toggle,
+        :root[data-theme="light"] .jn-logout { color: #334155; }
         :root[data-theme="light"] .jn-pagination a,
         :root[data-theme="light"] .jn-pagination span[aria-current="page"] span,
-        :root[data-theme="light"] .jn-pagination span[aria-disabled="true"] span { background: #fff; border-color: #e2e8f0; color: #475569; }
-        :root[data-theme="light"] .jn-pagination a:hover { background: #f1f5f9; color: #0f172a; }
-        :root[data-theme="light"] .jn-pagination span[aria-current="page"] span { background: #e8f3ec; border-color: #bbdec8; color: #166534; }
+        :root[data-theme="light"] .jn-pagination span[aria-disabled="true"] span { background: #fff; border-color: #dbe3ef; color: #475569; }
+        :root[data-theme="light"] .jn-pagination span[aria-current="page"] span { background: #e8eef9; border-color: #b8c9e8; color: #164194; }
 
         .jn-theme-toggle {
             width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
             flex: 0 0 auto; border: 1px solid var(--jn-border); border-radius: 8px;
             background: var(--jn-panel); color: var(--jn-text); cursor: pointer;
-            transition: background .15s, border-color .15s, color .15s;
         }
         .jn-theme-toggle:hover { background: var(--jn-panel-hover); }
         .jn-theme-toggle svg { width: 16px; height: 16px; }
-        :root[data-theme="light"] .jn-theme-toggle { background: #fff; color: #334155; }
-        :root[data-theme="light"] .jn-alert-success { color: #047857; }
-        :root[data-theme="light"] .jn-alert-error { color: #be123c; }
 
-        /* Tailwind utility surfaces used by existing JANETA pages */
-        :root[data-theme="light"] .bg-gray-950,
-        :root[data-theme="light"] .bg-gray-900,
-        :root[data-theme="light"] .bg-neutral-950,
-        :root[data-theme="light"] .bg-neutral-900 { background-color: #fff !important; }
-        :root[data-theme="light"] .bg-gray-800,
-        :root[data-theme="light"] .bg-neutral-800 { background-color: #f8fafc !important; }
-        :root[data-theme="light"] .border-gray-800,
-        :root[data-theme="light"] .border-gray-700,
-        :root[data-theme="light"] .border-neutral-800,
-        :root[data-theme="light"] .border-neutral-700 { border-color: #e2e8f0 !important; }
-        :root[data-theme="light"] .text-white,
-        :root[data-theme="light"] .text-gray-100,
-        :root[data-theme="light"] .text-gray-200,
-        :root[data-theme="light"] .text-neutral-100,
-        :root[data-theme="light"] .text-neutral-200 { color: #1e293b !important; }
-        :root[data-theme="light"] .text-gray-300,
-        :root[data-theme="light"] .text-gray-400,
-        :root[data-theme="light"] .text-neutral-300,
-        :root[data-theme="light"] .text-neutral-400 { color: #64748b !important; }
-        :root[data-theme="light"] input:not([type="checkbox"]):not([type="radio"]),
-        :root[data-theme="light"] select,
-        :root[data-theme="light"] textarea { background-color: #fff; color: #1e293b; border-color: #cbd5e1; }
-        :root[data-theme="light"] input::placeholder,
-        :root[data-theme="light"] textarea::placeholder { color: #94a3b8; }
+        /* Global primary action: blue in both themes, never green. */
+        .jn-btn-primary,
+        .jn-main button[type="submit"]:not(.jn-logout),
+        .jn-main a.jn-btn-primary {
+            --tw-bg-opacity: 1;
+        }
+        .jn-btn-primary { background: #164194; color: #fff; }
+        .jn-btn-primary:hover:not(:disabled) { background: #1d50ad; }
+
+        /* Light theme content: cards, panels, tables, filters and form controls. */
+        :root[data-theme="light"] .jn-main { color: #334155; }
+        :root[data-theme="light"] .jn-main [class~="bg-[#17191d]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#1c1c1c]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#202020]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#222222]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#242424]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#0d0f12]"],
+        :root[data-theme="light"] .jn-main [class~="bg-gray-950"],
+        :root[data-theme="light"] .jn-main [class~="bg-gray-900"],
+        :root[data-theme="light"] .jn-main [class~="bg-neutral-950"],
+        :root[data-theme="light"] .jn-main [class~="bg-neutral-900"],
+        :root[data-theme="light"] .jn-main [class~="bg-slate-900"],
+        :root[data-theme="light"] .jn-main [class~="bg-slate-950"] {
+            background-color: #fff !important;
+        }
+        :root[data-theme="light"] .jn-main [class~="bg-gray-800"],
+        :root[data-theme="light"] .jn-main [class~="bg-neutral-800"],
+        :root[data-theme="light"] .jn-main [class~="bg-slate-800"] {
+            background-color: #f8fafc !important;
+        }
+        :root[data-theme="light"] .jn-main [class~="text-white"],
+        :root[data-theme="light"] .jn-main [class~="text-gray-100"],
+        :root[data-theme="light"] .jn-main [class~="text-gray-200"],
+        :root[data-theme="light"] .jn-main [class~="text-gray-300"],
+        :root[data-theme="light"] .jn-main [class~="text-slate-100"],
+        :root[data-theme="light"] .jn-main [class~="text-slate-200"],
+        :root[data-theme="light"] .jn-main [class~="text-slate-300"] { color: #1e293b !important; }
+        :root[data-theme="light"] .jn-main [class~="text-gray-400"],
+        :root[data-theme="light"] .jn-main [class~="text-gray-500"],
+        :root[data-theme="light"] .jn-main [class~="text-slate-400"],
+        :root[data-theme="light"] .jn-main [class~="text-slate-500"] { color: #64748b !important; }
+        :root[data-theme="light"] .jn-main [class~="border-white/10"],
+        :root[data-theme="light"] .jn-main [class~="border-gray-700"],
+        :root[data-theme="light"] .jn-main [class~="border-gray-800"],
+        :root[data-theme="light"] .jn-main [class~="border-slate-700"],
+        :root[data-theme="light"] .jn-main [class~="border-slate-800"] { border-color: #e2e8f0 !important; }
+        :root[data-theme="light"] .jn-main input:not([type="checkbox"]):not([type="radio"]),
+        :root[data-theme="light"] .jn-main select,
+        :root[data-theme="light"] .jn-main textarea {
+            background-color: #fff !important; color: #1e293b !important; border-color: #cbd5e1 !important;
+        }
+        :root[data-theme="light"] .jn-main input::placeholder,
+        :root[data-theme="light"] .jn-main textarea::placeholder { color: #94a3b8 !important; }
+        :root[data-theme="light"] .jn-main table { color: #334155; }
+        :root[data-theme="light"] .jn-main thead,
+        :root[data-theme="light"] .jn-main [class~="bg-[#111315]"] { background-color: #f8fafc !important; }
+        :root[data-theme="light"] .jn-main tbody tr { border-color: #e2e8f0; }
+        :root[data-theme="light"] .jn-main code,
+        :root[data-theme="light"] .jn-main pre { color: #334155; }
 
         @media (prefers-reduced-motion: no-preference) {
-            body, .jn-sidebar, .jn-topbar, .jn-card, .jn-theme-toggle { transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
+            body, .jn-sidebar, .jn-topbar, .jn-card, .jn-section, .jn-theme-toggle {
+                transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+            }
         }
     </style>
 </head>
