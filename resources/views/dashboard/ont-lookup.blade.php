@@ -41,7 +41,7 @@
         </div>
 
         <button id="searchButton" type="submit"
-                class="h-11 rounded-full bg-[#0b8a3e] px-7 text-sm font-semibold text-white transition-colors hover:bg-[#0da048] disabled:cursor-not-allowed disabled:opacity-60">
+                class="h-11 rounded-full bg-[#164194] px-7 text-sm font-semibold text-white transition-colors hover:bg-[#1d50ad] disabled:cursor-not-allowed disabled:opacity-60">
             <span id="searchButtonText">Cari Perangkat</span>
         </button>
     </form>
