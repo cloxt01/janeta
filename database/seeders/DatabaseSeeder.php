@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             AccessControlSeeder::class,
             AreaKmzMapSeeder::class,
             OltPortDescriptionSeeder::class,
+            OltServicePackageSeeder::class,
         ]);
     }
 }

@@ -214,6 +214,9 @@
         .od-row:last-child { border-bottom:0; }
         .od-row dt { color:#888; flex-shrink:0; }
         .od-row dd { margin:0; color:#e5e5e5; text-align:right; word-break:break-word; }
+        .od-raw { margin-top:14px; }
+        .od-raw summary { cursor:pointer; padding:14px 17px; color:#aaa; font-size:13px; }
+        .od-raw pre { margin:0; padding:0 17px 17px; overflow-x:auto; color:#bbb; font-size:12px; }
     </style>
 
     <div class="od-head">
@@ -402,6 +405,13 @@
             </section>
         @endforeach
     </div>
+
+    @if($ont->raw)
+        <details class="jn-card od-raw">
+            <summary>Raw data</summary>
+            <pre>{{ json_encode($ont->raw, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}</pre>
+        </details>
+    @endif
 
     @push('scripts')
     <script>

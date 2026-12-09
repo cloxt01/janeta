@@ -46,9 +46,9 @@ return new class extends Migration {
             $table->string('last_down_time')->nullable();
             $table->string('last_down_cause')->nullable();
             $table->string('online_duration')->nullable();
+            $table->json('raw')->nullable();
             $table->dateTime('last_optical_at')->nullable();
             $table->dateTime('last_scraped_at')->nullable();
-            $table->dateTime('detail_scraped_at')->nullable();
             $table->timestamps();
             $table->unique(['olt_id', 'frame', 'slot', 'port', 'ont_id'], 'ont_position_unique');
             $table->index(['serial_number'], 'ont_snapshots_serial_number_index');

@@ -31,13 +31,6 @@ Schedule::command('scraper:scrape --all --smart')
     ->runInBackground()
     ->appendOutputTo(storage_path('logs/scraper.log'));
 
-Schedule::command('scraper:prune-snapshot-history')
-    ->dailyAt('02:30')
-    ->withoutOverlapping()
-    ->when(fn (): bool => (int) config('scraper.history_retention_days', 30) > 0)
-    ->runInBackground()
-    ->appendOutputTo(storage_path('logs/scraper-history-retention.log'));
-
 /*
 |--------------------------------------------------------------------------
 | MIKROTIK LOG COLLECTOR

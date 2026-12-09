@@ -69,7 +69,7 @@ final class ScrapeManager
         $save ??= (bool) config('scraper.save_by_default');
         if (($opts['detail'] ?? false) === 'smart') {
             $opts['detail_known'] = OntSnapshot::where('olt_id', $olt->id)
-                ->whereNotNull('detail_scraped_at')
+                ->whereNotNull('raw')   // raw hanya terisi oleh mode detail
                 ->get(['frame', 'slot', 'port', 'ont_id', 'run_state'])
                 ->mapWithKeys(fn ($o) => ["{$o->frame}/{$o->slot}/{$o->port}/{$o->ont_id}" => $o->run_state])
                 ->all();
@@ -287,14 +287,7 @@ final class ScrapeManager
         $timestamp = now();
 
         // Kolom turunan/tambahan ditulis eksplisit di sini, jadi tidak perlu diubah di SCRAPE_COLUMNS.
-        $extra = [
-            'customer_id',
-            'customer_name',
-            'ont_vendor',
-            'ont_model',
-            'ont_sw_version',
-            'detail_scraped_at',
-        ];
+        $extra = ['customer_id', 'customer_name', 'ont_vendor', 'ont_model', 'ont_sw_version'];
 
         $allowed = array_flip(array_values(array_unique(array_merge(
             $uniqueBy,
@@ -323,9 +316,6 @@ final class ScrapeManager
                 // customer_id / customer_name diturunkan dari description ("1JN202212000120-KASTOR").
                 if (array_key_exists('description', $ont)) {
                     [$ont['customer_id'], $ont['customer_name']] = $this->splitDescription($ont['description']);
-                }
-                if (array_key_exists('raw', $ont)) {
-                    $ont['detail_scraped_at'] = $timestamp;
                 }
 
                 $values = [];
