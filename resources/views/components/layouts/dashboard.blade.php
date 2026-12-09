@@ -15,6 +15,20 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    <script>
+        (() => {
+            try {
+                const saved = localStorage.getItem('janeta-theme');
+                const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+                document.documentElement.dataset.theme = saved === 'light' || saved === 'dark'
+                    ? saved
+                    : (systemDark ? 'dark' : 'light');
+            } catch (_) {
+                document.documentElement.dataset.theme = 'dark';
+            }
+        })();
+    </script>
+
     <style>
         :root {
             color-scheme: dark;
@@ -590,6 +604,100 @@
                 animation-duration: .01ms !important;
             }
         }
+
+        /* JANETA THEME SYSTEM */
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --jn-bg: #f4f6f8;
+            --jn-sidebar: #ffffff;
+            --jn-panel: #ffffff;
+            --jn-panel-hover: #f1f5f9;
+            --jn-text: #1f2937;
+            --jn-muted: #64748b;
+            --jn-subtle: #94a3b8;
+            --jn-border: #e2e8f0;
+            --jn-border-soft: rgba(15,23,42,.08);
+            --jn-green-soft: rgba(0,163,74,.10);
+        }
+
+        :root[data-theme="light"] body { background: var(--jn-bg); color: var(--jn-text); }
+        :root[data-theme="light"] .jn-sidebar,
+        :root[data-theme="light"] .jn-card { background: var(--jn-panel); }
+        :root[data-theme="light"] .jn-sidebar-brand,
+        :root[data-theme="light"] .jn-sidebar-footer { border-color: var(--jn-border); }
+        :root[data-theme="light"] .jn-brand-name,
+        :root[data-theme="light"] .jn-page-heading,
+        :root[data-theme="light"] .jn-card-title { color: #172033; }
+        :root[data-theme="light"] .jn-section-label,
+        :root[data-theme="light"] .jn-sidebar-footer,
+        :root[data-theme="light"] .jn-breadcrumb,
+        :root[data-theme="light"] .jn-card-description { color: #64748b; }
+        :root[data-theme="light"] .jn-nav-item,
+        :root[data-theme="light"] .jn-nav-group > summary { color: #475569; }
+        :root[data-theme="light"] .jn-nav-item:hover,
+        :root[data-theme="light"] .jn-nav-group > summary:hover { background: #f1f5f9; color: #0f172a; }
+        :root[data-theme="light"] .jn-nav-item.active,
+        :root[data-theme="light"] .jn-nav-group.active > summary { background: #e8f3ec; color: #166534; }
+        :root[data-theme="light"] .jn-nav-children { border-color: #e2e8f0; }
+        :root[data-theme="light"] .jn-topbar { background: rgba(255,255,255,.94); }
+        :root[data-theme="light"] .jn-global-search,
+        :root[data-theme="light"] .jn-sr { background: #fff; color: #64748b; }
+        :root[data-theme="light"] .jn-global-search input { color: #1e293b; }
+        :root[data-theme="light"] .jn-global-search input::placeholder { color: #94a3b8; }
+        :root[data-theme="light"] .jn-sr-item { color: #334155; }
+        :root[data-theme="light"] .jn-sr-item:hover,
+        :root[data-theme="light"] .jn-sr-item.active { background: #f1f5f9; }
+        :root[data-theme="light"] .jn-account-name { color: #64748b; }
+        :root[data-theme="light"] .jn-avatar { background: #e2e8f0; color: #334155; }
+        :root[data-theme="light"] .jn-mobile-toggle { color: #334155; }
+        :root[data-theme="light"] .jn-logout { color: #64748b; }
+        :root[data-theme="light"] .jn-pagination a,
+        :root[data-theme="light"] .jn-pagination span[aria-current="page"] span,
+        :root[data-theme="light"] .jn-pagination span[aria-disabled="true"] span { background: #fff; border-color: #e2e8f0; color: #475569; }
+        :root[data-theme="light"] .jn-pagination a:hover { background: #f1f5f9; color: #0f172a; }
+        :root[data-theme="light"] .jn-pagination span[aria-current="page"] span { background: #e8f3ec; border-color: #bbdec8; color: #166534; }
+
+        .jn-theme-toggle {
+            width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
+            flex: 0 0 auto; border: 1px solid var(--jn-border); border-radius: 8px;
+            background: var(--jn-panel); color: var(--jn-text); cursor: pointer;
+            transition: background .15s, border-color .15s, color .15s;
+        }
+        .jn-theme-toggle:hover { background: var(--jn-panel-hover); }
+        .jn-theme-toggle svg { width: 16px; height: 16px; }
+        :root[data-theme="light"] .jn-theme-toggle { background: #fff; color: #334155; }
+        :root[data-theme="light"] .jn-alert-success { color: #047857; }
+        :root[data-theme="light"] .jn-alert-error { color: #be123c; }
+
+        /* Tailwind utility surfaces used by existing JANETA pages */
+        :root[data-theme="light"] .bg-gray-950,
+        :root[data-theme="light"] .bg-gray-900,
+        :root[data-theme="light"] .bg-neutral-950,
+        :root[data-theme="light"] .bg-neutral-900 { background-color: #fff !important; }
+        :root[data-theme="light"] .bg-gray-800,
+        :root[data-theme="light"] .bg-neutral-800 { background-color: #f8fafc !important; }
+        :root[data-theme="light"] .border-gray-800,
+        :root[data-theme="light"] .border-gray-700,
+        :root[data-theme="light"] .border-neutral-800,
+        :root[data-theme="light"] .border-neutral-700 { border-color: #e2e8f0 !important; }
+        :root[data-theme="light"] .text-white,
+        :root[data-theme="light"] .text-gray-100,
+        :root[data-theme="light"] .text-gray-200,
+        :root[data-theme="light"] .text-neutral-100,
+        :root[data-theme="light"] .text-neutral-200 { color: #1e293b !important; }
+        :root[data-theme="light"] .text-gray-300,
+        :root[data-theme="light"] .text-gray-400,
+        :root[data-theme="light"] .text-neutral-300,
+        :root[data-theme="light"] .text-neutral-400 { color: #64748b !important; }
+        :root[data-theme="light"] input:not([type="checkbox"]):not([type="radio"]),
+        :root[data-theme="light"] select,
+        :root[data-theme="light"] textarea { background-color: #fff; color: #1e293b; border-color: #cbd5e1; }
+        :root[data-theme="light"] input::placeholder,
+        :root[data-theme="light"] textarea::placeholder { color: #94a3b8; }
+
+        @media (prefers-reduced-motion: no-preference) {
+            body, .jn-sidebar, .jn-topbar, .jn-card, .jn-theme-toggle { transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
+        }
     </style>
 </head>
 
@@ -856,6 +964,15 @@
 
             <div class="jn-topbar-right">
 
+                <button type="button"
+                        class="jn-theme-toggle"
+                        id="jnThemeToggle"
+                        aria-label="Ganti tema"
+                        aria-pressed="false"
+                        title="Ganti tema">
+                    <i data-lucide="sun"></i>
+                </button>
+
                 @if($can('ont.search'))
                     <div class="jn-global-search">
                         <i data-lucide="search"></i>
@@ -936,6 +1053,28 @@
         const sidebar = document.getElementById('jnSidebar');
         const toggle = document.getElementById('jnSidebarToggle');
         const backdrop = document.getElementById('jnSidebarBackdrop');
+        const themeToggle = document.getElementById('jnThemeToggle');
+        const root = document.documentElement;
+
+        const applyTheme = (theme, persist = false) => {
+            root.dataset.theme = theme;
+            if (persist) {
+                try { localStorage.setItem('janeta-theme', theme); } catch (_) {}
+            }
+            if (themeToggle) {
+                const nextIcon = theme === 'dark' ? 'sun' : 'moon';
+                themeToggle.innerHTML = `<i data-lucide="${nextIcon}"></i>`;
+                themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+                themeToggle.title = theme === 'dark' ? 'Aktifkan light mode' : 'Aktifkan dark mode';
+                themeToggle.setAttribute('aria-label', themeToggle.title);
+                window.lucide?.createIcons();
+            }
+        };
+
+        applyTheme(root.dataset.theme || 'dark');
+        themeToggle?.addEventListener('click', () => {
+            applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
+        });
 
         const closeSidebar = () => {
             sidebar?.classList.remove('open');
