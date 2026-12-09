@@ -1,6 +1,6 @@
 @php
     // ---------- helper ----------
-    $palette = ['#00b050', '#3ec98a', '#8ad9b3', '#9aa0a6', '#757b82', '#575c62', '#41454a', '#2f3236'];
+    $palette = ['#164194', '#4380d8', '#2f8f9d', '#7a68bd', '#c48642', '#528b69', '#ad6d91', '#75849a'];
     $nz = fn ($x, $fallback = 'Tidak diketahui') => filled($x) ? $x : $fallback;
     $pct = fn ($n, $d) => $d > 0 ? round($n / $d * 100, 1) : 0;
     $level = fn ($val, $warn = 70, $bad = 90) => is_null($val) ? 'na' : ($val >= $bad ? 'bad' : ($val >= $warn ? 'warn' : 'ok'));
