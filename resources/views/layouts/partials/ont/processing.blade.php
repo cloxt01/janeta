@@ -22,6 +22,8 @@
             {{ strtoupper(str_replace('.', ' · ', $request->operation)) }}
         </span>
 
+        @include('layouts.partials.realtime-status')
+
     </div>
 
     {{-- HERO --}}
@@ -1796,44 +1798,31 @@
 
                 log('Reverb listener aktif');
 
-                const connection =
-                    window.Echo.connector?.pusher?.connection;
+                const syncReverbState = state => {
+                    const connected = state === 'connected';
+                    if (connected === reverbConnected) return;
 
-                if (connection) {
+                    reverbConnected = connected;
 
-                    connection.bind('connected', () => {
-
-                        reverbConnected = true;
-
+                    if (connected) {
                         log('Reverb connected');
-
                         stopFallback();
-
-                    });
-
-                    connection.bind('disconnected', () => {
-
-                        reverbConnected = false;
-
-                        log('Reverb disconnected');
-
+                    } else {
+                        log('Reverb state: ' + state);
                         startFallback();
+                    }
+                };
 
-                    });
-
-                    connection.bind('error', () => {
-
-                        reverbConnected = false;
-
-                        log('Reverb connection error');
-
-                        startFallback();
-
-                    });
-
-                    reverbConnected =
-                        connection.state === 'connected';
-
+                if (window.JanetaRealtime?.subscribe) {
+                    window.JanetaRealtime.subscribe(syncReverbState);
+                } else {
+                    const connection = window.Echo.connector?.pusher?.connection;
+                    if (connection) {
+                        connection.bind('state_change', change => {
+                            syncReverbState(change?.current || connection.state);
+                        });
+                        syncReverbState(connection.state || 'initialized');
+                    }
                 }
 
                 return true;
