@@ -146,7 +146,7 @@
                 </form>
 
                 <button type="button" id="toggleAddDevice"
-                        class="h-9 rounded-full bg-[#0b8a3e] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#0da048]">
+                        class="h-9 rounded-full bg-[#164194] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#1d50ad]">
                     Tambah perangkat
                 </button>
             </div>
