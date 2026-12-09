@@ -17,6 +17,19 @@ class AutoProvisionController extends Controller
     use RespondsWithEnvelope;
 
     /**
+     * GET /api/v1/provisioning/packages
+     */
+    public function packages()
+    {
+        return $this->ok(
+            OltServicePackage::query()
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name', 'ont_lineprofile_id', 'ont_srvprofile_id', 'gemport', 'vlan_id'])
+        );
+    }
+
+    /**
      * POST /api/v1/provisioning/requests
      * Push a serial number into AutoFind provisioning workflow.
      */
@@ -134,7 +147,7 @@ class AutoProvisionController extends Controller
                 'serial_number' => $provision->serial_number,
                 'package' => $package->name,
                 'status' => $provision->status,
-                'status_url' => route('api.v1.provisioning.show', $provision->id),
+                'status_url' => route('scraper.api.provisioning.show', $provision->id),
                 'created_at' => $provision->created_at?->toIso8601String(),
             ],
         ], 202);
