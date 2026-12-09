@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Events;
+namespace App\Events;
 
-use App\\Models\\OltProvisionRequest;
-use Illuminate\\Broadcasting\\PrivateChannel;
-use Illuminate\\Contracts\\Broadcasting\\ShouldBroadcastNow;
-use Illuminate\\Foundation\\Events\\Dispatchable;
-use Illuminate\\Queue\\SerializesModels;
+use App\Models\OltProvisionRequest;
+use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
 
 class AutoProvisionStatusUpdated implements ShouldBroadcastNow
 {
