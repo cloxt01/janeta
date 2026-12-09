@@ -1,15 +1,15 @@
 <?php
 
-namespace App\\Console\\Commands;
+namespace App\Console\Commands;
 
-use App\\Jobs\\ProcessAutoProvision;
-use App\\Models\\Olt;
-use App\\Models\\OltOntAutofind;
-use App\\Models\\OltProvisionRequest;
-use App\\Services\\OltService;
-use Illuminate\\Console\\Command;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Log;
+use App\Jobs\ProcessAutoProvision;
+use App\Models\Olt;
+use App\Models\OltOntAutofind;
+use App\Models\OltProvisionRequest;
+use App\Services\OltService;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ScanOltAutoFindCommand extends Command
 {
@@ -38,7 +38,7 @@ class ScanOltAutoFindCommand extends Command
                     $row->save();
                 }
                 $this->info($olt->name.': '.count($found).' ONT ditemukan.');
-            } catch (\\Throwable $e) {
+            } catch (\Throwable $e) {
                 $failed = true;
                 Log::error('OLT AutoFind scan failed', ['olt' => $olt->name, 'error' => $e->getMessage()]);
                 $this->error($olt->name.': '.$e->getMessage());
@@ -80,7 +80,7 @@ class ScanOltAutoFindCommand extends Command
                         $this->info('Auto provision queued: '.$locked->serial_number);
                     }
                 });
-            } catch (\\Throwable $e) {
+            } catch (\Throwable $e) {
                 $failed = true;
                 Log::error('Auto provision matching failed', [
                     'request_id' => $request->id,

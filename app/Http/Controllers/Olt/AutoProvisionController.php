@@ -1,18 +1,18 @@
 <?php
 
-namespace App\\Http\\Controllers\\Olt;
+namespace App\Http\Controllers\Olt;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Jobs\\ProcessAutoProvision;
-use App\\Models\\Olt;
-use App\\Models\\OltOntAutofind;
-use App\\Models\\OltProvisionRequest;
-use App\\Models\\OltServicePackage;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\View\\View;
+use App\Http\Controllers\Controller;
+use App\Jobs\ProcessAutoProvision;
+use App\Models\Olt;
+use App\Models\OltOntAutofind;
+use App\Models\OltProvisionRequest;
+use App\Models\OltServicePackage;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class AutoProvisionController extends Controller
 {

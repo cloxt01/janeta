@@ -1,21 +1,21 @@
 <?php
 
-namespace App\\Jobs;
+namespace App\Jobs;
 
-use App\\Models\\Olt;
-use App\\Models\\OltOntAutofind;
-use App\\Models\\OltProvisionLog;
-use App\\Models\\OltProvisionRequest;
-use App\\Models\\OltServicePackage;
-use App\\Services\\OltService;
-use Illuminate\\Bus\\Queueable;
-use Illuminate\\Contracts\\Queue\\ShouldQueue;
-use Illuminate\\Foundation\\Bus\\Dispatchable;
-use Illuminate\\Queue\\InteractsWithQueue;
-use Illuminate\\Queue\\Middleware\\WithoutOverlapping;
-use Illuminate\\Queue\\SerializesModels;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Log;
+use App\Models\Olt;
+use App\Models\OltOntAutofind;
+use App\Models\OltProvisionLog;
+use App\Models\OltProvisionRequest;
+use App\Models\OltServicePackage;
+use App\Services\OltService;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class ProcessAutoProvision implements ShouldQueue
@@ -68,16 +68,16 @@ class ProcessAutoProvision implements ShouldQueue
 
         try {
             if (!$autofind || !$olt || !$package) {
-                throw new \\RuntimeException('Data AutoFind, OLT, atau service package tidak lagi tersedia.');
+                throw new \RuntimeException('Data AutoFind, OLT, atau service package tidak lagi tersedia.');
             }
 
             if (strtoupper($autofind->serial_number) !== strtoupper($request->serial_number)) {
-                throw new \\RuntimeException('Serial number AutoFind tidak cocok dengan permintaan provisioning.');
+                throw new \RuntimeException('Serial number AutoFind tidak cocok dengan permintaan provisioning.');
             }
 
             foreach (['ont_lineprofile_id', 'ont_srvprofile_id', 'gemport', 'vlan_id'] as $field) {
                 if ((int) $package->{$field} < 1) {
-                    throw new \\RuntimeException("Konfigurasi package {$field} belum lengkap.");
+                    throw new \RuntimeException("Konfigurasi package {$field} belum lengkap.");
                 }
             }
 
@@ -103,7 +103,7 @@ class ProcessAutoProvision implements ShouldQueue
                     'step' => str_starts_with($command, 'ont add') ? 'ont_add'
                         : (str_starts_with($command, 'service-port') ? 'service_port'
                         : (str_starts_with($command, 'display ont info') ? 'profile_check' : 'check')),
-                    'success' => !preg_match('/Failure\\s*:|Error\\s*:|Unknown command|Parameter error/i', $output),
+                    'success' => !preg_match('/Failure\s*:|Error\s*:|Unknown command|Parameter error/i', $output),
                     'command' => $command,
                     'output' => $output,
                 ]);
