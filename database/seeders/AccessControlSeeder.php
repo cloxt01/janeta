@@ -119,6 +119,13 @@ class AccessControlSeeder extends Seeder
             }
 
 
+            // Hapus permission lama setelah Auto Provision dipindahkan ke modul Tools.
+            // Relasi pivot permission menggunakan cascade delete.
+            Permission::whereIn('name', [
+                'olt.provision.view',
+                'olt.provision.execute',
+            ])->delete();
+
             /*
             |--------------------------------------------------------------------------
             | ROLES
