@@ -50,8 +50,6 @@ class AccessControlSeeder extends Seeder
                     'olt.update' => 'Mengubah OLT',
                     'olt.delete' => 'Menghapus OLT',
                     'olt.test'   => 'Testing Koneksi OLT',
-                    'olt.provision.view' => 'Melihat Auto Provision ONT',
-                    'olt.provision.execute' => 'Menjalankan Auto Provision ONT',
                 ],
 
                 'Telegram' => [
@@ -96,6 +94,8 @@ class AccessControlSeeder extends Seeder
                 'Tools' => [
                     'tools.port-monitor' => 'Memantau Port',
                     'tools.ont-inspector' => 'Melihat detail ONT',
+                    'tools.auto-provision' => 'Melihat Auto Provision ONT',
+                    'tools.auto-provision.execute' => 'Menjalankan Auto Provision ONT',
                     'incident.view' => 'Melihat daftar dan detail incident',
                 ]
             ];
@@ -209,8 +209,8 @@ class AccessControlSeeder extends Seeder
                     'olt.update',
                     'olt.delete',
                     'olt.test',
-                    'olt.provision.view',
-                    'olt.provision.execute',
+                    'tools.auto-provision',
+                    'tools.auto-provision.execute',
 
                     // Telegram
                     'telegram.whitelist.view',
@@ -262,8 +262,8 @@ class AccessControlSeeder extends Seeder
                     'network.odps.view',
 
                     // OLT Auto Provision
-                    'olt.provision.view',
-                    'olt.provision.execute',
+                    'tools.auto-provision',
+                    'tools.auto-provision.execute',
 
                     // Location
                     'location.track',
