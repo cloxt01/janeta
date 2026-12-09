@@ -44,6 +44,7 @@
         <div class="overflow-hidden rounded-xl border border-white/10 bg-[#17191d]">
             <div class="flex items-center justify-between border-b border-white/10 px-4 py-3">
                 <div class="font-medium text-white">Daftar Permintaan Provisioning</div>
+                <div id="provisionLiveNotice" class="text-[11px] text-emerald-400">● Menunggu pembaruan realtime</div>
                 <div class="text-xs text-gray-500">{{ $requests->total() }} data</div>
             </div>
             @if($requests->isEmpty())
@@ -63,7 +64,7 @@
                         </thead>
                         <tbody class="divide-y divide-white/5">
                             @foreach($requests as $item)
-                                <tr class="align-top">
+                                <tr class="align-top" data-request-id="{{ $item->id }}">
                                     <td class="px-4 py-4 font-mono text-white">{{ $item->serial_number }}</td>
                                     <td class="px-4 py-4 text-gray-300">{{ $item->package?->name ?? '-' }}</td>
                                     <td class="px-4 py-4">
@@ -71,7 +72,7 @@
                                         <div class="mt-1 text-gray-500">{{ $item->ont_id ? 'ONT-ID '.$item->ont_id : '-' }}</div>
                                     </td>
                                     <td class="px-4 py-4">
-                                        <span class="rounded-full px-2 py-1 {{ $item->status === 'completed' ? 'bg-emerald-950 text-emerald-300' : (in_array($item->status, ['failed', 'cancelled']) ? 'bg-red-950 text-red-300' : 'bg-amber-950 text-amber-300') }}">{{ strtoupper(str_replace('_', ' ', $item->status)) }}</span>
+                                        <span data-status-pill class="rounded-full px-2 py-1 {{ $item->status === 'completed' ? 'bg-emerald-950 text-emerald-300' : (in_array($item->status, ['failed', 'cancelled']) ? 'bg-red-950 text-red-300' : ($item->status === 'processing' ? 'bg-sky-950 text-sky-300' : 'bg-amber-950 text-amber-300')) }}">{{ strtoupper(str_replace('_', ' ', $item->status)) }}</span>
                                     </td>
                                     <td class="px-4 py-4 text-gray-400">{{ $item->created_at?->format('d/m/Y H:i') }}</td>
                                     <td class="px-4 py-4">
@@ -97,4 +98,93 @@
         </div>
         <p class="text-xs leading-5 text-gray-500">Profile ID, GEM Port, dan VLAN selalu dibaca dari service package saat job berjalan. Jika SN ditemukan pada lebih dari satu OLT, JANETA menghentikan pencocokan dan menandai permintaan gagal untuk mencegah salah registrasi.</p>
     </div>
+
+@push('scripts')
+<script>
+(() => {
+    const tableBody = document.querySelector('[data-request-table]') || document.querySelector('tbody');
+    const notice = document.getElementById('provisionLiveNotice');
+    if (!tableBody) return;
+
+    const labels = {
+        waiting_autofind: 'MENUNGGU AUTOFIND',
+        matched: 'SN DITEMUKAN · ANTREAN',
+        processing: 'PROVISIONING',
+        completed: 'SELESAI',
+        failed: 'GAGAL',
+        cancelled: 'DIBATALKAN',
+    };
+
+    function makeCell(value, className = '') {
+        const td = document.createElement('td');
+        td.className = className;
+        td.textContent = value || '-';
+        return td;
+    }
+
+    function applyStatus(payload) {
+        let row = tableBody.querySelector('[data-request-id="' + payload.id + '"]');
+
+        if (!row) {
+            row = document.createElement('tr');
+            row.className = 'align-top';
+            row.dataset.requestId = payload.id;
+            row.append(
+                makeCell(payload.serial_number, 'px-4 py-4 font-mono text-white'),
+                makeCell(payload.package, 'px-4 py-4 text-gray-300'),
+                makeCell(payload.olt || '-', 'px-4 py-4'),
+                makeCell('', 'px-4 py-4'),
+                makeCell(payload.created_at ? new Date(payload.created_at).toLocaleString() : '-', 'px-4 py-4 text-gray-400'),
+                makeCell('', 'px-4 py-4')
+            );
+            tableBody.prepend(row);
+        }
+
+        const cells = row.querySelectorAll('td');
+        if (payload.package) cells[1].textContent = payload.package;
+
+        const oltCell = cells[2];
+        oltCell.textContent = '';
+        const oltName = document.createElement('div');
+        oltName.textContent = payload.olt || '-';
+        const ontId = document.createElement('div');
+        ontId.className = 'mt-1 text-gray-500';
+        ontId.textContent = payload.ont_id ? 'ONT-ID ' + payload.ont_id : '-';
+        oltCell.append(oltName, ontId);
+
+        const pill = document.createElement('span');
+        pill.dataset.statusPill = '';
+        pill.className = 'rounded-full px-2 py-1 ' +
+            (payload.status === 'completed' ? 'bg-emerald-950 text-emerald-300' :
+            (['failed', 'cancelled'].includes(payload.status) ? 'bg-red-950 text-red-300' :
+            (payload.status === 'processing' ? 'bg-sky-950 text-sky-300' : 'bg-amber-950 text-amber-300')));
+        pill.textContent = labels[payload.status] || String(payload.status || 'UNKNOWN').toUpperCase();
+        cells[3].replaceChildren(pill);
+
+        const detail = document.createElement('div');
+        detail.className = payload.last_error ? 'max-w-sm whitespace-normal text-red-300' : 'text-gray-400';
+        detail.textContent = payload.last_error || payload.message || 'Status diperbarui realtime.';
+        cells[5].replaceChildren(detail);
+
+        if (notice) {
+            notice.textContent = '● Status diperbarui ' + new Date().toLocaleTimeString();
+        }
+    }
+
+    if (window.Echo) {
+        window.Echo.private('auto-provision')
+            .listen('.AutoProvisionStatusUpdated', applyStatus);
+    } else if (notice) {
+        notice.textContent = 'Realtime belum terhubung · periksa koneksi Reverb';
+        notice.classList.remove('text-emerald-400');
+        notice.classList.add('text-amber-400');
+    }
+
+    window.addEventListener('beforeunload', () => {
+        window.Echo?.leave('auto-provision');
+    }, { once: true });
+})();
+</script>
+@endpush
+
 </x-layouts.dashboard>
