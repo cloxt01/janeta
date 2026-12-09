@@ -1510,7 +1510,43 @@
 @stack('scripts')
 
 
-<style id="janeta-design-refresh">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="janeta-theme-system">
+/* ===== janeta-design-refresh ===== */
 /* JANETA DESIGN SYSTEM — cohesive dark/light surfaces */
 :root {
   --jn-primary:#164194; --jn-primary-hover:#1d50ad; --jn-primary-pressed:#123575;
@@ -1683,10 +1719,8 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 :root[data-theme="light"] .jn-main .oi .oi-btn.primary { color:#fff!important; background:var(--jn-primary)!important; }
 @media(max-width:900px) { .jn-sidebar { box-shadow:14px 0 40px rgba(2,12,27,.16); } }
 @media(prefers-reduced-motion:reduce) { .jn-main *, .jn-sidebar *, .jn-topbar * { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; } }
-</style>
 
-
-<style id="janeta-theme-audit">
+/* ===== janeta-theme-audit ===== */
 /* One token system for every dashboard view and dynamically mounted partial. */
 :root[data-theme="dark"] {
   color-scheme:dark;
@@ -2039,10 +2073,8 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 @media(prefers-reduced-motion:reduce) {
   .jn-main *,.jn-sidebar *,.jn-topbar * { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; }
 }
-</style>
 
-
-<style id="janeta-theme-audit-fixups">
+/* ===== janeta-theme-audit-fixups ===== */
 /* Contrast corrections for nested button labels and icon-only controls. */
 .jn-main .jn-btn-primary *, .jn-main .dv-btn-primary *, .jn-main .ac-btn-primary *,
 .jn-main .od-btn.primary *, .jn-main .h-btn-primary *,
@@ -2119,10 +2151,8 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 
 /* Keep the detailed chassis drawing intentionally dark, but make surrounding labels readable. */
 .jn-main .chassis-label,.jn-main .slot-group-head small,.jn-main .sfp-num { color:#aebbd0; }
-</style>
 
-
-<style id="janeta-ont-processing-status-fix">
+/* ===== janeta-ont-processing-status-fix ===== */
 /* Processing state: blue is the active action; green/amber/red remain semantic states. */
 .jn-main #processingApp .pr-pill[data-tone="amber"] {
   color:#e0b155!important; background:rgba(224,177,85,.12)!important; border-color:rgba(224,177,85,.32)!important;
@@ -2152,10 +2182,8 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
   background:var(--jn-surface-2)!important;
   box-shadow:0 0 0 1px var(--jn-border)!important;
 }
-</style>
 
-
-<style id="janeta-overview-and-legacy-utility-fix">
+/* ===== janeta-overview-and-legacy-utility-fix ===== */
 /* ONT Inspector remote action is an action link, not a success state. */
 .jn-main .oi .oi-remote-form button { color:var(--jn-primary)!important; }
 .jn-main .oi .oi-remote-form button:hover { color:var(--jn-primary-hover)!important; }
@@ -2196,10 +2224,8 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 .jn-main [class*="hover:text-slate-"]:hover,.jn-main [class*="hover:text-gray-"]:hover {
   color:var(--jn-text-strong)!important;
 }
-</style>
 
-
-<style id="janeta-processing-active-accent-fix">
+/* ===== janeta-processing-active-accent-fix ===== */
 .jn-main #processingApp .pr-node[data-state="active"] .pr-node-sub { color:var(--jn-primary)!important; }
 .jn-main #processingApp .pr-node[data-state="active"] .pr-dot::before,
 .jn-main #processingApp .pr-node[data-state="active"] .pr-dot::after { border-color:var(--jn-primary)!important; }
@@ -2208,10 +2234,8 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 }
 .jn-main #processingApp .jb-bar[data-state="done"] { background-color:#15945a!important; }
 .jn-main #processingApp .jb-bar[data-state="failed"] { background-color:#dc3545!important; }
-</style>
 
-
-<style id="janeta-ont-result-popover-theme">
+/* ===== janeta-ont-result-popover-theme ===== */
 /* ONT detail popovers and their nested key/value cards. */
 .jn-main .popup-close { color:var(--jn-text-muted)!important; background:var(--jn-surface-2)!important; }
 .jn-main .popup-close:hover { color:var(--jn-text-strong)!important; background:var(--jn-panel-hover)!important; }
@@ -2224,10 +2248,8 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 :root[data-theme="light"] .jn-main .ld-warn { color:#946200!important; background:#fff7df!important; }
 :root[data-theme="light"] .jn-main .ld-bad { color:#b42335!important; background:#fff0f1!important; }
 :root[data-theme="light"] .jn-main .ld-na { color:#64748b!important; background:#eef2f7!important; }
-</style>
 
-
-<style id="janeta-ont-detail-theme-completion">
+/* ===== janeta-ont-detail-theme-completion ===== */
 .jn-main { --od-trk:var(--jn-line); }
 .jn-main .od-badge { color:#b42335!important; background:#fff0f1!important; }
 .jn-main .od-badge.ok { color:#087443!important; background:#eaf7ef!important; }
@@ -2237,10 +2259,8 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 .jn-main .od-raw pre { color:var(--jn-text)!important; }
 :root[data-theme="dark"] .jn-main .od-badge { color:#ff8a8a!important; background:rgba(255,70,70,.12)!important; }
 :root[data-theme="dark"] .jn-main .od-badge.ok { color:#65d995!important; background:var(--jn-green-soft)!important; }
-</style>
 
-
-<style id="janeta-ont-inspector-theme-completion">
+/* ===== janeta-ont-inspector-theme-completion ===== */
 .jn-main .oi .oi-empty { color:var(--jn-text-muted)!important; }
 .jn-main .oi .oi-st { color:var(--jn-text)!important; }
 .jn-main .oi .oi-cell span { color:var(--jn-text-muted)!important; }
@@ -2250,10 +2270,8 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 .jn-main .oi .oi-tip small { color:var(--jn-text-muted)!important; }
 .jn-main .oi #oi-donut .big { fill:var(--jn-text-strong)!important; }
 .jn-main .oi #oi-donut .sm { fill:var(--jn-text-muted)!important; }
-</style>
 
-
-<style id="janeta-access-control-light-contrast">
+/* ===== janeta-access-control-light-contrast ===== */
 :root[data-theme="light"] .jn-main .ac-badge-green,
 :root[data-theme="light"] .ac-modal .ac-badge-green,
 :root[data-theme="light"] .jn-main .ac-avatar.green {
@@ -2267,10 +2285,8 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 :root[data-theme="light"] .ac-modal .ac-callout-warn {
   color:#946200!important; background:#fff7df!important; border-color:#f2d58a!important;
 }
-</style>
 
-
-<style id="janeta-theme-state-safe-utilities">
+/* ===== janeta-theme-state-safe-utilities ===== */
 /* Utility state classes must style only their state, not the resting element. */
 .jn-main input:not([type="checkbox"]):not([type="radio"]),
 .jn-main select,.jn-main textarea { color:var(--jn-text-strong)!important; }
@@ -2293,10 +2309,8 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 :root[data-theme="light"] .jn-main .ont-control-button[class*="hover:bg-[#352d1b]"]:hover { background:#fff7df!important; }
 :root[data-theme="light"] .jn-main .ont-control-button[class*="hover:bg-[#361d1d]"]:hover { background:#fff0f1!important; }
 :root[data-theme="light"] .jn-main [class*="hover:text-white"]:hover { color:var(--jn-text-strong)!important; }
-</style>
 
-
-<style id="janeta-processing-translucent-status">
+/* ===== janeta-processing-translucent-status ===== */
 :root[data-theme="light"] .jn-main #processingApp [class~="bg-[#2a1717]/40"] { background:#fff0f1!important; }
 :root[data-theme="light"] .jn-main #processingApp [class~="bg-[#5e2b2b]/40"] { background:#fff0f1!important; }
 :root[data-theme="light"] .jn-main #processingApp [class~="border-[#5e2b2b]/70"] { border-color:#f3c5cb!important; }
