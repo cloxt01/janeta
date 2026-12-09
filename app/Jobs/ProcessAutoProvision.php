@@ -52,6 +52,7 @@ class ProcessAutoProvision implements ShouldQueue
 
         $message = $exception?->getMessage() ?: 'Job provisioning berhenti sebelum selesai.';
         $request->update(['status' => 'failed', 'last_error' => $message]);
+        AutoProvisionStatusUpdated::dispatch($request->fresh(), 'Provisioning gagal pada queue worker.');
 
         if ($request->autofind) {
             $request->autofind->update(['status' => 'error', 'last_error' => $message]);
@@ -75,6 +76,7 @@ class ProcessAutoProvision implements ShouldQueue
             }
 
             $request->update(['status' => 'processing', 'last_error' => null]);
+            AutoProvisionStatusUpdated::dispatch($request->fresh(), 'ONT sedang diprovision ke OLT.');
 
             return $request->fresh();
         });
@@ -141,6 +143,8 @@ class ProcessAutoProvision implements ShouldQueue
                 $autofind->update(['status' => 'done', 'last_error' => null]);
             });
 
+            AutoProvisionStatusUpdated::dispatch($request->fresh(), 'Provisioning berhasil diselesaikan.');
+
             Log::info('Auto provision completed', [
                 'request_id' => $request->id,
                 'serial_number' => $request->serial_number,
@@ -164,6 +168,8 @@ class ProcessAutoProvision implements ShouldQueue
                     'output' => $e->getMessage(),
                 ]);
             });
+
+            AutoProvisionStatusUpdated::dispatch($request->fresh(), 'Provisioning gagal: '.$e->getMessage());
 
             Log::error('Auto provision job failed', [
                 'request_id' => $request->id,
