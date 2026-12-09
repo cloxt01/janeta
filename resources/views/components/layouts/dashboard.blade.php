@@ -1870,6 +1870,7 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 .incident-search button:active { background:var(--jn-primary-pressed); }
 .incident-table-wrap { width:100%; overflow-x:auto; }
 .incident-table { width:100%; min-width:790px; border-collapse:collapse; text-align:left; }
+.incident-table--detail { min-width:650px; }
 .incident-table th {
     padding:12px 17px; border-bottom:1px solid var(--jn-line);
     color:var(--jn-text-muted); background:var(--jn-surface-2);
