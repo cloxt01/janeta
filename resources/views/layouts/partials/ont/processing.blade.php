@@ -145,6 +145,30 @@
 
 
 <style>
+    :root[data-theme="dark"] #processingApp.ont-processing {
+        --op-success:#4cd286;
+        --op-success-bg:rgba(47,191,113,.12);
+        --op-success-border:rgba(47,191,113,.30);
+        --op-warning:#e0b155;
+        --op-warning-bg:rgba(224,177,85,.12);
+        --op-warning-border:rgba(224,177,85,.30);
+        --op-danger:#f08a8a;
+        --op-danger-bg:rgba(229,96,92,.12);
+        --op-danger-border:rgba(229,96,92,.30);
+    }
+
+    :root[data-theme="light"] #processingApp.ont-processing {
+        --op-success:#087443;
+        --op-success-bg:#eaf7ef;
+        --op-success-border:#b8dec7;
+        --op-warning:#946200;
+        --op-warning-bg:#fff7df;
+        --op-warning-border:#f2d58a;
+        --op-danger:#b42335;
+        --op-danger-bg:#fff0f1;
+        --op-danger-border:#f3c5cb;
+    }
+
     #processingApp.ont-processing {
         --op-border:var(--jn-border);
         --op-surface:var(--jn-panel);
@@ -989,7 +1013,7 @@
             setText(el.hint, 'Proses dihentikan');
 
             if (el.errorPanel) {
-                el.errorPanel.classList.remove('hidden');
+                el.errorPanel.hidden = false;
             }
 
             setText(el.errorMessage, reason);
