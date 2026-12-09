@@ -2163,5 +2163,45 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 }
 </style>
 
+
+<style id="janeta-overview-and-legacy-utility-fix">
+/* Overview uses these small semantic wrappers; define them in the active theme
+   rather than relying on an unbundled legacy stylesheet. */
+.jn-main .jn-stat-card {
+  min-width:0; padding:1.15rem 1.25rem;
+  color:var(--jn-text); background:var(--jn-panel);
+  border:1px solid var(--jn-border); border-radius:var(--jn-radius);
+  box-shadow:0 8px 24px rgba(2,12,27,.035);
+}
+.jn-main .jn-panel {
+  min-width:0; padding:1.15rem 1.25rem;
+  color:var(--jn-text); background:var(--jn-panel);
+  border:1px solid var(--jn-border); border-radius:var(--jn-radius);
+  box-shadow:0 8px 24px rgba(2,12,27,.035);
+}
+.jn-main .jn-link { color:var(--jn-primary)!important; font-weight:600; }
+.jn-main .jn-link:hover { color:var(--jn-primary-hover)!important; }
+
+/* A few older pages use Tailwind Slate utilities instead of arbitrary colors. */
+.jn-main [class~="text-slate-900"],.jn-main [class~="text-slate-800"],
+.jn-main [class~="text-slate-700"],.jn-main [class~="text-gray-900"],
+.jn-main [class~="text-gray-800"] { color:var(--jn-text-strong)!important; }
+.jn-main [class~="text-slate-600"],.jn-main [class~="text-slate-500"],
+.jn-main [class~="text-slate-400"],.jn-main [class~="text-gray-700"],
+.jn-main [class~="text-gray-600"],.jn-main [class~="text-gray-500"],
+.jn-main [class~="text-gray-400"] { color:var(--jn-text-muted)!important; }
+.jn-main [class~="bg-white"],.jn-main [class~="bg-slate-50"],
+.jn-main [class~="bg-slate-100"],.jn-main [class~="bg-gray-50"],
+.jn-main [class~="bg-gray-100"] { background:var(--jn-surface-2)!important; }
+.jn-main [class*="border-slate-"],.jn-main [class*="divide-slate-"],
+.jn-main [class*="border-gray-"] { border-color:var(--jn-border)!important; }
+.jn-main [class*="hover:bg-slate-"]:hover,.jn-main [class*="hover:bg-gray-"]:hover {
+  background:var(--jn-panel-hover)!important;
+}
+.jn-main [class*="hover:text-slate-"]:hover,.jn-main [class*="hover:text-gray-"]:hover {
+  color:var(--jn-text-strong)!important;
+}
+</style>
+
 </body>
 </html>
