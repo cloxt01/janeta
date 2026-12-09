@@ -22,6 +22,7 @@ class ScanOltAutoFindCommand extends Command
         if ($name = $this->option('olt')) $query->where('name', strtoupper($name));
 
         $failed = false;
+        $scanStartedAt = now();
         foreach ($query->orderBy('id')->get() as $olt) {
             try {
                 $found = $service->scanAutoFind($olt->name);
@@ -47,7 +48,10 @@ class ScanOltAutoFindCommand extends Command
 
         // Cocokkan setelah seluruh OLT dalam putaran scan selesai, agar SN
         // yang muncul di lebih dari satu OLT tidak langsung diprovision sembarang.
-        $waiting = OltProvisionRequest::where('status', 'waiting_autofind')->get();
+        // --olt hanya memindai satu OLT; jangan mengambil keputusan global dari scan parsial.
+        $waiting = $this->option('olt')
+            ? collect()
+            : OltProvisionRequest::where('status', 'waiting_autofind')->get();
         foreach ($waiting as $request) {
             try {
                 DB::transaction(function () use ($request) {
@@ -56,6 +60,7 @@ class ScanOltAutoFindCommand extends Command
 
                     $matches = OltOntAutofind::where('serial_number', $locked->serial_number)
                         ->whereIn('status', ['pending', 'error'])
+                        ->where('last_seen_at', '>=', $scanStartedAt)
                         ->orderByDesc('last_seen_at')
                         ->get();
                     $oltIds = $matches->pluck('olt_id')->unique();

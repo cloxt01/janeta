@@ -95,6 +95,7 @@ class AutoProvisionController extends Controller
 
             $found = OltOntAutofind::where('serial_number', $sn)
                 ->whereIn('status', ['pending', 'error'])
+                ->where('last_seen_at', '>=', now()->subMinutes(2))
                 ->orderByDesc('last_seen_at')
                 ->get();
 
@@ -150,6 +151,7 @@ class AutoProvisionController extends Controller
 
         $matched = OltOntAutofind::where('serial_number', $provisionRequest->serial_number)
             ->whereIn('status', ['pending', 'error'])
+            ->where('last_seen_at', '>=', now()->subMinutes(2))
             ->orderByDesc('last_seen_at')
             ->get();
         $oltIds = $matched->pluck('olt_id')->unique();

@@ -33,11 +33,34 @@ class ProcessAutoProvision implements ShouldQueue
 
     public function middleware(): array
     {
+        $request = OltProvisionRequest::with('olt')->find($this->requestId);
+        $oltKey = strtolower((string) ($request?->olt?->name ?? 'auto-provision-global'));
+
         return [
-            (new WithoutOverlapping('auto-provision:'.$this->requestId))
-                ->releaseAfter(10)
+            (new WithoutOverlapping("olt:{$oltKey}"))
+                ->releaseAfter(5)
                 ->expireAfter(240),
         ];
+    }
+
+    public function failed(?Throwable $exception): void
+    {
+        $request = OltProvisionRequest::find($this->requestId);
+        if (!$request || in_array($request->status, ['completed', 'failed', 'cancelled'], true)) {
+            return;
+        }
+
+        $message = $exception?->getMessage() ?: 'Job provisioning berhenti sebelum selesai.';
+        $request->update(['status' => 'failed', 'last_error' => $message]);
+
+        if ($request->autofind) {
+            $request->autofind->update(['status' => 'error', 'last_error' => $message]);
+        }
+
+        Log::error('Auto provision job marked failed by queue worker', [
+            'request_id' => $request->id,
+            'error' => $message,
+        ]);
     }
 
     public function handle(OltService $service): void
