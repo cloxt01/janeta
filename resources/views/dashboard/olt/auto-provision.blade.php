@@ -1,29 +1,199 @@
 <x-layouts.dashboard title="Auto Provision">
-    <div class="mx-auto max-w-7xl space-y-5 px-4 py-5 text-sm text-gray-200">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+    <style>
+        .provision-page {
+            width:100%; max-width:1500px; margin:0 auto;
+            display:grid; gap:18px; color:var(--jn-text);
+        }
+        .provision-header {
+            display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:14px;
+        }
+        .provision-eyebrow {
+            margin-bottom:8px; color:var(--jn-text-muted); font-size:10px;
+            font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+        }
+        .provision-title {
+            margin:0; color:var(--jn-text-strong); font-size:25px;
+            font-weight:700; letter-spacing:-.035em; line-height:1.15;
+        }
+        .provision-description {
+            max-width:680px; margin-top:8px; color:var(--jn-text-muted);
+            font-size:12px; line-height:1.7;
+        }
+        .provision-card {
+            min-width:0; overflow:hidden; border:1px solid var(--jn-border);
+            border-radius:16px; background:var(--jn-panel);
+            box-shadow:0 8px 24px rgba(2,12,27,.035);
+        }
+        .provision-form {
+            display:grid; grid-template-columns:minmax(0,2fr) minmax(210px,1fr) minmax(210px,1fr);
+            gap:16px; padding:20px;
+        }
+        .provision-field { display:flex; min-width:0; flex-direction:column; gap:7px; }
+        .provision-field label {
+            color:var(--jn-text-muted); font-size:11px; font-weight:600;
+        }
+        .provision-field input,.provision-field select {
+            width:100%; min-width:0; height:42px; padding:0 13px;
+            border:1px solid var(--jn-line-input); border-radius:9px;
+            color:var(--jn-text-strong); background:var(--jn-surface-2);
+            font:inherit; font-size:12px; outline:none;
+            transition:border-color .16s,box-shadow .16s,background .16s;
+        }
+        .provision-field input::placeholder { color:var(--jn-text-muted); opacity:1; }
+        .provision-field input:focus,.provision-field select:focus {
+            border-color:var(--jn-primary); box-shadow:0 0 0 3px var(--jn-primary-soft);
+        }
+        .provision-field select option { color:var(--jn-text-strong); background:var(--jn-panel); }
+        .provision-form-actions { grid-column:1/-1; display:flex; justify-content:flex-start; padding-top:1px; }
+        .provision-submit {
+            display:inline-flex; min-height:40px; align-items:center; justify-content:center;
+            gap:8px; padding:0 18px; border:1px solid var(--jn-primary);
+            border-radius:9px; color:#fff; background:var(--jn-primary);
+            font-size:12px; font-weight:650; cursor:pointer;
+            transition:background .15s,border-color .15s,transform .15s;
+        }
+        .provision-submit:hover:not(:disabled) { background:var(--jn-primary-hover); border-color:var(--jn-primary-hover); }
+        .provision-submit:active:not(:disabled) { background:var(--jn-primary-pressed); transform:translateY(1px); }
+        .provision-submit:disabled { opacity:.55; cursor:not-allowed; }
+        .provision-alert {
+            padding:12px 15px; border:1px solid var(--jn-border); border-radius:11px;
+            font-size:12px; line-height:1.6;
+        }
+        .provision-alert.is-success { color:var(--jn-ok); border-color:var(--jn-ok-border); background:var(--jn-ok-bg); }
+        .provision-alert.is-error { color:var(--jn-danger); border-color:var(--jn-danger-border); background:var(--jn-danger-bg); }
+        .provision-list-head {
+            display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+            gap:12px; padding:16px 19px; border-bottom:1px solid var(--jn-border);
+        }
+        .provision-list-title { color:var(--jn-text-strong); font-size:13px; font-weight:650; }
+        .provision-list-description { margin-top:4px; color:var(--jn-text-muted); font-size:11px; }
+        .provision-list-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:10px; }
+        .provision-last-update { color:var(--jn-text-muted); font-size:10px; white-space:nowrap; }
+        .provision-total {
+            display:inline-flex; min-height:27px; align-items:center; padding:0 10px;
+            border:1px solid var(--jn-border); border-radius:999px;
+            color:var(--jn-text-muted); background:var(--jn-surface-2);
+            font-size:10px; font-weight:600; white-space:nowrap;
+        }
+        .provision-table-wrap { width:100%; overflow-x:auto; }
+        .provision-table { width:100%; min-width:900px; border-collapse:collapse; text-align:left; }
+        .provision-table th {
+            padding:12px 16px; border-bottom:1px solid var(--jn-line);
+            color:var(--jn-text-muted); background:var(--jn-surface-2);
+            font-size:10px; font-weight:700; letter-spacing:.045em;
+            text-transform:uppercase; white-space:nowrap;
+        }
+        .provision-table td {
+            padding:15px 16px; border-bottom:1px solid var(--jn-line-soft);
+            color:var(--jn-text); font-size:11px; vertical-align:top;
+        }
+        .provision-table tbody tr:last-child td { border-bottom:0; }
+        .provision-table tbody tr:hover { background:var(--jn-panel-hover); }
+        .provision-serial { color:var(--jn-text-strong)!important; font-weight:650; letter-spacing:.015em; }
+        .provision-secondary { display:block; margin-top:4px; color:var(--jn-text-muted); font-size:10px; }
+        .provision-status {
+            display:inline-flex; min-height:24px; align-items:center; padding:3px 9px;
+            border:1px solid transparent; border-radius:999px;
+            font-size:9px; font-weight:750; letter-spacing:.035em; white-space:nowrap;
+        }
+        .provision-status.is-completed,.provision-status.is-matched {
+            color:#087443; background:#eaf7ef; border-color:#b8dec7;
+        }
+        .provision-status.is-waiting {
+            color:#946200; background:#fff7df; border-color:#f2d58a;
+        }
+        .provision-status.is-processing {
+            color:#164194; background:#edf4ff; border-color:#c7d9f6;
+        }
+        .provision-status.is-failed {
+            color:#b42335; background:#fff0f1; border-color:#f3c5cb;
+        }
+        .provision-status.is-cancelled {
+            color:#64748b; background:#eef2f7; border-color:#dce4f0;
+        }
+        .provision-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+        .provision-action {
+            padding:0; border:0; color:var(--jn-text-muted); background:transparent;
+            font-size:11px; font-weight:600; cursor:pointer;
+        }
+        .provision-action:hover { color:var(--jn-primary); text-decoration:underline; }
+        .provision-action.is-retry { color:#a66a00; }
+        .provision-action.is-retry:hover { color:#805000; }
+        .provision-error { max-width:360px; margin-bottom:7px; color:var(--jn-danger); white-space:normal; line-height:1.5; }
+        .provision-empty { padding:42px 18px!important; color:var(--jn-text-muted)!important; text-align:center; }
+        .provision-footer {
+            display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+            gap:12px; padding:13px 19px; border-top:1px solid var(--jn-border);
+        }
+        .provision-note {
+            margin:0; color:var(--jn-text-muted); font-size:11px; line-height:1.7;
+        }
+        .provision-pagination { color:var(--jn-text-muted); }
+        @media(max-width:900px) {
+            .provision-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .provision-field:first-child { grid-column:1/-1; }
+        }
+        @media(max-width:600px) {
+            .provision-title { font-size:22px; }
+            .provision-form { grid-template-columns:minmax(0,1fr); padding:15px; }
+            .provision-field:first-child,.provision-form-actions { grid-column:auto; }
+            .provision-form-actions,.provision-submit { width:100%; }
+            .provision-list-head { align-items:flex-start; padding:14px 15px; }
+            .provision-list-meta { width:100%; justify-content:flex-start; }
+            .provision-footer { padding:12px 15px; }
+        }
+        :root[data-theme="dark"] .provision-status.is-completed,
+        :root[data-theme="dark"] .provision-status.is-matched {
+            color:#4cd286; background:rgba(47,191,113,.12); border-color:rgba(47,191,113,.3);
+        }
+        :root[data-theme="dark"] .provision-status.is-waiting {
+            color:#e0b155; background:rgba(224,177,85,.12); border-color:rgba(224,177,85,.3);
+        }
+        :root[data-theme="dark"] .provision-status.is-processing {
+            color:#8db7ff; background:rgba(22,65,148,.22); border-color:rgba(91,139,214,.35);
+        }
+        :root[data-theme="dark"] .provision-status.is-failed {
+            color:#f08a8a; background:rgba(229,96,92,.12); border-color:rgba(229,96,92,.3);
+        }
+        :root[data-theme="dark"] .provision-status.is-cancelled {
+            color:#a5b4c7; background:rgba(148,163,184,.1); border-color:rgba(148,163,184,.2);
+        }
+        :root[data-theme="dark"] .provision-action.is-retry { color:#e0b155; }
+        :root[data-theme="dark"] .provision-action.is-retry:hover { color:#f5d28a; }
+    </style>
+
+    <div class="provision-page">
+        <header class="provision-header">
             <div>
-                <h1 class="text-xl font-semibold text-white">Auto Provision ONT</h1>
-                <p class="mt-1 text-xs text-gray-400">Daftarkan SN dan paket. JANETA akan menunggu AutoFind lalu memprovision otomatis.</p>
+                <p class="provision-eyebrow">Network · OLT</p>
+                <h1 class="provision-title">Auto Provision ONT</h1>
+                <p class="provision-description">
+                    Daftarkan serial number dan paket layanan. JANETA akan menunggu SN ditemukan oleh AutoFind, lalu memasukkan permintaan provisioning ke proses OLT secara otomatis.
+                </p>
             </div>
-            <span class="rounded-full border border-emerald-900 bg-emerald-950/50 px-3 py-1 text-xs text-emerald-300">AutoFind scheduler</span>
-        </div>
+        </header>
 
         @if(session('success'))
-            <div class="rounded-xl border border-emerald-800 bg-emerald-950/40 p-3 text-emerald-300">{{ session('success') }}</div>
+            <div class="provision-alert is-success" role="status">{{ session('success') }}</div>
         @endif
         @if($errors->has('provision'))
-            <div class="rounded-xl border border-red-800 bg-red-950/40 p-3 text-red-300">{{ $errors->first('provision') }}</div>
+            <div class="provision-alert is-error" role="alert">{{ $errors->first('provision') }}</div>
         @endif
 
-        <form method="POST" action="{{ route('auto-provision.store') }}" class="grid gap-3 rounded-xl border border-white/10 bg-[#17191d] p-4 md:grid-cols-4">
+        <form method="POST" action="{{ route('auto-provision.store') }}" class="provision-card provision-form">
             @csrf
-            <label class="text-xs text-gray-400 md:col-span-2">
-                Serial Number ONT
-                <input name="serial_number" value="{{ old('serial_number') }}" required minlength="8" maxlength="32" pattern="[A-Za-z0-9]+" placeholder="485754435423DCB1" class="mt-1 w-full rounded-lg border border-white/10 bg-[#0d0f12] px-3 py-2 font-mono text-sm uppercase text-white">
-            </label>
-            <label class="text-xs text-gray-400">
-                Service Package
-                <select name="package_id" required class="mt-1 w-full rounded-lg border border-white/10 bg-[#0d0f12] px-3 py-2 text-sm text-white">
+
+            <div class="provision-field">
+                <label for="provision-serial">Serial Number ONT</label>
+                <input id="provision-serial" name="serial_number" value="{{ old('serial_number') }}"
+                       required minlength="8" maxlength="32" pattern="[A-Za-z0-9]+"
+                       placeholder="485754435423DCB1" autocomplete="off" spellcheck="false"
+                       class="font-mono uppercase">
+            </div>
+
+            <div class="provision-field">
+                <label for="provision-package">Service Package</label>
+                <select id="provision-package" name="package_id" required>
                     <option value="">Pilih paket</option>
                     @foreach($packages as $package)
                         <option value="{{ $package->id }}" @selected(old('package_id') == $package->id)>
@@ -31,162 +201,229 @@
                         </option>
                     @endforeach
                 </select>
-            </label>
-            <label class="text-xs text-gray-400">
-                Customer ID (opsional)
-                <input name="customer_id" value="{{ old('customer_id') }}" maxlength="32" pattern="[A-Za-z0-9_.-]+" placeholder="ID pelanggan / deskripsi" class="mt-1 w-full rounded-lg border border-white/10 bg-[#0d0f12] px-3 py-2 text-sm text-white">
-            </label>
-            <div class="md:col-span-4">
-                <button class="rounded-lg bg-[#164194] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1d50ad]">Simpan Permintaan</button>
+            </div>
+
+            <div class="provision-field">
+                <label for="provision-customer">Customer ID <span>(opsional)</span></label>
+                <input id="provision-customer" name="customer_id" value="{{ old('customer_id') }}"
+                       maxlength="32" pattern="[A-Za-z0-9_.-]+"
+                       placeholder="ID pelanggan / deskripsi" autocomplete="off">
+            </div>
+
+            <div class="provision-form-actions">
+                <button type="submit" class="provision-submit">
+                    <i data-lucide="plus-circle" class="h-4 w-4"></i>
+                    Simpan Permintaan
+                </button>
             </div>
         </form>
 
-        <div class="overflow-hidden rounded-xl border border-white/10 bg-[#17191d]">
-            <div class="flex items-center justify-between border-b border-white/10 px-4 py-3">
-                <div class="font-medium text-white">Daftar Permintaan Provisioning</div>
-                <div id="provisionLiveNotice" class="text-[11px] text-emerald-400">● Menunggu pembaruan realtime</div>
-                <div class="text-xs text-gray-500">{{ $requests->total() }} data</div>
-            </div>
-            <div class="overflow-x-auto">
-                    <table class="w-full min-w-[900px] text-left text-xs">
-                        <thead class="bg-black/20 text-gray-500">
-                            <tr>
-                                <th class="px-4 py-3">Serial Number</th>
-                                <th class="px-4 py-3">Package</th>
-                                <th class="px-4 py-3">OLT / ONT-ID</th>
-                                <th class="px-4 py-3">Status</th>
-                                <th class="px-4 py-3">Didaftarkan</th>
-                                <th class="px-4 py-3">Keterangan / Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-white/5">
-                            @if($requests->isEmpty())
-                                <tr data-empty-row><td colspan="6" class="p-10 text-center text-sm text-gray-500">Belum ada permintaan provisioning.</td></tr>
-                            @endif
-                            @foreach($requests as $item)
-                                <tr class="align-top" data-request-id="{{ $item->id }}">
-                                    <td class="px-4 py-4 font-mono text-white">{{ $item->serial_number }}</td>
-                                    <td class="px-4 py-4 text-gray-300">{{ $item->package?->name ?? '-' }}</td>
-                                    <td class="px-4 py-4">
-                                        <div>{{ $item->olt?->name ?? '-' }}</div>
-                                        <div class="mt-1 text-gray-500">{{ $item->ont_id ? 'ONT-ID '.$item->ont_id : '-' }}</div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <span data-status-pill class="rounded-full px-2 py-1 {{ $item->status === 'completed' ? 'bg-emerald-950 text-emerald-300' : (in_array($item->status, ['failed', 'cancelled']) ? 'bg-red-950 text-red-300' : ($item->status === 'processing' ? 'bg-sky-950 text-sky-300' : 'bg-amber-950 text-amber-300')) }}">{{ strtoupper(str_replace('_', ' ', $item->status)) }}</span>
-                                    </td>
-                                    <td class="px-4 py-4 text-gray-400">{{ $item->created_at?->format('d/m/Y H:i') }}</td>
-                                    <td class="px-4 py-4">
-                                        @if($item->last_error)<p class="mb-2 max-w-sm whitespace-normal text-red-300">{{ $item->last_error }}</p>@endif
-                                        @if($item->status === 'failed')
-                                            <div class="flex gap-2">
-                                                <form method="POST" action="{{ route('auto-provision.retry', $item) }}">@csrf<button class="text-amber-300 hover:text-amber-200">Retry</button></form>
-                                                <form method="POST" action="{{ route('auto-provision.cancel', $item) }}">@csrf<button class="text-gray-400 hover:text-white">Cancel</button></form>
-                                            </div>
-                                        @elseif($item->status === 'waiting_autofind')
-                                            <form method="POST" action="{{ route('auto-provision.cancel', $item) }}">@csrf<button class="text-gray-400 hover:text-white">Cancel</button></form>
-                                        @else
-                                            <span class="text-gray-500">-</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+        <section class="provision-card">
+            <div class="provision-list-head">
+                <div>
+                    <h2 class="provision-list-title">Daftar Permintaan Provisioning</h2>
+                    <p class="provision-list-description">Perubahan status permintaan diperbarui melalui koneksi realtime.</p>
                 </div>
-                @if($requests->hasPages())
-                    <div class="border-t border-white/10 px-4 py-3">{{ $requests->links() }}</div>
-                @endif
-        </div>
-        <p class="text-xs leading-5 text-gray-500">Profile ID, GEM Port, dan VLAN selalu dibaca dari service package saat job berjalan. Jika SN ditemukan pada lebih dari satu OLT, JANETA menghentikan pencocokan dan menandai permintaan gagal untuk mencegah salah registrasi.</p>
+
+                <div class="provision-list-meta">
+                    @include('layouts.partials.realtime-status')
+                    <span id="provisionLiveNotice" class="provision-last-update">Belum ada pembaruan baru</span>
+                    <span class="provision-total">{{ number_format($requests->total()) }} data</span>
+                </div>
+            </div>
+
+            <div class="provision-table-wrap">
+                <table class="provision-table">
+                    <thead>
+                        <tr>
+                            <th>Serial Number</th>
+                            <th>Package</th>
+                            <th>OLT / ONT-ID</th>
+                            <th>Status</th>
+                            <th>Didaftarkan</th>
+                            <th>Keterangan / Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody data-request-table>
+                        @forelse($requests as $item)
+                            @php
+                                $statusClass = match ($item->status) {
+                                    'completed' => 'is-completed',
+                                    'matched' => 'is-matched',
+                                    'processing' => 'is-processing',
+                                    'failed' => 'is-failed',
+                                    'cancelled' => 'is-cancelled',
+                                    default => 'is-waiting',
+                                };
+                            @endphp
+                            <tr data-request-id="{{ $item->id }}">
+                                <td class="provision-serial font-mono">{{ $item->serial_number }}</td>
+                                <td>{{ $item->package?->name ?? '—' }}</td>
+                                <td>
+                                    {{ $item->olt?->name ?? '—' }}
+                                    <span class="provision-secondary">{{ $item->ont_id ? 'ONT-ID '.$item->ont_id : 'ONT-ID belum tersedia' }}</span>
+                                </td>
+                                <td>
+                                    <span data-status-pill class="provision-status {{ $statusClass }}">
+                                        {{ strtoupper(str_replace('_', ' ', $item->status)) }}
+                                    </span>
+                                </td>
+                                <td class="whitespace-nowrap">{{ $item->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                                <td>
+                                    @if($item->last_error)
+                                        <p class="provision-error">{{ $item->last_error }}</p>
+                                    @endif
+
+                                    @if($item->status === 'failed')
+                                        <div class="provision-actions">
+                                            <form method="POST" action="{{ route('auto-provision.retry', $item) }}">
+                                                @csrf
+                                                <button type="submit" class="provision-action is-retry">Retry</button>
+                                            </form>
+                                            <form method="POST" action="{{ route('auto-provision.cancel', $item) }}">
+                                                @csrf
+                                                <button type="submit" class="provision-action">Cancel</button>
+                                            </form>
+                                        </div>
+                                    @elseif($item->status === 'waiting_autofind')
+                                        <form method="POST" action="{{ route('auto-provision.cancel', $item) }}">
+                                            @csrf
+                                            <button type="submit" class="provision-action">Cancel</button>
+                                        </form>
+                                    @else
+                                        <span class="provision-secondary">—</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr data-empty-row>
+                                <td colspan="6" class="provision-empty">
+                                    <i data-lucide="inbox" class="mx-auto mb-2 h-6 w-6"></i>
+                                    Belum ada permintaan provisioning.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if($requests->hasPages())
+                <div class="provision-footer">
+                    <span class="provision-last-update">
+                        Menampilkan {{ $requests->firstItem() }}–{{ $requests->lastItem() }} dari {{ number_format($requests->total()) }} permintaan
+                    </span>
+                    <div class="provision-pagination jn-pagination">{{ $requests->links('pagination::tailwind') }}</div>
+                </div>
+            @endif
+        </section>
+
+        <p class="provision-note">
+            Profile ID, GEM Port, dan VLAN selalu dibaca dari service package saat job berjalan. Jika SN ditemukan pada lebih dari satu OLT, JANETA menghentikan pencocokan dan menandai permintaan gagal untuk mencegah salah registrasi.
+        </p>
     </div>
 
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const tableBody = document.querySelector('[data-request-table]') || document.querySelector('tbody');
-    const notice = document.getElementById('provisionLiveNotice');
-    if (!tableBody) return;
+    @push('scripts')
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const tableBody = document.querySelector('[data-request-table]');
+                const notice = document.getElementById('provisionLiveNotice');
+                if (!tableBody) return;
 
-    const labels = {
-        waiting_autofind: 'MENUNGGU AUTOFIND',
-        matched: 'SN DITEMUKAN · ANTREAN',
-        processing: 'PROVISIONING',
-        completed: 'SELESAI',
-        failed: 'GAGAL',
-        cancelled: 'DIBATALKAN',
-    };
+                const labels = {
+                    waiting_autofind: 'MENUNGGU AUTOFIND',
+                    matched: 'SN DITEMUKAN · ANTREAN',
+                    processing: 'PROVISIONING',
+                    completed: 'SELESAI',
+                    failed: 'GAGAL',
+                    cancelled: 'DIBATALKAN',
+                };
 
-    function makeCell(value, className = '') {
-        const td = document.createElement('td');
-        td.className = className;
-        td.textContent = value || '-';
-        return td;
-    }
+                const statusClass = (status) => ({
+                    waiting_autofind: 'is-waiting',
+                    matched: 'is-matched',
+                    processing: 'is-processing',
+                    completed: 'is-completed',
+                    failed: 'is-failed',
+                    cancelled: 'is-cancelled',
+                }[status] || 'is-waiting');
 
-    function applyStatus(payload) {
-        let row = tableBody.querySelector('[data-request-id="' + payload.id + '"]');
+                const formatDate = (value) => {
+                    if (!value) return '—';
+                    const date = new Date(value);
+                    if (Number.isNaN(date.getTime())) return '—';
+                    return new Intl.DateTimeFormat('id-ID', {
+                        dateStyle: 'short',
+                        timeStyle: 'short',
+                    }).format(date);
+                };
 
-        if (!row) {
-            tableBody.querySelector('[data-empty-row]')?.remove();
-            row = document.createElement('tr');
-            row.className = 'align-top';
-            row.dataset.requestId = payload.id;
-            row.append(
-                makeCell(payload.serial_number, 'px-4 py-4 font-mono text-white'),
-                makeCell(payload.package, 'px-4 py-4 text-gray-300'),
-                makeCell(payload.olt || '-', 'px-4 py-4'),
-                makeCell('', 'px-4 py-4'),
-                makeCell(payload.created_at ? new Date(payload.created_at).toLocaleString() : '-', 'px-4 py-4 text-gray-400'),
-                makeCell('', 'px-4 py-4')
-            );
-            tableBody.prepend(row);
-        }
+                function makeCell(value, className = '') {
+                    const td = document.createElement('td');
+                    td.className = className;
+                    td.textContent = value || '—';
+                    return td;
+                }
 
-        const cells = row.querySelectorAll('td');
-        if (payload.package) cells[1].textContent = payload.package;
+                function applyStatus(payload) {
+                    if (!payload?.id) return;
 
-        const oltCell = cells[2];
-        oltCell.textContent = '';
-        const oltName = document.createElement('div');
-        oltName.textContent = payload.olt || '-';
-        const ontId = document.createElement('div');
-        ontId.className = 'mt-1 text-gray-500';
-        ontId.textContent = payload.ont_id ? 'ONT-ID ' + payload.ont_id : '-';
-        oltCell.append(oltName, ontId);
+                    let row = tableBody.querySelector('[data-request-id="' + CSS.escape(String(payload.id)) + '"]');
 
-        const pill = document.createElement('span');
-        pill.dataset.statusPill = '';
-        pill.className = 'rounded-full px-2 py-1 ' +
-            (payload.status === 'completed' ? 'bg-emerald-950 text-emerald-300' :
-            (['failed', 'cancelled'].includes(payload.status) ? 'bg-red-950 text-red-300' :
-            (payload.status === 'processing' ? 'bg-sky-950 text-sky-300' : 'bg-amber-950 text-amber-300')));
-        pill.textContent = labels[payload.status] || String(payload.status || 'UNKNOWN').toUpperCase();
-        cells[3].replaceChildren(pill);
+                    if (!row) {
+                        tableBody.querySelector('[data-empty-row]')?.remove();
+                        row = document.createElement('tr');
+                        row.dataset.requestId = payload.id;
 
-        const detail = document.createElement('div');
-        detail.className = payload.last_error ? 'max-w-sm whitespace-normal text-red-300' : 'text-gray-400';
-        detail.textContent = payload.last_error || payload.message || 'Status diperbarui realtime.';
-        cells[5].replaceChildren(detail);
+                        row.append(
+                            makeCell(payload.serial_number, 'provision-serial font-mono'),
+                            makeCell(payload.package),
+                            makeCell(payload.olt || '—'),
+                            makeCell(''),
+                            makeCell(formatDate(payload.created_at), 'whitespace-nowrap'),
+                            makeCell('')
+                        );
+                        tableBody.prepend(row);
+                    }
 
-        if (notice) {
-            notice.textContent = '● Status diperbarui ' + new Date().toLocaleTimeString();
-        }
-    }
+                    const cells = row.querySelectorAll('td');
+                    if (payload.serial_number) cells[0].textContent = payload.serial_number;
+                    if (payload.package) cells[1].textContent = payload.package;
 
-    if (window.Echo) {
-        window.Echo.private('auto-provision')
-            .listen('.AutoProvisionStatusUpdated', applyStatus);
-    } else if (notice) {
-        notice.textContent = 'Realtime belum terhubung · periksa koneksi Reverb';
-        notice.classList.remove('text-emerald-400');
-        notice.classList.add('text-amber-400');
-    }
+                    const oltCell = cells[2];
+                    oltCell.replaceChildren();
+                    oltCell.append(document.createTextNode(payload.olt || '—'));
+                    const ontId = document.createElement('span');
+                    ontId.className = 'provision-secondary';
+                    ontId.textContent = payload.ont_id ? 'ONT-ID ' + payload.ont_id : 'ONT-ID belum tersedia';
+                    oltCell.append(ontId);
 
-    window.addEventListener('beforeunload', () => {
-        window.Echo?.leave('auto-provision');
-    }, { once: true });
-});
-</script>
-@endpush
+                    const pill = document.createElement('span');
+                    pill.dataset.statusPill = '';
+                    pill.className = 'provision-status ' + statusClass(payload.status);
+                    pill.textContent = labels[payload.status] || String(payload.status || 'UNKNOWN').toUpperCase();
+                    cells[3].replaceChildren(pill);
 
+                    const detail = document.createElement('div');
+                    detail.className = payload.last_error ? 'provision-error' : 'provision-last-update';
+                    detail.textContent = payload.last_error || payload.message || 'Status diperbarui.';
+                    cells[5].replaceChildren(detail);
+
+                    if (notice) {
+                        notice.textContent = 'Update terakhir ' + new Date().toLocaleTimeString('id-ID');
+                    }
+                }
+
+                if (window.Echo) {
+                    window.Echo.private('auto-provision')
+                        .listen('.AutoProvisionStatusUpdated', applyStatus);
+                } else {
+                    console.warn('[JANETA] Laravel Echo belum tersedia untuk Auto Provision.');
+                }
+
+                window.addEventListener('beforeunload', () => {
+                    window.Echo?.leave('auto-provision');
+                }, { once: true });
+            });
+        </script>
+    @endpush
 </x-layouts.dashboard>
