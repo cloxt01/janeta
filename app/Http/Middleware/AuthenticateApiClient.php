@@ -1,13 +1,13 @@
 <?php
 
-namespace App\\Http\\Middleware;
+namespace App\Http\Middleware;
 
-use App\\Http\\Controllers\\Api\\Concerns\\RespondsWithEnvelope;
-use App\\Models\\ApiClient;
+use App\Http\Controllers\Api\Concerns\RespondsWithEnvelope;
+use App\Models\ApiClient;
 use Closure;
-use Illuminate\\Http\\Request;
-use Symfony\\Component\\HttpFoundation\\IpUtils;
-use Symfony\\Component\\HttpFoundation\\Response;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\IpUtils;
+use Symfony\Component\HttpFoundation\Response;
 
 class AuthenticateApiClient
 {
