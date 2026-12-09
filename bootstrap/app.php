@@ -1,18 +1,18 @@
 <?php
 
-use App\\Http\\Middleware\\AdminMiddleware;
-use App\\Http\\Middleware\\ApiResponse;
-use App\\Http\\Middleware\\AuthenticateApiClient;
-use App\\Http\\Middleware\\CheckPermission;
-use App\\Http\\Middleware\\EnsureLocationAuthorized;
-use App\\Scraper\\Exceptions\\OltBusyException;
-use App\\Scraper\\Exceptions\\ScraperException;
-use Illuminate\\Foundation\\Application;
-use Illuminate\\Foundation\\Configuration\\Exceptions;
-use Illuminate\\Foundation\\Configuration\\Middleware;
-use Illuminate\\Http\\Request;
-use Illuminate\\Validation\\ValidationException;
-use Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException;
+use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\ApiResponse;
+use App\Http\Middleware\AuthenticateApiClient;
+use App\Http\Middleware\CheckPermission;
+use App\Http\Middleware\EnsureLocationAuthorized;
+use App\Scraper\Exceptions\OltBusyException;
+use App\Scraper\Exceptions\ScraperException;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
