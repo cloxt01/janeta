@@ -176,6 +176,7 @@
                     Daftarkan serial number dan paket layanan. JANETA akan menunggu SN ditemukan oleh AutoFind, lalu memasukkan permintaan provisioning ke proses OLT secara otomatis.
                 </p>
             </div>
+            @include('layouts.partials.realtime-status')
         </header>
 
         @if(session('success'))
@@ -231,7 +232,6 @@
                 </div>
 
                 <div class="provision-list-meta">
-                    @include('layouts.partials.realtime-status')
                     <span id="provisionLiveNotice" class="provision-last-update">Belum ada pembaruan baru</span>
                     <span class="provision-total">{{ number_format($requests->total()) }} data</span>
                 </div>
