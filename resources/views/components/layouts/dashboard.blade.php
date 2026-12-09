@@ -2235,5 +2235,18 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 :root[data-theme="light"] .jn-main .ld-na { color:#64748b!important; background:#eef2f7!important; }
 </style>
 
+
+<style id="janeta-ont-detail-theme-completion">
+.jn-main { --od-trk:var(--jn-line); }
+.jn-main .od-badge { color:#b42335!important; background:#fff0f1!important; }
+.jn-main .od-badge.ok { color:#087443!important; background:#eaf7ef!important; }
+.jn-main .od-stats b { color:var(--jn-text-strong)!important; }
+.jn-main .od-history-empty { color:var(--jn-text-muted)!important; border-color:var(--jn-border)!important; }
+.jn-main .od-history-empty strong { color:var(--jn-text-strong)!important; }
+.jn-main .od-raw pre { color:var(--jn-text)!important; }
+:root[data-theme="dark"] .jn-main .od-badge { color:#ff8a8a!important; background:rgba(255,70,70,.12)!important; }
+:root[data-theme="dark"] .jn-main .od-badge.ok { color:#65d995!important; background:var(--jn-green-soft)!important; }
+</style>
+
 </body>
 </html>
