@@ -641,13 +641,6 @@
                             'can' => $can('olt.view'),
                         ],
                         [
-                            'label' => 'Auto Provision',
-                            'icon' => 'plug-zap',
-                            'route' => 'auto-provision.index',
-                            'match' => ['auto-provision.*'],
-                            'can' => $can('olt.provision.view'),
-                        ],
-                        [
                             'label' => 'Router Management',
                             'icon' => 'cpu',
                             'match' => ['router.*'],
@@ -701,6 +694,13 @@
                     'route' => 'tools.port-monitor',
                     'match' => ['tools.port-monitor'],
                     'can' => $can('tools.port-monitor'),
+                ],
+                [
+                    'label' => 'Auto Provision',
+                    'icon' => 'plug-zap',
+                    'route' => 'auto-provision.index',
+                    'match' => ['auto-provision.*'],
+                    'can' => $can('tools.auto-provision'),
                 ],
                 [
                     'label' => 'ONT Inspector',
