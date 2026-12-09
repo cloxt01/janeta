@@ -807,6 +807,180 @@
                 transition: background-color .18s ease, color .18s ease, border-color .18s ease;
             }
         }
+    
+
+        /* JANETA UI CONSISTENCY PASS — interaction states, typography and form controls */
+        :root {
+            --jn-primary: #164194;
+            --jn-primary-hover: #1d50ad;
+            --jn-primary-pressed: #123778;
+            --jn-focus-ring: rgba(22,65,148,.28);
+            --jn-control-bg: #202020;
+            --jn-control-border: #414141;
+            --jn-control-placeholder: #858585;
+            --jn-hover-bg: #292929;
+            --jn-selected-bg: rgba(22,65,148,.20);
+            --jn-selected-border: rgba(80,130,220,.55);
+        }
+
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --jn-bg: #f4f6fa;
+            --jn-sidebar: #ffffff;
+            --jn-panel: #ffffff;
+            --jn-panel-hover: #f8fafc;
+            --jn-text: #334155;
+            --jn-text-strong: #0f172a;
+            --jn-text-muted: #64748b;
+            --jn-muted: #64748b;
+            --jn-subtle: #94a3b8;
+            --jn-border: #e2e8f0;
+            --jn-control-bg: #ffffff;
+            --jn-control-border: #cbd5e1;
+            --jn-control-placeholder: #94a3b8;
+            --jn-hover-bg: #f1f5f9;
+            --jn-selected-bg: #eaf0fb;
+            --jn-selected-border: #b8c9e8;
+            --jn-focus-ring: rgba(22,65,148,.18);
+        }
+
+        /* Brand and navigation selection use blue; semantic success indicators remain green. */
+        .jn-brand-mark,
+        .jn-nav-item.active::before { background: var(--jn-primary); }
+        .jn-nav-item:active,
+        .jn-nav-group > summary:active { background: var(--jn-selected-bg); }
+        .jn-nav-item:focus-visible,
+        .jn-nav-group > summary:focus-visible,
+        .jn-theme-toggle:focus-visible,
+        .jn-mobile-toggle:focus-visible,
+        .jn-logout:focus-visible {
+            outline: 2px solid var(--jn-primary);
+            outline-offset: 2px;
+        }
+
+        /* Typography: readable hierarchy in both themes. */
+        .jn-main { color: var(--jn-text); }
+        .jn-main h1, .jn-main h2, .jn-main h3, .jn-main h4,
+        .jn-main .jn-page-title, .jn-main .jn-section-title,
+        .jn-main .jn-card-title { color: var(--jn-text-strong, #e5e5e5); }
+        .jn-main p, .jn-main .text-muted, .jn-main .jn-card-description {
+            color: var(--jn-text-muted, #929292);
+        }
+        :root[data-theme="light"] body { color: #334155; }
+        :root[data-theme="light"] .jn-main { color: #334155; }
+        :root[data-theme="light"] .jn-main h1,
+        :root[data-theme="light"] .jn-main h2,
+        :root[data-theme="light"] .jn-main h3,
+        :root[data-theme="light"] .jn-main h4,
+        :root[data-theme="light"] .jn-main label,
+        :root[data-theme="light"] .jn-main th,
+        :root[data-theme="light"] .jn-main strong { color: #172033; }
+        :root[data-theme="light"] .jn-main small,
+        :root[data-theme="light"] .jn-main .text-xs,
+        :root[data-theme="light"] .jn-main .text-sm { color: #64748b; }
+
+        /* Consistent hover, pressed, selected and keyboard focus states. */
+        .jn-main a, .jn-main button, .jn-main [role="button"],
+        .jn-main input, .jn-main select, .jn-main textarea,
+        .jn-main [tabindex]:not([tabindex="-1"]) {
+            transition: background-color .15s ease, border-color .15s ease,
+                        color .15s ease, box-shadow .15s ease;
+        }
+        .jn-main a:focus-visible,
+        .jn-main button:focus-visible,
+        .jn-main [role="button"]:focus-visible,
+        .jn-main input:focus-visible,
+        .jn-main select:focus-visible,
+        .jn-main textarea:focus-visible,
+        .jn-main [tabindex]:not([tabindex="-1"]):focus-visible {
+            outline: 2px solid var(--jn-primary);
+            outline-offset: 2px;
+        }
+        .jn-main button:active:not(:disabled),
+        .jn-main [role="button"]:active,
+        .jn-main a[aria-current="page"]:active {
+            transform: translateY(1px);
+        }
+        .jn-main button:disabled,
+        .jn-main input:disabled,
+        .jn-main select:disabled,
+        .jn-main textarea:disabled {
+            cursor: not-allowed;
+            opacity: .55;
+        }
+
+        /* Form controls share one neutral surface and blue focus treatment. */
+        .jn-main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+        .jn-main select,
+        .jn-main textarea {
+            color: var(--jn-text);
+            background-color: var(--jn-control-bg);
+            border-color: var(--jn-control-border);
+        }
+        .jn-main input::placeholder,
+        .jn-main textarea::placeholder { color: var(--jn-control-placeholder); opacity: 1; }
+        .jn-main input:focus,
+        .jn-main select:focus,
+        .jn-main textarea:focus {
+            border-color: var(--jn-primary) !important;
+            box-shadow: 0 0 0 3px var(--jn-focus-ring);
+            outline: none;
+        }
+        :root[data-theme="light"] .jn-main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+        :root[data-theme="light"] .jn-main select,
+        :root[data-theme="light"] .jn-main textarea {
+            color: #1e293b;
+            background-color: #fff;
+            border-color: #cbd5e1;
+        }
+        :root[data-theme="light"] .jn-main input::placeholder,
+        :root[data-theme="light"] .jn-main textarea::placeholder { color: #94a3b8; }
+
+        /* Tables: subtle row hover without overriding status badges or semantic colors. */
+        .jn-main table tbody tr { transition: background-color .15s ease; }
+        .jn-main table tbody tr:hover { background-color: var(--jn-hover-bg); }
+        .jn-main table tbody tr[aria-selected="true"],
+        .jn-main table tbody tr.selected { background-color: var(--jn-selected-bg); }
+        :root[data-theme="light"] .jn-main table th {
+            color: #475569;
+            background-color: #f8fafc;
+        }
+        :root[data-theme="light"] .jn-main table td { color: #334155; }
+
+        /* Shared active treatment for tabs, filters and pagination. */
+        .jn-main [role="tab"][aria-selected="true"],
+        .jn-main [aria-current="page"],
+        .jn-main .active:not(.jn-alert):not(.jn-sr-badge) {
+            --tw-ring-color: var(--jn-primary);
+        }
+        .jn-pagination a:hover { background: var(--jn-hover-bg); color: var(--jn-text); }
+        .jn-pagination span[aria-current="page"] span {
+            background: var(--jn-primary);
+            border-color: var(--jn-primary);
+            color: #fff;
+        }
+        .jn-pagination a:focus-visible { outline: 2px solid var(--jn-primary); outline-offset: 2px; }
+
+        /* Theme-aware utility fallbacks for common legacy text and surface classes. */
+        :root[data-theme="light"] .jn-main .text-white,
+        :root[data-theme="light"] .jn-main .text-gray-100,
+        :root[data-theme="light"] .jn-main .text-gray-200,
+        :root[data-theme="light"] .jn-main .text-gray-300 { color: #1e293b !important; }
+        :root[data-theme="light"] .jn-main .text-gray-400,
+        :root[data-theme="light"] .jn-main .text-gray-500 { color: #64748b !important; }
+        :root[data-theme="light"] .jn-main .border-gray-700,
+        :root[data-theme="light"] .jn-main .border-gray-800 { border-color: #e2e8f0 !important; }
+        :root[data-theme="light"] .jn-main .bg-gray-800,
+        :root[data-theme="light"] .jn-main .bg-gray-900 { background-color: #fff !important; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .jn-main a, .jn-main button, .jn-main [role="button"],
+            .jn-main input, .jn-main select, .jn-main textarea,
+            .jn-main table tbody tr { transition: none !important; }
+            .jn-main button:active:not(:disabled),
+            .jn-main [role="button"]:active { transform: none; }
+        }
+
     </style>
 </head>
 
