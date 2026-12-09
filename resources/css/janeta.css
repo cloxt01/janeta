@@ -35,9 +35,9 @@
     --jn-subtle: #666666;
 
     /* Aksen UI (biru) */
-    --jn-accent: #3b82f6;
-    --jn-accent-hover: #2563eb;
-    --jn-accent-soft: rgba(59, 130, 246, .14);
+    --jn-accent: #164194;
+    --jn-accent-hover: #1d50ad;
+    --jn-accent-soft: rgba(22, 65, 148, .14);
 
     /* Status: ok */
     --jn-ok: #4cd286;
