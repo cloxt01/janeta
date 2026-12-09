@@ -35,10 +35,7 @@
                 </p>
             </div>
 
-            <span class="inline-flex items-center gap-2 rounded-full border border-[#3a3a3a] px-3.5 py-1.5 text-xs text-[#d0d0d0]">
-                <span id="connDot" class="h-2 w-2 rounded-full" style="background:#666"></span>
-                <span id="connText">Menghubungkan...</span>
-            </span>
+            @include('layouts.partials.realtime-status')
         </div>
 
         {{-- STAT STRIP --}}
@@ -397,32 +394,10 @@
             }
 
             // ---------- Reverb ----------
-            function setConn(ok, text) {
-                document.getElementById('connDot').style.background = ok ? '#00a34a' : '#ef4444';
-                document.getElementById('connText').textContent = text;
-            }
-
             function listen() {
                 if (!window.Echo) {
-                    setConn(false, 'Echo belum diinisialisasi');
+                    console.warn('[JANETA] Laravel Echo belum tersedia untuk Live Location.');
                     return;
-                }
-
-                // Status koneksi WebSocket: baca state saat ini lalu ikuti perubahannya.
-                const conn = window.Echo.connector?.pusher?.connection;
-                if (conn) {
-                    const sync = () => {
-                        const s = conn.state;
-                        if (s === 'connected') setConn(true, 'Realtime terhubung');
-                        else if (s === 'connecting' || s === 'initialized') setConn(false, 'Menghubungkan...');
-                        else if (s === 'unavailable') setConn(false, 'Terputus, mencoba lagi...');
-                        else setConn(false, 'Koneksi bermasalah');
-                    };
-
-                    ['state_change', 'connected', 'disconnected', 'unavailable', 'failed', 'error']
-                        .forEach(evt => conn.bind(evt, sync));
-
-                    sync();
                 }
 
                 window.Echo.private('location-monitoring')

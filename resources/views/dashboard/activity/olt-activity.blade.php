@@ -31,10 +31,7 @@
                 </p>
             </div>
 
-            <span class="inline-flex items-center gap-2 rounded-full border border-[#3a3a3a] px-3.5 py-1.5 text-xs text-[#d0d0d0]">
-            <span class="h-2 w-2 rounded-full" :class="live ? 'bg-[#00a34a]' : 'bg-[#666]'"></span>
-            <span x-text="live ? 'Realtime terhubung' : 'Menghubungkan…'"></span>
-        </span>
+            @include('layouts.partials.realtime-status')
         </div>
 
         {{-- STAT STRIP --}}
@@ -170,18 +167,12 @@
                 function oltActivity(initial) {
                     return {
                         rows: Object.fromEntries(initial.map(r => [r.request_id, r])),
-                        now: Date.now(), q: '', fStatus: '', fSource: '', live: false,
+                        now: Date.now(), q: '', fStatus: '', fSource: '',
 
                         init() {
                             setInterval(() => this.now = Date.now(), 1000);
 
                             if (!window.Echo) return;
-
-                            // Status koneksi nyata dari echo.js
-                            this.live = (window.reverbState?.() ?? 'connected') === 'connected';
-                            window.addEventListener('reverb:state', e => {
-                                this.live = e.detail === 'connected';
-                            });
 
                             window.Echo.private('olt-activity')
                                 .listen('.OltActivityUpdated', e => {

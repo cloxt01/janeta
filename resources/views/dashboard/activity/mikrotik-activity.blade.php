@@ -17,19 +17,11 @@
             </p>
         </div>
 
-        <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-2 rounded-full border border-[#3a3a3a] px-3.5 py-1.5 text-xs text-[#d0d0d0]">
-                <span class="relative flex h-2 w-2">
-                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#00a34a] opacity-40"></span>
-                    <span class="relative inline-flex h-2 w-2 rounded-full bg-[#00a34a]"></span>
-                </span>
-                Realtime monitoring
-            </span>
-        </div>
+        @include('layouts.partials.realtime-status')
     </div>
 
     {{-- STAT STRIP --}}
-    <div class="mb-5 grid grid-cols-2 overflow-hidden rounded-2xl border border-[#2e2e2e] bg-[#1c1c1c] md:grid-cols-4">
+    <div class="mb-5 grid grid-cols-2 overflow-hidden rounded-2xl border border-[#2e2e2e] bg-[#1c1c1c] md:grid-cols-3">
 
         <div class="border-b border-[#2e2e2e] px-5 py-4 md:border-b-0 md:border-r">
             <div class="text-[11px] text-[#8a8a8a]">Total events</div>
@@ -37,15 +29,6 @@
                 {{ $logs->total() }}
             </div>
             <div class="mt-1 text-[11px] text-[#8a8a8a]">recorded from all routers</div>
-        </div>
-
-        <div class="border-b border-[#2e2e2e] px-5 py-4 md:border-b-0 md:border-r">
-            <div class="text-[11px] text-[#8a8a8a]">Connection</div>
-            <div class="mt-2 flex items-center gap-2 text-2xl font-semibold tracking-tight text-[#f2f2f2]">
-                <span id="reverb-indicator" class="h-2.5 w-2.5 rounded-full bg-[#888]"></span>
-                <span id="reverb-status" class="text-base text-[#999]">Connecting...</span>
-            </div>
-            <div class="mt-1 text-[11px] text-[#8a8a8a]">Reverb websocket</div>
         </div>
 
         <div class="border-r border-[#2e2e2e] px-5 py-4">
@@ -78,7 +61,7 @@
                 <p class="mt-0.5 text-[11px] text-[#8a8a8a]">Billing, configuration and network events</p>
             </div>
 
-            <span class="text-[11px] font-medium text-[#00a34a]">Live</span>
+            <span id="mikrotikLastUpdate" class="text-[11px] text-[#8a8a8a]">Belum ada event baru</span>
 
         </div>
 
@@ -221,22 +204,8 @@
             document.addEventListener('DOMContentLoaded', function () {
 
                 const body = document.getElementById('activity-log-body');
-                const indicator = document.getElementById('reverb-indicator');
-                const status = document.getElementById('reverb-status');
                 const count = document.getElementById('log-count');
-
-                function setConnectionState(connected) {
-
-                    indicator.className = connected
-                        ? 'h-2.5 w-2.5 rounded-full bg-[#00a34a]'
-                        : 'h-2.5 w-2.5 rounded-full bg-red-500';
-
-                    status.textContent = connected ? 'Live' : 'Disconnected';
-
-                    status.className = connected
-                        ? 'text-base text-[#00a34a]'
-                        : 'text-base text-red-400';
-                }
+                const lastUpdate = document.getElementById('mikrotikLastUpdate');
 
                 function el(tag, className = '', text = null) {
                     const node = document.createElement(tag);
@@ -327,6 +296,7 @@
                     }
 
                     count.textContent = Number(count.textContent || 0) + 1;
+                    if (lastUpdate) lastUpdate.textContent = 'Event terakhir ' + new Date().toLocaleTimeString('id-ID');
 
                     setTimeout(() => {
                         row.classList.remove('bg-[#12331f]');
@@ -336,18 +306,9 @@
                 function connectReverb() {
 
                     if (!window.Echo) {
-                        setConnectionState(false);
                         console.error('[JANETA] Laravel Echo belum tersedia.');
                         return;
                     }
-
-                    const connection = window.Echo.connector.pusher.connection;
-
-                    connection.bind('connected', () => setConnectionState(true));
-                    connection.bind('disconnected', () => setConnectionState(false));
-                    connection.bind('error', () => setConnectionState(false));
-
-                    setConnectionState(connection.state === 'connected');
 
                     window.Echo
                         .private('mikrotik.activity')
