@@ -2219,5 +2219,21 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 .jn-main #processingApp .jb-bar[data-state="failed"] { background-color:#dc3545!important; }
 </style>
 
+
+<style id="janeta-ont-result-popover-theme">
+/* ONT detail popovers and their nested key/value cards. */
+.jn-main .popup-close { color:var(--jn-text-muted)!important; background:var(--jn-surface-2)!important; }
+.jn-main .popup-close:hover { color:var(--jn-text-strong)!important; background:var(--jn-panel-hover)!important; }
+.jn-main .info-panel { color:var(--jn-text); background:var(--jn-panel); border-color:var(--jn-border); }
+.jn-main .info-panel h2,.jn-main .kv dd { color:var(--jn-text-strong)!important; }
+.jn-main .info-panel .sub,.jn-main .kv dt,.jn-main .ld-foot { color:var(--jn-text-muted)!important; }
+.jn-main .ld-l { color:var(--jn-text-muted)!important; background:var(--jn-surface-2)!important; }
+.jn-main .ld-v { color:var(--jn-text-strong)!important; background:var(--jn-panel-hover)!important; }
+:root[data-theme="light"] .jn-main .ld-ok { color:#087443!important; background:#eaf7ef!important; }
+:root[data-theme="light"] .jn-main .ld-warn { color:#946200!important; background:#fff7df!important; }
+:root[data-theme="light"] .jn-main .ld-bad { color:#b42335!important; background:#fff0f1!important; }
+:root[data-theme="light"] .jn-main .ld-na { color:#64748b!important; background:#eef2f7!important; }
+</style>
+
 </body>
 </html>
