@@ -2261,5 +2261,22 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 .jn-main .oi #oi-donut .sm { fill:var(--jn-text-muted)!important; }
 </style>
 
+
+<style id="janeta-access-control-light-contrast">
+:root[data-theme="light"] .jn-main .ac-badge-green,
+:root[data-theme="light"] .ac-modal .ac-badge-green,
+:root[data-theme="light"] .jn-main .ac-avatar.green {
+  color:#087443!important; background:#eaf7ef!important; border-color:#b8dec7!important;
+}
+:root[data-theme="light"] .jn-main .ac-callout-info,
+:root[data-theme="light"] .ac-modal .ac-callout-info {
+  color:#164194!important; background:#edf4ff!important; border-color:#c7d9f6!important;
+}
+:root[data-theme="light"] .jn-main .ac-callout-warn,
+:root[data-theme="light"] .ac-modal .ac-callout-warn {
+  color:#946200!important; background:#fff7df!important; border-color:#f2d58a!important;
+}
+</style>
+
 </body>
 </html>
