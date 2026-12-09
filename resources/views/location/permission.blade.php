@@ -8,7 +8,31 @@
 
     <title>Izin Lokasi · JANETA</title>
 
+    <script>
+        (() => {
+            try {
+                const saved = localStorage.getItem('janeta-theme');
+                const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+                document.documentElement.dataset.theme = saved === 'light' || saved === 'dark'
+                    ? saved : (systemDark ? 'dark' : 'light');
+            } catch (_) {
+                document.documentElement.dataset.theme = 'dark';
+            }
+        })();
+    </script>
     <style>
+        :root[data-theme="dark"] {
+            color-scheme:dark;
+            --bg:#0b1220; --surface:#111d30; --surface-2:#16243a; --border:#263750;
+            --muted:#9aabc2; --text:#f5f8ff; --primary:#164194; --primary-hover:#1d50ad;
+            --card:rgba(17,29,48,.96);
+        }
+        :root[data-theme="light"] {
+            color-scheme:light;
+            --bg:#f4f7fc; --surface:#fff; --surface-2:#f7f9fd; --border:#dce4f0;
+            --muted:#64748b; --text:#17243a; --primary:#164194; --primary-hover:#1d50ad;
+            --card:rgba(255,255,255,.96);
+        }
         :root {
             color-scheme: dark;
             --bg: #080808;
@@ -90,7 +114,7 @@
 
         .card {
             padding: 34px;
-            background: rgba(12,12,12,.92);
+            background: var(--card);
             border: 1px solid var(--border);
             border-radius: 13px;
             box-shadow:
@@ -106,10 +130,10 @@
             justify-content: center;
             margin-bottom: 25px;
 
-            border: 1px solid #333;
+            border: 1px solid var(--border);
             border-radius: 12px;
-            background: #151515;
-            color: #e5e5e5;
+            background: var(--surface-2);
+            color: var(--text);
         }
 
         .icon-wrapper svg {
@@ -301,6 +325,20 @@
                 transition-duration: .01ms !important;
             }
         }
+
+        /* Follow the last theme selected in the JANETA dashboard. */
+        body { color:var(--text); }
+        .card { background:var(--card)!important; border-color:var(--border)!important; }
+        .brand-divider { background:var(--border)!important; }
+        .brand-label,.description,.info-content,.status { color:var(--muted)!important; }
+        h1,.info-content strong { color:var(--text)!important; }
+        .info { background:var(--surface-2)!important; border-color:var(--border)!important; }
+        .icon-wrapper { color:var(--primary)!important; background:var(--surface-2)!important; border-color:var(--border)!important; }
+        .allow-button { background:var(--primary)!important; color:#fff!important; border-color:var(--primary)!important; }
+        .allow-button:hover { background:var(--primary-hover)!important; border-color:var(--primary-hover)!important; }
+        .allow-button:focus-visible { outline:3px solid rgba(46,111,211,.32); outline-offset:3px; }
+        .spinner { border-color:rgba(255,255,255,.25); border-top-color:#fff; }
+        :root[data-theme="light"] .spinner { border-color:rgba(22,36,58,.2); border-top-color:#164194; }
     </style>
 </head>
 
