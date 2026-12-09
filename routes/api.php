@@ -23,4 +23,13 @@ Route::prefix('v1')->name('scraper.api.')->middleware(['api.client', 'throttle:1
     Route::get('onts', [OntController::class, 'search'])->name('onts.search');
     Route::get('scrape-runs', [ScrapeRunController::class, 'index'])->name('scrape-runs.index');
     Route::get('scrape-runs/{run:uuid}', [ScrapeRunController::class, 'show'])->name('scrape-runs.show');
+
+    // Auto Provision API: menerima request, memasukkan ke alur AutoFind/queue,
+    // dan menyediakan endpoint pemeriksaan status.
+    Route::prefix('provisioning')->name('provisioning.')->controller(AutoProvisionController::class)->group(function (): void {
+        Route::get('packages', 'packages')->name('packages');
+        Route::post('requests', 'store')->middleware('throttle:10,1')->name('store');
+        Route::get('requests', 'index')->name('index');
+        Route::get('requests/{provisionRequest}', 'show')->whereNumber('provisionRequest')->name('show');
+    });
 });
