@@ -961,18 +961,6 @@
         }
         .jn-pagination a:focus-visible { outline: 2px solid var(--jn-primary); outline-offset: 2px; }
 
-        /* Theme-aware utility fallbacks for common legacy text and surface classes. */
-        :root[data-theme="light"] .jn-main .text-white,
-        :root[data-theme="light"] .jn-main .text-gray-100,
-        :root[data-theme="light"] .jn-main .text-gray-200,
-        :root[data-theme="light"] .jn-main .text-gray-300 { color: #1e293b !important; }
-        :root[data-theme="light"] .jn-main .text-gray-400,
-        :root[data-theme="light"] .jn-main .text-gray-500 { color: #64748b !important; }
-        :root[data-theme="light"] .jn-main .border-gray-700,
-        :root[data-theme="light"] .jn-main .border-gray-800 { border-color: #e2e8f0 !important; }
-        :root[data-theme="light"] .jn-main .bg-gray-800,
-        :root[data-theme="light"] .jn-main .bg-gray-900 { background-color: #fff !important; }
-
         @media (prefers-reduced-motion: reduce) {
             .jn-main a, .jn-main button, .jn-main [role="button"],
             .jn-main input, .jn-main select, .jn-main textarea,
