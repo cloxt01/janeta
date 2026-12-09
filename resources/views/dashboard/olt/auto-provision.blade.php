@@ -47,10 +47,7 @@
                 <div id="provisionLiveNotice" class="text-[11px] text-emerald-400">● Menunggu pembaruan realtime</div>
                 <div class="text-xs text-gray-500">{{ $requests->total() }} data</div>
             </div>
-            @if($requests->isEmpty())
-                <div class="p-10 text-center text-sm text-gray-500">Belum ada permintaan provisioning.</div>
-            @else
-                <div class="overflow-x-auto">
+            <div class="overflow-x-auto">
                     <table class="w-full min-w-[900px] text-left text-xs">
                         <thead class="bg-black/20 text-gray-500">
                             <tr>
@@ -63,6 +60,9 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-white/5">
+                            @if($requests->isEmpty())
+                                <tr data-empty-row><td colspan="6" class="p-10 text-center text-sm text-gray-500">Belum ada permintaan provisioning.</td></tr>
+                            @endif
                             @foreach($requests as $item)
                                 <tr class="align-top" data-request-id="{{ $item->id }}">
                                     <td class="px-4 py-4 font-mono text-white">{{ $item->serial_number }}</td>
@@ -93,8 +93,9 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="border-t border-white/10 px-4 py-3">{{ $requests->links() }}</div>
-            @endif
+                @if($requests->hasPages())
+                    <div class="border-t border-white/10 px-4 py-3">{{ $requests->links() }}</div>
+                @endif
         </div>
         <p class="text-xs leading-5 text-gray-500">Profile ID, GEM Port, dan VLAN selalu dibaca dari service package saat job berjalan. Jika SN ditemukan pada lebih dari satu OLT, JANETA menghentikan pencocokan dan menandai permintaan gagal untuk mencegah salah registrasi.</p>
     </div>
@@ -126,6 +127,7 @@
         let row = tableBody.querySelector('[data-request-id="' + payload.id + '"]');
 
         if (!row) {
+            tableBody.querySelector('[data-empty-row]')?.remove();
             row = document.createElement('tr');
             row.className = 'align-top';
             row.dataset.requestId = payload.id;
