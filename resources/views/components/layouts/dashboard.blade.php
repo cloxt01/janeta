@@ -2130,5 +2130,38 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 .jn-main .chassis-label,.jn-main .slot-group-head small,.jn-main .sfp-num { color:#aebbd0; }
 </style>
 
+
+<style id="janeta-ont-processing-status-fix">
+/* Processing state: blue is the active action; green/amber/red remain semantic states. */
+.jn-main #processingApp .pr-pill[data-tone="amber"] {
+  color:#e0b155!important; background:rgba(224,177,85,.12)!important; border-color:rgba(224,177,85,.32)!important;
+}
+.jn-main #processingApp .pr-pill[data-tone="green"],
+.jn-main #processingApp .pr-pill[data-tone="done"] {
+  color:#4cd286!important; background:rgba(47,191,113,.12)!important; border-color:rgba(47,191,113,.28)!important;
+}
+.jn-main #processingApp .pr-pill[data-tone="red"] {
+  color:#f08a8a!important; background:rgba(229,96,92,.12)!important; border-color:rgba(229,96,92,.28)!important;
+}
+.jn-main #processingApp .pr-seg[data-flow="on"]::before,
+.jn-main #processingApp .pr-seg[data-flow="on"]::after {
+  background:linear-gradient(90deg,transparent,var(--jn-primary),transparent)!important;
+}
+:root[data-theme="light"] .jn-main #processingApp .pr-pill[data-tone="amber"] {
+  color:#946200!important; background:#fff7df!important; border-color:#f2d58a!important;
+}
+:root[data-theme="light"] .jn-main #processingApp .pr-pill[data-tone="green"],
+:root[data-theme="light"] .jn-main #processingApp .pr-pill[data-tone="done"] {
+  color:#087443!important; background:#eaf7ef!important; border-color:#b8dec7!important;
+}
+:root[data-theme="light"] .jn-main #processingApp .pr-pill[data-tone="red"] {
+  color:#b42335!important; background:#fff0f1!important; border-color:#f3c5cb!important;
+}
+.jn-main #terminalIconInner {
+  background:var(--jn-surface-2)!important;
+  box-shadow:0 0 0 1px var(--jn-border)!important;
+}
+</style>
+
 </body>
 </html>
