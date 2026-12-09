@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\OltController;
 use App\Http\Controllers\Api\V1\OntController;
+use App\Http\Controllers\Api\V1\AutoProvisionController;
 use App\Http\Controllers\Api\V1\ScrapeController;
 use App\Http\Controllers\Api\V1\ScrapeRunController;
 use Illuminate\Support\Facades\Route;
