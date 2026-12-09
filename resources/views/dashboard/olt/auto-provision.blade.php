@@ -37,7 +37,7 @@
                 <input name="customer_id" value="{{ old('customer_id') }}" maxlength="32" pattern="[A-Za-z0-9_.-]+" placeholder="ID pelanggan / deskripsi" class="mt-1 w-full rounded-lg border border-white/10 bg-[#0d0f12] px-3 py-2 text-sm text-white">
             </label>
             <div class="md:col-span-4">
-                <button class="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-600">Simpan Permintaan</button>
+                <button class="rounded-lg bg-[#164194] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1d50ad]">Simpan Permintaan</button>
             </div>
         </form>
 
