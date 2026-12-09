@@ -702,6 +702,55 @@
         .jn-btn-primary { background: #164194; color: #fff; }
         .jn-btn-primary:hover:not(:disabled) { background: #1d50ad; }
 
+        /* Legacy arbitrary Tailwind colors used throughout existing feature pages. */
+        :root[data-theme="light"] .jn-main [class~="bg-[#1c1c1c]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#171717]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#17191d]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#202020]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#222]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#222222]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#232323]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#242424]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#292929]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#2a2a2a]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#2c2c2c]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#303030]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#3a3a3a]"],
+        :root[data-theme="light"] .jn-main [class~="bg-[#3b3b3b]"] { background-color: #fff !important; }
+        :root[data-theme="light"] .jn-main [class~="text-[#f2f2f2]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#f2f2f2]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#e5e5e5]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#e6e6e6]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#eee]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#ddd]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#d6d6d6]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#d0d0d0]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#ccc]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#c4c4c4]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#bbb]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#aaa]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#999]"] { color: #1e293b !important; }
+        :root[data-theme="light"] .jn-main [class~="text-[#a0a0a0]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#8a8a8a]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#888]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#777]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#666]"],
+        :root[data-theme="light"] .jn-main [class~="text-[#555]"] { color: #64748b !important; }
+        :root[data-theme="light"] .jn-main [class~="border-[#3a3a3a]"],
+        :root[data-theme="light"] .jn-main [class~="border-[#363636]"],
+        :root[data-theme="light"] .jn-main [class~="border-[#303030]"],
+        :root[data-theme="light"] .jn-main [class~="border-[#2e2e2e]"],
+        :root[data-theme="light"] .jn-main [class~="border-[#2a2a2a]"],
+        :root[data-theme="light"] .jn-main [class~="border-[#262626]"],
+        :root[data-theme="light"] .jn-main [class~="border-[#333]"] { border-color: #e2e8f0 !important; }
+
+        /* Old green primary utility classes become JANETA blue; status greens stay semantic. */
+        .jn-main [class~="bg-[#0b8a3e]"] { background-color: #164194 !important; }
+        .jn-main [class~="hover:bg-[#0da048]"]:hover { background-color: #1d50ad !important; }
+        .jn-main [class~="bg-emerald-700"] { background-color: #164194 !important; }
+        .jn-main [class~="hover:bg-emerald-600"]:hover { background-color: #1d50ad !important; }
+        :root[data-theme="light"] .jn-main [class~="bg-[#0b8a3e]"] { color: #fff !important; }
+
         /* Light theme content: cards, panels, tables, filters and form controls. */
         :root[data-theme="light"] .jn-main { color: #334155; }
         :root[data-theme="light"] .jn-main [class~="bg-[#17191d]"],
