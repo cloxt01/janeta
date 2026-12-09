@@ -83,12 +83,6 @@
         .login-page input[type=checkbox] { accent-color:#164194; }
         :root[data-theme="light"] .login-page [class*="bg-rose-950"] { background:#fff0f1!important; }
         :root[data-theme="light"] .login-page [class*="text-rose-300"] { color:#b42335!important; }
-        .login-page { background: #08090C; color: #f8fafc; }
-        .login-card { width: min(100%, 320px); }
-        .login-input { border: 1px solid #334155; background: #0f172a; color: #f8fafc; }
-        .login-input:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgb(56 189 248 / 25%); outline: 0; }
-        .login-button { background: #f8fafc; color: #0f172a; }
-        .login-button:hover { background: #e2e8f0; }
     </style>
 </head>
 <body class="login-page min-h-screen">
