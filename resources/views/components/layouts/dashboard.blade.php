@@ -2248,5 +2248,18 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 :root[data-theme="dark"] .jn-main .od-badge.ok { color:#65d995!important; background:var(--jn-green-soft)!important; }
 </style>
 
+
+<style id="janeta-ont-inspector-theme-completion">
+.jn-main .oi .oi-empty { color:var(--jn-text-muted)!important; }
+.jn-main .oi .oi-st { color:var(--jn-text)!important; }
+.jn-main .oi .oi-cell span { color:var(--jn-text-muted)!important; }
+.jn-main .oi .oi-x { color:var(--jn-text-muted)!important; }
+.jn-main .oi .oi-x:hover { color:var(--jn-text-strong)!important; background:var(--jn-panel-hover)!important; }
+.jn-main .oi .oi-tip b { color:var(--jn-text-strong)!important; }
+.jn-main .oi .oi-tip small { color:var(--jn-text-muted)!important; }
+.jn-main .oi #oi-donut .big { fill:var(--jn-text-strong)!important; }
+.jn-main .oi #oi-donut .sm { fill:var(--jn-text-muted)!important; }
+</style>
+
 </body>
 </html>
