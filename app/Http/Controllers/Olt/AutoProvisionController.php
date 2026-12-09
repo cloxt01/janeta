@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Olt;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessAutoProvision;
+use App\Events\AutoProvisionStatusUpdated;
 use App\Models\Olt;
 use App\Models\OltOntAutofind;
 use App\Models\OltProvisionRequest;
@@ -127,6 +128,9 @@ class AutoProvisionController extends Controller
         }
 
         $created = $record['request'];
+        AutoProvisionStatusUpdated::dispatch($created, $created->status === 'waiting_autofind'
+            ? 'Permintaan tersimpan. Menunggu AutoFind menemukan serial number.'
+            : ($created->status === 'matched' ? 'SN ditemukan. Provisioning masuk antrean.' : $created->last_error));
         $message = $created->status === 'matched'
             ? 'SN sudah ditemukan. Provisioning otomatis masuk antrean.'
             : ($created->status === 'failed' ? $created->last_error : 'Permintaan tersimpan. Menunggu AutoFind menemukan SN.');
@@ -174,6 +178,7 @@ class AutoProvisionController extends Controller
             'last_error' => null,
         ]);
         ProcessAutoProvision::dispatch($provisionRequest->id)->onQueue('olt');
+        AutoProvisionStatusUpdated::dispatch($provisionRequest->fresh(), 'Retry provisioning masuk antrean.');
 
         return $request->expectsJson()
             ? response()->json(['success' => true, 'message' => 'Retry provisioning masuk antrean.'])
@@ -189,6 +194,7 @@ class AutoProvisionController extends Controller
         }
 
         $provisionRequest->update(['status' => 'cancelled']);
+        AutoProvisionStatusUpdated::dispatch($provisionRequest->fresh(), 'Permintaan provisioning dibatalkan.');
 
         return $request->expectsJson()
             ? response()->json(['success' => true, 'message' => 'Permintaan dibatalkan.'])
