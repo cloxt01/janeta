@@ -2207,5 +2207,17 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 }
 </style>
 
+
+<style id="janeta-processing-active-accent-fix">
+.jn-main #processingApp .pr-node[data-state="active"] .pr-node-sub { color:var(--jn-primary)!important; }
+.jn-main #processingApp .pr-node[data-state="active"] .pr-dot::before,
+.jn-main #processingApp .pr-node[data-state="active"] .pr-dot::after { border-color:var(--jn-primary)!important; }
+.jn-main #processingApp .jb-bar:not([data-state="failed"]):not([data-state="done"]) {
+  background-color:var(--jn-primary)!important;
+}
+.jn-main #processingApp .jb-bar[data-state="done"] { background-color:#15945a!important; }
+.jn-main #processingApp .jb-bar[data-state="failed"] { background-color:#dc3545!important; }
+</style>
+
 </body>
 </html>
