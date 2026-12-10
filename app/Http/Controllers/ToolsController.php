@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Olt;
 use App\Models\OltPortDescription;
 use App\Models\OltPortSnapshot;
+use App\Models\OntSnapshot;
 use App\Services\PortMonitorSnapshotBuilder;
 use App\Services\Requests\OltManagementService;
 use Illuminate\Http\Request;
@@ -43,6 +44,7 @@ class ToolsController extends Controller
 
         $scan = null;
         $error = null;
+        $ontHealthByPort = collect();
 
         if (! $oltName) {
             $error = 'Belum ada OLT aktif dengan SSH yang diaktifkan.';
@@ -75,6 +77,34 @@ class ToolsController extends Controller
             }
 
             if ($scan && $device) {
+                $ontHealthByPort = OntSnapshot::query()
+                    ->where('olt_id', $device->id)
+                    ->where('frame', $frame)
+                    ->get([
+                        'slot', 'port', 'ont_id', 'run_state',
+                        'ont_rx_power_dbm', 'last_down_time',
+                        'last_down_cause', 'last_scraped_at',
+                    ])
+                    ->groupBy(fn ($ont) => $ont->slot.':'.$ont->port)
+                    ->map(function ($onts): array {
+                        $rxValues = $onts->pluck('ont_rx_power_dbm')
+                            ->filter(fn ($value) => $value !== null)
+                            ->map(fn ($value) => (float) $value);
+                        $offlineOnts = $onts
+                            ->filter(fn ($ont) => strtolower((string) $ont->run_state) === 'offline')
+                            ->sortByDesc(fn ($ont) => $ont->last_scraped_at?->timestamp ?? 0);
+                        $latestDown = $offlineOnts->first();
+
+                        return [
+                            'average_rx' => $rxValues->isNotEmpty() ? round($rxValues->avg(), 2) : null,
+                            'worst_rx' => $rxValues->isNotEmpty() ? round($rxValues->min(), 2) : null,
+                            'weak_signal_count' => $rxValues->filter(fn ($value) => $value <= -27)->count(),
+                            'last_down_ont' => $latestDown?->ont_id,
+                            'last_down_time' => $latestDown?->last_down_time,
+                            'last_down_cause' => $latestDown?->last_down_cause,
+                        ];
+                    });
+
                 $positions = collect($scan['slots'] ?? [])->flatMap(
                     fn (array $slotScan) => collect($slotScan['ports'] ?? [])->map(
                         fn (array $port) => [
@@ -112,7 +142,8 @@ class ToolsController extends Controller
             'frame',
             'slot',
             'scan',
-            'error'
+            'error',
+            'ontHealthByPort'
         ));
     }
 }
