@@ -82,8 +82,7 @@ final class ScrapeManager
                 ->mapWithKeys(fn ($o) => ["{$o->frame}/{$o->slot}/{$o->port}/{$o->ont_id}" => true])
                 ->all();
         }
-        $opts['wan'] ??= (bool) config('scraper.huawei.collect_wan', true);
-        [$res, $meta] = $this->execute($olt, 'bulk', $target, $client, $save, $opts,
+         [$res, $meta] = $this->execute($olt, 'bulk', $target, $client, $save, $opts,
             fn (OltScraper $sc, CliSession $c, array $executionOpts) => $sc->scrapeAll($c, $executionOpts, $progress),
             $allowConcurrent);
 
@@ -105,9 +104,7 @@ final class ScrapeManager
     {
         return $this->bulk($olt, [
             'ports' => $ports,
-            'optical' => false,
-            'wan' => false,
-            'detail' => false,
+             'detail' => false,
             'model' => false,
             'initialize' => true,
         ], true, null, $progress, true);
