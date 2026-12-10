@@ -1,7 +1,4 @@
 @php
-    $rx = $ont->ont_rx_power_dbm;
-    $rxClass = is_null($rx) ? '' : (($rx < -27 || $rx > -8) ? 'bad' : ($rx < -25 ? 'warn' : 'ok'));
-    $rxLabel = ['ok' => 'Normal', 'warn' => 'Mendekati batas', 'bad' => 'Di luar batas', '' => 'Tidak ada data'][$rxClass];
     $online = strtolower((string) $ont->run_state) === 'online';
     $v = fn ($val, $suffix = '') => filled($val) ? $val.$suffix : '—';
 
@@ -20,20 +17,6 @@
             .'<circle class="trk" cx="50" cy="50" r="38"/>'
             .'<circle class="val" cx="50" cy="50" r="38" stroke-dasharray="'.$dash.' '.round($c, 2).'" transform="rotate(-90 50 50)"/>'
             .'<text x="50" y="55" text-anchor="middle">'.e($txt).'</text></svg><span>'.e($label).'</span></div>';
-    };
-
-    // Range bar: zones = [[from,to,class],...]
-    $range = function ($val, $min, $max, array $zones, string $label, string $unit) {
-        $p = fn ($x) => max(0, min(100, ($x - $min) / ($max - $min) * 100));
-        $seg = '';
-        foreach ($zones as [$a, $b, $cls]) {
-            $seg .= '<i class="'.$cls.'" style="left:'.round($p($a), 2).'%;width:'.round($p($b) - $p($a), 2).'%"></i>';
-        }
-        $marker = is_null($val) ? '' : '<b style="left:'.round($p((float) $val), 2).'%"></b>';
-        $txt = is_null($val) ? '—' : $val.' '.$unit;
-        return '<div class="od-range"><div class="od-range-top"><span>'.e($label).'</span><strong>'.e($txt).'</strong></div>'
-            .'<div class="od-range-bar">'.$seg.$marker.'</div>'
-            .'<div class="od-range-scale"><span>'.$min.'</span><span>'.$max.'</span></div></div>';
     };
 
     $groups = [
@@ -81,18 +64,6 @@
                 ['field' => 'cpu_percent', 'label' => 'CPU', 'unit' => '%', 'min' => 0, 'max' => 100, 'color' => '#6ee7b7'],
                 ['field' => 'memory_percent', 'label' => 'Memori', 'unit' => '%', 'min' => 0, 'max' => 100, 'color' => '#a78bfa'],
                 ['field' => 'temperature_c', 'label' => 'Suhu', 'unit' => '°C', 'min' => 0, 'max' => 100, 'color' => '#fb923c'],
-            ],
-        ],
-        [
-            'key' => 'optical',
-            'title' => 'Optical & electrical',
-            'note' => 'Metrik tersedia: ONT Rx/Tx dan OLT Rx',
-            'metrics' => [
-                ['field' => 'ont_rx_power_dbm', 'label' => 'ONT Rx', 'unit' => 'dBm', 'min' => -35, 'max' => 0, 'color' => '#60a5fa'],
-                ['field' => 'olt_rx_power_dbm', 'label' => 'OLT Rx', 'unit' => 'dBm', 'min' => -35, 'max' => 0, 'color' => '#f472b6'],
-                ['field' => 'ont_tx_power_dbm', 'label' => 'ONT Tx', 'unit' => 'dBm', 'min' => -5, 'max' => 8, 'color' => '#facc15'],
-                ['field' => 'voltage_v', 'label' => 'Voltage', 'unit' => 'V', 'min' => 2.8, 'max' => 3.8, 'color' => '#38bdf8'],
-                ['field' => 'bias_ma', 'label' => 'Bias current', 'unit' => 'mA', 'min' => 0, 'max' => 60, 'color' => '#c084fc'],
             ],
         ],
     ];
@@ -242,26 +213,6 @@
 
     {{-- ===== Ringkasan visual ===== --}}
     <div class="od-top">
-        {{-- Gauge ONT Rx: skala -35 s/d 0 dBm --}}
-        <section class="jn-card">
-            <div class="jn-card-header"><div class="jn-card-title">Kualitas sinyal</div></div>
-            <div class="od-pad od-gauge {{ $rxClass }}">
-                @php
-                    $gp = is_null($rx) ? 0 : max(0, min(1, ((float) $rx + 35) / 35));
-                    $arc = M_PI * 80; // setengah lingkaran r=80
-                @endphp
-                <svg viewBox="0 0 200 118" role="img" aria-label="ONT Rx Power {{ $v($rx, ' dBm') }}">
-                    <path class="trk" d="M20 100 A80 80 0 0 1 180 100"/>
-                    <path class="val" d="M20 100 A80 80 0 0 1 180 100" stroke-dasharray="{{ round($arc * $gp, 2) }} {{ round($arc, 2) }}"/>
-                    <text class="num" x="100" y="88" text-anchor="middle">{{ is_null($rx) ? '—' : $rx }}</text>
-                    <text class="sub" x="100" y="102" text-anchor="middle">dBm · ONT Rx</text>
-                    <text class="sub" x="20" y="114" text-anchor="middle">-35</text>
-                    <text class="sub" x="180" y="114" text-anchor="middle">0</text>
-                </svg>
-                <div class="od-gauge-cap"><b>{{ $rxLabel }}</b><br>Batas aman -25 s/d -8 dBm</div>
-            </div>
-        </section>
-
         {{-- Donut resource + jarak --}}
         <section class="jn-card">
             <div class="jn-card-header"><div class="jn-card-title">Resource perangkat</div></div>
@@ -371,23 +322,6 @@
             </div>
         @endif
     </section>
-
-    {{-- ===== Optical: range bar + tren ===== --}}
-    <div class="od-grid" style="margin-bottom:14px;grid-template-columns:1fr;">
-        <section class="jn-card">
-            <div class="jn-card-header"><div class="jn-card-title">Optical power</div></div>
-            <div class="od-pad od-ranges">
-                {!! $range($ont->ont_rx_power_dbm, -35, 0, [[-35,-27,'bad'],[-27,-25,'warn'],[-25,-8,'ok'],[-8,0,'bad']], 'ONT Rx Power', 'dBm') !!}
-                {!! $range($ont->olt_rx_power_dbm, -35, 0, [[-35,-28,'bad'],[-28,-26,'warn'],[-26,-8,'ok'],[-8,0,'bad']], 'OLT Rx Power', 'dBm') !!}
-                {!! $range($ont->ont_tx_power_dbm, -5, 8, [[-5,0,'bad'],[0,0.5,'warn'],[0.5,5,'ok'],[5,8,'warn']], 'ONT Tx Power', 'dBm') !!}
-                {!! $range($ont->temperature_c, 0, 100, [[0,65,'ok'],[65,80,'warn'],[80,100,'bad']], 'Suhu', '°C') !!}
-                {!! $range($ont->voltage_v, 2.8, 3.8, [[2.8,3.0,'bad'],[3.0,3.6,'ok'],[3.6,3.8,'bad']], 'Voltage', 'V') !!}
-                {!! $range($ont->bias_ma, 0, 60, [[0,45,'ok'],[45,55,'warn'],[55,60,'bad']], 'Bias', 'mA') !!}
-                <div class="od-meta" style="margin-top:0;">Optical diambil: {{ $ont->last_optical_at?->format('d M Y H:i') ?? '—' }}</div>
-            </div>
-        </section>
-
-    </div>
 
     {{-- ===== Detail ===== --}}
     <div class="od-grid">
