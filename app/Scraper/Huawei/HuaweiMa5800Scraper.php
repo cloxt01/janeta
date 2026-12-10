@@ -103,6 +103,7 @@ final class HuaweiMa5800Scraper implements OltScraper
         $phaseMs = [];
 
         $wantOptical = $opts['optical'] ?? true;
+        $summaryOpticalAvailable = false;
         $wantWan = $opts['wan'] ?? config('scraper.huawei.collect_wan', true);
         $wantDetail = $opts['detail'] ?? false;
         $smart = $wantDetail === 'smart';
@@ -177,7 +178,16 @@ final class HuaweiMa5800Scraper implements OltScraper
                 continue;
             }
 
-            $rows = $this->parser->parseOntPortTable($out);
+            $rows = $this->parser->parseOntSummary($out);
+            if ($rows && array_key_exists('ont_rx_power_dbm', $rows[0]) && array_key_exists('ont_tx_power_dbm', $rows[0])) {
+                $summaryOpticalAvailable = true;
+            }
+            foreach ($rows as &$summaryRow) {
+                if (array_key_exists('ont_rx_power_dbm', $summaryRow) || array_key_exists('ont_tx_power_dbm', $summaryRow)) {
+                    $summaryRow['last_optical_at'] = now()->toDateTimeString();
+                }
+            }
+            unset($summaryRow);
             $scanned[] = [$f, $s, $p];
             if (! $rows) {
                 $this->say($progress, "Port {$key} [{$pos}]: 0 ONT", 'debug');
@@ -395,7 +405,7 @@ final class HuaweiMa5800Scraper implements OltScraper
 
         // ---------------------------------------------------------------- Fase 5
         $t = hrtime(true);
-        if ($wantOptical) {
+        if ($wantOptical && ! $summaryOpticalAvailable) {
             $bySlot = [];
             foreach ($groups as $key => $g) {
                 $bySlot["{$g['f']}/{$g['s']}"][] = $key;
@@ -429,7 +439,9 @@ final class HuaweiMa5800Scraper implements OltScraper
                 $this->say($progress, "Slot {$slotKey} selesai ".$this->fmtMs($this->since($ts)), 'debug');
             }
         } else {
-            $this->say($progress, '[5/5] Data optik: dilewati', 'phase');
+            $this->say($progress, $summaryOpticalAvailable
+                ? '[5/5] Data optik: sudah tersedia dari ont summary, perintah optical tambahan dilewati'
+                : '[5/5] Data optik: dilewati', 'phase');
         }
         $phaseMs['optical'] = $this->since($t);
 
