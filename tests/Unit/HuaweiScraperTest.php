@@ -52,7 +52,14 @@ class HuaweiScraperTest extends TestCase
             {
                 $this->commands[] = $command;
 
-                return "0/ 1/0  5  485754430A1B2C3D  active online normal match no\n";
+                return "In port 0/1/0, the total of ONTs are: 2, online: 1\n"
+                    . "ONT  Run     Last                Last                Last\n"
+                    . "ID   State   UpTime              DownTime            DownCause\n"
+                    . "0    online  22-10-2026 10:28:46 22-10-2026 09:39:28 dying-gasp\n"
+                    . "1    offline -                   -                   -\n"
+                    . "ONT        SN        Type          Distance Rx/Tx power  Description\n"
+                    . "0   485754430A1B2C3D EG8141H5         1235  -25.53/2.28  CUSTOMER-ONE\n"
+                    . "1   485754430A1B2C3E EG8141H5         -     -/-          CUSTOMER-TWO\n";
             }
 
             public function close(): void {}
@@ -66,8 +73,15 @@ class HuaweiScraperTest extends TestCase
             'wan' => false,
         ]);
 
-        $this->assertSame(['display ont info 0 1 0 all'], $session->commands);
+        $this->assertSame(['display ont info summary 0/1/0'], $session->commands);
         $this->assertSame('online', $result['onts'][0]['run_state']);
+        $this->assertSame('485754430A1B2C3D', $result['onts'][0]['serial_number']);
+        $this->assertSame(-25.53, $result['onts'][0]['ont_rx_power_dbm']);
+        $this->assertSame(1235, $result['onts'][0]['distance_m']);
+        $this->assertSame('22-10-2026 09:39:28', $result['onts'][0]['last_down_time']);
+        $this->assertSame('dying-gasp', $result['onts'][0]['last_down_cause']);
+        $this->assertSame('offline', $result['onts'][1]['run_state']);
+        $this->assertNull($result['onts'][1]['ont_rx_power_dbm']);
         $this->assertSame([[0, 1, 0]], $result['scanned_ports']);
     }
 
