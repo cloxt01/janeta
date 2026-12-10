@@ -69,7 +69,7 @@ final class ScrapeManager
         $save ??= (bool) config('scraper.save_by_default');
         if (($opts['detail'] ?? false) === 'smart') {
             $opts['detail_known'] = OntSnapshot::where('olt_id', $olt->id)
-                ->whereNotNull('raw')   // raw hanya terisi oleh mode detail
+                ->whereNotNull('description') // description hanya disimpan dari hasil mode detail
                 ->get(['frame', 'slot', 'port', 'ont_id', 'run_state'])
                 ->mapWithKeys(fn ($o) => ["{$o->frame}/{$o->slot}/{$o->port}/{$o->ont_id}" => $o->run_state])
                 ->all();
