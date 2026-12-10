@@ -194,7 +194,7 @@ Gunakan **ONT Inspector** untuk melihat gambaran kondisi ONT dari data snapshot,
 - Perangkat dengan CPU, memory, atau temperatur tinggi.
 - Daftar ONT dan filter yang tersedia.
 
-ONT Inspector membaca data snapshot yang sudah dikumpulkan. Jika data terlihat lama, periksa waktu scrape terakhir dan status scheduler scraper sebelum menyimpulkan kondisi perangkat saat ini.
+ONT Inspector membaca data snapshot yang sudah dikumpulkan. Jika data terlihat lama, periksa waktu scrape terakhir dan status scheduler scraper sebelum menyimpulkan kondisi perangkat saat ini. Optical RX/TX tidak diperbarui oleh scheduler; untuk memeriksa daya optik terkini, lakukan **Cari ONT** melalui halaman ONT Lookup.
 
 ## 12. Port Monitor
 
@@ -213,14 +213,14 @@ Status yang ditampilkan dapat mencakup:
 - **LOS:** indikasi kehilangan sinyal optik.
 - **Inactive / kosong:** port atau posisi tidak memiliki ONT aktif/terdeteksi, sesuai data yang tersedia.
 
-Port Monitor menggunakan data snapshot hasil pengumpulan. Pada konfigurasi SSH, proses pengumpulan dilakukan oleh scraper; pada konfigurasi SNMP, halaman membaca snapshot SNMP. Jika data belum tersedia, periksa scheduler/collector dan log terkait.
+Port Monitor menggunakan data snapshot hasil pengumpulan. Pada konfigurasi SSH, proses pengumpulan dilakukan oleh scraper melalui ONT Summary. Jika data belum tersedia, periksa scheduler scraper dan log terkait.
 
 ### Langkah analisis gangguan port
 
 1. Periksa apakah hanya satu ONT atau banyak ONT pada port yang sama terdampak.
 2. Cocokkan frame/slot/port dengan deskripsi lokasi atau ODP.
 3. Periksa incident yang terkait dengan posisi port tersebut.
-4. Periksa nilai optik dan status ONT yang terdampak.
+4. Jalankan ONT Lookup untuk memeriksa nilai optical RX/TX terkini dan status ONT yang terdampak.
 5. Tentukan apakah gangguan bersifat individual atau berpotensi gangguan bersama.
 6. Catat hasil pemeriksaan dan koordinasikan tindak lanjut lapangan bila diperlukan.
 
