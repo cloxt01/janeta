@@ -119,7 +119,7 @@ final class PortSnapshotRecorder
             }
 
             $cause = $runState.' '.strtolower((string) ($ont['last_down_cause'] ?? ''));
-            if (preg_match('/\blos\b|\blob\b/', $cause)) {
+            if (preg_match('/(?:los|lob)i?/', $cause)) {
                 $ports[$key]['los']++;
             } elseif (preg_match('/dying[-\s]?gasp/', $cause)) {
                 $ports[$key]['dying_gasp']++;
