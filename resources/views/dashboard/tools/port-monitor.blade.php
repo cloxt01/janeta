@@ -56,7 +56,7 @@
                 Port <span class="text-[#8a8a8a]">monitor.</span>
             </h1>
             <p class="mt-2.5 text-xs text-[#a0a0a0]">
-                Status port dari port snapshot; optical dan last down dari ONT summary scraper
+                Status port dari port snapshot; last down dari ONT summary snapshot
             </p>
         </div>
 
@@ -175,8 +175,7 @@
                                                      data-slot="{{ $slotScan['slot'] }}" data-port="{{ $port['port'] }}" data-state="{{ $port['state'] }}"
                                                      data-description="{{ $port['description'] ?? '' }}"
                                                      data-ont="{{ $port['totalOnt'] ?? 0 }}" data-online="{{ $port['online'] }}" data-offline="{{ $port['offline'] }}" data-los="{{ $port['los'] }}"
-                                                     data-rx-average="{{ $health['average_rx'] ?? '' }}" data-rx-worst="{{ $health['worst_rx'] ?? '' }}"
-                                                     data-weak="{{ $health['weak_signal_count'] ?? 0 }}" data-last-down-ont="{{ $health['last_down_ont'] ?? '' }}"
+                                                     data-last-down-ont="{{ $health['last_down_ont'] ?? '' }}"
                                                      data-last-down-time="{{ $health['last_down_time'] ?? '' }}" data-last-down-cause="{{ $health['last_down_cause'] ?? '' }}">
                                                     <i class="sfp-led"></i>
                                                     <div class="sfp-cage"></div>
@@ -290,9 +289,6 @@
                 add('Online ' + d.online, '', '#4cd286');
                 add('Offline ' + d.offline, '', '#e0b155');
                 add('LOS ' + d.los, '', '#f08a8a');
-                if (d.rxAverage !== '') add('Avg Rx ' + d.rxAverage + ' dBm', '', '#93c5fd');
-                if (d.rxWorst !== '') add('Worst Rx ' + d.rxWorst + ' dBm', '', '#fbbf24');
-                if (Number(d.weak) > 0) add('Sinyal lemah ' + d.weak + ' ONT', '', '#fbbf24');
                 if (d.lastDownTime) {
                     add('Last down ONT ' + (d.lastDownOnt || '-') + ': ' + d.lastDownTime, '', '#c4c4c4');
                     if (d.lastDownCause) add('Cause: ' + d.lastDownCause, '', '#f08a8a');
