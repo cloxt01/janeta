@@ -129,7 +129,7 @@ document.addEventListener('submit', async (event) => {
         }catch(e){f.textContent=e.message||'Gagal mengirim. Salin informasi dan hubungi administrator.';b.disabled=false}
         finally{state.sending=false}
     }
-    window.JanetaErrorReport={show,reportCurrent:show,copyCurrent:async()=>{if(!state.last)show({type:'page_error',message:'Halaman tidak dapat diproses.'});try{await navigator.clipboard.writeText(JSON.stringify(state.last,null,2))}catch(_){}}};
+    window.JanetaErrorReport={show,reportCurrent:show,copyCurrent:async(data)=>{if(data)state.last=report(data);else if(!state.last)show({type:'page_error',message:'Halaman tidak dapat diproses.'});try{await navigator.clipboard.writeText(JSON.stringify(state.last,null,2))}catch(_){}}};
     addEventListener('error',e=>show({type:e.target&&e.target!==window?'asset_load_error':'javascript_error',message:e.message||('Gagal memuat '+(e.target?.src||e.target?.href||e.target?.tagName)),stack:e.error?.stack,component:'window.error'}));
     addEventListener('unhandledrejection',e=>show({type:'unhandled_promise',message:e.reason?.message||String(e.reason),stack:e.reason?.stack,component:'unhandledrejection'}));
     const nativeFetch=window.fetch.bind(window);
