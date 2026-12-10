@@ -62,7 +62,6 @@ class OntSearchController extends \App\Http\Controllers\Controller
                 'olt'           => $o->olt?->name,
                 'position'      => "{$o->frame}/{$o->slot}/{$o->port}:{$o->ont_id}",
                 'run_state'     => $o->run_state,
-                'rx'            => $o->ont_rx_power_dbm,
                 'last_scraped_at'    => $o->last_scraped_at?->diffForHumans(),
             ]);
 
@@ -80,11 +79,6 @@ class OntSearchController extends \App\Http\Controllers\Controller
                 'cpu_percent',
                 'memory_percent',
                 'temperature_c',
-                'ont_rx_power_dbm',
-                'olt_rx_power_dbm',
-                'ont_tx_power_dbm',
-                'voltage_v',
-                'bias_ma',
             ])
             ->reverse()
             ->values();
