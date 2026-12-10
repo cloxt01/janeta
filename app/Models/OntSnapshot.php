@@ -16,7 +16,7 @@ class OntSnapshot extends Model
         'config_state', 'match_state', 'line_profile', 'service_profile', 'distance_m',
         'ip_address', 'wan_ip_address', 'cpu_percent', 'memory_percent', 'temperature_c',
         'ont_rx_power_dbm', 'ont_tx_power_dbm', 'olt_rx_power_dbm', 'bias_ma', 'voltage_v',
-        'last_up_time', 'last_down_time', 'last_down_cause', 'online_duration', 'last_optical_at', 'raw',
+        'last_up_time', 'last_down_time', 'last_down_cause', 'online_duration', 'last_optical_at',
     ];
 
     protected $fillable = [
@@ -55,7 +55,6 @@ class OntSnapshot extends Model
         'last_down_time',
         'last_down_cause',
         'online_duration',
-        'raw',
         'last_optical_at',
         'last_scraped_at',
     ];
@@ -69,7 +68,6 @@ class OntSnapshot extends Model
     {
         return [
             'ont_dual_band' => 'boolean',
-            'raw' => 'array',
             'last_optical_at' => 'datetime',
             'last_scraped_at' => 'datetime',
         ];
