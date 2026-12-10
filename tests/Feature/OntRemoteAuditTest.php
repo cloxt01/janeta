@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\Ont\OntInspectorController;
-use App\Models\OntSnapshot;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Mockery;
@@ -14,7 +13,7 @@ class OntRemoteAuditTest extends TestCase
 {
     public function test_remote_route_requires_the_dedicated_permission(): void
     {
-        $route = Route::getRoutes()->getByName('dashboard.ont.remote');
+        $route = Route::getRoutes()->getByName('dashboard.ont.lookup.remote');
 
         $this->assertContains('permission:ont.remote', $route->gatherMiddleware());
     }
@@ -23,14 +22,11 @@ class OntRemoteAuditTest extends TestCase
     {
         config(['janeta.ont_remote_portal_url' => 'http://{ip}']);
 
-        $snapshot = new OntSnapshot;
-        $snapshot->setRawAttributes([
-            'id' => 42,
-            'customer_name' => 'Test Customer',
+        $request = Request::create('/dashboard/ont/lookup/remote', 'POST', [
+            'ip' => '192.0.2.10',
             'serial_number' => '485754430A1B2C3D',
-            'wan_ip_address' => '192.0.2.10',
+            'customer_id' => 'CUST-42',
         ]);
-        $request = Request::create('/dashboard/ont/42/remote');
 
         $audit = Mockery::mock(AuditController::class);
         $audit->shouldReceive('audit')
@@ -38,11 +34,10 @@ class OntRemoteAuditTest extends TestCase
             ->with(
                 $request,
                 'ont.remote',
-                'Membuka portal remote ONT Test Customer melalui IP WAN 192.0.2.10.',
-                $snapshot
+                'Membuka portal remote ONT CUST-42 melalui IP WAN 192.0.2.10.'
             );
 
-        $response = app(OntInspectorController::class)->remote($request, $snapshot, $audit);
+        $response = app(OntInspectorController::class)->remoteFromLookup($request, $audit);
 
         $this->assertSame('http://192.0.2.10', $response->getTargetUrl());
     }
