@@ -87,11 +87,6 @@ class OntInspectorController extends Controller
             'data' => $onts->getCollection()->map(fn (OntSnapshot $ont) => [
                 'name' => $ont->customer_name ?: ($ont->serial_text ?: $ont->serial_number),
                 'customer_id' => $ont->customer_id ?: $ont->serial_number,
-                'wan_ip_address' => $request->user()?->hasPermission('ont.remote') ? $ont->wan_ip_address : null,
-                'remote_url' => $request->user()?->hasPermission('ont.remote')
-                    && OntRemotePortalUrl::forIp($ont->wan_ip_address)
-                    ? route('dashboard.ont.remote', $ont)
-                    : null,
                 'detail_url' => route('dashboard.ont.show', $ont),
                 'olt_name' => $ont->olt?->name ?? '—',
                 'frame' => $ont->frame,
@@ -137,9 +132,15 @@ class OntInspectorController extends Controller
         }
     }
 
-    public function remote(Request $request, OntSnapshot $snapshot, AuditController $auditController)
+    public function remoteFromLookup(Request $request, AuditController $auditController)
     {
-        $portalUrl = OntRemotePortalUrl::forIp($snapshot->wan_ip_address);
+        $data = $request->validate([
+            'ip' => ['required', 'ip', 'ipv4'],
+            'serial_number' => ['nullable', 'string', 'max:32'],
+            'customer_id' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $portalUrl = OntRemotePortalUrl::forIp($data['ip']);
         abort_if($portalUrl === null, 404);
 
         $auditController->audit(
@@ -147,10 +148,9 @@ class OntInspectorController extends Controller
             'ont.remote',
             sprintf(
                 'Membuka portal remote ONT %s melalui IP WAN %s.',
-                $snapshot->customer_name ?: $snapshot->serial_number,
-                $snapshot->wan_ip_address
-            ),
-            $snapshot
+                $data['customer_id'] ?: ($data['serial_number'] ?: 'hasil ONT Lookup'),
+                $data['ip']
+            )
         );
 
         return redirect()->away($portalUrl);
