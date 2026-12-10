@@ -160,6 +160,8 @@ final class HuaweiParser
             $rows[(int) $m[1]] = [
                 'ont_id' => (int) $m[1],
                 'run_state' => strtolower($m[2]),
+                // ONT yang tercantum pada tabel summary adalah ONT terdaftar/terkonfigurasi.
+                'control_flag' => 'active',
                 'last_up_time' => $m[3] === '-' ? null : $m[3],
                 'last_down_time' => $m[4] === '-' ? null : $m[4],
                 'last_down_cause' => $cause === '-' || $cause === '' ? null : $cause,
