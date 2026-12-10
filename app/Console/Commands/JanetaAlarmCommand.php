@@ -212,8 +212,6 @@ class JanetaAlarmCommand extends Command
                 $alarmLog->info('Alarm scan results', [
                     'alarm_count' => count($alarms),
                     'los_ont_count' => count($currentAlarms),
-                    'dying_gasp_ont_count' => count($dyingGaspAlarms),
-                    'dying_gasp_port_count' => count($dyingGaspGrouped),
                     'affected_port_count' => count($grouped),
                     'duration_seconds' => round((hrtime(true) - $scanStartedAt) / 1_000_000_000, 2),
                 ]);
