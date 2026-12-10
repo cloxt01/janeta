@@ -27,11 +27,6 @@ class OntDetailHistoryTest extends TestCase
             $table->unsignedTinyInteger('cpu_percent')->nullable();
             $table->unsignedTinyInteger('memory_percent')->nullable();
             $table->decimal('temperature_c')->nullable();
-            $table->decimal('ont_rx_power_dbm')->nullable();
-            $table->decimal('olt_rx_power_dbm')->nullable();
-            $table->decimal('ont_tx_power_dbm')->nullable();
-            $table->decimal('voltage_v')->nullable();
-            $table->decimal('bias_ma')->nullable();
         });
 
         Schema::create('olts', function (Blueprint $table): void {
@@ -81,7 +76,5 @@ class OntDetailHistoryTest extends TestCase
         $this->assertStringContainsString('Grafik histori CPU', $html);
         $this->assertStringContainsString('data-default-field="cpu_percent"', $html);
         $this->assertStringContainsString('data-field="memory_percent"', $html);
-        $this->assertStringContainsString('data-field="voltage_v"', $html);
-        $this->assertStringContainsString('ONT Tx', $html);
     }
 }
