@@ -406,7 +406,7 @@ final class ScrapeManager
                     ->whereIn('port', array_values(array_unique($ports)))
                     ->orderBy('id')
                     ->chunkById(200, function ($snapshots) use ($runId, $capturedAt): void {
-                        $rows = $snapshots->map(function (OntSnapshot $snapshot) use ($runId, $capturedAt): array {
+                        $rows = $snapshots->map(function (OntSnapshot $snapshot) use ($runId, $capturedAt, $logColumns): array {
                             $row = $snapshot->getAttributes();
                             $row['source_snapshot_id'] = $row['id'];
                             unset($row['id']);
