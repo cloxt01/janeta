@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Services\Router\MikrotikConnectionManager;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Gate;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::define('viewApiDocs', function ($user = null) {
+        	return true;
+    	});
     }
 }
