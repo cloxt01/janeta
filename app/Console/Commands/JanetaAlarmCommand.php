@@ -284,7 +284,11 @@ class JanetaAlarmCommand extends Command
 
                 Cache::put($dyingGaspCacheKey, $currentDyingGasp, now()->addDays(7));
 
-                $resolvedIncidents = $incidentRecorder->syncMassLos(\n                    $grouped,\n                    $threshold,\n                    array_values($portScope)\n                );
+                $resolvedIncidents = $incidentRecorder->syncMassLos(
+                    $grouped,
+                    $threshold,
+                    array_values($portScope)
+                );
                 $oltIds = Olt::whereIn(
                     'name',
                     collect($grouped)->pluck('olt')->unique()
