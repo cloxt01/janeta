@@ -115,7 +115,72 @@ class JanetaAlarmCommand extends Command
                     }
                     : null;
 
-                $alarms = $olt->scanActiveAlarms($progress);
+                // Alarm monitor membaca hasil ont summary yang sudah disimpan scraper.
+                // Tidak ada lagi display ont info / SSH detail per ONT dari loop alarm.
+                $snapshotMaxAge = max(2, (int) config('janeta.alarm_snapshot_max_age_minutes', 10));
+                $freshAfter = now()->subMinutes($snapshotMaxAge);
+                $oltNames = Olt::query()->pluck('name', 'id');
+                $alarms = [];
+                $portScope = [];
+
+                OntSnapshot::query()
+                    ->whereNotNull('last_scraped_at')
+                    ->where('last_scraped_at', '>=', $freshAfter)
+                    ->orderBy('id')
+                    ->chunk(1000, function ($snapshots) use (&$alarms, &$portScope, $oltNames): void {
+                        foreach ($snapshots as $snapshot) {
+                            $oltName = $oltNames->get($snapshot->olt_id);
+                            if (! $oltName) {
+                                continue;
+                            }
+
+                            $position = [
+                                'olt_id' => (int) $snapshot->olt_id,
+                                'frame' => (int) $snapshot->frame,
+                                'slot' => (int) $snapshot->slot,
+                                'port' => (int) $snapshot->port,
+                            ];
+                            $portKey = implode(':', array_values($position));
+                            $portScope[$portKey] = $position;
+
+                            $controlFlag = strtolower(trim((string) $snapshot->control_flag));
+                            $runState = strtolower(trim((string) $snapshot->run_state));
+                            $cause = trim((string) $snapshot->last_down_cause);
+                            $causeLower = strtolower($cause);
+
+                            if ($controlFlag !== 'active' || $runState !== 'offline') {
+                                continue;
+                            }
+
+                            // Pertahankan kebijakan alarm saat ini: LOS/LOB saja.
+                            // Dying-gasp tetap tersimpan di snapshot, tetapi bukan mass-LOS.
+                            if (! str_contains($causeLower, 'los') && ! str_contains($causeLower, 'lob')) {
+                                continue;
+                            }
+
+                            $alarms[] = [
+                                'olt' => $oltName,
+                                'alarmSn' => "{$snapshot->frame}/{$snapshot->slot}/{$snapshot->port}:{$snapshot->ont_id}:LOS",
+                                'dateTime' => $snapshot->last_down_time,
+                                'type' => 'LOS',
+                                'frame' => (string) $snapshot->frame,
+                                'slot' => (string) $snapshot->slot,
+                                'port' => (string) $snapshot->port,
+                                'ontId' => (string) $snapshot->ont_id,
+                                'controlFlag' => $controlFlag,
+                                'runState' => $runState,
+                                'equipmentId' => $snapshot->ont_model ?: '-',
+                                'alarmName' => $cause,
+                                'lastDownCause' => $cause,
+                            ];
+                        }
+                    });
+
+                $alarmLog->info('Alarm snapshots loaded', [
+                    'snapshot_max_age_minutes' => $snapshotMaxAge,
+                    'fresh_port_count' => count($portScope),
+                    'los_count' => count($alarms),
+                ]);
 
                 if ($debug) {
                     $duration = round((hrtime(true) - $scanStartedAt) / 1e9, 2);
@@ -183,7 +248,7 @@ class JanetaAlarmCommand extends Command
                     'duration_seconds' => round((hrtime(true) - $scanStartedAt) / 1_000_000_000, 2),
                 ]);
 
-                $resolvedIncidents = $incidentRecorder->syncMassLos($grouped, $threshold);
+                $resolvedIncidents = $incidentRecorder->syncMassLos(\n                    $grouped,\n                    $threshold,\n                    array_values($portScope)\n                );
                 $oltIds = Olt::whereIn(
                     'name',
                     collect($grouped)->pluck('olt')->unique()
