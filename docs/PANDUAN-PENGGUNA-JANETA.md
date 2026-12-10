@@ -495,3 +495,16 @@ Jika layanan pendukung berhenti, menu masih mungkin dapat dibuka tetapi proses d
 ---
 
 **Akhir dokumen — Panduan Penggunaan JANETA**
+
+## 28. Melaporkan error dari halaman JANETA
+
+Jika terjadi kesalahan teknis pada halaman, JANETA dapat menampilkan panel error yang berisi pesan, Request ID, halaman, metode request, status HTTP, dan detail teknis yang aman untuk dibagikan.
+
+1. Baca pesan error yang muncul.
+2. Pilih **Salin informasi** untuk menyalin detail dan Request ID.
+3. Untuk error browser, JavaScript, atau jaringan, pilih **Kirim ke administrator** agar laporan diteruskan melalui Telegram.
+4. Untuk error server, JANETA mengirim notifikasi otomatis kepada administrator. Salin Request ID jika perlu melakukan eskalasi lanjutan.
+
+Laporan tidak menyertakan password, cookie, token, atau isi form. Jangan menambahkan rahasia akses saat mengirim laporan manual.
+
+Administrator menerima notifikasi melalui Telegram jika akun Telegram mereka sudah ditautkan pada whitelist JANETA dan user terkait memiliki role Admin atau Super Admin.
