@@ -80,3 +80,73 @@ document.addEventListener('submit', async (event) => {
         submitButtons.forEach((button) => { button.disabled = false; });
     }
 });
+
+
+// Global JANETA error reporting. Loaded from the shared Vite application bundle.
+(() => {
+    if (window.JanetaErrorReport) return;
+    const state = { last: null, panel: null, sending: false };
+    const uuid = () => crypto.randomUUID?.() || ('jn-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+    const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const report = d => ({
+        request_id: d.request_id || uuid(), type: d.type || 'client_error',
+        message: String(d.message || 'Terjadi kesalahan.').slice(0, 5000),
+        url: location.pathname, method: d.method || 'GET', http_status: d.http_status || null,
+        context: { component: d.component || 'global', stack: String(d.stack || '').slice(0, 10000) }
+    });
+    const panel = () => {
+        if (state.panel) return state.panel;
+        const style = document.createElement('style');
+        style.textContent = `
+        #jn-error{position:fixed;inset:0;z-index:99999;background:#0009;display:grid;place-items:center;padding:18px}
+        #jn-error[hidden]{display:none}.jn-err-card{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--jn-panel,#202226);color:var(--jn-text,#eee);border:1px solid var(--jn-border,#444);border-radius:15px;padding:20px;box-shadow:0 24px 80px #0008}
+        .jn-err-head{display:flex;gap:12px;align-items:center}.jn-err-head div{flex:1}.jn-err-head small,.jn-err-feedback{display:block;color:var(--jn-muted,#999);font-size:12px;margin-top:4px}
+        .jn-err-mark{background:#5a242b;color:#ff9ca3;border-radius:9px;padding:9px 13px;font-weight:bold}.jn-err-card button{padding:9px 12px;border:1px solid var(--jn-border,#555);border-radius:8px;background:transparent;color:inherit;cursor:pointer;font-size:12px}
+        .jn-err-card button.primary{background:#087c45;border-color:#087c45;color:white}.jn-err-card p{font-size:13px;line-height:1.6}.jn-err-meta,.jn-err-card pre{background:#1113;padding:10px;border-radius:8px;overflow-wrap:anywhere}.jn-err-meta small{display:block;color:#999;font-size:10px;margin-bottom:5px}.jn-err-card code,.jn-err-card pre{font:11px ui-monospace,monospace;white-space:pre-wrap}.jn-err-card details{font-size:12px;margin-top:12px}.jn-err-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}`;
+        document.head.append(style);
+        const el = document.createElement('section'); el.id='jn-error'; el.hidden=true; el.setAttribute('role','alertdialog'); el.setAttribute('aria-live','assertive');
+        el.innerHTML='<div class="jn-err-card"><div class="jn-err-head"><span class="jn-err-mark">!</span><div><b>Terjadi masalah</b><small>JANETA menemukan kendala pada halaman ini.</small></div><button data-close aria-label="Tutup">×</button></div><p data-message></p><div class="jn-err-meta"><small>REQUEST ID</small><code data-id></code></div><details><summary>Detail teknis</summary><pre data-detail></pre></details><div class="jn-err-actions"><button data-copy>Salin informasi</button><button class="primary" data-send>Kirim ke administrator</button></div><small class="jn-err-feedback" data-feedback></small></div>';
+        document.body.append(el);
+        el.querySelector('[data-close]').onclick=()=>el.hidden=true;
+        el.querySelector('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(state.last,null,2));el.querySelector('[data-feedback]').textContent='Informasi error disalin.'}catch(_){el.querySelector('[data-feedback]').textContent='Clipboard tidak tersedia.'}};
+        el.querySelector('[data-send]').onclick=send;
+        state.panel=el; return el;
+    };
+    const show = d => {
+        state.last=report(d); const p=panel();
+        p.querySelector('[data-message]').textContent=state.last.message;
+        p.querySelector('[data-id]').textContent=state.last.request_id;
+        p.querySelector('[data-detail]').textContent=['URL: '+state.last.url,'Method: '+state.last.method,'HTTP: '+(state.last.http_status||'-'),'Type: '+state.last.type,state.last.context.stack].filter(Boolean).join('\n');
+        p.querySelector('[data-feedback]').textContent=''; p.querySelector('[data-send]').disabled=false; p.hidden=false;
+    };
+    async function send(){
+        if(!state.last||state.sending)return; state.sending=true;
+        const p=panel(), b=p.querySelector('[data-send]'), f=p.querySelector('[data-feedback]'); b.disabled=true; f.textContent='Mengirim laporan...';
+        try{
+            const res=await fetch('/error-reports',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':csrf(),'X-Requested-With':'XMLHttpRequest'},body:JSON.stringify(state.last)});
+            const data=await res.json().catch(()=>({})); if(!res.ok)throw new Error(data.message||('HTTP '+res.status));
+            f.textContent=data.message||'Laporan terkirim ke administrator.';
+        }catch(e){f.textContent=e.message||'Gagal mengirim. Salin informasi dan hubungi administrator.';b.disabled=false}
+        finally{state.sending=false}
+    }
+    window.JanetaErrorReport={show,reportCurrent:show,copyCurrent:async()=>{if(!state.last)show({type:'page_error',message:'Halaman tidak dapat diproses.'});try{await navigator.clipboard.writeText(JSON.stringify(state.last,null,2))}catch(_){}}};
+    addEventListener('error',e=>show({type:e.target&&e.target!==window?'asset_load_error':'javascript_error',message:e.message||('Gagal memuat '+(e.target?.src||e.target?.href||e.target?.tagName)),stack:e.error?.stack,component:'window.error'}));
+    addEventListener('unhandledrejection',e=>show({type:'unhandled_promise',message:e.reason?.message||String(e.reason),stack:e.reason?.stack,component:'unhandledrejection'}));
+    const nativeFetch=window.fetch.bind(window);
+    window.fetch=async(...args)=>{
+        const url=typeof args[0]==='string'?args[0]:args[0]?.url||'';
+        try{
+            const res=await nativeFetch(...args);
+            if(res.status>=500&&!url.includes('/error-reports')){
+                const body=await res.clone().json().catch(()=>({}));
+                show({type:'http_error',message:body.error?.message||body.message||('Server error HTTP '+res.status),http_status:res.status,request_id:body.request_id||res.headers.get('X-Request-ID'),component:'fetch'});
+            }
+            return res;
+        }catch(e){if(!url.includes('/error-reports')&&e.name!=='AbortError')show({type:'network_error',message:e.message,stack:e.stack,component:'fetch'});throw e}
+    };
+    window.axios?.interceptors?.response?.use(x=>x,e=>{
+        if(e.response?.status>=500)show({type:'http_error',message:e.response.data?.error?.message||e.message,http_status:e.response.status,request_id:e.response.headers?.['x-request-id'],component:'axios'});
+        else if(!e.response&&e.code!=='ERR_CANCELED')show({type:'network_error',message:e.message,stack:e.stack,component:'axios'});
+        return Promise.reject(e);
+    });
+})();
