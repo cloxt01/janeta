@@ -170,10 +170,14 @@
                                         </div>
                                         <div class="sfp-bank">
                                             @foreach($ports as $port)
+                                                @php $health = $ontHealthByPort->get($slotScan['slot'].':'.$port['port'], []); @endphp
                                                 <div class="sfp {{ $port['state'] }}" tabindex="0"
                                                      data-slot="{{ $slotScan['slot'] }}" data-port="{{ $port['port'] }}" data-state="{{ $port['state'] }}"
                                                      data-description="{{ $port['description'] ?? '' }}"
-                                                     data-ont="{{ $port['totalOnt'] ?? 0 }}" data-online="{{ $port['online'] }}" data-offline="{{ $port['offline'] }}" data-los="{{ $port['los'] }}">
+                                                     data-ont="{{ $port['totalOnt'] ?? 0 }}" data-online="{{ $port['online'] }}" data-offline="{{ $port['offline'] }}" data-los="{{ $port['los'] }}"
+                                                     data-rx-average="{{ $health['average_rx'] ?? '' }}" data-rx-worst="{{ $health['worst_rx'] ?? '' }}"
+                                                     data-weak="{{ $health['weak_signal_count'] ?? 0 }}" data-last-down-ont="{{ $health['last_down_ont'] ?? '' }}"
+                                                     data-last-down-time="{{ $health['last_down_time'] ?? '' }}" data-last-down-cause="{{ $health['last_down_cause'] ?? '' }}">
                                                     <i class="sfp-led"></i>
                                                     <div class="sfp-cage"></div>
                                                     <span class="sfp-num">{{ $port['port'] }}</span>
@@ -286,6 +290,13 @@
                 add('Online ' + d.online, '', '#4cd286');
                 add('Offline ' + d.offline, '', '#e0b155');
                 add('LOS ' + d.los, '', '#f08a8a');
+                if (d.rxAverage !== '') add('Avg Rx ' + d.rxAverage + ' dBm', '', '#93c5fd');
+                if (d.rxWorst !== '') add('Worst Rx ' + d.rxWorst + ' dBm', '', '#fbbf24');
+                if (Number(d.weak) > 0) add('Sinyal lemah ' + d.weak + ' ONT', '', '#fbbf24');
+                if (d.lastDownTime) {
+                    add('Last down ONT ' + (d.lastDownOnt || '-') + ': ' + d.lastDownTime, '', '#c4c4c4');
+                    if (d.lastDownCause) add('Cause: ' + d.lastDownCause, '', '#f08a8a');
+                }
             }
 
             document.querySelectorAll('.sfp').forEach(function (el) {
