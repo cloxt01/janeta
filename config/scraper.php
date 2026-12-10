@@ -42,7 +42,7 @@ return [
         'commands' => [
             'ont_by_sn' => 'display ont info by-sn {sn}',
             'ont_detail' => 'display ont info {f} {s} {p} {ont}',
-            'ont_port_all' => 'display ont info {f} {s} {p} all',
+            'ont_port_all' => 'display ont info summary {f}/{s}/{p}',
             'ont_version_all' => 'display ont version {f} {s} {p} all',   // model ONT, hanya ONT online
             'enter_gpon' => 'interface gpon {f}/{s}',     // dipakai untuk optical-info
             'optical_one' => 'display ont optical-info {p} {ont}',
