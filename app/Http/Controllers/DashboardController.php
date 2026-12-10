@@ -116,13 +116,6 @@ class DashboardController extends Controller
         $ontTotal = (clone $snapshots)->count();
         $ontOnline = (clone $snapshots)->whereRaw('LOWER(run_state) = ?', ['online'])->count();
         $ontOffline = max(0, $ontTotal - $ontOnline);
-        $opticalCount = (clone $snapshots)->whereNotNull('ont_rx_power_dbm')->count();
-        $averageRx = (clone $snapshots)->whereNotNull('ont_rx_power_dbm')->avg('ont_rx_power_dbm');
-        $weakSignalCount = (clone $snapshots)
-            ->whereNotNull('ont_rx_power_dbm')
-            ->where('ont_rx_power_dbm', '<=', -27)
-            ->count();
-
         $latestScrapedAt = (clone $snapshots)->max('last_scraped_at');
 
         $perOlt = (clone $snapshots)
@@ -151,8 +144,7 @@ class DashboardController extends Controller
             ->limit(10)
             ->get([
                 'olt_id', 'frame', 'slot', 'port', 'ont_id', 'serial_number',
-                'description', 'last_down_time', 'last_down_cause',
-                'ont_rx_power_dbm', 'last_scraped_at',
+                'description', 'last_down_time', 'last_down_cause', 'last_scraped_at',
             ]);
 
         $oltNames = $olts->keyBy('id');
@@ -169,9 +161,6 @@ class DashboardController extends Controller
                 'ont_total' => $ontTotal,
                 'ont_online' => $ontOnline,
                 'ont_offline' => $ontOffline,
-                'weak_signal' => $weakSignalCount,
-                'optical_coverage' => $ontTotal > 0 ? round(($opticalCount / $ontTotal) * 100) : 0,
-                'average_rx' => $averageRx !== null ? round((float) $averageRx, 2) : null,
                 'last_scraped_at' => $latestScrapedAt,
                 'active_incidents' => Incident::query()->whereNull('resolved_at')->count(),
             ],
