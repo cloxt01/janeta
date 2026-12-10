@@ -297,30 +297,30 @@ Task terjadwal didefinisikan di `routes/console.php`:
 |---|---|---|
 | `janeta:collect-snmp` | Nonaktif | Jadwal otomatis dikomentari di `routes/console.php`. |
 | `scraper:incident-ports` | Setiap menit saat ada incident aktif | Memindai status ONT saja pada port terdampak, berjalan di background bersama scrape penuh; output ditulis ke `storage/logs/incident-scraper.log`. |
-| `scraper:scrape --all --smart` | Setiap menit | Scrape OLT aktif ber-SSH di background; run berikutnya dilewati jika scrape sebelumnya belum selesai. Output ditulis ke `storage/logs/scraper.log`. |
+| `scraper:scrape --all` | Setiap menit | Scrape ringkasan ONT dari OLT aktif ber-SSH saja; tidak mengambil detail per-ONT, optical, atau WAN. Run berjalan di background dan tidak overlap. Output ditulis ke `storage/logs/scraper.log`. |
 | `janeta-mikrotik-log-collector` | Setiap 1 menit | Mengirim job `CollectMikrotikLogs` ke queue `router` untuk setiap router Mikrotik yang `is_active` dan `api_enabled`. |
 
 ### ONT Scraper Huawei
 
-Scraper memakai tabel `olts` di database aplikasi. Snapshot ONT, termasuk IP WAN dari `display ont wan-info`, disimpan ke koneksi `billing` (`ont_snapshots`), sedangkan API client dan riwayat scrape disimpan di database aplikasi. Tidak diperlukan koneksi atau variabel `JANETA_DB_*` terpisah.
+Scraper terjadwal memakai tabel `olts` di database aplikasi dan menjalankan `display ont info summary F/S/P`. Hanya status, identitas, waktu up/down, penyebab down, jarak, dan deskripsi yang diproses ke snapshot `ont_snapshots` pada koneksi `billing`. Optical RX/TX dan WAN tidak dikumpulkan oleh bulk scraper. API client dan riwayat scrape disimpan di database aplikasi. Tidak diperlukan koneksi atau variabel `JANETA_DB_*` terpisah.
 
 Jalankan satu OLT atau seluruh OLT aktif dengan SSH:
 
 ```bash
-php artisan scraper:scrape 1 --smart
-php artisan scraper:scrape --all --smart
+php artisan scraper:scrape 1
+php artisan scraper:scrape --all
 php artisan scraper:incident-ports
 ```
 
 Jadwal otomatis berjalan tiap menit dan dapat dinonaktifkan dengan `SCRAPER_SCHEDULE_ENABLED=false`. Hanya OLT yang aktif dan `ssh_enabled` yang disertakan. Sesi SSH memakai kredensial SSH yang sudah tersimpan pada konfigurasi OLT; perintah CLI dibatasi ke whitelist read-only.
 
-Saat incident aktif, `scraper:incident-ports` menginisialisasi sesi SSH OLT, lalu hanya mengambil tabel status ONT (`display ont info summary F/S/P`) untuk port terdampak. Setelah scan port berhasil, status ONT pada port tersebut direkonsiliasi ke incident. Incident ditandai selesai saat jumlah ONT yang masih down turun di bawah threshold yang tersimpan pada incident; ONT yang masih down tetap ditampilkan sebagai belum pulih. Pesan pemulihan menyertakan sisa ONT down dan dikirim jika `JANETA_ALARM_CHAT_ID` dikonfigurasi. Port yang gagal discan tidak direkonsiliasi. Pengambilan detail per-ONT, WAN, dan model tetap dilewati; data optical Rx/Tx dibaca langsung dari tabel kedua pada ont summary.
+Saat incident aktif, `scraper:incident-ports` menginisialisasi sesi SSH OLT, lalu hanya mengambil tabel ONT Summary (`display ont info summary F/S/P`) untuk port terdampak. Setelah scan port berhasil, status ONT pada port tersebut direkonsiliasi ke incident. Incident ditandai selesai saat jumlah ONT yang masih down turun di bawah threshold yang tersimpan pada incident; ONT yang masih down tetap ditampilkan sebagai belum pulih. Pesan pemulihan menyertakan sisa ONT down dan dikirim jika `JANETA_ALARM_CHAT_ID` dikonfigurasi. Port yang gagal discan tidak direkonsiliasi. Optical dan WAN tidak dibaca oleh proses bulk maupun incident scraper.
 
 Port Monitor membaca ringkasan port terbaru dari `olt_port_snapshots` di koneksi billing. Tabel ini diisi oleh SSH scraper, termasuk port kosong; data per-ONT tetap tersimpan di `ont_snapshots`. Halaman tidak membuat koneksi SNMP atau SSH langsung. OLT tanpa SSH aktif tidak ditampilkan. Buat tabel billing dengan `php artisan migrate --database=billing --path=database/migrations/billing/2026_12_03_000005_create_olt_port_snapshots_table.php`.
 
 Menu Incident di `/dashboard/incidents` menampilkan incident aktif dan selesai, ringkasan port, jumlah ONT terdampak, serta waktu down dan pemulihan per ONT. Akses diberikan kepada role Admin dan Network Operation Center melalui permission `incident.view`; jalankan `php artisan db:seed --class=AccessControlSeeder` untuk memperbarui permission dan role yang sudah ada.
 
-Pembacaan WAN aktif secara default dan bisa dimatikan perintah dengan `--no-wan` atau global melalui `SCRAPER_COLLECT_WAN=false`. Jalankan migrasi billing untuk kolom baru: `php artisan migrate --path=database/migrations/billing/2026_12_03_000001_add_wan_ip_address_to_ont_snapshots.php`. Di ONT Inspector, tombol **Remote** membuka `ONT_REMOTE_PORTAL_URL` pada tab baru; `{ip}` diganti dengan IP WAN dan default-nya `http://{ip}`.
+Optical RX/TX dan WAN hanya dibaca saat teknisi menjalankan **ONT Lookup**. Pada hasil lookup, informasi optical dan WAN ditampilkan bersama data ONT; tombol **Remote ONT** tersedia di bagian WAN jika IP valid dan pengguna memiliki permission `ont.remote`. URL portal menggunakan `ONT_REMOTE_PORTAL_URL`, `{ip}` diganti dengan IP WAN, dan default-nya `http://{ip}`. Migrasi kolom WAN lama tetap dapat dijalankan jika database belum memilikinya: `php artisan migrate --path=database/migrations/billing/2026_12_03_000001_add_wan_ip_address_to_ont_snapshots.php`.
 
 API scraper berada di `/api/v1` dan memerlukan API key. Buat key dengan `php artisan scraper:api-client "Nama client"`; key hanya ditampilkan saat dibuat. Kirim lewat header `X-API-Key`. Endpoint konfigurasi OLT hanya-baca; endpoint scrape menjalankan perintah read-only dan menyimpan snapshot. Pengelolaan konfigurasi OLT tetap melalui aplikasi.
 
