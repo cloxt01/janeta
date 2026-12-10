@@ -14,9 +14,8 @@ class OntSnapshot extends Model
     public const SCRAPE_COLUMNS = [
         'serial_number', 'serial_text', 'description', 'control_flag', 'run_state',
         'config_state', 'match_state', 'line_profile', 'service_profile', 'distance_m',
-        'ip_address', 'wan_ip_address', 'cpu_percent', 'memory_percent', 'temperature_c',
-        'ont_rx_power_dbm', 'ont_tx_power_dbm', 'olt_rx_power_dbm', 'bias_ma', 'voltage_v',
-        'last_up_time', 'last_down_time', 'last_down_cause', 'online_duration', 'last_optical_at',
+        'ip_address', 'cpu_percent', 'memory_percent', 'temperature_c',
+        'last_up_time', 'last_down_time', 'last_down_cause', 'online_duration',
     ];
 
     protected $fillable = [
@@ -42,20 +41,13 @@ class OntSnapshot extends Model
         'service_profile',
         'distance_m',
         'ip_address',
-        'wan_ip_address',
         'cpu_percent',
         'memory_percent',
         'temperature_c',
-        'ont_rx_power_dbm',
-        'ont_tx_power_dbm',
-        'olt_rx_power_dbm',
-        'bias_ma',
-        'voltage_v',
         'last_up_time',
         'last_down_time',
         'last_down_cause',
         'online_duration',
-        'last_optical_at',
         'last_scraped_at',
     ];
 
@@ -68,7 +60,6 @@ class OntSnapshot extends Model
     {
         return [
             'ont_dual_band' => 'boolean',
-            'last_optical_at' => 'datetime',
             'last_scraped_at' => 'datetime',
         ];
     }
