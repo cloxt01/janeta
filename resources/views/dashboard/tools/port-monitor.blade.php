@@ -56,7 +56,7 @@
                 Port <span class="text-[#8a8a8a]">monitor.</span>
             </h1>
             <p class="mt-2.5 text-xs text-[#a0a0a0]">
-                Pantau status port GPON dari snapshot SSH scraper
+                Status port dari port snapshot; optical dan last down dari ONT summary scraper
             </p>
         </div>
 
