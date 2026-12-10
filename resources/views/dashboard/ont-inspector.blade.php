@@ -4,7 +4,6 @@
     $nz = fn ($x, $fallback = 'Tidak diketahui') => filled($x) ? $x : $fallback;
     $pct = fn ($n, $d) => $d > 0 ? round($n / $d * 100, 1) : 0;
     $level = fn ($val, $warn = 70, $bad = 90) => is_null($val) ? 'na' : ($val >= $bad ? 'bad' : ($val >= $warn ? 'warn' : 'ok'));
-    $rxCls = fn ($rx) => is_null($rx) ? 'na' : (($rx < -27 || $rx > -8) ? 'bad' : ($rx < -25 ? 'warn' : 'ok'));
     $sortUrl = fn ($col) => request()->fullUrlWithQuery([
         'sort' => $col,
         'dir'  => (request('sort') === $col && request('dir', 'desc') === 'desc') ? 'asc' : 'desc',
@@ -32,7 +31,6 @@
     $boardDefs = [
         'cpu'  => [$topCpu,  'cpu_percent',      '%',    fn ($o) => $level($o->cpu_percent),    fn ($o) => min(100, (float) $o->cpu_percent)],
         'mem'  => [$topMem,  'memory_percent',   '%',    fn ($o) => $level($o->memory_percent), fn ($o) => min(100, (float) $o->memory_percent)],
-        'rx'   => [$worstRx, 'ont_rx_power_dbm', ' dBm', fn ($o) => $rxCls($o->ont_rx_power_dbm), fn ($o) => max(0, min(100, ((float) $o->ont_rx_power_dbm + 35) / 35 * 100))],
         'temp' => [$hottest, 'temperature_c',    ' °C',  fn ($o) => $level($o->temperature_c, 65, 80), fn ($o) => min(100, (float) $o->temperature_c)],
     ];
     $boardPayload = collect($boardDefs)->map(fn ($b) => $b[0]->map(fn ($o) => [
@@ -50,12 +48,10 @@
     ];
 
     $offline = max(0, $total - $online);
-    $columns = ['olt' => 'OLT / Posisi', 'brand' => 'Brand / Model', 'state' => 'Status', 'rx' => 'Rx',
-                'cpu' => 'CPU', 'mem' => 'Memory', 'temp' => 'Suhu', 'upd' => 'Diperbarui'];
+    $columns = ['olt' => 'OLT / Posisi', 'brand' => 'Brand / Model', 'state' => 'Status', 'cpu' => 'CPU', 'mem' => 'Memory', 'temp' => 'Suhu', 'upd' => 'Diperbarui'];
 
     // Item "Perlu tindakan": hanya yang jumlahnya > 0
     $actions = collect([
-        ['bad',  $rxBad,   'ONT dengan Rx di luar batas',   'Buka ONT dengan sinyal di bawah -27 atau di atas -8 dBm.', $kpiUrl(['issue' => 'rx', 'state' => null])],
         ['warn', $cpuHigh, 'ONT dengan CPU 80% ke atas',    'Periksa ONT yang beban CPU-nya tinggi.',                  $kpiUrl(['issue' => 'cpu', 'state' => null])],
         ['bad',  $offline, 'ONT tidak online',              'Lihat ONT yang tidak berstatus online.',                  $kpiUrl(['state' => 'offline', 'issue' => null])],
     ])->filter(fn ($a) => $a[1] > 0)->values();
@@ -243,11 +239,6 @@
                 <strong>{{ number_format($online) }}</strong>
                 <small><em class="ok">{{ $pct($online, $total) }}%</em> dari total</small>
             </a>
-            <a class="oi-k {{ request('issue') === 'rx' ? 'active' : '' }}" href="{{ $kpiUrl(['issue' => 'rx', 'state' => null]) }}">
-                <span>Rx di luar batas</span>
-                <strong>{{ number_format($rxBad) }}</strong>
-                <small><em class="{{ $rxBad > 0 ? 'bad' : 'ok' }}">{{ $pct($rxBad, $total) }}%</em> dari total</small>
-            </a>
             <a class="oi-k {{ request('issue') === 'cpu' ? 'active' : '' }}" href="{{ $kpiUrl(['issue' => 'cpu', 'state' => null]) }}">
                 <span>CPU 80% ke atas</span>
                 <strong>{{ number_format($cpuHigh) }}</strong>
@@ -350,7 +341,6 @@
                 </select>
                 <select name="issue" aria-label="Kondisi">
                     <option value="">Semua kondisi</option>
-                    <option value="rx" @selected(request('issue') === 'rx')>Rx di luar batas</option>
                     <option value="cpu" @selected(request('issue') === 'cpu')>CPU 80% ke atas</option>
                 </select>
                 <input type="hidden" name="model" value="{{ request('model') }}">
@@ -380,7 +370,6 @@
                         <th data-col="olt">OLT / Posisi</th>
                         <th data-col="brand"><a data-sort="ont_vendor" href="{{ $sortUrl('ont_vendor') }}">Brand / Model <span class="oi-sort-mark">{{ $sortMark('ont_vendor') }}</span></a></th>
                         <th data-col="state"><a data-sort="run_state" href="{{ $sortUrl('run_state') }}">Status <span class="oi-sort-mark">{{ $sortMark('run_state') }}</span></a></th>
-                        <th data-col="rx"><a data-sort="ont_rx_power_dbm" href="{{ $sortUrl('ont_rx_power_dbm') }}">Rx <span class="oi-sort-mark">{{ $sortMark('ont_rx_power_dbm') }}</span></a></th>
                         <th data-col="cpu"><a data-sort="cpu_percent" href="{{ $sortUrl('cpu_percent') }}">CPU <span class="oi-sort-mark">{{ $sortMark('cpu_percent') }}</span></a></th>
                         <th data-col="mem"><a data-sort="memory_percent" href="{{ $sortUrl('memory_percent') }}">Memory <span class="oi-sort-mark">{{ $sortMark('memory_percent') }}</span></a></th>
                         <th data-col="temp"><a data-sort="temperature_c" href="{{ $sortUrl('temperature_c') }}">Suhu <span class="oi-sort-mark">{{ $sortMark('temperature_c') }}</span></a></th>
@@ -404,7 +393,6 @@
                             </td>
                             <td data-col="brand">{{ $nz($o->ont_vendor, '—') }}<span class="sub">{{ $nz($o->ont_model, '—') }}</span></td>
                             <td data-col="state"><span class="oi-st {{ $isOn ? 'ok' : '' }}"><i></i>{{ $o->run_state ?? '-' }}</span></td>
-                            <td data-col="rx"><span class="oi-rx {{ $rxCls($o->ont_rx_power_dbm) }}">{{ filled($o->ont_rx_power_dbm) ? $o->ont_rx_power_dbm.' dBm' : '—' }}</span></td>
                             <td data-col="cpu">
                                 @if(is_null($o->cpu_percent)) — @else
                                     <div class="oi-cell"><div class="oi-bar"><i class="{{ $level($o->cpu_percent) }}" style="--w:{{ min(100, (float) $o->cpu_percent) }}%"></i></div><span>{{ $o->cpu_percent }}%</span></div>
@@ -581,15 +569,14 @@
             // ================= SEBARAN (HISTOGRAM) =================
             const lv = v => v >= 90 ? 'bad' : (v >= 70 ? 'warn' : 'ok');
             const META = {
-                rx:   {l: 'Rx', t: 'ONT Rx Power (dBm)', lvl: v => (v < -27 || v > -8) ? 'bad' : (v < -25 ? 'warn' : 'ok')},
                 cpu:  {l: 'CPU', t: 'CPU (%)', lvl: lv},
                 mem:  {l: 'Memory', t: 'Memory (%)', lvl: lv},
                 temp: {l: 'Suhu', t: 'Suhu (°C)', lvl: v => v >= 80 ? 'bad' : (v >= 65 ? 'warn' : 'ok')}
             };
             const rep = b => b.lo === null ? b.hi - 1 : (b.hi === null ? b.lo + 0.1 : b.lo);
             const hb = $('#oi-hist'), hs = $('#oi-hsum'), logBtn = $('#oi-log');
-            let hk = store.get('hk', 'rx'), logS = !!store.get('log', false);
-            if (!META[hk]) hk = 'rx';
+            let hk = store.get('hk', 'cpu'), logS = !!store.get('log', false);
+            if (!META[hk]) hk = 'cpu';
             function paintHist() {
                 const rows = D.hist[hk] || [], f = logS ? (n => Math.log10(n + 1)) : (n => n);
                 const tot = rows.reduce((s, b) => s + b.count, 0), max = Math.max(1, ...rows.map(b => f(b.count)));
@@ -620,7 +607,7 @@
                 bd.innerHTML = rows.length ? rows.map(r => '<a class="oi-lbrow" href="' + esc(r.url) + '"><div class="top"><div class="t"><b>' + esc(r.name) + '</b><span>' + esc(r.sub) + '</span></div><em class="' + r.lvl + '">' + esc(r.val) + '</em></div><div class="oi-bar"><i class="' + r.lvl + '"></i></div></a>').join('') : '<div class="oi-empty">Belum ada data.</div>';
                 later(() => bd.querySelectorAll('.oi-bar i').forEach((el, i) => el.style.width = rows[i].pct + '%'));
             }
-            seg($('#oi-btabs'), [{k: 'cpu', l: 'CPU'}, {k: 'mem', l: 'Memory'}, {k: 'rx', l: 'Rx lemah'}, {k: 'temp', l: 'Suhu'}], bk, k => { bk = k; store.set('bk', k); paintBoard(); });
+            seg($('#oi-btabs'), [{k: 'cpu', l: 'CPU'}, {k: 'mem', l: 'Memory'}, {k: 'temp', l: 'Suhu'}], bk, k => { bk = k; store.set('bk', k); paintBoard(); });
             seg($('#oi-bn'), [{k: 5, l: '5'}, {k: 10, l: '10'}], bn, k => { bn = +k; store.set('bn', bn); paintBoard(); });
             paintBoard();
 
@@ -721,15 +708,6 @@
                     stateCell.appendChild(state);
                     tr.appendChild(stateCell);
 
-                    const rxCell = document.createElement('td');
-                    rxCell.dataset.col = 'rx';
-                    const rxText = document.createElement('span');
-                    const rx = row.rx == null ? null : Number(row.rx);
-                    const rxClass = rx === null ? 'na' : ((rx < -27 || rx > -8) ? 'bad' : (rx < -25 ? 'warn' : 'ok'));
-                    rxText.className = 'oi-rx ' + rxClass;
-                    rxText.textContent = rx === null ? '—' : rx + ' dBm';
-                    rxCell.appendChild(rxText);
-                    tr.appendChild(rxCell);
                     tr.append(meterCell(row.cpu, 'cpu'), meterCell(row.memory, 'mem'));
                     tr.appendChild(cell(row.temperature == null ? null : row.temperature + ' °C', 'temp'));
                     tr.appendChild(cell(row.updated, 'upd'));
