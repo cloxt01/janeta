@@ -16,7 +16,6 @@
             ['Total ONT', $networkMetrics['ont_total'], 'database', 'Inventaris snapshot'],
             ['Online', $networkMetrics['ont_online'], 'activity', 'Run state online'],
             ['Offline', $networkMetrics['ont_offline'], 'wifi-off', 'Run state offline'],
-            ['Sinyal lemah', $networkMetrics['weak_signal'], 'signal-low', 'Rx ≤ -27 dBm'],
             ['Incident aktif', $networkMetrics['active_incidents'], 'alert-triangle', 'Gangguan berjalan'],
         ] as [$label, $value, $icon, $hint])
             <article class="jn-stat-card">
@@ -68,24 +67,23 @@
         </section>
 
         <section class="jn-panel">
-            <h2 class="font-semibold">Optical Health</h2>
-            <p class="mt-1 text-xs text-slate-500">Nilai dari hasil summary yang tersimpan.</p>
-            <div class="mt-6">
-                <p class="text-3xl font-bold tracking-tight text-slate-900">{{ $networkMetrics['average_rx'] !== null ? number_format($networkMetrics['average_rx'], 2).' dBm' : '—' }}</p>
-                <p class="mt-1 text-sm text-slate-500">Rata-rata ONT Rx Power</p>
-            </div>
-            <div class="mt-6 border-t border-slate-200 pt-4">
-                <div class="flex items-center justify-between text-sm">
-                    <span class="text-slate-500">Cakupan data optical</span>
-                    <span class="font-semibold">{{ $networkMetrics['optical_coverage'] }}%</span>
+            <h2 class="font-semibold">Data Monitoring</h2>
+            <p class="mt-1 text-xs text-slate-500">Snapshot berkala menggunakan ONT Summary melalui SSH.</p>
+            <div class="mt-5 space-y-3 text-sm text-slate-600">
+                <div class="flex items-start gap-3">
+                    <i data-lucide="database" class="mt-0.5 h-4 w-4 text-emerald-600"></i>
+                    <span>Inventaris, status online/offline, waktu up/down, dan penyebab down disimpan dari hasil scraper.</span>
                 </div>
-                <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-200">
-                    <div class="h-full rounded-full bg-emerald-500" style="width: {{ $networkMetrics['optical_coverage'] }}%"></div>
+                <div class="flex items-start gap-3">
+                    <i data-lucide="activity" class="mt-0.5 h-4 w-4 text-emerald-600"></i>
+                    <span>Port Monitor membaca ringkasan status port yang sudah tersimpan.</span>
                 </div>
-                <p class="mt-2 text-xs text-slate-500">Persentase ONT dengan nilai Rx Power.</p>
+                <div class="flex items-start gap-3">
+                    <i data-lucide="zap" class="mt-0.5 h-4 w-4 text-emerald-600"></i>
+                    <span>Optical RX/TX dan informasi WAN diperiksa langsung saat ONT Lookup, bukan dari snapshot.</span>
+                </div>
             </div>
-            <p class="mt-5 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">Ambang sinyal lemah saat ini ≤ -27 dBm. Sesuaikan dengan standar engineering JangkauNet.</p>
-            <a href="{{ route('incidents.index') }}" class="jn-link mt-5 inline-flex text-sm">Lihat incident <i data-lucide="arrow-up-right"></i></a>
+            <a href="{{ route('dashboard.ont') }}" class="jn-link mt-5 inline-flex text-sm">Cari ONT <i data-lucide="arrow-up-right"></i></a>
         </section>
     </div>
 
@@ -93,7 +91,7 @@
         <div class="mb-4 flex items-center justify-between">
             <div>
                 <h2 class="font-semibold">ONT Offline Terbaru</h2>
-                <p class="mt-1 text-xs text-slate-500">Last down time, cause, dan optical dari snapshot ONT summary.</p>
+                <p class="mt-1 text-xs text-slate-500">Last down time dan cause dari snapshot ONT Summary.</p>
             </div>
             <a href="{{ route('dashboard.ont') }}" class="jn-link text-sm">Cari ONT <i data-lucide="arrow-up-right"></i></a>
         </div>
@@ -106,7 +104,6 @@
                         <th class="pb-3 pr-4 font-medium">Deskripsi</th>
                         <th class="pb-3 pr-4 font-medium">Last Down</th>
                         <th class="pb-3 pr-4 font-medium">Cause</th>
-                        <th class="pb-3 text-right font-medium">Rx Power</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -120,10 +117,9 @@
                             <td class="py-3 pr-4 text-slate-600">{{ $ont->description ?: '—' }}</td>
                             <td class="py-3 pr-4 text-slate-600">{{ $ont->last_down_time ?: '—' }}</td>
                             <td class="py-3 pr-4 text-slate-600">{{ $ont->last_down_cause ?: '—' }}</td>
-                            <td class="py-3 text-right font-semibold tabular-nums {{ $ont->ont_rx_power_dbm !== null && $ont->ont_rx_power_dbm <= -27 ? 'text-amber-700' : 'text-slate-700' }}">{{ $ont->ont_rx_power_dbm !== null ? number_format((float) $ont->ont_rx_power_dbm, 2).' dBm' : '—' }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="py-6 text-center text-sm text-slate-500">Tidak ada ONT offline pada snapshot tersimpan.</td></tr>
+                        <tr><td colspan="5" class="py-6 text-center text-sm text-slate-500">Tidak ada ONT offline pada snapshot tersimpan.</td></tr>
                     @endforelse
                 </tbody>
             </table>
