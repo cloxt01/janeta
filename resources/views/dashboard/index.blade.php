@@ -7,7 +7,7 @@
         </div>
         <div class="text-xs text-slate-500">
             Data ONT diperbarui:
-            <span class="font-medium text-slate-700">{{ $networkMetrics['last_scraped_at'] ? \\Illuminate\\Support\\Carbon::parse($networkMetrics['last_scraped_at'])->diffForHumans() : 'Belum tersedia' }}</span>
+            <span class="font-medium text-slate-700">{{ $networkMetrics['last_scraped_at'] ? \Illuminate\Support\Carbon::parse($networkMetrics['last_scraped_at'])->diffForHumans() : 'Belum tersedia' }}</span>
         </div>
     </div>
 
