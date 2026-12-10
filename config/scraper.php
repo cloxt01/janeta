@@ -33,8 +33,6 @@ return [
     ],
 
     'huawei' => [
-        'collect_wan' => (bool) env('SCRAPER_COLLECT_WAN', true),
-
         // Error pada init command diabaikan (mis. sudah di mode config).
         'init_commands' => ['enable', 'config', 'scroll 512'],
 
@@ -46,7 +44,6 @@ return [
             'ont_version_all' => 'display ont version {f} {s} {p} all',   // model ONT, hanya ONT online
             'enter_gpon' => 'interface gpon {f}/{s}',     // dipakai untuk optical-info
             'optical_one' => 'display ont optical-info {p} {ont}',
-            'optical_all' => 'display ont optical-info {p} all',
             'wan_info' => 'display ont wan-info {p} {ont}',
             'boards' => 'display board {f}',
             'version' => 'display version',
@@ -57,12 +54,5 @@ return [
         'gpon_board_regex' => '/(GP[A-Z]{2}|XG[A-Z]{2}|XS[A-Z]{2})$/i',
         'ports_per_board' => 16,
 
-        // table = hanya `optical-info {p} all`; per_ont = satu-satu; auto = table lalu fallback per_ont
-        'optical_mode' => 'auto',
-        // Urutan kolom tabel `optical-info {p} all` (sesuaikan dengan output OLT Anda)
-        'optical_table_columns' => [
-            'ont_rx_power_dbm', 'ont_tx_power_dbm', 'olt_rx_power_dbm',
-            'temperature_c', 'voltage_v', 'bias_ma',
-        ],
     ],
 ];
