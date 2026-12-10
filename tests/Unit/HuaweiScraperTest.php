@@ -69,19 +69,18 @@ class HuaweiScraperTest extends TestCase
             'ports' => ['0/1/0'],
             'detail' => false,
             'model' => false,
-            'optical' => false,
-            'wan' => false,
         ]);
 
         $this->assertSame(['display ont info summary 0/1/0'], $session->commands);
         $this->assertSame('online', $result['onts'][0]['run_state']);
         $this->assertSame('485754430A1B2C3D', $result['onts'][0]['serial_number']);
-        $this->assertSame(-25.53, $result['onts'][0]['ont_rx_power_dbm']);
+        $this->assertArrayNotHasKey('ont_rx_power_dbm', $result['onts'][0]);
+        $this->assertArrayNotHasKey('ont_tx_power_dbm', $result['onts'][0]);
         $this->assertSame(1235, $result['onts'][0]['distance_m']);
         $this->assertSame('22-10-2026 09:39:28', $result['onts'][0]['last_down_time']);
         $this->assertSame('dying-gasp', $result['onts'][0]['last_down_cause']);
         $this->assertSame('offline', $result['onts'][1]['run_state']);
-        $this->assertNull($result['onts'][1]['ont_rx_power_dbm']);
+        $this->assertArrayNotHasKey('ont_rx_power_dbm', $result['onts'][1]);
         $this->assertSame([[0, 1, 0]], $result['scanned_ports']);
     }
 
@@ -104,8 +103,6 @@ class HuaweiScraperTest extends TestCase
             'ports' => ['0/1/1'],
             'detail' => false,
             'model' => false,
-            'optical' => false,
-            'wan' => false,
             'checkpoint' => function (array $onts, string $position) use (&$checkpoints): void {
                 $checkpoints[] = [$onts, $position];
             },
@@ -115,15 +112,18 @@ class HuaweiScraperTest extends TestCase
         $this->assertSame([[0, 1, 1]], $result['scanned_ports']);
     }
 
-    public function test_it_maps_optical_temperature_to_the_snapshot_column(): void
+    public function test_summary_parser_does_not_collect_optical_power(): void
     {
-        $columns = config('scraper.huawei.optical_table_columns');
-        $rows = (new HuaweiParser)->parseOpticalTable(
-            "5 -20.51 2.37 -21.30 45 3.28 12\n",
-            $columns
+        $rows = (new HuaweiParser)->parseOntSummary(
+            "0 online 22-10-2026 10:28:46 22-10-2026 09:39:28 dying-gasp\n"
+            ."0 485754430A1B2C3D EG8141H5 1235 -25.53/2.28 CUSTOMER-ONE\n"
         );
 
-        $this->assertSame(45.0, $rows[5]['temperature_c']);
+        $this->assertCount(1, $rows);
+        $this->assertSame('online', $rows[0]['run_state']);
+        $this->assertSame('485754430A1B2C3D', $rows[0]['serial_number']);
+        $this->assertArrayNotHasKey('ont_rx_power_dbm', $rows[0]);
+        $this->assertArrayNotHasKey('ont_tx_power_dbm', $rows[0]);
     }
 
     public function test_it_parses_wan_ipv4_address_and_ignores_unassigned_address(): void
