@@ -59,10 +59,9 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:ont.search')
         ->name('dashboard.ont.show');
 
-    Route::post('/dashboard/ont/{snapshot}/remote', [OntInspectorController::class, 'remote'])
-        ->whereNumber('snapshot')
+    Route::post('/dashboard/ont/lookup/remote', [OntInspectorController::class, 'remoteFromLookup'])
         ->middleware('permission:ont.remote')
-        ->name('dashboard.ont.remote');
+        ->name('dashboard.ont.lookup.remote');
 
     Route::prefix('dashboard/incidents')
         ->name('incidents.')
