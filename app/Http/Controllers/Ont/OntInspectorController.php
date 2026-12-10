@@ -27,7 +27,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 class OntInspectorController extends Controller
 {
     private const SORTABLE = [
-        'customer_name', 'ont_vendor', 'run_state', 'ont_rx_power_dbm',
+        'customer_name', 'ont_vendor', 'run_state',
         'cpu_percent', 'memory_percent', 'temperature_c', 'last_scraped_at',
     ];
 
@@ -35,9 +35,6 @@ class OntInspectorController extends Controller
     {
         $total = OntSnapshot::count();
         $online = OntSnapshot::whereRaw('LOWER(run_state) = ?', ['online'])->count();
-        $rxBad = OntSnapshot::whereNotNull('ont_rx_power_dbm')
-            ->where(fn ($q) => $q->where('ont_rx_power_dbm', '<', -27)->orWhere('ont_rx_power_dbm', '>', -8))
-            ->count();
         $cpuHigh = OntSnapshot::where('cpu_percent', '>=', 80)->count();
         $memoryHigh = OntSnapshot::where('memory_percent', '>=', 80)->count();
         $lastScrape = OntSnapshot::max('last_scraped_at');
@@ -53,12 +50,10 @@ class OntInspectorController extends Controller
         $with = ['olt:id,name'];
         $topCpu = OntSnapshot::with($with)->whereNotNull('cpu_percent')->orderByDesc('cpu_percent')->limit(10)->get();
         $topMem = OntSnapshot::with($with)->whereNotNull('memory_percent')->orderByDesc('memory_percent')->limit(10)->get();
-        $worstRx = OntSnapshot::with($with)->whereNotNull('ont_rx_power_dbm')->orderBy('ont_rx_power_dbm')->limit(10)->get();
         $hottest = OntSnapshot::with($with)->whereNotNull('temperature_c')->orderByDesc('temperature_c')->limit(10)->get();
 
         // Sebaran nilai (histogram). Batas bucket sejajar dengan ambang warna di view.
         $hist = [
-            'rx' => $this->histogram('ont_rx_power_dbm', [-35, -30, -27, -25, -20, -15, -8]),
             'cpu' => $this->histogram('cpu_percent', [20, 40, 60, 70, 80, 90]),
             'mem' => $this->histogram('memory_percent', [20, 40, 60, 70, 80, 90]),
             'temp' => $this->histogram('temperature_c', [30, 40, 50, 60, 65, 80]),
@@ -68,10 +63,10 @@ class OntInspectorController extends Controller
         $this->attachPortDescriptions($onts);
 
         return view('dashboard.ont-inspector', [
-            'total' => $total, 'online' => $online, 'rxBad' => $rxBad, 'cpuHigh' => $cpuHigh,
+            'total' => $total, 'online' => $online, 'cpuHigh' => $cpuHigh,
             'lastScrape' => $lastScrape,
             'vendorStats' => $vendorStats, 'modelStats' => $modelStats,
-            'topCpu' => $topCpu, 'topMem' => $topMem, 'worstRx' => $worstRx, 'hottest' => $hottest,
+            'topCpu' => $topCpu, 'topMem' => $topMem, 'hottest' => $hottest,
             'onts' => $onts, 'hist' => $hist,
             'vendorOptions' => $vendorStats->pluck('k')->filter()->values(),
             'oltOptions' => Olt::orderBy('name')->pluck('name', 'id'),
@@ -97,7 +92,6 @@ class OntInspectorController extends Controller
                 'vendor' => $ont->ont_vendor,
                 'model' => $ont->ont_model,
                 'run_state' => $ont->run_state,
-                'rx' => $ont->ont_rx_power_dbm,
                 'cpu' => $ont->cpu_percent,
                 'memory' => $ont->memory_percent,
                 'temperature' => $ont->temperature_c,
@@ -177,8 +171,6 @@ class OntInspectorController extends Controller
             ->when($request->query('state') === 'online', fn ($q) => $q->whereRaw('LOWER(run_state) = ?', ['online']))
             ->when($request->query('state') === 'offline', fn ($q) => $q->where(fn ($w) => $w
                 ->whereNull('run_state')->orWhereRaw('LOWER(run_state) <> ?', ['online'])))
-            ->when($request->query('issue') === 'rx', fn ($q) => $q->whereNotNull('ont_rx_power_dbm')
-                ->where(fn ($w) => $w->where('ont_rx_power_dbm', '<', -27)->orWhere('ont_rx_power_dbm', '>', -8)))
             ->when($request->query('issue') === 'cpu', fn ($q) => $q->where('cpu_percent', '>=', 80))
             ->orderByRaw("{$sort} IS NULL") // nilai kosong selalu di bawah
             ->orderBy($sort, $dir)
