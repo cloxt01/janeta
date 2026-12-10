@@ -2,7 +2,6 @@
 ## Customer Care, Network Operation Center, dan Super Admin
 
 **Aplikasi:** JANETA — JangkauNet NetOps Assistant  
-**Branch dokumentasi:** `api-doc`  
 **Jenis dokumen:** Panduan operasional pengguna  
 **Bahasa:** Indonesia
 
@@ -10,7 +9,7 @@
 
 ## 1. Tentang JANETA
 
-JANETA adalah aplikasi internal untuk membantu pekerjaan operasional pelanggan dan jaringan. Aplikasi menggabungkan pencarian informasi ONT, pemantauan perangkat, penanganan gangguan, provisioning ONT, serta pengelolaan akun dan hak akses.
+JANETA adalah aplikasi internal untuk membantu pekerjaan operasional pelanggan dan jaringan.
 
 Panduan ini berfokus pada tiga peran:
 
@@ -18,21 +17,21 @@ Panduan ini berfokus pada tiga peran:
 - **Network Operation Center (NOC):** melakukan pemeriksaan teknis jaringan, memantau port dan incident, mengelola tindakan ONT, serta menjalankan Auto Provision.
 - **Super Admin:** memiliki seluruh hak akses aplikasi, termasuk pengelolaan pengguna, role, permission, perangkat, dan konfigurasi operasional yang tersedia.
 
-Menu yang tampil dapat berbeda sesuai role dan permission akun. Jika menu atau tindakan tidak tersedia, jangan menggunakan akun orang lain; hubungi administrator JANETA untuk pemeriksaan hak akses.
+Menu yang tampil dapat berbeda sesuai role dan permission akun. Jika menu atau tindakan tidak tersedia, hubungi administrator JANETA untuk pemeriksaan hak akses.
 
 ## 2. Masuk dan keluar aplikasi
 
-1. Buka alamat JANETA yang diberikan oleh administrator.
+1. Buka portal yang diberikan oleh administrator.
 2. Masukkan email dan password akun.
 3. Tekan **Login**.
-4. Setelah berhasil, aplikasi membuka Dashboard sesuai hak akses akun.
+4. Setelah berhasil, aplikasi akan menampilkan menu sesuai hak akses akun.
 5. Untuk mengakhiri sesi, gunakan menu **Logout**.
 
 Gunakan akun masing-masing. Jangan membagikan password atau membiarkan sesi login terbuka di komputer bersama.
 
 ### Mengubah password sendiri
 
-Buka menu pengaturan profil/password yang tersedia pada akun, masukkan password baru sesuai ketentuan aplikasi, lalu simpan. Jika tidak dapat masuk atau lupa password, hubungi administrator.
+Saat ini belum tersedia, hubungi administrator untuk mengubah password
 
 ## 3. Ringkasan hak akses per peran
 
@@ -61,11 +60,8 @@ Hak akses berikut mengacu pada role bawaan yang didefinisikan pada konfigurasi a
 
 **Catatan penting:**
 
-- Tanda ✓ menunjukkan permission pada role bawaan, bukan jaminan bahwa perangkat atau layanan sedang online.
-- Customer Care memiliki izin **restart** ONT, tetapi tidak memiliki izin aktivasi maupun deaktivasi.
-- Permission `location.track` berarti akun dapat memberikan izin pelacakan lokasi perangkatnya sendiri. Itu tidak sama dengan izin melihat peta lokasi pengguna lain.
+- Tanda ✓ menunjukkan permission pada role bawaan.
 - Super Admin memperoleh seluruh permission yang terdaftar. Akses tertentu tetap bergantung pada konfigurasi perangkat, konektivitas, worker, scheduler, dan layanan pendukung.
-- Administrator dapat memberikan permission tambahan secara langsung kepada akun. Karena itu, hak akses aktual dapat berbeda dari tabel role bawaan.
 
 ---
 
@@ -78,14 +74,14 @@ Customer Care menggunakan JANETA untuk memperoleh informasi teknis awal sebelum 
 Aktivitas utama:
 
 1. Memastikan identitas pelanggan melalui ID Customer.
-2. Mengambil kondisi ONT dari OLT.
+2. Mengambil informasi kondisi ONT dari OLT.
 3. Memeriksa informasi perangkat dan status koneksi.
 4. Melakukan restart ONT jika memang diperlukan dan telah mengikuti prosedur layanan.
 5. Melihat incident yang mungkin berkaitan dengan gangguan pelanggan.
 
-Customer Care tidak bertugas mengubah konfigurasi OLT, mengaktifkan/menonaktifkan ONT, atau menjalankan provisioning.
+Customer Care berfokus pada pelayanan pelanggan atau penanganan masalah tingkat awal (L1).
 
-## 5. Mencari ONT pelanggan
+## 5. Mencari ONT pelanggan (Realtime)
 
 1. Buka menu **Cari ONT**.
 2. Masukkan **ID Customer** dengan benar.
@@ -107,16 +103,14 @@ Saat hasil tersedia, periksa informasi yang ditampilkan, sesuai ketersediaan dat
 - Informasi WAN jika berhasil dibaca dari perangkat.
 - Informasi Wi-Fi jika opsi pengambilan data Wi-Fi digunakan dan perangkat mendukungnya.
 
-Nilai yang kosong atau tidak tersedia bukan berarti nilainya nol. Perhatikan waktu pembaruan data dan pesan dari JANETA.
-
 ### Jika pelanggan tidak ditemukan
 
 - Pastikan ID Customer tidak salah ketik.
-- Pastikan ID yang digunakan merupakan ID pelanggan yang terdaftar pada sistem sumber.
-- Coba ulang satu kali setelah memastikan input benar.
-- Jika tetap tidak ditemukan, catat ID pelanggan dan waktu pemeriksaan, lalu eskalasikan ke NOC.
+- Pastikan ID yang digunakan merupakan ID pelanggan yang terdaftar pada perangkat OLT.
+- Coba ulang lagi setelah memastikan input benar.
+- Jika tetap tidak ditemukan, catat Request ID, ID pelanggan dan waktu pemeriksaan atau langsung salin informasi yang terdapat, lalu eskalasikan ke NOC.
 
-## 6. Mencari ONT dari data snapshot
+## 6. Mencari ONT (Periode)
 
 Fitur pencarian data ONT dapat membantu menemukan perangkat berdasarkan informasi yang telah dikumpulkan scraper, seperti:
 
@@ -125,7 +119,7 @@ Fitur pencarian data ONT dapat membantu menemukan perangkat berdasarkan informas
 - Serial Number atau teks serial.
 - Deskripsi ONT.
 
-Gunakan hasil pencarian untuk menemukan perangkat yang tepat, lalu buka detailnya. Data snapshot merupakan hasil pengumpulan terakhir, sehingga waktu pembaruan harus diperhatikan. Untuk pemeriksaan langsung, gunakan fitur **Cari ONT** berdasarkan ID Customer.
+Gunakan hasil pencarian untuk menemukan perangkat yang tepat, lalu buka detailnya. Data snapshot merupakan hasil pengumpulan terakhir, sehingga waktu pembaruan harus diperhatikan. Untuk pemeriksaan langsung, gunakan fitur **Cari ONT (Realtime)** berdasarkan ID Customer.
 
 ## 7. Restart ONT oleh Customer Care
 
@@ -133,10 +127,9 @@ Restart hanya dilakukan setelah memastikan pelanggan dan perangkat yang dipilih 
 
 1. Cari ONT pelanggan.
 2. Cocokkan nama/ID pelanggan, SN, OLT, dan posisi ONT.
-3. Pastikan pelanggan sudah diberi informasi bahwa koneksi akan terputus sementara.
-4. Pilih tindakan **Restart** pada perangkat.
-5. Konfirmasi tindakan jika aplikasi memintanya.
-6. Tunggu status request sampai selesai.
+3. Pilih tindakan **Restart** pada perangkat.
+4. Konfirmasi tindakan jika aplikasi memintanya.
+5. Tunggu status request sampai selesai.
 7. Lakukan pemeriksaan ulang untuk memastikan perangkat kembali online.
 
 Permintaan restart diproses melalui antrean OLT. Status awal yang diterima berarti permintaan telah diterima aplikasi, bukan berarti ONT sudah berhasil restart.
@@ -435,7 +428,7 @@ Gunakan menu log yang tersedia untuk memeriksa aktivitas:
 
 - **OLT Activity:** aktivitas/request yang berkaitan dengan operasi OLT.
 - **MikroTik Activity:** aktivitas yang dikumpulkan dari perangkat MikroTik.
-- **User Activity / Audit Log:** aktivitas akun, login, dan perubahan data.
+- **User Activity:** aktivitas akun, login, dan perubahan data.
 
 Log membantu penelusuran kejadian, tetapi bukan pengganti tiket kerja atau catatan perubahan resmi. Saat investigasi, catat waktu, akun, perangkat, jenis tindakan, status, dan hasilnya.
 
@@ -495,16 +488,3 @@ Jika layanan pendukung berhenti, menu masih mungkin dapat dibuka tetapi proses d
 ---
 
 **Akhir dokumen — Panduan Penggunaan JANETA**
-
-## 28. Melaporkan error dari halaman JANETA
-
-Jika terjadi kesalahan teknis pada halaman, JANETA dapat menampilkan panel error yang berisi pesan, Request ID, halaman, metode request, status HTTP, dan detail teknis yang aman untuk dibagikan.
-
-1. Baca pesan error yang muncul.
-2. Pilih **Salin informasi** untuk menyalin detail dan Request ID.
-3. Untuk error browser, JavaScript, atau jaringan, pilih **Kirim ke administrator** agar laporan diteruskan melalui Telegram.
-4. Untuk error server, JANETA mengirim notifikasi otomatis kepada administrator. Salin Request ID jika perlu melakukan eskalasi lanjutan.
-
-Laporan tidak menyertakan password, cookie, token, atau isi form. Jangan menambahkan rahasia akses saat mengirim laporan manual.
-
-Administrator menerima notifikasi melalui Telegram jika akun Telegram mereka sudah ditautkan pada whitelist JANETA dan user terkait memiliki role Admin atau Super Admin.
