@@ -23,8 +23,7 @@
         <p class="muted" style="font-size:13px;margin:22px 0 8px">Request ID</p>
         <div class="request" id="janeta-error-request-id">{{ $requestId }}</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-            <button class="primary" type="button" onclick="window.JanetaErrorReport?.reportCurrent({type:'server_page_error',message:@js($message ?? 'Halaman tidak dapat diproses'),http_status:@js($status ?? 500),request_id:@js($requestId)})">Kirim laporan ke administrator</button>
-            <button type="button" onclick="window.JanetaErrorReport?.copyCurrent()">Salin detail error</button>
+            <button class="primary" type="button" onclick="window.JanetaErrorReport?.copyCurrent()">Salin informasi error</button>
             <button type="button" onclick="window.location.reload()">Coba lagi</button>
         </div>
         <p class="muted" style="font-size:12px;margin-top:22px">Jika masalah berlanjut, kirim Request ID kepada administrator JANETA.</p>
