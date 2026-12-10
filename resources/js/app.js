@@ -117,7 +117,7 @@ document.addEventListener('submit', async (event) => {
         p.querySelector('[data-message]').textContent=state.last.message;
         p.querySelector('[data-id]').textContent=state.last.request_id;
         p.querySelector('[data-detail]').textContent=['URL: '+state.last.url,'Method: '+state.last.method,'HTTP: '+(state.last.http_status||'-'),'Type: '+state.last.type,state.last.context.stack].filter(Boolean).join('\n');
-        p.querySelector('[data-feedback]').textContent=''; p.querySelector('[data-send]').disabled=false; p.hidden=false;
+        p.querySelector('[data-feedback]').textContent=''; p.querySelector('[data-send]').disabled=false; p.querySelector('[data-send]').hidden=!!(state.last.http_status>=500); p.hidden=false;
     };
     async function send(){
         if(!state.last||state.sending)return; state.sending=true;
