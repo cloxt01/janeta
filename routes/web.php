@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccessControlController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ErrorReportController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\LocationAdminController;
 use App\Http\Controllers\Network\OdpController;
@@ -19,6 +20,8 @@ use App\Http\Controllers\User\UserActivityLogController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\User\UserLocationController;
 use App\Http\Controllers\WhitelistController;
+
+Route::post('/error-reports', [ErrorReportController::class, 'store'])->middleware('throttle:5,1')->name('error-reports.store');
 
 // Root
 Route::get('/', fn () => redirect()->route('dashboard'));
