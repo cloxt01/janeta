@@ -140,6 +140,64 @@ final class HuaweiParser
     }
 
     /**
+     * Output Huawei display ont info summary F/S/P.
+     * Gabungkan tabel status dan identitas-optical berdasarkan ONT ID.
+     */
+    public function parseOntSummary(string $out): array
+    {
+        $rows = [];
+
+        foreach (explode("\n", $out) as $line) {
+            if (! preg_match(
+                '/^\s*(\d+)\s+(online|offline)\s+(\d{2}-\d{2}-\d{4}\s+\d{2}:\d{2}:\d{2}|-)\s+(\d{2}-\d{2}-\d{4}\s+\d{2}:\d{2}:\d{2}|-)\s*(.*?)\s*$/i',
+                $line,
+                $m
+            )) {
+                continue;
+            }
+
+            $cause = trim($m[5]);
+            $rows[(int) $m[1]] = [
+                'ont_id' => (int) $m[1],
+                'run_state' => strtolower($m[2]),
+                'last_up_time' => $m[3] === '-' ? null : $m[3],
+                'last_down_time' => $m[4] === '-' ? null : $m[4],
+                'last_down_cause' => $cause === '-' || $cause === '' ? null : $cause,
+            ];
+        }
+
+        foreach (explode("\n", $out) as $line) {
+            if (! preg_match(
+                '/^\s*(\d+)\s+([0-9A-Fa-f]{16}|-)\s+(\S+)\s+(-|\d+)\s+(-|-?\d+(?:\.\d+)?)\s*\/\s*(-|-?\d+(?:\.\d+)?)\s*(.*?)\s*$/',
+                $line,
+                $m
+            )) {
+                continue;
+            }
+
+            $id = (int) $m[1];
+            if (! isset($rows[$id])) {
+                continue;
+            }
+
+            $description = trim($m[7]);
+            $rows[$id] = array_merge($rows[$id], [
+                'serial_number' => $m[2] === '-' ? null : strtoupper($m[2]),
+                'ont_model' => $m[3] === '-' ? null : $m[3],
+                'distance_m' => $m[4] === '-' ? null : (int) $m[4],
+                'ont_rx_power_dbm' => $m[5] === '-' ? null : (float) $m[5],
+                'ont_tx_power_dbm' => $m[6] === '-' ? null : (float) $m[6],
+            ]);
+
+            if ($description !== '' && $description !== '-') {
+                $rows[$id]['description'] = $description;
+            }
+        }
+
+        return array_values($rows);
+    }
+
+    /**
      * Output `display ont version F S P all` (hanya ONT online):
      *   0/ 1/10/  1   HWTC    EG8141H5     V5R021C10S210     -
      *
