@@ -91,7 +91,7 @@ final class HuaweiMa5800Scraper implements OltScraper
      *   1. Discovery port
      *   2. Scan tabel ONT per port
      *   3. Detail per-ONT (opsional / smart)
-     *   4. Data optik per slot (opsional)
+     *   4. Model ONT (opsional)
      *
      * $progress menerima (string $pesan, string $level) dengan level:
      * phase | info | debug | warn | error
@@ -102,10 +102,6 @@ final class HuaweiMa5800Scraper implements OltScraper
         $runStart = hrtime(true);
         $phaseMs = [];
 
-        $wantOptical = $opts['optical'] ?? true;
-        $summaryOpticalAvailable = true;
-        $summaryOpticalSeen = false;
-        $wantWan = $opts['wan'] ?? config('scraper.huawei.collect_wan', true);
         $wantDetail = $opts['detail'] ?? false;
         $smart = $wantDetail === 'smart';
         $known = $opts['detail_known'] ?? [];
@@ -118,11 +114,9 @@ final class HuaweiMa5800Scraper implements OltScraper
         $scanned = [];
 
         $this->say($progress, sprintf(
-            'Mode: detail=%s model=%s optical=%s wan=%s debug=%s',
+            'Mode: summary-only detail=%s model=%s debug=%s',
             $smart ? 'smart' : ($wantDetail ? 'ya' : 'tidak'),
             $wantModel ? 'ya' : 'tidak',
-            $wantOptical ? 'ya' : 'tidak',
-            $wantWan ? 'ya' : 'tidak',
             $this->debug ? 'ya' : 'tidak'
         ), 'info');
         if ($smart) {
@@ -180,19 +174,7 @@ final class HuaweiMa5800Scraper implements OltScraper
             }
 
             $rows = $this->parser->parseOntSummary($out);
-            if ($rows) {
-                $summaryOpticalSeen = true;
-            }
-            foreach ($rows as &$summaryRow) {
-                if (! array_key_exists('ont_rx_power_dbm', $summaryRow)
-                    || ! array_key_exists('ont_tx_power_dbm', $summaryRow)) {
-                    $summaryOpticalAvailable = false;
-                } else {
-                    $summaryRow['last_optical_at'] = now()->toDateTimeString();
-                }
-            }
-            unset($summaryRow);
-            $scanned[] = [$f, $s, $p];
+             $scanned[] = [$f, $s, $p];
             if (! $rows) {
                 $this->say($progress, "Port {$key} [{$pos}]: 0 ONT", 'debug');
                 $this->checkpoint($checkpoint, [], $key, $progress);
@@ -215,8 +197,7 @@ final class HuaweiMa5800Scraper implements OltScraper
             ), 'info');
             $this->checkpoint($checkpoint, $groups[$key]['onts'], $key, $progress);
         }
-        $summaryOpticalAvailable = $summaryOpticalAvailable && $summaryOpticalSeen;
-        $phaseMs['scan'] = $this->since($t);
+         $phaseMs['scan'] = $this->since($t);
         $this->say($progress, "Scan selesai: {$totalOnts} ONT di ".count($groups).' port ('.$this->fmtMs($phaseMs['scan']).')', 'info');
 
         // ---------------------------------------------------------------- Fase 3
@@ -408,119 +389,6 @@ final class HuaweiMa5800Scraper implements OltScraper
         }
         $phaseMs['model'] = $this->since($t);
 
-        // ---------------------------------------------------------------- Fase 5
-        $t = hrtime(true);
-        if ($wantOptical && ! $summaryOpticalAvailable) {
-            $bySlot = [];
-            foreach ($groups as $key => $g) {
-                $bySlot["{$g['f']}/{$g['s']}"][] = $key;
-            }
-            $slotTotal = count($bySlot);
-            $this->say($progress, "[5/5] Data optik: {$slotTotal} slot", 'phase');
-
-            $si = 0;
-            foreach ($bySlot as $slotKey => $keys) {
-                $si++;
-                [$f, $s] = array_map('intval', explode('/', $slotKey));
-                $ts = hrtime(true);
-                try {
-                    $this->inGponInterface($cli, $f, $s, function () use ($cli, $keys, &$groups, $progress, $si, $slotTotal) {
-                        foreach ($keys as $key) {
-                            $tp = hrtime(true);
-                            $cnt = $this->collectOptical($cli, $groups[$key], $progress);
-                            $this->say($progress, sprintf(
-                                'Optical %s [slot %d/%d]: %d ONT online terbaca (%s)',
-                                $key, $si, $slotTotal, $cnt, $this->fmtMs($this->since($tp))
-                            ), 'info');
-                        }
-                    }, $progress);
-                } catch (Throwable $e) {
-                    $errors[] = ['port' => $slotKey, 'error' => 'optical: '.$e->getMessage()];
-                    $this->say($progress, "Optical slot {$slotKey} GAGAL: {$e->getMessage()}", 'error');
-                }
-                foreach ($keys as $key) {
-                    $this->checkpoint($checkpoint, $groups[$key]['onts'], $key, $progress);
-                }
-                $this->say($progress, "Slot {$slotKey} selesai ".$this->fmtMs($this->since($ts)), 'debug');
-            }
-        } else {
-            $this->say($progress, $summaryOpticalAvailable
-                ? '[5/5] Data optik: sudah tersedia dari ont summary, perintah optical tambahan dilewati'
-                : '[5/5] Data optik: dilewati', 'phase');
-        }
-        $phaseMs['optical'] = $this->since($t);
-
-        // ---------------------------------------------------------------- Fase 6
-        $t = hrtime(true);
-        if ($wantWan) {
-            $bySlot = [];
-            foreach ($groups as $key => $g) {
-                $bySlot["{$g['f']}/{$g['s']}"][] = $key;
-            }
-            $slotTotal = count($bySlot);
-            $this->say($progress, "[6/6] IP WAN: {$slotTotal} slot", 'phase');
-            $slotIndex = 0;
-
-            foreach ($bySlot as $slotKey => $keys) {
-                $slotIndex++;
-                [$f, $s] = array_map('intval', explode('/', $slotKey));
-                try {
-                    $this->inGponInterface($cli, $f, $s, function () use (
-                        $cli, $keys, &$groups, &$errors, $checkpoint, $progress, $slotIndex, $slotTotal
-                    ): void {
-                        foreach ($keys as $key) {
-                            $g = &$groups[$key];
-                            $found = 0;
-                            foreach ($g['onts'] as $id => &$ont) {
-                                if (strtolower((string) ($ont['run_state'] ?? '')) !== 'online') {
-                                    continue;
-                                }
-                                try {
-                                    $out = $this->exec(
-                                        $cli,
-                                        $this->cmd('wan_info', ['p' => $g['p'], 'ont' => $id]),
-                                        $progress
-                                    );
-                                    if ($this->parser->isFailure($out)) {
-                                        $this->say(
-                                            $progress,
-                                            "WAN {$key}/{$id}: ".$this->parser->failureMessage($out),
-                                            'warn'
-                                        );
-
-                                        continue;
-                                    }
-
-                                    $wan = $this->parser->parseWanInfo($out);
-                                    if ($wan) {
-                                        $ont = array_merge($ont, $wan);
-                                        $found += filled($wan['wan_ip_address']) ? 1 : 0;
-                                    }
-                                } catch (Throwable $e) {
-                                    $errors[] = ['port' => "{$key}/{$id}", 'error' => 'wan: '.$e->getMessage()];
-                                    $this->say($progress, "WAN {$key}/{$id} GAGAL: {$e->getMessage()}", 'warn');
-                                }
-                            }
-                            unset($ont, $g);
-
-                            $this->checkpoint($checkpoint, $groups[$key]['onts'], $key, $progress);
-                            $this->say(
-                                $progress,
-                                "WAN {$key} [slot {$slotIndex}/{$slotTotal}]: {$found} IP terbaca",
-                                'info'
-                            );
-                        }
-                    }, $progress);
-                } catch (Throwable $e) {
-                    $errors[] = ['port' => $slotKey, 'error' => 'wan: '.$e->getMessage()];
-                    $this->say($progress, "WAN slot {$slotKey} GAGAL: {$e->getMessage()}", 'error');
-                }
-            }
-        } else {
-            $this->say($progress, '[6/6] IP WAN: dilewati', 'phase');
-        }
-        $phaseMs['wan'] = $this->since($t);
-
         // ---------------------------------------------------------------- Ringkasan
         $onts = [];
         foreach ($groups as $g) {
@@ -530,11 +398,10 @@ final class HuaweiMa5800Scraper implements OltScraper
         }
 
         $this->say($progress, sprintf(
-            'Ringkasan: %d ONT, %d error | discovery %s, scan %s, detail %s, model %s, optical %s, WAN %s | total %s',
+            'Ringkasan: %d ONT, %d error | discovery %s, summary %s, detail %s, model %s | total %s',
             count($onts), count($errors),
             $this->fmtMs($phaseMs['discovery']), $this->fmtMs($phaseMs['scan']),
-            $this->fmtMs($phaseMs['detail']), $this->fmtMs($phaseMs['model']), $this->fmtMs($phaseMs['optical']),
-            $this->fmtMs($phaseMs['wan']),
+            $this->fmtMs($phaseMs['detail']), $this->fmtMs($phaseMs['model']),
             $this->fmtMs($this->since($runStart))
         ), 'phase');
 
@@ -542,54 +409,6 @@ final class HuaweiMa5800Scraper implements OltScraper
     }
 
     // ------------------------------------------------------------------
-
-    /**
-     * Isi data optik semua ONT online pada satu port.
-     * Harus dipanggil di dalam mode interface gpon.
-     *
-     * @return int jumlah ONT yang berhasil mendapat data optik
-     */
-    private function collectOptical(CliSession $cli, array &$g, ?callable $progress = null): int
-    {
-        $online = array_keys(array_filter($g['onts'], fn ($o) => strtolower((string) ($o['run_state'] ?? '')) === 'online'));
-        if (! $online) {
-            return 0;
-        }
-        $mode = config('scraper.huawei.optical_mode', 'auto');
-        $map = [];
-
-        if ($mode !== 'per_ont') {
-            $out = $this->exec($cli, $this->cmd('optical_all', ['p' => $g['p']]), $progress);
-            if (! $this->parser->isFailure($out)) {
-                $map = $this->parser->parseOpticalTable($out, config('scraper.huawei.optical_table_columns'));
-            } else {
-                $this->say($progress, "optical_all port {$g['p']}: ".$this->parser->failureMessage($out), 'debug');
-            }
-        }
-
-        $got = 0;
-        $perOnt = 0;
-        foreach ($online as $id) {
-            $data = $map[$id] ?? [];
-            if (! $data && $mode !== 'table') {
-                $perOnt++;
-                $out = $this->exec($cli, $this->cmd('optical_one', ['p' => $g['p'], 'ont' => $id]), $progress);
-                $data = $this->parser->isFailure($out) ? [] : $this->parser->parseOpticalDetail($out);
-            }
-            if ($data) {
-                $g['onts'][$id] = array_merge($g['onts'][$id], $data, ['last_optical_at' => now()->toDateTimeString()]);
-                $got++;
-            } else {
-                $this->say($progress, "Optical {$g['f']}/{$g['s']}/{$g['p']}/{$id}: tidak ada data", 'debug');
-            }
-        }
-
-        if ($perOnt > 0) {
-            $this->say($progress, "Optical port {$g['p']}: {$perOnt} ONT harus diambil satu-satu (tabel tidak lengkap)", 'debug');
-        }
-
-        return $got;
-    }
 
     private function attachOptical(CliSession $cli, array &$ont): void
     {
