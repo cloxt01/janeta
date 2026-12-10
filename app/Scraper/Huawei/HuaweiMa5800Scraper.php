@@ -103,7 +103,8 @@ final class HuaweiMa5800Scraper implements OltScraper
         $phaseMs = [];
 
         $wantOptical = $opts['optical'] ?? true;
-        $summaryOpticalAvailable = false;
+        $summaryOpticalAvailable = true;
+        $summaryOpticalSeen = false;
         $wantWan = $opts['wan'] ?? config('scraper.huawei.collect_wan', true);
         $wantDetail = $opts['detail'] ?? false;
         $smart = $wantDetail === 'smart';
@@ -179,11 +180,14 @@ final class HuaweiMa5800Scraper implements OltScraper
             }
 
             $rows = $this->parser->parseOntSummary($out);
-            if ($rows && array_key_exists('ont_rx_power_dbm', $rows[0]) && array_key_exists('ont_tx_power_dbm', $rows[0])) {
-                $summaryOpticalAvailable = true;
+            if ($rows) {
+                $summaryOpticalSeen = true;
             }
             foreach ($rows as &$summaryRow) {
-                if (array_key_exists('ont_rx_power_dbm', $summaryRow) || array_key_exists('ont_tx_power_dbm', $summaryRow)) {
+                if (! array_key_exists('ont_rx_power_dbm', $summaryRow)
+                    || ! array_key_exists('ont_tx_power_dbm', $summaryRow)) {
+                    $summaryOpticalAvailable = false;
+                } else {
                     $summaryRow['last_optical_at'] = now()->toDateTimeString();
                 }
             }
@@ -211,6 +215,7 @@ final class HuaweiMa5800Scraper implements OltScraper
             ), 'info');
             $this->checkpoint($checkpoint, $groups[$key]['onts'], $key, $progress);
         }
+        $summaryOpticalAvailable = $summaryOpticalAvailable && $summaryOpticalSeen;
         $phaseMs['scan'] = $this->since($t);
         $this->say($progress, "Scan selesai: {$totalOnts} ONT di ".count($groups).' port ('.$this->fmtMs($phaseMs['scan']).')', 'info');
 
