@@ -19,6 +19,7 @@ use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -391,8 +392,11 @@ final class ScrapeManager
         }
 
         $capturedAt = now();
+        // Snapshot dan tabel log dapat berbeda versi skema pada deployment lama.
+        // Ambil hanya kolom yang benar-benar tersedia di tabel tujuan.
+        $logColumns = array_flip(Schema::connection('billing')->getColumnListing('ont_snapshots_log'));
 
-        DB::connection('billing')->transaction(function () use ($olt, $runId, $capturedAt, $portsBySlot): void {
+        DB::connection('billing')->transaction(function () use ($olt, $runId, $capturedAt, $portsBySlot, $logColumns): void {
             foreach ($portsBySlot as $position => $ports) {
                 [$frame, $slot] = array_map('intval', explode(':', $position));
                 OntSnapshot::query()
@@ -409,7 +413,7 @@ final class ScrapeManager
                             $row['scrape_run_id'] = $runId;
                             $row['captured_at'] = $capturedAt;
 
-                            return $row;
+                            return array_intersect_key($row, $logColumns);
                         })->all();
 
                         OntSnapshotLog::query()->insert($rows);
