@@ -141,7 +141,7 @@ final class HuaweiParser
 
     /**
      * Output Huawei display ont info summary F/S/P.
-     * Gabungkan tabel status dan identitas-optical berdasarkan ONT ID.
+     * Ambil status, identitas, jarak, dan deskripsi. Optical pada summary sengaja diabaikan.
      */
     public function parseOntSummary(string $out): array
     {
@@ -187,9 +187,7 @@ final class HuaweiParser
                 'serial_number' => $m[2] === '-' ? null : strtoupper($m[2]),
                 'ont_model' => $m[3] === '-' ? null : $m[3],
                 'distance_m' => $m[4] === '-' ? null : (int) $m[4],
-                'ont_rx_power_dbm' => $m[5] === '-' ? null : (float) $m[5],
-                'ont_tx_power_dbm' => $m[6] === '-' ? null : (float) $m[6],
-            ]);
+             ]);
 
             if ($description !== '' && $description !== '-') {
                 $rows[$id]['description'] = $description;
@@ -250,32 +248,6 @@ final class HuaweiParser
         }
 
         return ['wan_ip_address' => $ip];
-    }
-
-    /**
-     * Output `display ont optical-info P all` (tabel). Kolom dipetakan via $columns.
-     *
-     * @return array<int,array> ont_id => nilai optik
-     */
-    public function parseOpticalTable(string $out, array $columns): array
-    {
-        $rows = [];
-        foreach (explode("\n", $out) as $line) {
-            if (! preg_match('/^\s*(\d+)((?:\s+(?:-?\d+(?:\.\d+)?|-))+)\s*$/', $line, $m)) {
-                continue;
-            }
-            $tokens = preg_split('/\s+/', trim($m[2]));
-            $row = [];
-            foreach ($columns as $i => $col) {
-                if (! isset($tokens[$i])) {
-                    break;
-                }
-                $row[$col] = $tokens[$i] === '-' ? null : (float) $tokens[$i];
-            }
-            $rows[(int) $m[1]] = $row;
-        }
-
-        return $rows;
     }
 
     /** Output `display board F` → [['slot'=>1,'board'=>'H901GPHF','status'=>'Normal'], ...] */
