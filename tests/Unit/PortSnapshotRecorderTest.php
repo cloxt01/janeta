@@ -15,7 +15,7 @@ class PortSnapshotRecorderTest extends TestCase
             [[0, 1, 0], [0, 1, 1], [1, 2, 0]],
             [
                 ['frame' => 0, 'slot' => 1, 'port' => 0, 'run_state' => 'online'],
-                ['frame' => 0, 'slot' => 1, 'port' => 0, 'run_state' => 'offline', 'last_down_cause' => 'LOS'],
+                ['frame' => 0, 'slot' => 1, 'port' => 0, 'run_state' => 'offline', 'last_down_cause' => 'LOSi/LOBi'],
                 ['frame' => 0, 'slot' => 1, 'port' => 1, 'run_state' => 'offline', 'last_down_cause' => 'dying gasp'],
             ],
             now()
