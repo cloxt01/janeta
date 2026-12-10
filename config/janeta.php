@@ -3,6 +3,7 @@
 return [
     'ont_remote_portal_url' => env('ONT_REMOTE_PORTAL_URL', 'https://{ip}'),
 
+    'error_reporting' => ['enabled' => (bool) env('JANETA_ERROR_REPORTING', true)],
     'telegram' => [
         'token' => env('TELEGRAM_BOT_TOKEN'),
         'api_url' => env('TELEGRAM_API_URL', 'https://api.telegram.org'),
