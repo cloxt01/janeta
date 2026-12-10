@@ -78,42 +78,6 @@ class JanetaAlarmCommand extends Command
                     $this->line('['.now()->format('H:i:s').'] Memulai scan alarm OLT...');
                 }
 
-                $progress = $debug
-                    ? function (string $event, array $context) use ($scanStartedAt, $alarmLog): void {
-                        $alarmLog->debug('OLT alarm scan progress', [
-                            'event' => $event,
-                            ...$context,
-                        ]);
-                        $elapsedSeconds = (int) ((hrtime(true) - $scanStartedAt) / 1_000_000_000);
-                        $elapsed = sprintf(
-                            '%02d:%02d',
-                            intdiv($elapsedSeconds, 60),
-                            $elapsedSeconds % 60
-                        );
-                        $prefix = sprintf('[%s +%s]', now()->format('H:i:s'), $elapsed);
-                        $position = "{$context['frame']}/{$context['slot']}/{$context['port']}";
-                        $progress = "[{$context['index']}/{$context['total']}] {$context['olt']} {$position}";
-
-                        if ($event === 'port.started') {
-                            $this->line("{$prefix} {$progress}: mulai scan");
-
-                            return;
-                        }
-
-                        if ($context['error'] !== null) {
-                            $this->warn("{$prefix} {$progress}: gagal - {$context['error']}");
-
-                            return;
-                        }
-
-                        $duration = number_format($context['duration_ms'] / 1000, 1);
-                        $this->line(
-                            "{$prefix} {$progress}: selesai dalam {$duration} dtk, "
-                            ."{$context['alarm_count']} LOS"
-                        );
-                    }
-                    : null;
-
                 // Alarm monitor membaca hasil ont summary yang sudah disimpan scraper.
                 // Tidak ada lagi display ont info / SSH detail per ONT dari loop alarm.
                 $snapshotMaxAge = max(2, (int) config('janeta.alarm_snapshot_max_age_minutes', 10));
