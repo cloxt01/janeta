@@ -190,11 +190,10 @@ Gunakan **ONT Inspector** untuk melihat gambaran kondisi ONT dari data snapshot,
 
 - Total ONT dan jumlah ONT online.
 - Distribusi vendor dan model.
-- ONT dengan RX power yang perlu diperiksa.
 - Perangkat dengan CPU, memory, atau temperatur tinggi.
 - Daftar ONT dan filter yang tersedia.
 
-ONT Inspector membaca data snapshot yang sudah dikumpulkan. Jika data terlihat lama, periksa waktu scrape terakhir dan status scheduler scraper sebelum menyimpulkan kondisi perangkat saat ini. Optical RX/TX tidak diperbarui oleh scheduler; untuk memeriksa daya optik terkini, lakukan **Cari ONT** melalui halaman ONT Lookup.
+ONT Inspector membaca data snapshot yang sudah dikumpulkan dan tidak lagi menampilkan metrik optical. Untuk memeriksa daya optik RX/TX dan informasi WAN terkini, lakukan **Cari ONT** melalui halaman ONT Lookup. Data optical/WAN tersebut hanya ditampilkan dari hasil pemeriksaan langsung dan tidak disimpan dalam snapshot atau histori.
 
 ## 12. Port Monitor
 
