@@ -10,6 +10,7 @@ class ErrorReportService
 {
     public function notifyAdministrators(array $report): void
     {
+        if (! config('janeta.error_reporting.enabled', true)) return;
         $chatIds = WhitelistEntry::query()
             ->whereHas('user', fn ($query) => $query->whereHas('roles', fn ($roles) => $roles->whereIn('name', ['admin', 'super-admin'])))
             ->pluck('chat_id')
