@@ -1,16 +1,16 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\OntSnapshot;
-use App\\Models\\Olt;
-use App\\Models\\User;
-use App\\Models\\WhitelistEntry;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Auth;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\View\\View;
+use App\Models\OntSnapshot;
+use App\Models\Olt;
+use App\Models\User;
+use App\Models\WhitelistEntry;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
@@ -68,8 +68,7 @@ class DashboardController extends Controller
     {
         $olts = Olt::latest()->get();
 
-        // ONT inventory lives on the dedicated billing connection. Dashboard reads
-        // stored snapshots only; it must never open live SSH sessions to an OLT.
+        // Read stored billing snapshots only. Never open live SSH sessions here.
         $snapshotQuery = OntSnapshot::query();
 
         $ontTotal = (clone $snapshotQuery)->count();
@@ -86,7 +85,6 @@ class DashboardController extends Controller
             ->whereNotNull('ont_rx_power_dbm')
             ->avg('ont_rx_power_dbm');
 
-        // A practical warning indicator; keep the threshold explicit in the UI.
         $weakSignalCount = (clone $snapshotQuery)
             ->whereNotNull('ont_rx_power_dbm')
             ->where('ont_rx_power_dbm', '<=', -27)
