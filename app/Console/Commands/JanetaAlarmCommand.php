@@ -5,9 +5,9 @@ namespace App\Console\Commands;
 use App\Models\Incident;
 use App\Models\Olt;
 use App\Models\OltPortDescription;
+use App\Models\OntSnapshot;
 use App\Services\IncidentRecorder;
 use App\Services\IncidentRecoveryNotifier;
-use App\Services\OltService;
 use App\Services\TelegramClient;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
@@ -20,7 +20,6 @@ class JanetaAlarmCommand extends Command
     protected $description = 'Monitor mass OLT LOS events';
 
     public function handle(
-        OltService $olt,
         TelegramClient $telegram,
         IncidentRecorder $incidentRecorder,
         IncidentRecoveryNotifier $incidentNotifier
