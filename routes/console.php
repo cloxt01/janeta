@@ -25,7 +25,7 @@ Schedule::command('scraper:incident-ports')
     ->runInBackground()
     ->appendOutputTo(storage_path('logs/incident-scraper.log'));
 
-Schedule::command('scraper:scrape --all --smart')
+Schedule::command('scraper:scrape --all')
     ->everyMinute()
     ->withoutOverlapping()
     ->when(fn (): bool => (bool) config('scraper.schedule.enabled'))
