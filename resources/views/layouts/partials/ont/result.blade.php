@@ -118,6 +118,9 @@
         ? number_format((float) $ont['distance']) . ' m'
         : '-';
 
+    $canRemotePortal = auth()->user()?->hasPermission('ont.remote') ?? false;
+    $remotePortalUrl = \App\Support\OntRemotePortalUrl::forIp($ont['wanIp'] ?? null);
+
     $wanOk = in_array(
         strtolower((string) ($ont['wanStatus'] ?? '')),
         ['connected', 'up', 'online'],
@@ -897,6 +900,21 @@
                         </div>
                     @endforeach
                 </dl>
+
+                @if($canRemotePortal && $remotePortalUrl)
+                    <form method="POST" action="{{ route('dashboard.ont.lookup.remote') }}"
+                        target="_blank" rel="noopener" class="mt-5">
+                        @csrf
+                        <input type="hidden" name="ip" value="{{ $ont['wanIp'] }}">
+                        <input type="hidden" name="serial_number" value="{{ $sn }}">
+                        <input type="hidden" name="customer_id" value="{{ $customerId }}">
+                        <button type="submit"
+                            class="inline-flex items-center gap-2 rounded-lg border border-[#276b45] bg-[#173524] px-4 py-2.5 text-sm font-semibold text-[#72d99a] transition hover:bg-[#1d4530]">
+                            <span>Remote ONT</span>
+                            <span aria-hidden="true">↗</span>
+                        </button>
+                    </form>
+                @endif
             </div>
 
             {{-- CUSTOMER --}}
