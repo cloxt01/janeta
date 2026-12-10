@@ -7,6 +7,7 @@ use App\Services\ErrorReportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class ErrorReportController extends Controller
@@ -54,7 +55,10 @@ class ErrorReportController extends Controller
                 'context' => $context,
             ]);
         } catch (Throwable $exception) {
-            report($exception);
+            Log::warning('Pengiriman error report ke administrator gagal.', [
+                'request_id' => $requestId,
+                'error' => $exception->getMessage(),
+            ]);
         }
 
         return response()->json([
