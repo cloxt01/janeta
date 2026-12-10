@@ -6,6 +6,7 @@
     <title>Masuk · Janeta</title>
 
 
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="@yield('description', 'JANETA (JangkauNet NetOps Assistant): aplikasi internal untuk mendukung operasional manajemen jaringan dan perangkat.')">
     <meta name="robots" content="noindex, nofollow">
 
