@@ -147,7 +147,7 @@ class JanetaAlarmCommand extends Command
                 $alarmLog->info('Alarm snapshots loaded', [
                     'snapshot_max_age_minutes' => $snapshotMaxAge,
                     'fresh_port_count' => count($portScope),
-                    'los_count' => count($alarms),
+                    'classified_alarm_count' => count($alarms),
                 ]);
 
                 if ($debug) {
