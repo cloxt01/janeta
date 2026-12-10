@@ -92,7 +92,15 @@ class ToolsController extends Controller
                             ->map(fn ($value) => (float) $value);
                         $offlineOnts = $onts
                             ->filter(fn ($ont) => strtolower((string) $ont->run_state) === 'offline')
-                            ->sortByDesc(fn ($ont) => $ont->last_scraped_at?->timestamp ?? 0);
+                            ->sortByDesc(function ($ont): int {
+                                try {
+                                    return $ont->last_down_time
+                                        ? (\Carbon\Carbon::createFromFormat('d-m-Y H:i:s', $ont->last_down_time)?->timestamp ?? 0)
+                                        : 0;
+                                } catch (\Throwable) {
+                                    return 0;
+                                }
+                            });
                         $latestDown = $offlineOnts->first();
 
                         return [
