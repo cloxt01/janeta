@@ -115,17 +115,22 @@ class JanetaAlarmCommand extends Command
                                 continue;
                             }
 
-                            // Pertahankan kebijakan alarm saat ini: LOS/LOB saja.
-                            // Dying-gasp tetap tersimpan di snapshot, tetapi bukan mass-LOS.
-                            if (! str_contains($causeLower, 'los') && ! str_contains($causeLower, 'lob')) {
+                            $alarmType = null;
+                            if (str_contains($causeLower, 'los') || str_contains($causeLower, 'lob')) {
+                                $alarmType = 'LOS';
+                            } elseif (str_contains($causeLower, 'dying') && str_contains($causeLower, 'gasp')) {
+                                $alarmType = 'DYING-GASP';
+                            }
+
+                            if ($alarmType === null) {
                                 continue;
                             }
 
                             $alarms[] = [
                                 'olt' => $oltName,
-                                'alarmSn' => "{$snapshot->frame}/{$snapshot->slot}/{$snapshot->port}:{$snapshot->ont_id}:LOS",
+                                'alarmSn' => "{$snapshot->frame}/{$snapshot->slot}/{$snapshot->port}:{$snapshot->ont_id}:{$alarmType}",
                                 'dateTime' => $snapshot->last_down_time,
-                                'type' => 'LOS',
+                                'type' => $alarmType,
                                 'frame' => (string) $snapshot->frame,
                                 'slot' => (string) $snapshot->slot,
                                 'port' => (string) $snapshot->port,
