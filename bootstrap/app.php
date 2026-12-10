@@ -13,6 +13,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Illuminate\Auth\AuthenticationException;
 use Throwable;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -58,7 +59,14 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->render(function (Throwable $exception, Request $request) {
-            if ($request->is('api/*') || $request->expectsJson() || $exception instanceof ValidationException) return null;
+            if ($exception instanceof AuthenticationException || $exception instanceof ValidationException) return null;
+            if ($request->is('api/*') || $request->expectsJson()) {
+                if ($exception instanceof ScraperException || $exception instanceof NotFoundHttpException) return null;
+                $status = $exception instanceof HttpExceptionInterface ? $exception->getStatusCode() : 500;
+                if ($status < 500) return null;
+                $requestId = $request->attributes->get('request_id') ?: (string) \Illuminate\Support\Str::uuid();
+                return response()->json(['success' => false, 'request_id' => $requestId, 'error' => ['code' => 'server_error', 'message' => 'Terjadi kesalahan internal pada server.']], $status)->header('X-Request-ID', $requestId);
+            }
             $status = $exception instanceof HttpExceptionInterface ? $exception->getStatusCode() : 500;
             $requestId = $request->attributes->get('request_id') ?: (string) \Illuminate\Support\Str::uuid();
             return response()->view('errors.generic', [
