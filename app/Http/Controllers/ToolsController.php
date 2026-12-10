@@ -82,14 +82,11 @@ class ToolsController extends Controller
                     ->where('frame', $frame)
                     ->get([
                         'slot', 'port', 'ont_id', 'run_state',
-                        'ont_rx_power_dbm', 'last_down_time',
+                        'last_down_time',
                         'last_down_cause', 'last_scraped_at',
                     ])
                     ->groupBy(fn ($ont) => $ont->slot.':'.$ont->port)
                     ->map(function ($onts): array {
-                        $rxValues = $onts->pluck('ont_rx_power_dbm')
-                            ->filter(fn ($value) => $value !== null)
-                            ->map(fn ($value) => (float) $value);
                         $offlineOnts = $onts
                             ->filter(fn ($ont) => strtolower((string) $ont->run_state) === 'offline')
                             ->sortByDesc(function ($ont): int {
@@ -104,9 +101,6 @@ class ToolsController extends Controller
                         $latestDown = $offlineOnts->first();
 
                         return [
-                            'average_rx' => $rxValues->isNotEmpty() ? round($rxValues->avg(), 2) : null,
-                            'worst_rx' => $rxValues->isNotEmpty() ? round($rxValues->min(), 2) : null,
-                            'weak_signal_count' => $rxValues->filter(fn ($value) => $value <= -27)->count(),
                             'last_down_ont' => $latestDown?->ont_id,
                             'last_down_time' => $latestDown?->last_down_time,
                             'last_down_cause' => $latestDown?->last_down_cause,
