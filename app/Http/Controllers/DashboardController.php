@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Illuminate\Validation\Rule;
 
 class DashboardController extends Controller
 {
@@ -115,8 +116,15 @@ class DashboardController extends Controller
     public function index(Request $request, PortMonitorSnapshotBuilder $snapshotBuilder): View
     {
         $request->validate([
-            'olt' => ['nullable', 'exists:olts,name'],
-            'frame' => ['nullable', 'regex:/^\\d+$/'],
+            'olt' => [
+                'nullable',
+                'string',
+                'max:100',
+                Rule::exists('olts', 'name')->where(fn ($query) => $query
+                    ->where('is_active', true)
+                    ->where('ssh_enabled', true)),
+            ],
+            'frame' => ['sometimes', 'required', 'integer', 'min:0', 'max:15'],
         ]);
         $olts = Olt::latest()->get();
         $snapshots = OntSnapshot::query();
