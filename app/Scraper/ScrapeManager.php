@@ -323,7 +323,8 @@ final class ScrapeManager
         ))));
 
         // Selalu ada di tabel port pada tiap scan (nilai kosong memang berarti kosong di OLT).
-        $always = ['serial_number', 'control_flag', 'run_state', 'config_state', 'match_state'];
+        // SN hanya di-update jika summary benar-benar memberikan nilainya; jangan NULL-kan SN lama.
+        $always = ['control_flag', 'run_state', 'config_state', 'match_state'];
 
         foreach (array_chunk($onts, 200) as $chunk) {
             $groups = [];   // signature kolom => baris
