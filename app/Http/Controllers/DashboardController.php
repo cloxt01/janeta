@@ -156,6 +156,11 @@ class DashboardController extends Controller
 
         $recentDownOnts = (clone $snapshots)
             ->whereRaw('LOWER(run_state) = ?', ['offline'])
+            ->whereNotNull('last_down_time')
+            ->where('last_down_time', '<>', '')
+            // Huawei stores the summary timestamp as d-m-Y H:i:s text.
+            // Parse it before sorting; last_scraped_at is only collection time.
+            ->orderByRaw("STR_TO_DATE(last_down_time, '%d-%m-%Y %H:%i:%s') DESC")
             ->orderByDesc('last_scraped_at')
             ->limit(10)
             ->get([
