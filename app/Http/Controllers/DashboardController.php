@@ -291,9 +291,9 @@ class DashboardController extends Controller
                 ->sortByDesc(function ($ont): int {
                     try {
                         return $ont->last_down_time
-                            ? (\\Carbon\\Carbon::createFromFormat('d-m-Y H:i:s', $ont->last_down_time)?->timestamp ?? 0)
+                            ? (\Carbon\Carbon::createFromFormat('d-m-Y H:i:s', $ont->last_down_time)?->timestamp ?? 0)
                             : 0;
-                    } catch (\\Throwable) {
+                    } catch (\Throwable) {
                         return 0;
                     }
                 })->first();
