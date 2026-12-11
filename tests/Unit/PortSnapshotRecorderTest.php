@@ -28,9 +28,11 @@ class PortSnapshotRecorderTest extends TestCase
         $this->assertSame(2, $rows[0]['total_ont']);
         $this->assertSame(1, $rows[0]['online']);
         $this->assertSame(1, $rows[0]['los']);
-        $this->assertSame('los', $rows[0]['state']);
+        $this->assertSame(1, $rows[0]['offline']);
+        $this->assertSame('offline', $rows[0]['state']);
         $this->assertSame(1, $rows[1]['total_ont']);
         $this->assertSame(1, $rows[1]['dying_gasp']);
+        $this->assertSame(1, $rows[1]['offline']);
         $this->assertSame('offline', $rows[1]['state']);
         $this->assertSame(0, $rows[2]['total_ont']);
         $this->assertSame('inactive', $rows[2]['state']);
