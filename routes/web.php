@@ -15,7 +15,6 @@ use App\Http\Controllers\Ont\OntSearchController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\Router\Mikrotik\MikrotikActivityLogController;
 use App\Http\Controllers\Router\Mikrotik\MikrotikController;
-use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\User\UserActivityLogController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\User\UserLocationController;
