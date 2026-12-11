@@ -26,11 +26,43 @@
         }
     }
 
+    function refreshMetrics() {
+        const totals = { total_ont: 0, online: 0, offline: 0, los: 0 };
+        const slots = new Map();
+        nodes.forEach(node => {
+            const state = node.dataset.state || 'offline';
+            const row = slots.get(Number(node.dataset.slot)) || { up: 0, total_ont: 0, online: 0, offline: 0, los: 0 };
+            row.total_ont += Number(node.dataset.ont || 0);
+            row.online += Number(node.dataset.online || 0);
+            row.offline += Number(node.dataset.offline || 0);
+            row.los += Number(node.dataset.los || 0);
+            if (state === 'online') row.up++;
+            slots.set(Number(node.dataset.slot), row);
+            totals.total_ont += Number(node.dataset.ont || 0);
+            totals.online += Number(node.dataset.online || 0);
+            totals.offline += Number(node.dataset.offline || 0);
+            totals.los += Number(node.dataset.los || 0);
+        });
+        Object.entries(totals).forEach(([name, value]) => {
+            const target = root.querySelector('[data-port-stat="' + name + '"]');
+            if (target) target.textContent = value.toLocaleString('id-ID');
+        });
+        slots.forEach((stats, slot) => {
+            const row = root.querySelector('[data-slot-row="' + slot + '"]');
+            if (!row) return;
+            Object.entries(stats).forEach(([name, value]) => {
+                const target = row.querySelector('[data-slot-stat="' + name + '"]');
+                if (target) target.textContent = value.toLocaleString('id-ID');
+            });
+        });
+    }
+
     function applyRows(rows) {
         rows.forEach(data => {
             const node = nodes.get(key(data.slot, data.port));
             if (node) updateNode(node, data);
         });
+        refreshMetrics();
     }
 
     async function sync() {
@@ -65,6 +97,7 @@
             updateNode(node, current);
             rows.push(change);
         });
+        refreshMetrics();
         const label = root.querySelector('[data-port-sync-label]');
         if (label && rows.length) label.textContent = rows.length + ' port diperbarui · ' + new Date(event.scanned_at).toLocaleTimeString('id-ID');
         if (detail && rows.length && detail.dataset.slot) {
