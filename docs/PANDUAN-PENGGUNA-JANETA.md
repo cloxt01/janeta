@@ -477,7 +477,7 @@ Panduan pengguna ini menjelaskan perilaku aplikasi yang terlihat oleh pengguna. 
 - Worker queue untuk pekerjaan OLT dan MikroTik.
 - Laravel Reverb untuk pembaruan status realtime.
 - Scheduler untuk AutoFind, scraper, dan pengumpulan log.
-- Koneksi database utama dan database snapshot/billing sesuai konfigurasi.
+- Koneksi database utama JANETA (`mysql`) dan database Billing eksternal (`billing`) sesuai konfigurasi.
 - Koneksi jaringan dari server JANETA menuju OLT, MikroTik, dan layanan eksternal.
 
 Jika layanan pendukung berhenti, menu masih mungkin dapat dibuka tetapi proses dapat tertunda atau data tidak diperbarui. Pengguna sebaiknya melaporkan gejala kepada pengelola aplikasi, bukan mencoba mengubah konfigurasi server.
