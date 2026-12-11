@@ -17,7 +17,7 @@ class OntDetailHistoryTest extends TestCase
 
         $mysqlConnection = config('database.connections.sqlite');
         $mysqlConnection['database'] = ':memory:';
-        config(['database.connections.mysql' => $mysqlConnection]);
+        config(['database.default' => 'mysql', 'database.connections.mysql' => $mysqlConnection]);
         DB::purge('mysql');
 
         Schema::create('ont_snapshots_log', function (Blueprint $table): void {
