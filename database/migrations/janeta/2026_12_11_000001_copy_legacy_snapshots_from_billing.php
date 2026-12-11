@@ -16,6 +16,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! config('database.connections.billing.host') || ! config('database.connections.billing.database')) {
+            return;
+        }
+
         $tables = ['ont_snapshots', 'ont_snapshots_log', 'olt_port_snapshots'];
 
         foreach ($tables as $table) {
