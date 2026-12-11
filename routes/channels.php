@@ -13,12 +13,15 @@ Broadcast::channel('olt-activity', function ($user) {
 Broadcast::channel('mikrotik.activity', function ($user) {
     return $user->hasPermission('activity.mikrotik.view');
 });
+
 Broadcast::channel('location-monitoring', function ($user) {
     return $user->hasPermission('location.view');
 });
 
-
-
 Broadcast::channel('auto-provision', function ($user) {
     return $user->hasPermission('tools.auto-provision');
+});
+
+Broadcast::channel('network-intelligence', function ($user) {
+    return $user->hasPermission('dashboard.view');
 });
