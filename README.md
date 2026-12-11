@@ -39,7 +39,7 @@
     DB_CONNECTION=mysql
     DB_HOST=127.0.0.1
     DB_PORT=3306
-    DB_DATABASE=janeta
+    DB_DATABASE=janeta_app
     DB_USERNAME=<USERNAME-DBMU>
     DB_PASSWORD=<PASSWORD-DBMU>
     ```
@@ -47,7 +47,7 @@
 3. Buat database MySQL.
 
     ```sql
-    CREATE DATABASE janeta;
+    CREATE DATABASE janeta_app;\n    CREATE DATABASE janeta;
     ```
 
 4. Jalankan:
