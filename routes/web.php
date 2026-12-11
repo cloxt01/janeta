@@ -50,7 +50,7 @@ Route::middleware('auth')->group(function () {
 
     // Network Intelligence live port snapshot resync
     Route::get('/api/v1/network/ports', [DashboardController::class, 'networkPorts'])
-        ->middleware('permission:dashboard.view')
+        ->middleware(['permission:dashboard.view', 'throttle:120,1'])
         ->name('api.v1.network.ports');
 
     // ONT Lookup Page
