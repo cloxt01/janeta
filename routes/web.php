@@ -227,17 +227,6 @@ Route::middleware('auth')->group(function () {
                 ->name('ont-inspector');
         });
 
-    Route::prefix('dashboard/network/odps')
-        ->name('network.odps.')
-        ->group(function () {
-            Route::get('/', [OdpController::class, 'index'])
-                ->middleware('permission:network.odps.view')
-                ->name('index');
-            Route::post('/import', [OdpController::class, 'import'])
-                ->middleware('permission:network.odps.import')
-                ->name('import');
-        });
-
     Route::prefix('dashboard/olts')
         ->name('olts.')
         ->group(function () {
