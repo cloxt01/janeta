@@ -92,7 +92,6 @@ class AccessControlSeeder extends Seeder
                 ],
 
                 'Tools' => [
-                    'tools.port-monitor' => 'Memantau Port',
                     'tools.ont-inspector' => 'Melihat detail ONT',
                     'tools.auto-provision' => 'Melihat Auto Provision ONT',
                     'tools.auto-provision.execute' => 'Menjalankan Auto Provision ONT',
@@ -124,6 +123,7 @@ class AccessControlSeeder extends Seeder
             Permission::whereIn('name', [
                 'olt.provision.view',
                 'olt.provision.execute',
+                'tools.port-monitor',
             ])->delete();
 
             /*
@@ -200,7 +200,6 @@ class AccessControlSeeder extends Seeder
 
                     //Tools
                     'tools.ont-inspector',
-                    'tools.port-monitor',
                     'incident.view',
                     'network.odps.view',
                     'network.odps.import',
@@ -263,7 +262,6 @@ class AccessControlSeeder extends Seeder
 
 
                     // Tools
-                    'tools.port-monitor',
                     'tools.ont-inspector',
                     'incident.view',
                     'network.odps.view',
