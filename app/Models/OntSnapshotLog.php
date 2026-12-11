@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class OntSnapshotLog extends Model
 {
-    protected $connection = 'janeta';
     protected $table = 'ont_snapshots_log';
     protected $guarded = [];
     public $timestamps = false;
