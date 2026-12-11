@@ -50,7 +50,9 @@
     CREATE DATABASE janeta;
     ```
 
-4. Jalankan:
+4. Pastikan koneksi `billing` di `.env` mengarah ke database Billing eksternal (read-only). Tabel snapshot dibuat dan dikelola di database utama `janeta`; jika tabel snapshot lama masih ada di Billing, migration `2026_12_11_000001_copy_legacy_snapshots_from_billing` akan menyalin datanya tanpa menghapus sumber.
+
+5. Jalankan:
 
     ```bash
     composer install
@@ -62,7 +64,7 @@
 
    > Di Windows PowerShell gunakan `npm.cmd` sebagai pengganti `npm`.
 
-5. Download sertifikat CA (`cacert.pem`) dari situs resmi curl, lalu atur di `php.ini`:
+6. Download sertifikat CA (`cacert.pem`) dari situs resmi curl, lalu atur di `php.ini`:
 
     ```ini
     curl.cainfo = /path/to/cacert.pem
