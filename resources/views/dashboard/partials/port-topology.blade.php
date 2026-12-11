@@ -1,294 +1,210 @@
+{{-- resources/views/dashboard/partials/port-topology.blade.php --}}
 <style>
-        /* ---------- Chassis (ilustrasi perangkat, versi gelap) ---------- */
-        .rack-scroll{overflow-x:auto;padding:2px 2px 14px}
-        .chassis{margin:0 auto}
-        .chassis-top{height:14px;margin:0 1.2%;background:linear-gradient(180deg,#4a4d54,#3a3d43);clip-path:polygon(2.5% 0,97.5% 0,100% 100%,0 100%);position:relative}
-        .chassis-top::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgb(255 255 255 / 5%) 0 1px,transparent 1px 3px)}
-        .chassis-face{position:relative;display:flex;align-items:stretch;gap:20px;padding:15px 30px 13px;border-radius:0 0 6px 6px;background:linear-gradient(180deg,#3b3e44 0%,#2f3237 55%,#292b30 100%);box-shadow:inset 0 1px 0 rgb(255 255 255 / 10%),inset 0 -1px 0 rgb(0 0 0 / 40%),0 14px 18px -10px rgb(0 0 0 / 60%)}
-        .chassis-face::before,.chassis-face::after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7a7d84,#35373c);box-shadow:inset 0 0 0 1px rgb(0 0 0 / 45%)}
-        .chassis-face::before{left:11px}.chassis-face::after{right:11px}
+    /* ---------- Port state ---------- */
+    .port-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ef4444;box-shadow:0 0 5px 1px rgb(239 68 68 / 35%)}
+    .port-dot.online{background:#22c55e;box-shadow:0 0 5px 1px rgb(34 197 94 / 45%)}
+    .port-dot.los{background:#fb923c;box-shadow:0 0 5px 1px rgb(251 146 60 / 40%)}
+    [data-port-status].is-updating{color:#eab308}
+    [data-port-row].is-updating{background:rgb(234 179 8 / 5%)}
 
-        .chassis-left{flex:0 0 auto;display:flex;align-items:center;gap:18px}
-        .chassis-vent{width:110px;height:62px;border-radius:3px;background-color:#16181b;background-image:radial-gradient(circle,#5d6068 0 .9px,transparent 1.1px);background-size:4px 4px;box-shadow:inset 0 1px 3px rgb(0 0 0 / 70%),0 1px 0 rgb(255 255 255 / 8%)}
-        .chassis-console{display:flex;flex-direction:column;align-items:center;gap:5px}
-        .db9{width:34px;height:15px;clip-path:polygon(7% 0,93% 0,100% 100%,0 100%);background:linear-gradient(#6a6e76,#3a3d43);display:grid;place-items:center}
-        .db9::after{content:"";width:70%;height:55%;background:#0a0b0d;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%)}
-        .chassis-label{color:#8a8d94;font-size:8.5px;font-weight:600;letter-spacing:.06em}
+    /* ---------- Scraper progress (state driven via data-state) ---------- */
+    @keyframes janeta-scrape-pulse{50%{opacity:.35}}
+    .scrape-dot{background:#44474d}
+    [data-scrape-progress-status][data-state="running"] .scrape-dot{background:#eab308;box-shadow:0 0 7px 1px rgb(234 179 8 / 55%);animation:janeta-scrape-pulse 1s ease-in-out infinite}
+    [data-scrape-progress-status][data-state="completed"] .scrape-dot{background:#22c55e;box-shadow:0 0 6px 1px rgb(34 197 94 / 45%)}
+    [data-scrape-progress-status][data-state="failed"] .scrape-dot{background:#ef4444;box-shadow:0 0 6px 1px rgb(239 68 68 / 45%)}
+    [data-scrape-progress][data-state="failed"] [data-scrape-progress-bar]{background:#ef4444}
+</style>
 
-        .chassis-slots{flex:1;display:flex;gap:10px}
-        .slot-group{display:flex;flex-direction:column;gap:5px;min-width:0;flex-shrink:0}
-        .slot-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 3px;color:#b5b8be;font-size:10px;font-weight:650;white-space:nowrap;overflow:hidden}
-        .slot-group-head small{color:#80838a;font-size:9px;font-weight:500}
-        .sfp-bank{flex:1;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:minmax(0,1fr);gap:7px 8px;padding:9px 10px;border-radius:4px;background:#1b1d21;box-shadow:inset 0 1px 3px rgb(0 0 0 / 60%),0 1px 0 rgb(255 255 255 / 7%)}
-        .sfp{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:default;outline:0}
-        .sfp-led{width:6px;height:6px;border-radius:50%;background:#44474d;box-shadow:inset 0 1px 1px rgb(0 0 0 / 60%)}
-        .sfp-cage{position:relative;width:100%;height:21px;border:1px solid #50545c;border-radius:2px;background:linear-gradient(180deg,#3a3e46,#14171b);box-shadow:inset 0 1px 0 rgb(255 255 255 / 10%)}
-        .sfp-cage::after{content:"";position:absolute;inset:5px 4px 3px;border-radius:1px;background:#050607;box-shadow:inset 0 1px 2px rgb(0 0 0 / 90%)}
-        .sfp-num{color:#80838a;font-size:8.5px;font-weight:600;line-height:1}
-        .sfp:hover .sfp-cage,.sfp:focus .sfp-cage,.sfp.is-active .sfp-cage{border-color:#d0d0d0;box-shadow:0 0 0 2px rgb(255 255 255 / 12%)}
-        .sfp.online .sfp-led{background:#22c55e;box-shadow:0 0 0 1px rgb(21 128 61 / 55%),0 0 7px 2px rgb(34 197 94 / 60%)}
-        .sfp.online .sfp-cage{border-color:#2f7a52;box-shadow:inset 0 1px 0 rgb(255 255 255 / 10%),inset 0 0 8px rgb(34 197 94 / 30%)}
-        .sfp.los .sfp-led{background:#ef4444;box-shadow:0 0 6px 1px rgb(239 68 68 / 45%)}
-        .sfp.scrape-updating .sfp-cage{border-color:#eab308;box-shadow:0 0 0 2px rgb(234 179 8 / 22%),inset 0 0 9px rgb(234 179 8 / 25%)}
-        .sfp.scrape-updating .sfp-led{background:#eab308;box-shadow:0 0 8px 2px rgb(234 179 8 / 70%);animation:janeta-scrape-pulse 1s ease-in-out infinite}
-        .sfp.scrape-completed .sfp-cage{border-color:#26965a}
-        .sfp.scrape-failed .sfp-cage{border-color:#ef4444;box-shadow:0 0 0 2px rgb(239 68 68 / 18%)}
-        @keyframes janeta-scrape-pulse{50%{opacity:.35}}
+<section class="jn-panel" data-network-intelligence data-endpoint="{{ route('api.v1.network.ports') }}" data-olt-id="{{ $selectedMonitorOlt?->id }}" data-frame="{{ $monitorFrame }}">
+@php
+    $selectedOlt = $selectedMonitorOlt;
+    $summary = $monitorScan['summary'] ?? [];
+@endphp
 
-        .pd-state{display:inline-flex;align-items:center;font-weight:650;color:#b5b8be}
-        .pd-state.online{color:#4cd286}
-        .pd-state.los{color:#f08a8a}
+    {{-- TOOLBAR --}}
+    <form method="get" action="{{ route('dashboard') }}" class="flex flex-wrap items-center gap-2">
+        <select name="olt" onchange="this.form.submit()"
+                class="h-9 w-auto min-w-[240px] max-w-[320px] rounded-md border border-slate-500/25 bg-transparent !py-0 pl-3 !pr-8 text-xs !leading-normal outline-none transition-colors hover:border-slate-500/40 focus:border-slate-500/60 [&>option]:bg-white [&>option]:text-slate-900">
+            @foreach($monitorOlts as $olt)
+                <option value="{{ $olt->name }}" @selected($monitorOltName === $olt->name)>{{ $olt->name }} · {{ $olt->host }}</option>
+            @endforeach
+        </select>
 
-        .port-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#44474d}
-        .port-dot.online{background:#22c55e;box-shadow:0 0 5px 1px rgb(34 197 94 / 50%)}
-        .port-dot.los{background:#ef4444}
-        [data-port-status].is-updating{color:#eab308}
-        [data-port-row].is-updating{background:rgb(234 179 8 / 5%)}
-    </style>
+        <label class="flex h-9 items-center gap-2 rounded-md border border-slate-500/25 pl-3 pr-1 text-xs text-slate-500 transition-colors focus-within:border-slate-500/60 hover:border-slate-500/40">
+            Frame
+            <input name="frame" value="{{ $monitorFrame }}" inputmode="numeric"
+                   class="h-7 w-10 rounded bg-transparent text-center font-mono text-xs outline-none">
+        </label>
 
-    <section class="jn-panel mb-5" data-network-intelligence data-endpoint="{{ route('api.v1.network.ports') }}" data-olt-id="{{ $selectedMonitorOlt?->id }}" data-frame="{{ $monitorFrame }}">
-    @php
-        $selectedOlt = $selectedMonitorOlt;
-        $summary = $monitorScan['summary'] ?? [];
-    @endphp
+        <button type="submit"
+                class="h-9 rounded-md border border-slate-500/25 px-3.5 text-xs font-medium transition-colors hover:border-slate-500/40 hover:bg-slate-500/10">
+            Muat ulang
+        </button>
 
-    {{-- PAGE HEADER --}}
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <div class="mb-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8a8a8a]">
-                Network Intelligence · Port topology
-            </div>
-            <h1 class="text-[26px] font-semibold leading-none tracking-tight text-[#f2f2f2]">
-                Port <span class="text-[#8a8a8a]">topology.</span>
-            </h1>
-            <p class="mt-2.5 text-xs text-[#a0a0a0]">
-                Status port, statistik ONT, dan riwayat down dari snapshot scraper
-            </p>
-        </div>
-
-        {{-- TOOLBAR --}}
-        <div class="flex flex-wrap items-center gap-3">
-        <div data-realtime-status class="flex items-center gap-2 rounded-full border border-[#3a3a3a] px-3 py-2 text-[11px]" data-state="initialized">
-            <span class="h-2 w-2 rounded-full bg-amber-400"></span><span data-realtime-label>Menyiapkan Reverb…</span>
-        </div>
-        <form method="get" action="{{ route('dashboard') }}" class="flex flex-wrap items-center gap-2">
-            <select name="olt" onchange="this.form.submit()"
-                    class="h-9 max-w-[280px] rounded-full border border-[#3a3a3a] bg-[#1c1c1c] px-4 text-xs text-[#d0d0d0] outline-none focus:border-[#5a5a5a]">
-                @foreach($monitorOlts as $olt)
-                    <option value="{{ $olt->name }}" @selected($monitorOltName === $olt->name)>{{ $olt->name }} · {{ $olt->host }}</option>
-                @endforeach
-            </select>
-
-            <label class="flex h-9 items-center gap-2 rounded-full border border-[#3a3a3a] bg-[#1c1c1c] pl-4 pr-1 text-xs text-[#8a8a8a] focus-within:border-[#5a5a5a]">
-                Frame
-                <input name="frame" value="{{ $monitorFrame }}" inputmode="numeric"
-                       class="h-7 w-12 rounded-full bg-transparent px-2 text-center text-xs text-[#e5e5e5] outline-none">
-            </label>
-
-            <button type="submit"
-                    class="h-9 rounded-full bg-[#0b8a3e] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#0da048]">
-                Muat ulang
-            </button>
-            <span class="text-[10px] text-[#888]" data-port-sync-label>Memuat snapshot port…</span>
-        </form>
-        </div>
-    </div>
+        <span class="ml-auto text-[11px] text-slate-500" data-port-sync-label>Memuat snapshot port…</span>
+    </form>
 
     @if($monitorError)
-        <div class="mb-5 rounded-2xl border border-[#5e2b2b] bg-[#2a1717] px-5 py-3.5 text-sm text-[#f08a8a]">
+        <div class="mt-4 rounded-md border border-red-500/25 bg-red-500/5 px-3 py-2 text-xs text-red-300">
             {{ $monitorError }}
         </div>
     @endif
 
-    @if($monitorScan)
+    {{-- SCRAPER PROGRESS --}}
+    <div class="mt-4 border-t border-slate-500/20 pt-4" data-scrape-progress data-state="idle">
+        <div class="flex items-center gap-4 text-xs">
+            <span class="flex w-24 shrink-0 items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400"
+                  data-scrape-progress-status data-state="idle">
+                <span class="scrape-dot h-1.5 w-1.5 rounded-full"></span>
+                <span data-scrape-progress-status-label>Idle</span>
+            </span>
+            <span class="min-w-0 flex-1 truncate" data-scrape-current-port>Menunggu snapshot…</span>
+            <span class="shrink-0 font-mono tabular-nums text-slate-500" data-scrape-progress-count>— / — port</span>
+            <span class="w-10 shrink-0 text-right font-mono tabular-nums" data-scrape-progress-percent>0%</span>
+        </div>
+        <div class="mt-2.5 h-[3px] overflow-hidden rounded-full bg-slate-500/20">
+            <div class="h-full rounded-full bg-[#16a34a] transition-[width] duration-300" style="width:0%" data-scrape-progress-bar></div>
+        </div>
+        <div class="mt-1.5 text-[10px] text-slate-500" data-scrape-updated-at>Last updated —</div>
+    </div>
 
-        {{-- STAT STRIP --}}
-        <div class="mb-5 grid grid-cols-2 overflow-hidden rounded-2xl border border-[#2e2e2e] bg-[#1c1c1c] md:grid-cols-4">
-            <div class="border-b border-r border-[#2e2e2e] px-5 py-4 md:border-b-0">
-                <div class="text-[11px] text-[#8a8a8a]">Total ONT</div>
-                <div class="mt-2 text-2xl font-semibold tracking-tight text-[#f2f2f2]" data-port-stat="total_ont">{{ $summary['totalOnt'] ?? 0 }}</div>
-                <div class="mt-1 text-[11px] text-[#8a8a8a]">terdeteksi</div>
+    @if($monitorScan)
+        @php
+            $slots = collect($monitorScan['slots']);
+            $activeSlots = $slots->filter(fn ($sl) => count($sl['ports']) > 0);
+            $totalPorts = $activeSlots->sum(fn ($sl) => count($sl['ports']));
+        @endphp
+
+        {{-- DEVICE + SUMMARY --}}
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-slate-500/20 pt-4">
+            <div class="flex min-w-0 items-center gap-3">
+                <i data-lucide="server" class="h-4 w-4 shrink-0 text-slate-500"></i>
+                <div class="min-w-0">
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-sm font-semibold">{{ $selectedOlt?->name ?? $monitorScan['olt'] }}</span>
+                        <span class="font-mono text-[11px] text-slate-500">{{ $selectedOlt?->host ?? 'OLT device' }} · Frame {{ $monitorScan['frame'] }}</span>
+                    </div>
+                    <div class="mt-0.5 text-[11px] text-slate-500">Snapshot {{ $monitorScan['scanned_at']->format('d M Y, H:i:s') }}</div>
+                </div>
             </div>
-            <div class="border-b border-[#2e2e2e] px-5 py-4 md:border-b-0 md:border-r">
-                <div class="text-[11px] text-[#8a8a8a]">Online</div>
-                <div class="mt-2 text-2xl font-semibold tracking-tight text-[#4cd286]" data-port-stat="online">{{ $summary['online'] ?? 0 }}</div>
-                <div class="mt-1 text-[11px] text-[#8a8a8a]">koneksi aktif</div>
-            </div>
-            <div class="border-r border-[#2e2e2e] px-5 py-4">
-                <div class="text-[11px] text-[#8a8a8a]">Offline</div>
-                <div class="mt-2 text-2xl font-semibold tracking-tight text-[#e0b155]" data-port-stat="offline">{{ $summary['offline'] ?? 0 }}</div>
-                <div class="mt-1 text-[11px] text-[#8a8a8a]">perlu diperiksa</div>
-            </div>
-            <div class="px-5 py-4">
-                <div class="text-[11px] text-[#8a8a8a]">LOS</div>
-                <div class="mt-2 text-2xl font-semibold tracking-tight text-[#f08a8a]" data-port-stat="los">{{ $summary['los'] ?? 0 }}</div>
-                <div class="mt-1 text-[11px] text-[#8a8a8a]">gangguan sinyal</div>
-            </div>
+
+            <dl class="flex items-center divide-x divide-slate-500/20">
+                <div class="px-5 first:pl-0">
+                    <dt class="text-[10px] uppercase tracking-[0.1em] text-slate-500">Total ONT</dt>
+                    <dd class="mt-0.5 font-mono text-lg font-semibold tabular-nums" data-port-stat="total_ont">{{ $summary['totalOnt'] ?? 0 }}</dd>
+                </div>
+                <div class="px-5">
+                    <dt class="text-[10px] uppercase tracking-[0.1em] text-slate-500">Online</dt>
+                    <dd class="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[#4cd286]" data-port-stat="online">{{ $summary['online'] ?? 0 }}</dd>
+                </div>
+                <div class="px-5">
+                    <dt class="text-[10px] uppercase tracking-[0.1em] text-slate-500">Offline</dt>
+                    <dd class="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[#f87171]" data-port-stat="offline">{{ $summary['offline'] ?? 0 }}</dd>
+                </div>
+                <div class="px-5 last:pr-0">
+                    <dt class="text-[10px] uppercase tracking-[0.1em] text-slate-500">LOS</dt>
+                    <dd class="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[#fb923c]" data-port-stat="los">{{ $summary['los'] ?? 0 }}</dd>
+                </div>
+            </dl>
         </div>
 
-        {{-- LIVE SCRAPER PROGRESS --}}
-        <section class="mb-5 rounded-2xl border border-[#2e2e2e] bg-[#17191d] px-5 py-4" data-scrape-progress>
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <div class="text-[10px] font-semibold uppercase tracking-[.12em] text-[#858b94]">Scraper progress</div>
-                    <div class="mt-1 text-sm font-semibold text-[#f2f2f2]" data-scrape-current-port>Menunggu aktivitas scraper...</div>
-                </div>
-                <div class="flex items-center gap-3">
-                    <span class="text-[11px] font-semibold text-[#858b94]" data-scrape-progress-count>— / — port</span>
-                    <span class="rounded-full border border-[#3a3a3a] px-2.5 py-1 text-[10px] font-semibold text-[#a1a1aa]" data-scrape-progress-status data-state="idle">IDLE</span>
-                    <span class="text-lg font-semibold tabular-nums text-[#e5e5e5]" data-scrape-progress-percent>0%</span>
-                </div>
-            </div>
-            <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-[#30343a]">
-                <div class="h-full rounded-full bg-[#16a34a] transition-[width] duration-300" style="width:0%" data-scrape-progress-bar></div>
-            </div>
-            <div class="mt-3 grid grid-cols-2 gap-x-5 gap-y-2 text-xs sm:grid-cols-5">
-                <div><span class="text-[#858b94]">ONT found</span><div class="mt-0.5 font-semibold tabular-nums text-[#e5e5e5]" data-scrape-stat="total_ont">—</div></div>
-                <div><span class="text-[#858b94]">Online</span><div class="mt-0.5 font-semibold tabular-nums text-[#4cd286]" data-scrape-stat="online">—</div></div>
-                <div><span class="text-[#858b94]">Offline</span><div class="mt-0.5 font-semibold tabular-nums text-[#e0b155]" data-scrape-stat="offline">—</div></div>
-                <div><span class="text-[#858b94]">LOS</span><div class="mt-0.5 font-semibold tabular-nums text-[#f08a8a]" data-scrape-stat="los">—</div></div>
-                <div><span class="text-[#858b94]">Dying-gasp</span><div class="mt-0.5 font-semibold tabular-nums text-[#c4a7e7]" data-scrape-stat="dying_gasp">—</div></div>
-            </div>
-            <div class="mt-3 text-[10px] text-[#737982]" data-scrape-updated-at>Last updated —</div>
-        </section>
-
-        {{-- DEVICE CARD --}}
-        <section class="overflow-hidden rounded-2xl border border-[#2e2e2e] bg-[#1c1c1c]">
-
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#2e2e2e] px-5 py-4">
-                <div class="flex items-center gap-3">
-                    <span class="grid h-9 w-9 place-items-center rounded-full bg-[#2c2c2c] text-[#bbb]">
-                        <i data-lucide="server" class="h-4 w-4"></i>
-                    </span>
-                    <div>
-                        <h2 class="flex items-center gap-2 text-sm font-semibold text-[#f2f2f2]">
-                            {{ $selectedOlt?->name ?? $monitorScan['olt'] }}
-                            <span class="rounded-full border border-[#3a3a3a] bg-[#242424] px-2 py-0.5 text-[10px] font-medium text-[#bbb]">
-                                Frame {{ $monitorScan['frame'] }}
-                            </span>
-                        </h2>
-                        <p class="mt-0.5 text-[11px] text-[#8a8a8a]">
-                            {{ $selectedOlt?->host ?? 'OLT device' }} · SSH
-                        </p>
-                    </div>
-                </div>
-
-                <div class="text-right">
-                    <div class="text-[11px] text-[#8a8a8a]">Terakhir diperbarui</div>
-                    <div class="mt-0.5 text-xs font-semibold text-[#e5e5e5]">{{ $monitorScan['scanned_at']->format('d M Y, H:i:s') }}</div>
-                </div>
-            </div>
-
-            @php
-                $slots = collect($monitorScan['slots']);
-                $activeSlots = $slots->filter(fn ($sl) => count($sl['ports']) > 0);
-                $totalPorts = $activeSlots->sum(fn ($sl) => count($sl['ports']));
-            @endphp
-
-            <div class="px-5 pb-2 pt-5">
-
-                {{-- Ilustrasi perangkat OLT dinonaktifkan; status port ditampilkan pada tabel di bawah. --}}
-
-            </div>
-
-            {{-- SLOT TABLE --}}
-            <div class="mt-4 overflow-x-auto border-t border-[#2e2e2e]">
-                <table class="w-full min-w-[640px] text-left text-sm">
-                    <thead class="border-b border-[#2e2e2e] text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8a8a8a]">
-                    <tr>
-                        <th class="px-5 py-3.5">Slot</th>
-                        <th class="px-5 py-3.5 text-right">Port up</th>
-                        <th class="px-5 py-3.5 text-right">Total ONT</th>
-                        <th class="px-5 py-3.5 text-right">Online</th>
-                        <th class="px-5 py-3.5 text-right">Offline</th>
-                        <th class="px-5 py-3.5 text-right">LOS</th>
+        {{-- SLOT TABLE --}}
+        <div class="mt-4 border-t border-slate-500/20 pt-4">
+            <h3 class="mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">Slot</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[560px] text-left text-xs">
+                    <thead class="text-[10px] uppercase tracking-[0.1em] text-slate-500">
+                    <tr class="border-b border-slate-500/20">
+                        <th class="py-2 pr-4 font-medium">Slot</th>
+                        <th class="px-4 py-2 text-right font-medium">Port up</th>
+                        <th class="px-4 py-2 text-right font-medium">Total ONT</th>
+                        <th class="px-4 py-2 text-right font-medium">Online</th>
+                        <th class="px-4 py-2 text-right font-medium">Offline</th>
+                        <th class="py-2 pl-4 text-right font-medium">LOS</th>
                     </tr>
                     </thead>
 
-                    <tbody class="divide-y divide-[#272727] tabular-nums">
+                    <tbody class="divide-y divide-slate-500/15 font-mono tabular-nums">
                     @foreach($slots as $slotScan)
                         @php $ps = collect($slotScan['ports']); $ss = $slotScan['summary'] ?? []; @endphp
-                        <tr class="transition-colors hover:bg-[#232323]" data-slot-row="{{ $slotScan['slot'] }}">
-                            <td class="px-5 py-3.5 text-[13px] font-semibold text-[#f2f2f2]">Slot {{ $slotScan['slot'] }}</td>
-                            <td class="px-5 py-3.5 text-right text-xs text-[#c4c4c4]"><span data-slot-stat="up">{{ $ps->where('state', 'online')->count() }}</span> / {{ $ps->count() }}</td>
-                            <td class="px-5 py-3.5 text-right text-xs text-[#c4c4c4]"><span data-slot-stat="total_ont">{{ $ss['totalOnt'] ?? 0 }}</span></td>
-                            <td class="px-5 py-3.5 text-right text-xs text-[#4cd286]"><span data-slot-stat="online">{{ $ss['online'] ?? 0 }}</span></td>
-                            <td class="px-5 py-3.5 text-right text-xs text-[#e0b155]"><span data-slot-stat="offline">{{ $ss['offline'] ?? 0 }}</span></td>
-                            <td class="px-5 py-3.5 text-right text-xs text-[#f08a8a]"><span data-slot-stat="los">{{ $ss['los'] ?? 0 }}</span></td>
+                        <tr class="transition-colors hover:bg-slate-500/[0.06]" data-slot-row="{{ $slotScan['slot'] }}">
+                            <td class="py-2 pr-4 font-sans font-medium">Slot {{ $slotScan['slot'] }}</td>
+                            <td class="px-4 py-2 text-right text-slate-400"><span data-slot-stat="up">{{ $ps->where('state', 'online')->count() }}</span> / {{ $ps->count() }}</td>
+                            <td class="px-4 py-2 text-right"><span data-slot-stat="total_ont">{{ $ss['totalOnt'] ?? 0 }}</span></td>
+                            <td class="px-4 py-2 text-right text-[#4cd286]"><span data-slot-stat="online">{{ $ss['online'] ?? 0 }}</span></td>
+                            <td class="px-4 py-2 text-right text-[#f87171]"><span data-slot-stat="offline">{{ $ss['offline'] ?? 0 }}</span></td>
+                            <td class="py-2 pl-4 text-right text-[#fb923c]"><span data-slot-stat="los">{{ $ss['los'] ?? 0 }}</span></td>
                         </tr>
                     @endforeach
                     </tbody>
 
-                    <tfoot class="border-t border-[#363636] tabular-nums">
-                    <tr class="bg-[#202020]">
-                        <td class="px-5 py-3.5 text-[13px] font-semibold text-[#f2f2f2]">Total</td>
-                        <td class="px-5 py-3.5 text-right text-xs font-semibold text-[#f2f2f2]">
+                    <tfoot class="font-mono tabular-nums">
+                    <tr class="border-t border-slate-500/35 font-semibold">
+                        <td class="py-2 pr-4 font-sans">Total</td>
+                        <td class="px-4 py-2 text-right">
                             {{ $slots->sum(fn ($sl) => collect($sl['ports'])->where('state', 'online')->count()) }} / {{ $totalPorts }}
                         </td>
-                        <td class="px-5 py-3.5 text-right text-xs font-semibold text-[#f2f2f2]">{{ $summary['totalOnt'] ?? 0 }}</td>
-                        <td class="px-5 py-3.5 text-right text-xs font-semibold text-[#4cd286]">{{ $summary['online'] ?? 0 }}</td>
-                        <td class="px-5 py-3.5 text-right text-xs font-semibold text-[#e0b155]">{{ $summary['offline'] ?? 0 }}</td>
-                        <td class="px-5 py-3.5 text-right text-xs font-semibold text-[#f08a8a]">{{ $summary['los'] ?? 0 }}</td>
+                        <td class="px-4 py-2 text-right">{{ $summary['totalOnt'] ?? 0 }}</td>
+                        <td class="px-4 py-2 text-right text-[#4cd286]">{{ $summary['online'] ?? 0 }}</td>
+                        <td class="px-4 py-2 text-right text-[#f87171]">{{ $summary['offline'] ?? 0 }}</td>
+                        <td class="py-2 pl-4 text-right text-[#fb923c]">{{ $summary['los'] ?? 0 }}</td>
                     </tr>
                     </tfoot>
                 </table>
             </div>
+        </div>
 
-            {{-- PORT NAME DIRECTORY --}}
-            <div class="mt-4 border-t border-[#2e2e2e]">
-                <div class="flex flex-wrap items-end justify-between gap-2 px-5 pb-3 pt-5">
-                    <div>
-                        <h3 class="text-sm font-semibold text-[#f2f2f2]">Port Directory</h3>
-                        <p class="mt-1 text-[11px] text-[#8a8a8a]">Nama atau label port dari data deskripsi port JANETA.</p>
-                    </div>
-                    <span class="text-[10px] text-[#8a8a8a]">{{ $totalPorts }} port terdaftar</span>
-                </div>
-                <div class="max-h-[420px] overflow-auto">
-                    <table class="w-full min-w-[760px] text-left text-xs">
-                        <thead class="sticky top-0 border-y border-[#2e2e2e] bg-[#202020] text-[10px] font-semibold uppercase tracking-[.1em] text-[#8a8a8a]">
-                        <tr>
-                            <th class="px-5 py-3">Port</th>
-                            <th class="px-5 py-3">Nama Port</th>
-                            <th class="px-5 py-3">Status</th>
-                            <th class="px-5 py-3 text-right">Total ONT</th>
-                            <th class="px-5 py-3 text-right">Online</th>
-                            <th class="px-5 py-3 text-right">Offline</th>
-                            <th class="px-5 py-3 text-right">LOS</th>
-                        </tr>
-                        </thead>
-                        <tbody class="divide-y divide-[#272727]">
-                        @foreach($activeSlots as $slotScan)
-                            @foreach($slotScan['ports'] as $port)
-                                <tr class="transition-colors hover:bg-[#232323]" data-port-row data-frame="{{ $monitorFrame }}" data-slot="{{ $slotScan['slot'] }}" data-port="{{ $port['port'] }}" data-state="{{ $port['state'] }}" data-total-ont="{{ $port['totalOnt'] ?? 0 }}" data-online="{{ $port['online'] }}" data-offline="{{ $port['offline'] }}" data-los="{{ $port['los'] }}">
-                                    <td class="whitespace-nowrap px-5 py-3 font-semibold text-[#d8d8d8]">{{ $monitorFrame }}/{{ $slotScan['slot'] }}/{{ $port['port'] }}</td>
-                                    <td class="px-5 py-3 font-medium text-[#f2f2f2]">{{ $port['description'] ?: 'Belum ada nama port' }}</td>
-                                    <td class="px-5 py-3">
-                                        <span class="inline-flex items-center gap-1.5" data-port-status-wrap>
-                                            <i class="port-dot {{ $port['state'] }}" data-port-status-dot></i>
-                                            <span data-port-status class="font-semibold {{ $port['state'] === 'online' ? 'text-[#4cd286]' : ($port['state'] === 'los' ? 'text-[#f08a8a]' : 'text-[#e0b155]') }}">{{ strtoupper($port['state']) }}</span>
-                                        </span>
-                                    </td>
-                                    <td class="px-5 py-3 text-right tabular-nums text-[#c4c4c4]">{{ number_format((int) ($port['totalOnt'] ?? 0)) }}</td>
-                                    <td class="px-5 py-3 text-right tabular-nums text-[#4cd286]">{{ number_format((int) $port['online']) }}</td>
-                                    <td class="px-5 py-3 text-right tabular-nums text-[#e0b155]">{{ number_format((int) $port['offline']) }}</td>
-                                    <td class="px-5 py-3 text-right tabular-nums text-[#f08a8a]">{{ number_format((int) $port['los']) }}</td>
-                                </tr>
-                            @endforeach
+        {{-- PORT DIRECTORY --}}
+        <div class="mt-4 border-t border-slate-500/20 pt-4">
+            <div class="mb-2 flex items-baseline justify-between gap-3">
+                <h3 class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">Port directory</h3>
+                <span class="text-[11px] text-slate-500">{{ $totalPorts }} port terdaftar</span>
+            </div>
+            <div class="max-h-[480px] overflow-auto">
+                <table class="w-full min-w-[720px] text-left text-xs">
+                    <thead class="text-[10px] uppercase tracking-[0.1em] text-slate-500">
+                    <tr class="border-b border-slate-500/20">
+                        <th class="py-2 pr-4 font-medium">Port</th>
+                        <th class="px-4 py-2 font-medium">Nama port</th>
+                        <th class="px-4 py-2 font-medium">Status</th>
+                        <th class="px-4 py-2 text-right font-medium">Total</th>
+                        <th class="px-4 py-2 text-right font-medium">Online</th>
+                        <th class="px-4 py-2 text-right font-medium">Offline</th>
+                        <th class="py-2 pl-4 text-right font-medium">LOS</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-500/15">
+                    @foreach($activeSlots as $slotScan)
+                        @foreach($slotScan['ports'] as $port)
+                            <tr class="transition-colors hover:bg-slate-500/[0.06]" data-port-row data-frame="{{ $monitorFrame }}" data-slot="{{ $slotScan['slot'] }}" data-port="{{ $port['port'] }}" data-state="{{ $port['state'] }}" data-total-ont="{{ $port['totalOnt'] ?? 0 }}" data-online="{{ $port['online'] }}" data-offline="{{ $port['offline'] }}" data-los="{{ $port['los'] }}">
+                                <td class="whitespace-nowrap py-2 pr-4 font-mono font-medium">{{ $monitorFrame }}/{{ $slotScan['slot'] }}/{{ $port['port'] }}</td>
+                                <td class="px-4 py-2">{{ $port['description'] ?: 'Belum ada nama port' }}</td>
+                                <td class="px-4 py-2">
+                                    <span class="inline-flex items-center gap-2" data-port-status-wrap>
+                                        <i class="port-dot {{ $port['state'] }}" data-port-status-dot></i>
+                                        <span data-port-status class="text-[11px] font-semibold uppercase tracking-wide {{ $port['state'] === 'online' ? 'text-[#4cd286]' : ($port['state'] === 'los' ? 'text-[#fb923c]' : 'text-[#f87171]') }}">{{ strtoupper($port['state']) }}</span>
+                                    </span>
+                                </td>
+                                <td class="px-4 py-2 text-right font-mono tabular-nums">{{ number_format((int) ($port['totalOnt'] ?? 0)) }}</td>
+                                <td class="px-4 py-2 text-right font-mono tabular-nums text-[#4cd286]">{{ number_format((int) $port['online']) }}</td>
+                                <td class="px-4 py-2 text-right font-mono tabular-nums text-[#f87171]">{{ number_format((int) $port['offline']) }}</td>
+                                <td class="py-2 pl-4 text-right font-mono tabular-nums text-[#fb923c]">{{ number_format((int) $port['los']) }}</td>
+                            </tr>
                         @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                    @endforeach
+                    </tbody>
+                </table>
             </div>
 
             {{-- LEGEND --}}
-            <div class="flex flex-wrap gap-x-5 gap-y-2 border-t border-[#2e2e2e] px-5 py-4 text-[11px] text-[#8a8a8a]">
-                <span class="inline-flex items-center gap-1.5"><i class="port-dot online"></i>Online · minimal 1 ONT aktif</span>
+            <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 border-t border-slate-500/20 pt-3 text-[11px] text-slate-500">
+                <span class="inline-flex items-center gap-1.5"><i class="port-dot online"></i>Online · min. 1 ONT aktif</span>
                 <span class="inline-flex items-center gap-1.5"><i class="port-dot"></i>Offline</span>
                 <span class="inline-flex items-center gap-1.5"><i class="port-dot los"></i>LOS</span>
-                <span class="inline-flex items-center gap-1.5 text-[#eab308]">Updating ditampilkan pada status tabel saat scraper berjalan</span>
+                <span class="inline-flex items-center gap-1.5 text-[#eab308]">Kuning = sedang di-scrape</span>
             </div>
-
-        </section>
+        </div>
     @endif
 
-    
+</section>

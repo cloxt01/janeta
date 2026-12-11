@@ -838,3 +838,12 @@ a {
         animation-duration: .01ms !important;
     }
 }
+
+/* content expand */
+/* .jn-collapse{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s ease}
+.jn-collapse[data-collapsed="true"]{grid-template-rows:0fr}
+.jn-collapse-inner{min-height:0;overflow:hidden}
+.jn-collapse[data-collapsed="false"] .jn-collapse-inner{overflow:visible;transition:none}
+
+[data-collapse-toggle] svg{transition:transform .25s ease}
+[data-collapse-toggle][aria-expanded="false"] svg{transform:rotate(-90deg)} */
