@@ -1,4 +1,4 @@
-{{-- Port topology widget composition --}}
+{{-- Port topology: shared selectors and independent OLT panels --}}
 <style>
     /* ---------- Port state ---------- */
     .port-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ef4444;box-shadow:0 0 5px 1px rgb(239 68 68 / 35%)}
@@ -15,33 +15,12 @@
     [data-scrape-progress-status][data-state="failed"] .scrape-dot{background:#ef4444;box-shadow:0 0 6px 1px rgb(239 68 68 / 45%)}
     [data-scrape-progress][data-state="failed"] [data-scrape-progress-bar]{background:#ef4444}
 </style>
-
-<section class="jn-panel" data-network-intelligence data-endpoint="{{ route('api.v1.network.ports') }}" data-olt-id="{{ $selectedMonitorOlt?->id }}" data-frame="{{ $monitorFrame }}">
-    @php
-        $selectedOlt = $selectedMonitorOlt;
-        $summary = $monitorScan['summary'] ?? [];
-    @endphp
-
+<div class="space-y-4">
     @include('dashboard.partials.port-topology-toolbar')
-
-    @if($monitorError)
-        <div class="mt-4 rounded-md border border-red-500/25 bg-red-500/5 px-3 py-2 text-xs text-red-300">
-            {{ $monitorError }}
-        </div>
-    @endif
-
-    {{-- Optional scraper progress widget. Kept isolated from topology display. --}}
-    {{-- @include('dashboard.partials.port-topology-progress') --}}
-
-    @if($monitorScan)
-        @php
-            $slots = collect($monitorScan['slots']);
-            $activeSlots = $slots->filter(fn ($sl) => count($sl['ports']) > 0);
-            $totalPorts = $activeSlots->sum(fn ($sl) => count($sl['ports']));
-        @endphp
-
-        @include('dashboard.partials.port-topology-device-summary')
-        @include('dashboard.partials.port-topology-slot-directory')
-        @include('dashboard.partials.port-topology-port-directory')
-    @endif
-</section>
+    <div class="grid grid-cols-1 2xl:grid-cols-2 gap-4">
+        @foreach($monitorPanels as $panel)
+            @php $selectedMonitorOlt = $panel['olt']; $monitorScan = $panel['scan']; $monitorError = $panel['error']; @endphp
+            @include('dashboard.partials.port-topology-panel')
+        @endforeach
+    </div>
+</div>
