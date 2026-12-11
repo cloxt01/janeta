@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class OltPortSnapshot extends Model
 {
-    protected $connection = 'janeta';
     protected $table = 'olt_port_snapshots';
 
     protected $fillable = [
