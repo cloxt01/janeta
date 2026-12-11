@@ -19,11 +19,12 @@ final class PortMonitorSnapshotBuilder
             $portsBySlot[$slot][$port] = [
                 'port' => $port,
                 'online' => (int) $snapshot->online,
-                'offline' => (int) $snapshot->offline,
+                // Recalculate from inventory so legacy LOS/Dying Gasp rows are included.
+                'offline' => max(0, (int) $snapshot->total_ont - (int) $snapshot->online),
                 'los' => (int) $snapshot->los,
                 'dyingGasp' => (int) $snapshot->dying_gasp,
                 'totalOnt' => (int) $snapshot->total_ont,
-                'state' => (int) $snapshot->online > 0 ? 'online' : $snapshot->state,
+                'state' => (int) $snapshot->online > 0 ? 'online' : ((int) $snapshot->total_ont > 0 ? 'offline' : 'inactive'),
             ];
         }
 
