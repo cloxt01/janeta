@@ -139,7 +139,11 @@
         }
         revision++;
 
-        const changed = event.changed_ports.map(port => normalizePort(port, event.olt));
+        const changed = event.changed_ports.map(port => normalizePort({
+            ...port,
+            ...(port.current || {}),
+            scanned_at: event.scanned_at,
+        }, event.olt));
         mergePorts(changed);
         syncLabel.textContent = 'Update realtime ' + formatTime(event.scanned_at) +
             ' · ' + changed.length + ' port berubah';
