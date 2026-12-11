@@ -4,7 +4,7 @@ use Illuminate\Support\Str;
 use Pdo\Mysql;
 
 return [
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    'default' => env('DB_CONNECTION', 'mysql'),
     'connections' => [
         'sqlite' => [
             'driver' => 'sqlite', 'url' => env('DB_URL'),
@@ -13,31 +13,16 @@ return [
             'busy_timeout' => null, 'journal_mode' => null, 'synchronous' => null,
             'transaction_mode' => 'DEFERRED',
         ],
-        // Main application database: users, OLT, settings, activities, etc.
+        // Main JANETA database: application data and all operational snapshots.
         'mysql' => [
             'driver' => 'mysql', 'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'), 'port' => env('DB_PORT', '3306'),
-            'database' => env('DB_DATABASE', 'janeta_app'), 'username' => env('DB_USERNAME', 'root'),
+            'database' => env('DB_DATABASE', 'janeta'), 'username' => env('DB_USERNAME', 'root'),
             'password' => env('DB_PASSWORD', ''), 'unix_socket' => env('DB_SOCKET', ''),
             'charset' => env('DB_CHARSET', 'utf8mb4'), 'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
             'prefix' => '', 'prefix_indexes' => true, 'strict' => true, 'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
-        ],
-        // Dedicated JANETA operational data: ONT snapshots, history and port intelligence.
-        'janeta' => [
-            'driver' => 'mysql',
-            'host' => env('JANETA_DB_HOST', '127.0.0.1'),
-            'port' => env('JANETA_DB_PORT', '3306'),
-            'database' => env('JANETA_DB_DATABASE', 'janeta'),
-            'username' => env('JANETA_DB_USERNAME', env('DB_USERNAME', 'root')),
-            'password' => env('JANETA_DB_PASSWORD', env('DB_PASSWORD', '')),
-            'charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci',
-            'prefix' => '', 'strict' => true, 'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('JANETA_DB_SSL_CA'),
-                PDO::ATTR_TIMEOUT => 10,
             ]) : [],
         ],
         // External Billing database: customer data only.
