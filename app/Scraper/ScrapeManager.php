@@ -423,9 +423,9 @@ final class ScrapeManager
         $capturedAt = now();
         // Snapshot dan tabel log dapat berbeda versi skema pada deployment lama.
         // Ambil hanya kolom yang benar-benar tersedia di tabel tujuan.
-        $logColumns = array_flip(Schema::connection('janeta')->getColumnListing('ont_snapshots_log'));
+        $logColumns = array_flip(Schema->getColumnListing('ont_snapshots_log'));
 
-        DB::connection('janeta')->transaction(function () use ($olt, $runId, $capturedAt, $portsBySlot, $logColumns): void {
+        DB->transaction(function () use ($olt, $runId, $capturedAt, $portsBySlot, $logColumns): void {
             foreach ($portsBySlot as $position => $ports) {
                 [$frame, $slot] = array_map('intval', explode(':', $position));
                 OntSnapshot::query()
