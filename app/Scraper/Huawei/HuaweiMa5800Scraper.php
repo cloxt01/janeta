@@ -249,8 +249,21 @@ final class HuaweiMa5800Scraper implements OltScraper
             $this->checkpoint($checkpoint, $groups[$key]['onts'], $key, $progress);
             if ($networkProgress) {
                 $offline = max(0, count($rows) - $online);
-                $los = count(array_filter($rows, fn ($row) => preg_match('/los|lob/i', strtolower((string) ($row['run_state'] ?? '').' '.($row['last_down_cause'] ?? '')))));
-                $dyingGasp = count(array_filter($rows, fn ($row) => preg_match('/dying[-\\s]?gasp/i', strtolower((string) ($row['run_state'] ?? '').' '.($row['last_down_cause'] ?? '')))));
+
+                // last_down_cause adalah histori penyebab putus terakhir, bukan status saat ini.
+                // Hitung alarm hanya untuk ONT yang saat ini offline dan klasifikasikan dari cause.
+                $offlineRows = array_filter(
+                    $rows,
+                    fn ($row) => strtolower(trim((string) ($row['run_state'] ?? ''))) === 'offline'
+                );
+                $los = count(array_filter(
+                    $offlineRows,
+                    fn ($row) => preg_match('/\\b(?:los|losi|lofi|lob)\\b/i', trim((string) ($row['last_down_cause'] ?? '')))
+                ));
+                $dyingGasp = count(array_filter(
+                    $offlineRows,
+                    fn ($row) => preg_match('/\\bdying[\\s-]*gasp\\b/i', trim((string) ($row['last_down_cause'] ?? '')))
+                ));
                 $totalLos += $los;
                 $totalDyingGasp += $dyingGasp;
                 $networkProgress([
