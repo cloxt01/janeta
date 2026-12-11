@@ -57,7 +57,7 @@ class IncidentRecorderTest extends TestCase
             $table->dateTime('up_email_sent_at')->nullable();
             $table->primary(['incident_id', 'olt_id', 'frame', 'slot', 'port', 'ont_id']);
         });
-        Schema->create('ont_snapshots', function (Blueprint $table): void {
+        Schema::create('ont_snapshots', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('olt_id');
             $table->unsignedTinyInteger('frame');
@@ -77,7 +77,7 @@ class IncidentRecorderTest extends TestCase
             Schema::dropIfExists('incident_customers');
             Schema::dropIfExists('incidents');
             Schema::dropIfExists('olts');
-            Schema->dropIfExists('ont_snapshots');
+            Schema::dropIfExists('ont_snapshots');
             DB::purge('mysql');
         }
 
