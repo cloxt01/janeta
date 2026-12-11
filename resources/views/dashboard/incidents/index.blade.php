@@ -1,122 +1,203 @@
-<x-layouts.dashboard title="Incident">
-    <div class="incident-page">
-        <header class="incident-header">
-            <p class="incident-eyebrow">Monitoring · OLT</p>
-            <h1 class="incident-title">Incident</h1>
-            <p class="incident-description">Riwayat gangguan massal ONT yang terdeteksi dari pemantauan OLT.</p>
+<x-layouts.dashboard title="Incident Availability">
+    <style>
+        .ia-page{display:grid;gap:16px;max-width:1500px;margin:0 auto;color:var(--jn-text)}
+        .ia-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+        .ia-kicker{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--jn-muted)}
+        .ia-title{margin-top:4px;font-size:23px;line-height:1.2;font-weight:650;color:var(--jn-text-strong)}
+        .ia-subtitle{margin-top:6px;color:var(--jn-text-muted);font-size:12px}
+        .ia-card{min-width:0;background:var(--jn-panel);border:1px solid var(--jn-border);border-radius:11px;overflow:hidden}
+        .ia-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 17px;border-bottom:1px solid var(--jn-border)}
+        .ia-card-title{font-size:13px;font-weight:650;color:var(--jn-text-strong)}
+        .ia-card-sub{font-size:11px;color:var(--jn-text-muted);margin-top:3px}
+        .ia-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+        .ia-metric{padding:14px 15px;background:var(--jn-panel);border:1px solid var(--jn-border);border-radius:10px;min-width:0}
+        .ia-metric-label{font-size:11px;color:var(--jn-text-muted);display:flex;align-items:center;gap:7px}
+        .ia-dot{width:7px;height:7px;border-radius:50%;background:#64748b}
+        .ia-dot.red{background:#ef626c}.ia-dot.green{background:#22c58b}.ia-dot.blue{background:#4f8ee8}.ia-dot.yellow{background:#e9b949}
+        .ia-metric-value{font-size:23px;font-weight:680;letter-spacing:-.04em;margin-top:9px;color:var(--jn-text-strong);font-variant-numeric:tabular-nums}
+        .ia-metric-foot{font-size:10px;color:var(--jn-text-muted);margin-top:2px}
+        .ia-timeline{padding:16px 17px 14px}
+        .ia-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;color:var(--jn-text-muted)}
+        .ia-legend span{display:inline-flex;align-items:center;gap:6px}
+        .ia-legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+        .ia-axis{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));margin:0 0 8px 112px;color:var(--jn-text-muted);font-size:9px}
+        .ia-axis span:last-child{text-align:right}
+        .ia-lanes{display:grid;gap:9px}
+        .ia-lane{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;align-items:center}
+        .ia-lane-label{min-width:0}
+        .ia-lane-name{font-size:10px;font-weight:600;color:var(--jn-text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .ia-lane-port{font-size:9px;color:var(--jn-text-muted);margin-top:2px}
+        .ia-track{height:24px;position:relative;border:1px solid var(--jn-border);border-radius:5px;overflow:hidden;background:repeating-linear-gradient(to right,transparent 0,transparent calc(8.333% - 1px),var(--jn-border) calc(8.333% - 1px),var(--jn-border) 8.333%)}
+        .ia-segment{position:absolute;top:4px;height:14px;min-width:4px;border-radius:3px;background:#e35d68;box-shadow:0 0 10px rgba(227,93,104,.18)}
+        .ia-segment.ongoing{background:#e8bd42;box-shadow:0 0 10px rgba(232,189,66,.16)}
+        .ia-empty-timeline{padding:28px 10px;text-align:center;color:var(--jn-text-muted);font-size:12px;border:1px dashed var(--jn-border);border-radius:8px}
+        .ia-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 16px}
+        .ia-tabs{display:flex;gap:4px;align-items:center}
+        .ia-tab{padding:7px 10px;border-radius:6px;font-size:11px;color:var(--jn-text-muted);border:1px solid transparent}
+        .ia-tab.active{background:var(--jn-accent-soft);border-color:var(--jn-accent);color:var(--jn-text-strong)}
+        .ia-search{display:flex;gap:7px}
+        .ia-search input{height:34px;width:min(270px,55vw);padding:0 10px;border:1px solid var(--jn-border);border-radius:7px;background:var(--jn-bg);color:var(--jn-text);font-size:11px;outline:none}
+        .ia-search button{height:34px;padding:0 12px;border:1px solid var(--jn-border);border-radius:7px;background:var(--jn-panel-hover);color:var(--jn-text);font-size:11px}
+        .ia-table-wrap{overflow-x:auto}
+        .ia-table{width:100%;border-collapse:collapse;min-width:760px}
+        .ia-table th{padding:10px 13px;text-align:left;color:var(--jn-text-muted);font-size:10px;font-weight:550;white-space:nowrap;border-top:1px solid var(--jn-border);border-bottom:1px solid var(--jn-border)}
+        .ia-table td{padding:12px 13px;border-bottom:1px solid var(--jn-border-soft);font-size:11px;vertical-align:middle}
+        .ia-table tbody tr:hover{background:var(--jn-panel-hover)}
+        .ia-primary{font-weight:600;color:var(--jn-text-strong)}
+        .ia-muted{color:var(--jn-text-muted)}
+        .ia-status{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:99px;font-size:10px;font-weight:600}
+        .ia-status.active{background:rgba(232,189,66,.12);color:#e8bd42}
+        .ia-status.resolved{background:rgba(34,197,139,.12);color:#22c58b}
+        .ia-link{color:var(--jn-text-strong);font-weight:600}
+        .ia-link:hover{color:var(--jn-accent)}
+        .ia-empty{padding:34px!important;text-align:center;color:var(--jn-text-muted)}
+        .ia-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 15px;flex-wrap:wrap}
+        @media(max-width:850px){.ia-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.ia-axis{margin-left:0}.ia-lane{grid-template-columns:82px minmax(0,1fr);gap:8px}}
+        @media(max-width:520px){.ia-title{font-size:20px}.ia-summary{gap:7px}.ia-metric{padding:11px}.ia-metric-value{font-size:20px}.ia-timeline{padding:13px 11px}.ia-lane{grid-template-columns:72px minmax(0,1fr)}.ia-axis{font-size:8px}}
+    </style>
+
+    @php
+        $impactHours = intdiv((int) $timelineImpactSeconds, 3600);
+        $impactMinutes = intdiv(((int) $timelineImpactSeconds % 3600), 60);
+        $timelineActive = $timelineIncidents->whereNull('resolved_at')->count();
+        $timelineResolved = $timelineIncidents->whereNotNull('resolved_at')->count();
+    @endphp
+
+    <div class="ia-page">
+        <header class="ia-head">
+            <div>
+                <p class="ia-kicker">Network Intelligence · Monitoring</p>
+                <h1 class="ia-title">Incident Availability</h1>
+                <p class="ia-subtitle">Timeline gangguan port berdasarkan status ONT Summary · 24 jam terakhir.</p>
+            </div>
+            <div class="ia-legend" style="align-self:center">
+                <span><i style="background:#e35d68"></i> Impacting</span>
+                <span><i style="background:#e8bd42"></i> Ongoing</span>
+                <span><i style="background:#22c58b"></i> Recovered</span>
+            </div>
         </header>
 
-        <section class="incident-stats" aria-label="Ringkasan incident">
-            <div class="incident-stat">
-                <div class="incident-stat-label">
-                    <span class="incident-stat-dot is-active"></span>
-                    Incident aktif
-                </div>
-                <p class="incident-stat-value is-active">{{ number_format($activeCount) }}</p>
+        <section class="ia-summary" aria-label="Incident summary">
+            <div class="ia-metric">
+                <div class="ia-metric-label"><i class="ia-dot red"></i> Impacting duration</div>
+                <div class="ia-metric-value">{{ $impactHours }}<span style="font-size:13px">h</span> {{ $impactMinutes }}<span style="font-size:13px">m</span></div>
+                <div class="ia-metric-foot">Akumulasi durasi incident port dalam 24 jam</div>
             </div>
-            <div class="incident-stat">
-                <div class="incident-stat-label">
-                    <span class="incident-stat-dot is-resolved"></span>
-                    Incident selesai
-                </div>
-                <p class="incident-stat-value is-resolved">{{ number_format($resolvedCount) }}</p>
+            <div class="ia-metric">
+                <div class="ia-metric-label"><i class="ia-dot yellow"></i> Ongoing</div>
+                <div class="ia-metric-value">{{ number_format($timelineActive) }}</div>
+                <div class="ia-metric-foot">Incident yang masih aktif</div>
+            </div>
+            <div class="ia-metric">
+                <div class="ia-metric-label"><i class="ia-dot green"></i> Recovered</div>
+                <div class="ia-metric-value">{{ number_format($timelineResolved) }}</div>
+                <div class="ia-metric-foot">Incident pulih dalam 24 jam</div>
+            </div>
+            <div class="ia-metric">
+                <div class="ia-metric-label"><i class="ia-dot blue"></i> Total events</div>
+                <div class="ia-metric-value">{{ number_format($timelineIncidents->count()) }}</div>
+                <div class="ia-metric-foot">Port yang melewati threshold</div>
             </div>
         </section>
 
-        <section class="incident-card">
-            <div class="incident-toolbar">
-                <nav class="incident-tabs" aria-label="Filter status incident">
-                    @foreach(['active' => 'Aktif', 'resolved' => 'Selesai', 'all' => 'Semua'] as $value => $label)
+        <section class="ia-card">
+            <div class="ia-card-head">
+                <div>
+                    <h2 class="ia-card-title">Availability timeline</h2>
+                    <p class="ia-card-sub">{{ $timelineStart->format('d M Y H:i') }} — {{ $timelineEnd->format('H:i') }} · Local time</p>
+                </div>
+                <span class="ia-status active">● LIVE SNAPSHOT</span>
+            </div>
+            <div class="ia-timeline">
+                @if($timelineIncidents->isEmpty())
+                    <div class="ia-empty-timeline">Belum ada incident pada 24 jam terakhir.</div>
+                @else
+                    <div class="ia-axis">
+                        @for($hour = 0; $hour <= 12; $hour++)
+                            <span>{{ $timelineStart->copy()->addHours($hour * 2)->format('H:i') }}</span>
+                        @endfor
+                    </div>
+                    <div class="ia-lanes">
+                        @foreach($timelineIncidents as $event)
+                            <div class="ia-lane">
+                                <div class="ia-lane-label">
+                                    <div class="ia-lane-name">{{ $event->olt_name ?? 'OLT #'.$event->olt_id }}</div>
+                                    <div class="ia-lane-port">{{ $event->frame }}/{{ $event->slot }}/{{ $event->port }}</div>
+                                </div>
+                                <div class="ia-track" title="Incident #{{ $event->id }} · {{ $event->timeline_duration }}">
+                                    <a href="{{ route('incidents.show', $event->id) }}"
+                                       class="ia-segment {{ $event->resolved_at ? '' : 'ongoing' }}"
+                                       style="left:{{ number_format($event->timeline_left, 3, '.', '') }}%;width:{{ number_format($event->timeline_width, 3, '.', '') }}%"
+                                       aria-label="Incident #{{ $event->id }} {{ $event->resolved_at ? 'recovered' : 'ongoing' }}"></a>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        <section class="ia-card">
+            <div class="ia-card-head">
+                <div>
+                    <h2 class="ia-card-title">Event list</h2>
+                    <p class="ia-card-sub">Daftar incident mass offline yang tercatat.</p>
+                </div>
+                <span class="ia-card-sub">Showing {{ $incidents->count() }} of {{ number_format($incidents->total()) }} events</span>
+            </div>
+            <div class="ia-toolbar">
+                <nav class="ia-tabs" aria-label="Filter status incident">
+                    @foreach(['active' => 'Active', 'resolved' => 'Recovered', 'all' => 'All events'] as $value => $label)
                         <a href="{{ route('incidents.index', ['status' => $value, 'q' => $search ?: null]) }}"
-                           @class(['incident-tab', 'active' => $status === $value])>
-                            {{ $label }}
-                            @if($value === 'active')
-                                <span class="incident-tab-count">{{ number_format($activeCount) }}</span>
-                            @elseif($value === 'resolved')
-                                <span class="incident-tab-count">{{ number_format($resolvedCount) }}</span>
-                            @endif
-                        </a>
+                           @class(['ia-tab', 'active' => $status === $value])>{{ $label }}</a>
                     @endforeach
                 </nav>
-
-                <form method="GET" action="{{ route('incidents.index') }}" class="incident-search">
+                <form method="GET" action="{{ route('incidents.index') }}" class="ia-search">
                     <input type="hidden" name="status" value="{{ $status }}">
-                    <label class="sr-only" for="incident-search">Cari incident</label>
-                    <input id="incident-search" name="q" value="{{ $search }}"
-                           placeholder="Cari OLT, port, ID, pelanggan" autocomplete="off">
-                    <button type="submit">Cari</button>
+                    <input name="q" value="{{ $search }}" placeholder="Search OLT, port, customer or ID" autocomplete="off">
+                    <button type="submit">Search</button>
                 </form>
             </div>
-
-            <div class="incident-table-wrap">
-                <table class="incident-table">
+            <div class="ia-table-wrap">
+                <table class="ia-table">
                     <thead>
                         <tr>
-                            <th>Incident / Port</th>
-                            <th>Mulai</th>
-                            <th>ONT terdampak</th>
-                            <th>Durasi</th>
+                            <th>Impacting</th>
+                            <th>Time / Date</th>
+                            <th>Event details</th>
+                            <th>Comment</th>
+                            <th>Duration</th>
                             <th>Status</th>
-                            <th class="text-right">Detail</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($incidents as $incident)
                             <tr>
+                                <td><span class="ia-status active">⚠ Impacting</span></td>
+                                <td class="ia-muted whitespace-nowrap">{{ $incident->started_at?->format('H:i | d M Y') ?? '—' }}</td>
                                 <td>
-                                    <p class="incident-primary-text">{{ $incident->olt_name ?? "OLT #{$incident->olt_id}" }}</p>
-                                    <span class="incident-subtext">
-                                        Port {{ $incident->frame }}/{{ $incident->slot }}/{{ $incident->port }}
-                                        @if($incident->port_description)
-                                            · {{ $incident->port_description }}
-                                        @endif
-                                        · #{{ $incident->id }}
+                                    <div class="ia-primary">{{ $incident->olt_name ?? "OLT #{$incident->olt_id}" }}</div>
+                                    <div class="ia-muted" style="margin-top:3px">Port {{ $incident->frame }}/{{ $incident->slot }}/{{ $incident->port }} · Incident #{{ $incident->id }}</div>
+                                </td>
+                                <td class="ia-muted">Mass offline threshold reached ({{ $incident->threshold }} ONT)</td>
+                                <td class="ia-muted whitespace-nowrap">{{ $incident->duration_label }}</td>
+                                <td>
+                                    <span class="ia-status {{ $incident->resolved_at ? 'resolved' : 'active' }}">
+                                        {{ $incident->resolved_at ? 'Recovered' : 'Ongoing' }}
                                     </span>
                                 </td>
-                                <td class="whitespace-nowrap incident-muted-text">
-                                    {{ $incident->started_at?->format('d M Y H:i') ?? '—' }}
-                                </td>
-                                <td class="tabular-nums incident-primary-text">
-                                    {{ number_format($incident->affected_count) }}
-                                </td>
-                                <td class="whitespace-nowrap incident-muted-text">{{ $incident->duration_label }}</td>
-                                <td>
-                                    <span @class([
-                                        'incident-status',
-                                        'is-active' => ! $incident->resolved_at,
-                                        'is-resolved' => (bool) $incident->resolved_at,
-                                    ])>
-                                        {{ $incident->resolved_at ? 'Selesai' : 'Aktif' }}
-                                    </span>
-                                </td>
-                                <td class="text-right">
-                                    <a href="{{ route('incidents.show', $incident) }}" class="incident-link">
-                                        Lihat detail <span aria-hidden="true">→</span>
-                                    </a>
-                                </td>
+                                <td><a class="ia-link whitespace-nowrap" href="{{ route('incidents.show', $incident) }}">Details →</a></td>
                             </tr>
                         @empty
-                            <tr>
-                                <td colspan="6" class="incident-empty">
-                                    <div class="incident-empty-icon">
-                                        <i data-lucide="bell-off" class="h-4 w-4"></i>
-                                    </div>
-                                    <p class="text-[12px] font-semibold text-[var(--jn-text-strong)]">Tidak ada incident</p>
-                                    <p class="mt-1 text-[11px]">
-                                        {{ $search !== '' ? 'Coba ubah kata kunci pencarian.' : 'Incident dengan status ini belum tercatat.' }}
-                                    </p>
-                                </td>
-                            </tr>
+                            <tr><td colspan="7" class="ia-empty">Tidak ada incident untuk filter ini.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
-
             @if($incidents->hasPages())
-                <div class="incident-footer">
-                    <p class="incident-muted-text text-[11px]">
-                        {{ $incidents->firstItem() }}–{{ $incidents->lastItem() }} dari {{ number_format($incidents->total()) }} incident
-                    </p>
+                <div class="ia-footer">
+                    <p class="ia-card-sub">{{ $incidents->firstItem() }}–{{ $incidents->lastItem() }} dari {{ number_format($incidents->total()) }} events</p>
                     <div class="jn-pagination">{{ $incidents->onEachSide(1)->links('pagination::tailwind') }}</div>
                 </div>
             @endif
