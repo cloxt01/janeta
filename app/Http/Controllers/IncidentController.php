@@ -18,10 +18,12 @@ class IncidentController extends Controller
         $filters = $request->validate([
             'status' => ['nullable', 'in:active,resolved,all'],
             'q' => ['nullable', 'string', 'max:100'],
+            'period' => ['nullable', 'integer', 'in:3,7,30,180,365'],
         ]);
 
         $status = $filters['status'] ?? 'active';
         $search = trim($filters['q'] ?? '');
+        $period = (int) ($filters['period'] ?? 3);
 
         $query = Incident::query()
             ->leftJoin('olts', 'incidents.olt_id', '=', 'olts.id')
@@ -96,43 +98,50 @@ class IncidentController extends Controller
             return $incident;
         });
 
-        $timelineStart = now()->subHours(24);
         $timelineEnd = now();
+        $timelineStart = $timelineEnd->copy()->subDays($period);
+        $timelineWindowSeconds = max(1, $timelineEnd->getTimestamp() - $timelineStart->getTimestamp());
+
         $timelineIncidents = Incident::query()
             ->leftJoin('olts', 'incidents.olt_id', '=', 'olts.id')
+            ->where('incidents.started_at', '<=', $timelineEnd)
             ->where(function (Builder $query) use ($timelineStart): void {
                 $query->whereNull('incidents.resolved_at')
                     ->orWhere('incidents.resolved_at', '>=', $timelineStart);
             })
-            ->where('incidents.started_at', '<=', $timelineEnd)
             ->orderBy('incidents.started_at')
             ->get([
                 'incidents.id', 'incidents.olt_id', 'incidents.frame',
                 'incidents.slot', 'incidents.port', 'incidents.started_at',
                 'incidents.resolved_at', 'olts.name as olt_name',
             ])
-            ->map(function (Incident $incident) use ($timelineStart, $timelineEnd): Incident {
-                $start = $incident->started_at && $incident->started_at->lt($timelineStart)
-                    ? $timelineStart
-                    : $incident->started_at;
-                $end = $incident->resolved_at && $incident->resolved_at->lt($timelineEnd)
+            ->map(function (Incident $incident) use ($timelineStart, $timelineEnd, $timelineWindowSeconds): Incident {
+                $startAt = $incident->started_at && $incident->started_at->gt($timelineStart)
+                    ? $incident->started_at
+                    : $timelineStart;
+                $endAt = $incident->resolved_at && $incident->resolved_at->lt($timelineEnd)
                     ? $incident->resolved_at
                     : $timelineEnd;
-                $windowSeconds = max(1, $timelineStart->diffInSeconds($timelineEnd));
-                $incident->setAttribute('timeline_left', max(0, min(100, ($timelineStart->diffInSeconds($start) / $windowSeconds) * 100)));
-                $incident->setAttribute('timeline_width', max(0.8, min(100, ($start->diffInSeconds($end) / $windowSeconds) * 100)));
-                $incident->setAttribute('timeline_duration', $start->diffForHumans($end, true));
+
+                $left = (($startAt->getTimestamp() - $timelineStart->getTimestamp()) / $timelineWindowSeconds) * 100;
+                $width = (($endAt->getTimestamp() - $startAt->getTimestamp()) / $timelineWindowSeconds) * 100;
+
+                $incident->setAttribute('timeline_left', max(0, min(100, $left)));
+                $incident->setAttribute('timeline_width', max(0.25, min(100, $width)));
+                $incident->setAttribute('timeline_duration', $startAt->diffForHumans($endAt, true));
+
                 return $incident;
             });
 
         $timelineImpactSeconds = $timelineIncidents->sum(function (Incident $incident) use ($timelineStart, $timelineEnd): int {
-            $start = $incident->started_at && $incident->started_at->gt($timelineStart)
+            $startAt = $incident->started_at && $incident->started_at->gt($timelineStart)
                 ? $incident->started_at
                 : $timelineStart;
-            $end = $incident->resolved_at && $incident->resolved_at->lt($timelineEnd)
+            $endAt = $incident->resolved_at && $incident->resolved_at->lt($timelineEnd)
                 ? $incident->resolved_at
                 : $timelineEnd;
-            return max(0, $start->diffInSeconds($end));
+
+            return max(0, $endAt->getTimestamp() - $startAt->getTimestamp());
         });
 
         return view('dashboard.incidents.index', [
@@ -145,6 +154,7 @@ class IncidentController extends Controller
             'timelineStart' => $timelineStart,
             'timelineEnd' => $timelineEnd,
             'timelineImpactSeconds' => $timelineImpactSeconds,
+            'period' => $period,
         ]);
     }
 
