@@ -9,7 +9,7 @@ return new class extends Migration
 
     public function up(): void
     {
-        Schema->create('ont_snapshots_log', function (Blueprint $table): void {
+        Schema::create('ont_snapshots_log', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('source_snapshot_id');
             $table->string('scrape_run_id', 36);
@@ -65,6 +65,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema->dropIfExists('ont_snapshots_log');
+        Schema::dropIfExists('ont_snapshots_log');
     }
 };
