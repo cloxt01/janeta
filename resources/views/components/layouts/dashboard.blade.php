@@ -27,6 +27,13 @@
                 document.documentElement.dataset.theme = 'dark';
             }
         })();
+
+        // Restore the desktop sidebar preference before the page is painted.
+        try {
+            if (localStorage.getItem('janeta-sidebar-hidden') === '1') {
+                document.documentElement.classList.add('jn-sidebar-collapsed');
+            }
+        } catch (_) {}
     </script>
 
     <style>
@@ -98,6 +105,22 @@
             background: var(--jn-sidebar);
             border-right: 1px solid var(--jn-border);
             transition: transform .25s ease;
+            will-change: transform;
+        }
+
+        .jn-workspace {
+            transition: margin-left .25s ease;
+        }
+
+        /* Desktop: hide the full sidebar and reclaim its width. */
+        @media (min-width: 901px) {
+            .jn-sidebar-collapsed .jn-sidebar {
+                transform: translateX(-100%);
+            }
+
+            .jn-sidebar-collapsed .jn-workspace {
+                margin-left: 0;
+            }
         }
 
         .jn-sidebar-brand {
@@ -281,15 +304,31 @@
 
         .jn-mobile-toggle {
             display: none;
-            width: 32px;
-            height: 32px;
+            width: 34px;
+            height: 34px;
             align-items: center;
             justify-content: center;
             border: 1px solid var(--jn-border);
-            border-radius: 7px;
+            border-radius: 8px;
             background: transparent;
-            color: #ddd;
+            color: var(--jn-text);
             cursor: pointer;
+        }
+
+        .jn-sidebar-toggle {
+            display: inline-flex;
+            flex: 0 0 auto;
+            transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+        }
+
+        .jn-sidebar-toggle:hover {
+            background: var(--jn-panel-hover);
+            border-color: var(--jn-primary);
+        }
+
+        .jn-sidebar-toggle svg {
+            width: 17px;
+            height: 17px;
         }
 
         .jn-topbar-right {
@@ -2195,10 +2234,13 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 
             <div class="jn-topbar-left">
                 <button type="button"
-                        class="jn-mobile-toggle"
+                        class="jn-mobile-toggle jn-sidebar-toggle"
                         id="jnSidebarToggle"
-                        aria-label="Toggle sidebar">
-                    <i data-lucide="menu"></i>
+                        aria-label="Sembunyikan sidebar"
+                        aria-controls="jnSidebar"
+                        aria-expanded="true"
+                        title="Sembunyikan sidebar">
+                    <i data-lucide="panel-left-close"></i>
                 </button>
 
                 <div class="jn-page-heading">
@@ -2321,14 +2363,69 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
             applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
         });
 
+        const desktopSidebar = window.matchMedia('(min-width: 901px)');
+        const sidebarStorageKey = 'janeta-sidebar-hidden';
+
+        const setToggleState = (hidden) => {
+            if (!toggle) return;
+            const icon = hidden ? 'panel-left-open' : 'panel-left-close';
+            const label = hidden ? 'Tampilkan sidebar' : 'Sembunyikan sidebar';
+            toggle.innerHTML = `<i data-lucide="${icon}"></i>`;
+            toggle.setAttribute('aria-expanded', String(!hidden));
+            toggle.setAttribute('aria-label', label);
+            toggle.title = label;
+            window.lucide?.createIcons();
+        };
+
         const closeSidebar = () => {
             sidebar?.classList.remove('open');
             backdrop?.classList.remove('show');
         };
 
+        const setDesktopSidebarHidden = (hidden, persist = false) => {
+            root.classList.toggle('jn-sidebar-collapsed', hidden);
+            setToggleState(hidden);
+            if (persist) {
+                try { localStorage.setItem(sidebarStorageKey, hidden ? '1' : '0'); } catch (_) {}
+            }
+        };
+
+        // Desktop preference is independent from the temporary mobile drawer state.
+        const applySidebarMode = () => {
+            if (desktopSidebar.matches) {
+                closeSidebar();
+                let hidden = root.classList.contains('jn-sidebar-collapsed');
+                try {
+                    const saved = localStorage.getItem(sidebarStorageKey);
+                    if (saved === '1' || saved === '0') hidden = saved === '1';
+                } catch (_) {}
+                setDesktopSidebarHidden(hidden);
+            } else {
+                root.classList.remove('jn-sidebar-collapsed');
+                setToggleState(false);
+                closeSidebar();
+            }
+        };
+
+        applySidebarMode();
+        desktopSidebar.addEventListener?.('change', applySidebarMode);
+
         toggle?.addEventListener('click', () => {
-            sidebar?.classList.toggle('open');
-            backdrop?.classList.toggle('show');
+            if (desktopSidebar.matches) {
+                setDesktopSidebarHidden(!root.classList.contains('jn-sidebar-collapsed'), true);
+                return;
+            }
+
+            const opening = !sidebar?.classList.contains('open');
+            sidebar?.classList.toggle('open', opening);
+            backdrop?.classList.toggle('show', opening);
+            if (toggle) {
+                toggle.setAttribute('aria-expanded', String(opening));
+                toggle.setAttribute('aria-label', opening ? 'Tutup sidebar' : 'Buka sidebar');
+                toggle.title = opening ? 'Tutup sidebar' : 'Buka sidebar';
+                toggle.innerHTML = `<i data-lucide="${opening ? 'panel-left-close' : 'menu'}"></i>`;
+                window.lucide?.createIcons();
+            }
         });
 
         backdrop?.addEventListener('click', closeSidebar);
