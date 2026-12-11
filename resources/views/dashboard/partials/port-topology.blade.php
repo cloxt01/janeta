@@ -82,6 +82,7 @@
                     class="h-9 rounded-full bg-[#0b8a3e] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#0da048]">
                 Muat ulang
             </button>
+            <span class="text-[10px] text-[#888]" data-port-sync-label>Memuat snapshot port…</span>
         </form>
         </div>
     </div>
