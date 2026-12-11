@@ -49,6 +49,11 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:dashboard.view')
         ->name('dashboard');
 
+    // Network Intelligence live port snapshot resync
+    Route::get('/api/v1/network/ports', [DashboardController::class, 'networkPorts'])
+        ->middleware('permission:dashboard.view')
+        ->name('api.v1.network.ports');
+
     // ONT Lookup Page
     Route::get('/dashboard/ont', [DashboardController::class, 'ontLookup'])
         ->middleware('permission:ont.lookup')
