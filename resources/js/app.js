@@ -12,6 +12,11 @@ import 'sweetalert2/dist/sweetalert2.min.css';
 
 createIcons({ icons });
 
+// Shared bridge for Blade scripts that replace Lucide placeholders after page load.
+window.lucide = {
+    createIcons: () => createIcons({ icons }),
+};
+
 // Global UI
 window.Swal = Swal;
 window.Alpine = Alpine;
