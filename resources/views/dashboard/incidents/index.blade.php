@@ -30,6 +30,7 @@
         .ia-track{height:24px;position:relative;border:1px solid var(--jn-border);border-radius:5px;overflow:hidden;background:repeating-linear-gradient(to right,transparent 0,transparent calc(8.333% - 1px),var(--jn-border) calc(8.333% - 1px),var(--jn-border) 8.333%)}
         .ia-segment{position:absolute;top:4px;height:14px;min-width:4px;border-radius:3px;background:#e35d68;box-shadow:0 0 10px rgba(227,93,104,.18)}
         .ia-segment.ongoing{background:#e8bd42;box-shadow:0 0 10px rgba(232,189,66,.16)}
+        .ia-segment.recovered{background:#22c58b;box-shadow:0 0 10px rgba(34,197,139,.2)}
         .ia-empty-timeline{padding:28px 10px;text-align:center;color:var(--jn-text-muted);font-size:12px;border:1px dashed var(--jn-border);border-radius:8px}
         .ia-period{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
         .ia-period button{padding:7px 10px;border:1px solid var(--jn-border);border-radius:6px;background:transparent;color:var(--jn-text-muted);font-size:10px;white-space:nowrap;cursor:pointer}
@@ -135,7 +136,7 @@
                                 </div>
                                 <div class="ia-track" title="Incident #{{ $event->id }} · {{ $event->timeline_duration }}">
                                     <a href="{{ route('incidents.show', $event->id) }}"
-                                       class="ia-segment {{ $event->resolved_at ? '' : 'ongoing' }}"
+                                       class="ia-segment {{ $event->resolved_at ? 'recovered' : 'ongoing' }}"
                                        style="left:{{ number_format($event->timeline_left, 3, '.', '') }}%;width:{{ number_format($event->timeline_width, 3, '.', '') }}%"
                                        aria-label="Incident #{{ $event->id }} {{ $event->resolved_at ? 'recovered' : 'ongoing' }}"></a>
                                 </div>
