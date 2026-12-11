@@ -37,7 +37,9 @@ class HuaweiScraperTest extends TestCase
         ]);
         $this->assertSame('online', $detail['run_state']);
         $this->assertSame('485754430A1B2C3D', $rows[0]['serial_number']);
-        $this->assertSame('match', $rows[0]['match_state']);
+        $this->assertSame('active', $rows[0]['control_flag']);
+        $this->assertSame('online', $rows[0]['run_state']);
+        $this->assertArrayNotHasKey('match_state', $rows[0]);
     }
 
     public function test_status_only_port_scan_executes_only_the_ont_status_command(): void
