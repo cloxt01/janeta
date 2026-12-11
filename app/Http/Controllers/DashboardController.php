@@ -315,7 +315,7 @@ class DashboardController extends Controller
                 'olt_id' => $oltId, 'frame' => $frame, 'slot' => (int) $port->slot, 'port' => (int) $port->port,
                 'total_ont' => (int) $port->total_ont, 'online' => (int) $port->online,
                 'offline' => (int) $port->offline, 'los' => (int) $port->los,
-                'dying_gasp' => (int) $port->dying_gasp, 'state' => (string) $port->state,
+                'dying_gasp' => (int) $port->dying_gasp, 'state' => (int) $port->online > 0 ? 'online' : (string) $port->state,
                 'scanned_at' => $port->scanned_at?->toIso8601String(),
                 'description' => $descriptions->get(OltPortDescription::positionKey($oltId, $frame, $port->slot, $port->port)),
                 'last_down_ont' => $latestDown?->ont_id,
