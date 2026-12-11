@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema->create('ont_snapshots', function (Blueprint $table) {
+        Schema::create('ont_snapshots', function (Blueprint $table) {
             $table->id();
             $table->foreignId('olt_id');
             $table->unsignedTinyInteger('frame');
@@ -58,6 +58,6 @@ return new class extends Migration {
 
     public function down(): void
     {
-        Schema->dropIfExists('ont_snapshots');
+        Schema::dropIfExists('ont_snapshots');
     }
 };
