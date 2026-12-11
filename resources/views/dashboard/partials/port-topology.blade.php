@@ -281,6 +281,52 @@
                 </table>
             </div>
 
+            {{-- PORT NAME DIRECTORY --}}
+            <div class="mt-4 border-t border-[#2e2e2e]">
+                <div class="flex flex-wrap items-end justify-between gap-2 px-5 pb-3 pt-5">
+                    <div>
+                        <h3 class="text-sm font-semibold text-[#f2f2f2]">Port Directory</h3>
+                        <p class="mt-1 text-[11px] text-[#8a8a8a]">Nama atau label port dari data deskripsi port JANETA.</p>
+                    </div>
+                    <span class="text-[10px] text-[#8a8a8a]">{{ $totalPorts }} port terdaftar</span>
+                </div>
+                <div class="max-h-[420px] overflow-auto">
+                    <table class="w-full min-w-[760px] text-left text-xs">
+                        <thead class="sticky top-0 border-y border-[#2e2e2e] bg-[#202020] text-[10px] font-semibold uppercase tracking-[.1em] text-[#8a8a8a]">
+                        <tr>
+                            <th class="px-5 py-3">Port</th>
+                            <th class="px-5 py-3">Nama Port</th>
+                            <th class="px-5 py-3">Status</th>
+                            <th class="px-5 py-3 text-right">Total ONT</th>
+                            <th class="px-5 py-3 text-right">Online</th>
+                            <th class="px-5 py-3 text-right">Offline</th>
+                            <th class="px-5 py-3 text-right">LOS</th>
+                        </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#272727]">
+                        @foreach($activeSlots as $slotScan)
+                            @foreach($slotScan['ports'] as $port)
+                                <tr class="transition-colors hover:bg-[#232323]">
+                                    <td class="whitespace-nowrap px-5 py-3 font-semibold text-[#d8d8d8]">{{ $monitorFrame }}/{{ $slotScan['slot'] }}/{{ $port['port'] }}</td>
+                                    <td class="px-5 py-3 font-medium text-[#f2f2f2]">{{ $port['description'] ?: 'Belum ada nama port' }}</td>
+                                    <td class="px-5 py-3">
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <i class="port-dot {{ $port['state'] }}"></i>
+                                            <span class="{{ $port['state'] === 'online' ? 'text-[#4cd286]' : ($port['state'] === 'los' ? 'text-[#f08a8a]' : 'text-[#e0b155]') }}">{{ strtoupper($port['state']) }}</span>
+                                        </span>
+                                    </td>
+                                    <td class="px-5 py-3 text-right tabular-nums text-[#c4c4c4]">{{ number_format((int) ($port['totalOnt'] ?? 0)) }}</td>
+                                    <td class="px-5 py-3 text-right tabular-nums text-[#4cd286]">{{ number_format((int) $port['online']) }}</td>
+                                    <td class="px-5 py-3 text-right tabular-nums text-[#e0b155]">{{ number_format((int) $port['offline']) }}</td>
+                                    <td class="px-5 py-3 text-right tabular-nums text-[#f08a8a]">{{ number_format((int) $port['los']) }}</td>
+                                </tr>
+                            @endforeach
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
             {{-- LEGEND --}}
             <div class="flex flex-wrap gap-x-5 gap-y-2 border-t border-[#2e2e2e] px-5 py-4 text-[11px] text-[#8a8a8a]">
                 <span class="inline-flex items-center gap-1.5"><i class="port-dot online"></i>Up (LED hijau menyala)</span>
