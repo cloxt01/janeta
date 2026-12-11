@@ -29,6 +29,11 @@
         .sfp.online .sfp-led{background:#22c55e;box-shadow:0 0 0 1px rgb(21 128 61 / 55%),0 0 7px 2px rgb(34 197 94 / 60%)}
         .sfp.online .sfp-cage{border-color:#2f7a52;box-shadow:inset 0 1px 0 rgb(255 255 255 / 10%),inset 0 0 8px rgb(34 197 94 / 30%)}
         .sfp.los .sfp-led{background:#ef4444;box-shadow:0 0 6px 1px rgb(239 68 68 / 45%)}
+        .sfp.scrape-updating .sfp-cage{border-color:#eab308;box-shadow:0 0 0 2px rgb(234 179 8 / 22%),inset 0 0 9px rgb(234 179 8 / 25%)}
+        .sfp.scrape-updating .sfp-led{background:#eab308;box-shadow:0 0 8px 2px rgb(234 179 8 / 70%);animation:janeta-scrape-pulse 1s ease-in-out infinite}
+        .sfp.scrape-completed .sfp-cage{border-color:#26965a}
+        .sfp.scrape-failed .sfp-cage{border-color:#ef4444;box-shadow:0 0 0 2px rgb(239 68 68 / 18%)}
+        @keyframes janeta-scrape-pulse{50%{opacity:.35}}
 
         .pd-state{display:inline-flex;align-items:center;font-weight:650;color:#b5b8be}
         .pd-state.online{color:#4cd286}
@@ -119,6 +124,32 @@
             </div>
         </div>
 
+        {{-- LIVE SCRAPER PROGRESS --}}
+        <section class="mb-5 rounded-2xl border border-[#2e2e2e] bg-[#17191d] px-5 py-4" data-scrape-progress>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="text-[10px] font-semibold uppercase tracking-[.12em] text-[#858b94]">Scraper progress</div>
+                    <div class="mt-1 text-sm font-semibold text-[#f2f2f2]" data-scrape-current-port>Menunggu aktivitas scraper...</div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-[11px] font-semibold text-[#858b94]" data-scrape-progress-count>— / — port</span>
+                    <span class="rounded-full border border-[#3a3a3a] px-2.5 py-1 text-[10px] font-semibold text-[#a1a1aa]" data-scrape-progress-status data-state="idle">IDLE</span>
+                    <span class="text-lg font-semibold tabular-nums text-[#e5e5e5]" data-scrape-progress-percent>0%</span>
+                </div>
+            </div>
+            <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-[#30343a]">
+                <div class="h-full rounded-full bg-[#16a34a] transition-[width] duration-300" style="width:0%" data-scrape-progress-bar></div>
+            </div>
+            <div class="mt-3 grid grid-cols-2 gap-x-5 gap-y-2 text-xs sm:grid-cols-5">
+                <div><span class="text-[#858b94]">ONT found</span><div class="mt-0.5 font-semibold tabular-nums text-[#e5e5e5]" data-scrape-stat="total_ont">—</div></div>
+                <div><span class="text-[#858b94]">Online</span><div class="mt-0.5 font-semibold tabular-nums text-[#4cd286]" data-scrape-stat="online">—</div></div>
+                <div><span class="text-[#858b94]">Offline</span><div class="mt-0.5 font-semibold tabular-nums text-[#e0b155]" data-scrape-stat="offline">—</div></div>
+                <div><span class="text-[#858b94]">LOS</span><div class="mt-0.5 font-semibold tabular-nums text-[#f08a8a]" data-scrape-stat="los">—</div></div>
+                <div><span class="text-[#858b94]">Dying-gasp</span><div class="mt-0.5 font-semibold tabular-nums text-[#c4a7e7]" data-scrape-stat="dying_gasp">—</div></div>
+            </div>
+            <div class="mt-3 text-[10px] text-[#737982]" data-scrape-updated-at>Last updated —</div>
+        </section>
+
         {{-- DEVICE CARD --}}
         <section class="overflow-hidden rounded-2xl border border-[#2e2e2e] bg-[#1c1c1c]">
 
@@ -177,7 +208,7 @@
                                             @foreach($ports as $port)
                                                 @php $health = $ontHealthByPort->get($slotScan['slot'].':'.$port['port'], []); @endphp
                                                 <div class="sfp {{ $port['state'] }}" tabindex="0"
-                                                     data-slot="{{ $slotScan['slot'] }}" data-port="{{ $port['port'] }}" data-state="{{ $port['state'] }}"
+                                                     data-frame="{{ $monitorFrame }}" data-slot="{{ $slotScan['slot'] }}" data-port="{{ $port['port'] }}" data-state="{{ $port['state'] }}" data-scrape-state="idle"
                                                      data-description="{{ $port['description'] ?? '' }}"
                                                      data-ont="{{ $port['totalOnt'] ?? 0 }}" data-online="{{ $port['online'] }}" data-offline="{{ $port['offline'] }}" data-los="{{ $port['los'] }}"
                                                      data-last-down-ont="{{ $health['last_down_ont'] ?? '' }}"
