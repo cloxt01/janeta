@@ -9,6 +9,7 @@
     const detail = root.querySelector('#dashboardPortDetail');
     const seenEvents = new Set();
     let syncing = false;
+    let subscribed = false;
 
     const stateClass = state => ['online', 'offline', 'los'].includes(String(state).toLowerCase()) ? String(state).toLowerCase() : 'offline';
     const key = (slot, port) => Number(slot) + ':' + Number(port);
@@ -111,7 +112,11 @@
         node.addEventListener('focus', () => { if (detail) { detail.dataset.slot = node.dataset.slot; detail.dataset.port = node.dataset.port; } });
     });
 
-    const subscribe = () => window.Echo?.private('network-intelligence').listen('.network.ports.updated', handleEvent);
+    const subscribe = () => {
+        if (subscribed || !window.Echo) return;
+        subscribed = true;
+        window.Echo.private('network-intelligence').listen('.network.ports.updated', handleEvent);
+    };
     if (window.Echo) subscribe();
     window.JanetaRealtime?.subscribe(state => { if (state === 'connected') { subscribe(); sync(); } });
     sync();
