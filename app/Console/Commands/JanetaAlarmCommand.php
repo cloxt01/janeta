@@ -17,7 +17,7 @@ class JanetaAlarmCommand extends Command
 {
     protected $signature = 'janeta:alarms {--debug : Aktifkan log detail scan OLT}';
     
-    protected $description = 'Monitor mass OLT LOS events';
+    protected $description = 'Monitor mass OLT offline incidents from ONT summary';
 
     public function handle(
         TelegramClient $telegram,
@@ -56,9 +56,9 @@ class JanetaAlarmCommand extends Command
             (int) config('janeta.alarm_interval', 60)
         );
 
-        $cacheKey = 'janeta:los_alert_state';
+        $cacheKey = 'janeta:mass_offline_alert_state';
 
-        $this->info('JANETA LOS Monitor started.');
+        $this->info('JANETA Mass Offline Monitor started.');
         $this->info("Threshold: {$threshold} ONTs");
         $this->info("Interval scan: {$interval} seconds");
         $this->info('Log alarm: '.storage_path('logs/alarms.log'));
@@ -122,9 +122,7 @@ class JanetaAlarmCommand extends Command
                                 $alarmType = 'DYING-GASP';
                             }
 
-                            if ($alarmType === null) {
-                                continue;
-                            }
+                            $alarmType ??= 'OTHER';
 
                             $alarms[] = [
                                 'olt' => $oltName,
@@ -159,26 +157,20 @@ class JanetaAlarmCommand extends Command
                     'Total alarm ditemukan: ' . count($alarms)
                 );
 
-                /*
-                 * Hanya hitung:
-                 * - Control flag: active
-                 * - Run state: offline
-                 * - Type: LOS
-                 *
-                 * DYING-GASP dan OTHER otomatis diabaikan.
-                 */
+                /* Semua ONT active dengan run_state offline dihitung.
+                 * LOS dan DYING-GASP menjadi breakdown penyebab; sisanya OTHER. */
                 $currentAlarms = array_filter(
                     $alarms,
                     function ($alarm) {
                         return
                             strtolower($alarm['controlFlag'] ?? '') === 'active'
                             && strtolower($alarm['runState'] ?? '') === 'offline'
-                            && ($alarm['type'] ?? '') === 'LOS';
+;
                     }
                 );
 
                 $this->info(
-                    'Total ONT LOS: ' . count($currentAlarms)
+                    'Total ONT Offline: ' . count($currentAlarms)
                 );
 
                 // Kelompokkan berdasarkan OLT dan port GPON.
@@ -216,7 +208,7 @@ class JanetaAlarmCommand extends Command
                     'duration_seconds' => round((hrtime(true) - $scanStartedAt) / 1_000_000_000, 2),
                 ]);
 
-                $resolvedIncidents = $incidentRecorder->syncMassLos(
+                $resolvedIncidents = $incidentRecorder->syncMassOffline(
                     $grouped,
                     $threshold,
                     array_values($portScope)
@@ -267,23 +259,23 @@ class JanetaAlarmCommand extends Command
                 $current = [];
 
                 foreach ($grouped as $key => $group) {
-                    $los = $group['onts'];
+                    $offlineOnts = $group['onts'];
 
-                    $losCount = count($los);
+                    $offlineCount = count($offlineOnts);
 
                     $this->line(
-                        "{$key} => Total LOS: {$losCount}"
+                        "{$key} => Total Offline: {$offlineCount}"
                     );
 
                     // Belum memenuhi threshold.
-                    if ($losCount < $threshold) {
+                    if ($offlineCount < $threshold) {
                         if ($debug) {
-                            $alarmLog->debug('Mass LOS threshold not met', [
+                            $alarmLog->debug('Mass Offline threshold not met', [
                                 'olt' => $group['olt'],
                                 'frame' => $group['frame'],
                                 'slot' => $group['slot'],
                                 'port' => $group['port'],
-                                'los_count' => $losCount,
+                                'los_count' => $offlineCount,
                                 'threshold' => $threshold,
                             ]);
                         }
@@ -298,15 +290,15 @@ class JanetaAlarmCommand extends Command
                     if (isset($previous[$key])) {
                         $this->line(
                             "Notifikasi dilewati: {$key} "
-                            . "(LOS masih berlangsung)"
+                            . "(offline masih berlangsung)"
                         );
                         if ($debug) {
-                            $alarmLog->debug('Mass LOS notification skipped: already notified', [
+                            $alarmLog->debug('Mass Offline notification skipped: already notified', [
                                 'olt' => $group['olt'],
                                 'frame' => $group['frame'],
                                 'slot' => $group['slot'],
                                 'port' => $group['port'],
-                                'los_count' => $losCount,
+                                'los_count' => $offlineCount,
                             ]);
                         }
 
@@ -351,13 +343,13 @@ class JanetaAlarmCommand extends Command
 
                     if ($incident === null) {
                         $this->warn("ID incident tidak ditemukan untuk {$group['olt']} {$portCoordinate}.");
-                        $alarmLog->warning('Mass LOS alarm has no matching incident record', [
+                        $alarmLog->warning('Mass Offline alarm has no matching incident record', [
                             'olt' => $group['olt'],
                             'olt_id' => $oltId,
                             'frame' => $group['frame'],
                             'slot' => $group['slot'],
                             'port' => $group['port'],
-                            'los_count' => $losCount,
+                            'los_count' => $offlineCount,
                             'threshold' => $threshold,
                         ]);
                     }
@@ -371,13 +363,13 @@ class JanetaAlarmCommand extends Command
                         . "• OLT: `{$group['olt']}`\n"
                         . "• Port GPON: `{$portCoordinate}`\n"
                         . (filled($portDescription) ? "• Deskripsi port: `{$portDescription}`\n" : '')
-                        . "• Total ONT LOS: *{$losCount}*\n"
+                        . "• Total ONT LOS: *{$offlineCount}*\n"
                         . "• Threshold: {$threshold} ONT\n"
                         . "• Interval scan: {$interval} detik\n\n";
 
-                    $message .= "*🔴 DAFTAR ONT LOS*\n";
+                    $message .= "*🔴 DAFTAR ONT OFFLINE*\n";
 
-                    foreach ($los as $ont) {
+                    foreach ($offlineOnts as $ont) {
                         $ontId = $ont['ontId'];
                         $cause = $ont['lastDownCause'] ?? '-';
 
@@ -387,27 +379,27 @@ class JanetaAlarmCommand extends Command
                     }
 
                     $message .=
-                        "\n⚠️ *Gangguan LOS terdeteksi "
+                        "\n⚠️ *Gangguan mass offline terdeteksi "
                         . "pada port GPON.*";
 
                     // Kirim notifikasi Telegram.
                     $telegram->sendMessage($chatId, $message);
-                    $alarmLog->info('Mass LOS notification sent', [
+                    $alarmLog->info('Mass Offline notification sent', [
                         'incident_id' => $incident?->id,
                         'olt' => $group['olt'],
                         'olt_id' => $oltId,
                         'frame' => $group['frame'],
                         'slot' => $group['slot'],
                         'port' => $group['port'],
-                        'los_count' => $losCount,
+                        'los_count' => $offlineCount,
                         'threshold' => $threshold,
                         'url' => $incidentUrl,
                     ]);
 
                     $this->warn(
-                        "MASS LOS: {$group['olt']} "
+                        "MASS OFFLINE: {$group['olt']} "
                         . "{$portCoordinate} "
-                        . "({$losCount} ONTs)"
+                        . "({$offlineCount} ONTs)"
                     );
                 }
 
