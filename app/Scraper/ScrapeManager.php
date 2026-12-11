@@ -313,7 +313,7 @@ final class ScrapeManager
         $timestamp = now();
 
         // Kolom turunan/tambahan ditulis eksplisit di sini, jadi tidak perlu diubah di SCRAPE_COLUMNS.
-        $extra = ['customer_id', 'customer_name', 'ont_vendor', 'ont_model'];
+        $extra = ['customer_id', 'customer_name', 'ont_vendor', 'ont_model', 'ont_dual_band'];
 
         $allowed = array_flip(array_values(array_unique(array_merge(
             $uniqueBy,
@@ -337,6 +337,10 @@ final class ScrapeManager
                         );
                     }
                 }
+
+                // Resolve vendor/model dari data summary juga; tidak bergantung pada fase detail/model.
+                // Metadata ini ikut upsert agar snapshot existing selalu mendapat nilai terbaru.
+                $this->enrichOntMetadata($ont);
 
                 // description hanya ada pada hasil detail (tabel port tidak memuatnya). Jika baris ini tidak
                 // membawa description, jangan sentuh description/customer_* yang sudah tersimpan.
@@ -370,7 +374,6 @@ final class ScrapeManager
                     $updateColumns = array_values(array_diff($columns, $uniqueBy));
 
                     OntSnapshot::upsert($rows, $uniqueBy, $updateColumns);
-                    $this->syncOntCatalog($rows);
                 }
             });
 
@@ -380,13 +383,16 @@ final class ScrapeManager
 
 
     /**
-     * Maintain the ONT type catalog from every saved scraper checkpoint.
-     * Existing dual_band values are intentionally never overwritten by scraping.
+     * Resolve catalog metadata for every summary/detail row before snapshot upsert.
+     * Vendor codes are derived from Huawei serial OUIs when the version phase is disabled.
+     * Existing HrisOnt dual_band values remain authoritative and are never overwritten here.
      */
-    private function syncOntCatalog(array $rows): void
+    private function enrichOntMetadata(array &$ont): void
     {
         $brandNames = [
             'HWTC' => 'Huawei',
+            'CDTC' => 'C-Data',
+            'TPLG' => 'TP-Link',
             'ZTEG' => 'ZTE',
             'FHTT' => 'FiberHome',
             'ALCL' => 'Alcatel-Lucent',
@@ -394,47 +400,61 @@ final class ScrapeManager
             'BDCM' => 'Broadcom',
         ];
 
-        foreach ($rows as $row) {
-            $type = strtoupper(trim((string) ($row['ont_model'] ?? '')));
-            if ($type === '' || $type === 'UNKNOWN' || $type === '-') {
-                continue;
-            }
-
-            $vendorCode = strtoupper(trim((string) ($row['ont_vendor'] ?? '')));
-            if ($vendorCode === '' || $vendorCode === '-') {
-                // Huawei serials expose the manufacturer OUI even when the optional
-                // "display ont version" phase has not populated ont_vendor yet.
-                $serial = strtoupper(preg_replace('/[^A-F0-9]/', '', (string) ($row['serial_number'] ?? '')));
-                $vendorCode = match (true) {
-                    str_starts_with($serial, '48575443') => 'HWTC',
-                    str_starts_with($serial, '5A544547') => 'ZTEG',
-                    str_starts_with($serial, '46485454') => 'FHTT',
-                    str_starts_with($serial, '414C434C') => 'ALCL',
-                    str_starts_with($serial, '4E4F4B49') => 'NOKI',
-                    default => '',
-                };
-            }
-            $brand = null;
-
-            if ($vendorCode !== '' && $vendorCode !== '-') {
-                $brandName = $brandNames[$vendorCode] ?? $vendorCode;
-                $brand = \App\Models\HrisBrand::firstOrCreate(
-                    ['code' => $vendorCode],
-                    ['name' => $brandName]
-                );
-            }
-
-            $ontType = \App\Models\HrisOnt::firstOrCreate(
-                ['type' => $type],
-                ['brand_id' => $brand?->id, 'dual_band' => false]
-            );
-
-            // Brand may only become available when the optional ONT version phase runs.
-            // Attach it once when missing; never overwrite a manually maintained association.
-            if ($brand && $ontType->brand_id === null) {
-                $ontType->forceFill(['brand_id' => $brand->id])->save();
-            }
+        $vendorCode = strtoupper(trim((string) ($ont['ont_vendor'] ?? '')));
+        if ($vendorCode === '' || $vendorCode === '-') {
+            $serial = strtoupper(preg_replace('/[^A-F0-9]/', '', (string) ($ont['serial_number'] ?? '')));
+            $vendorCode = match (true) {
+                str_starts_with($serial, '48575443') => 'HWTC',
+                str_starts_with($serial, '43445443') => 'CDTC',
+                str_starts_with($serial, '54504C47') => 'TPLG',
+                str_starts_with($serial, '5A544547') => 'ZTEG',
+                str_starts_with($serial, '46485454') => 'FHTT',
+                str_starts_with($serial, '414C434C') => 'ALCL',
+                str_starts_with($serial, '4E4F4B49') => 'NOKI',
+                default => '',
+            };
         }
+
+        if ($vendorCode !== '') {
+            // Match by code OR unique brand name. This prevents HWTC/HUAWEI aliases
+            // from trying to insert a second row named "Huawei".
+            $brandName = $brandNames[$vendorCode] ?? $vendorCode;
+            $brand = \\App\\Models\\HrisBrand::query()
+                ->where(function ($query) use ($vendorCode, $brandName) {
+                    $query->where('code', $vendorCode)->orWhere('name', $brandName);
+                })
+                ->first();
+
+            if (! $brand) {
+                $brand = new \\App\\Models\\HrisBrand;
+                $brand->code = $vendorCode;
+                $brand->name = $brandName;
+                $brand->save();
+            }
+
+            // Keep the canonical OUI/vendor code in snapshots (e.g. HWTC).
+            $ont['ont_vendor'] = $vendorCode;
+        }
+
+        $type = strtoupper(trim((string) ($ont['ont_model'] ?? '')));
+        if ($type === '' || $type === 'UNKNOWN' || $type === '-') {
+            return;
+        }
+
+        $ontType = \\App\\Models\\HrisOnt::query()->where('type', $type)->first();
+        if (! $ontType) {
+            $brand = isset($brand) ? $brand : null;
+            $ontType = \\App\\Models\\HrisOnt::create([
+                'type' => $type,
+                'brand_id' => $brand?->id,
+                'dual_band' => false,
+            ]);
+        } elseif (isset($brand) && $ontType->brand_id === null) {
+            // Fill a missing relation, but preserve manually maintained brand assignments.
+            $ontType->forceFill(['brand_id' => $brand->id])->save();
+        }
+
+        $ont['ont_dual_band'] = (bool) $ontType->dual_band;
     }
 
     /**
