@@ -25,7 +25,7 @@ class IncidentRecorderTest extends TestCase
 
         $mysqlConnection = config('database.connections.sqlite');
         $mysqlConnection['database'] = ':memory:';
-        config(['database.connections.mysql' => $mysqlConnection]);
+        config(['database.default' => 'mysql', 'database.connections.mysql' => $mysqlConnection]);
         DB::purge('mysql');
 
         Schema::create('olts', function (Blueprint $table): void {
