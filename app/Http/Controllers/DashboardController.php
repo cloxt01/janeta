@@ -8,6 +8,8 @@ use App\Models\Olt;
 use App\Models\OntSnapshot;
 use App\Models\Incident;
 use App\Models\OltPortSnapshot;
+use App\Models\OltPortDescription;
+use App\Services\PortMonitorSnapshotBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -110,8 +112,12 @@ class DashboardController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function index(): View
+    public function index(Request $request, PortMonitorSnapshotBuilder $snapshotBuilder): View
     {
+        $request->validate([
+            'olt' => ['nullable', 'exists:olts,name'],
+            'frame' => ['nullable', 'regex:/^\\d+$/'],
+        ]);
         $olts = Olt::latest()->get();
         $snapshots = OntSnapshot::query();
 
@@ -150,6 +156,78 @@ class DashboardController extends Controller
             ]);
 
         $oltNames = $olts->keyBy('id');
+        $monitorOlts = Olt::query()
+            ->where('is_active', true)
+            ->where('ssh_enabled', true)
+            ->orderBy('name')
+            ->get();
+        $monitorOltName = $request->query('olt', $monitorOlts->first()?->name);
+        $monitorFrame = (int) $request->query('frame', 0);
+        $monitorError = null;
+        $monitorScan = null;
+        $ontHealthByPort = collect();
+        $selectedMonitorOlt = $monitorOlts->firstWhere('name', $monitorOltName);
+
+        if (! $selectedMonitorOlt) {
+            $monitorError = 'Belum ada OLT aktif dengan SSH yang diaktifkan.';
+        } else {
+            $portSnapshots = OltPortSnapshot::query()
+                ->where('olt_id', $selectedMonitorOlt->id)
+                ->where('frame', $monitorFrame)
+                ->orderBy('slot')
+                ->orderBy('port')
+                ->get();
+
+            if ($portSnapshots->isEmpty()) {
+                $monitorError = 'Belum ada snapshot port untuk OLT dan frame ini. Jalankan scheduler scraper terlebih dahulu.';
+            } else {
+                $monitorScan = $snapshotBuilder->build($selectedMonitorOlt->name, $monitorFrame, $portSnapshots);
+                $monitorScan['scanned_at'] = $portSnapshots->max('scanned_at');
+
+                $ontHealthByPort = OntSnapshot::query()
+                    ->where('olt_id', $selectedMonitorOlt->id)
+                    ->where('frame', $monitorFrame)
+                    ->get(['slot', 'port', 'ont_id', 'run_state', 'last_down_time', 'last_down_cause'])
+                    ->groupBy(fn ($ont) => $ont->slot.':'.$ont->port)
+                    ->map(function ($onts): array {
+                        $latestDown = $onts->filter(fn ($ont) => strtolower((string) $ont->run_state) === 'offline')
+                            ->sortByDesc(function ($ont): int {
+                                try {
+                                    return $ont->last_down_time
+                                        ? (\\Carbon\\Carbon::createFromFormat('d-m-Y H:i:s', $ont->last_down_time)?->timestamp ?? 0)
+                                        : 0;
+                                } catch (\\Throwable) {
+                                    return 0;
+                                }
+                            })->first();
+                        return [
+                            'last_down_ont' => $latestDown?->ont_id,
+                            'last_down_time' => $latestDown?->last_down_time,
+                            'last_down_cause' => $latestDown?->last_down_cause,
+                        ];
+                    });
+
+                $positions = collect($monitorScan['slots'])->flatMap(fn (array $slotScan) =>
+                    collect($slotScan['ports'])->map(fn (array $port) => [
+                        'olt_id' => $selectedMonitorOlt->id,
+                        'frame' => $monitorFrame,
+                        'slot' => $slotScan['slot'],
+                        'port' => $port['port'],
+                    ])
+                );
+                $descriptions = OltPortDescription::forPositions($positions);
+                foreach ($monitorScan['slots'] as &$slotScan) {
+                    foreach ($slotScan['ports'] as &$port) {
+                        $port['description'] = $descriptions->get(OltPortDescription::positionKey(
+                            $selectedMonitorOlt->id, $monitorFrame, $slotScan['slot'], $port['port']
+                        ));
+                    }
+                    unset($port);
+                }
+                unset($slotScan);
+            }
+        }
+
 
         return view('dashboard.index', [
             'olts' => $olts,
@@ -169,6 +247,13 @@ class DashboardController extends Controller
             'oltIntelligence' => $oltIntelligence,
             'recentDownOnts' => $recentDownOnts,
             'oltNames' => $oltNames,
+            'monitorOlts' => $monitorOlts,
+            'monitorOltName' => $monitorOltName,
+            'monitorFrame' => $monitorFrame,
+            'monitorScan' => $monitorScan,
+            'monitorError' => $monitorError,
+            'selectedMonitorOlt' => $selectedMonitorOlt,
+            'ontHealthByPort' => $ontHealthByPort,
         ]);
     }
 
