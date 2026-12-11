@@ -106,7 +106,7 @@
                     <h2 class="ia-card-title">Availability timeline</h2>
                     <p class="ia-card-sub">{{ $timelineStart->format('d M Y H:i') }} — {{ $timelineEnd->format('H:i') }} · Local time</p>
                 </div>
-                <span class="ia-status active">● LIVE SNAPSHOT</span>
+                <span class="ia-status active">24H WINDOW</span>
             </div>
             <div class="ia-timeline">
                 @if($timelineIncidents->isEmpty())
