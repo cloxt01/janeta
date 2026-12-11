@@ -9,7 +9,7 @@ return new class extends Migration
 
     public function up(): void
     {
-        Schema->create('olt_port_snapshots', function (Blueprint $table): void {
+        Schema::create('olt_port_snapshots', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('olt_id');
             $table->unsignedTinyInteger('frame');
@@ -34,6 +34,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema->dropIfExists('olt_port_snapshots');
+        Schema::dropIfExists('olt_port_snapshots');
     }
 };
