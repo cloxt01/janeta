@@ -18,12 +18,26 @@ class IncidentController extends Controller
         $filters = $request->validate([
             'status' => ['nullable', 'in:active,resolved,all'],
             'q' => ['nullable', 'string', 'max:100'],
-            'period' => ['nullable', 'integer', 'in:3,7,30,180,365'],
+            'period' => ['nullable', 'integer', 'in:30,60,180,360,720,1440,4320,10080,43200,259200,525600'],
         ]);
 
         $status = $filters['status'] ?? 'active';
         $search = trim($filters['q'] ?? '');
-        $period = (int) ($filters['period'] ?? 3);
+        $period = (int) ($filters['period'] ?? 4320);
+        $periodLabel = match ($period) {
+            30 => '30 menit',
+            60 => '1 jam',
+            180 => '3 jam',
+            360 => '6 jam',
+            720 => '12 jam',
+            1440 => '24 jam',
+            4320 => '3 hari',
+            10080 => '7 hari',
+            43200 => '30 hari',
+            259200 => '6 bulan',
+            525600 => '1 tahun',
+            default => '3 hari',
+        };
 
         $query = Incident::query()
             ->leftJoin('olts', 'incidents.olt_id', '=', 'olts.id')
@@ -99,7 +113,7 @@ class IncidentController extends Controller
         });
 
         $timelineEnd = now();
-        $timelineStart = $timelineEnd->copy()->subDays($period);
+        $timelineStart = $timelineEnd->copy()->subMinutes($period);
         $timelineWindowSeconds = max(1, $timelineEnd->getTimestamp() - $timelineStart->getTimestamp());
 
         $timelineIncidents = Incident::query()
@@ -155,6 +169,7 @@ class IncidentController extends Controller
             'timelineEnd' => $timelineEnd,
             'timelineImpactSeconds' => $timelineImpactSeconds,
             'period' => $period,
+            'periodLabel' => $periodLabel,
         ]);
     }
 
