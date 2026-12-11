@@ -23,11 +23,30 @@ final class PortSnapshotRecorder
             now()
         );
 
-        OltPortSnapshot::query()->upsert(
-            $ports,
-            ['olt_id', 'frame', 'slot', 'port'],
-            ['total_ont', 'online', 'offline', 'los', 'dying_gasp', 'state', 'scrape_run_uuid', 'scanned_at']
-        );
+        if ($ports === []) {
+            return;
+        }
+
+        $row = $ports[0];
+        $identity = [
+            'olt_id' => $row['olt_id'],
+            'frame' => $row['frame'],
+            'slot' => $row['slot'],
+            'port' => $row['port'],
+        ];
+
+        // updateOrCreate uses Eloquent save(), so created/updated observers run.
+        // Query Builder upsert() bypasses all model lifecycle events.
+        OltPortSnapshot::query()->updateOrCreate($identity, [
+            'total_ont' => $row['total_ont'],
+            'online' => $row['online'],
+            'offline' => $row['offline'],
+            'los' => $row['los'],
+            'dying_gasp' => $row['dying_gasp'],
+            'state' => $row['state'],
+            'scrape_run_uuid' => $row['scrape_run_uuid'],
+            'scanned_at' => $row['scanned_at'],
+        ]);
     }
 
     public function recordScan(
@@ -61,6 +80,9 @@ final class PortSnapshotRecorder
                 }
             }
 
+            // The per-port checkpoint has already persisted each scanned port through
+            // Eloquent (and fired observers). Keep this final bulk upsert for inventory
+            // reconciliation and as a safety net for scraper implementations without checkpoints.
             OltPortSnapshot::query()->upsert(
                 $rows,
                 ['olt_id', 'frame', 'slot', 'port'],
