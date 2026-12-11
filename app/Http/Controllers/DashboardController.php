@@ -7,7 +7,9 @@ use App\Models\WhitelistEntry;
 use App\Models\Olt;
 use App\Models\OntSnapshot;
 use App\Models\Incident;
+use App\Models\OltPortSnapshot;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -167,6 +169,43 @@ class DashboardController extends Controller
             'oltIntelligence' => $oltIntelligence,
             'recentDownOnts' => $recentDownOnts,
             'oltNames' => $oltNames,
+        ]);
+    }
+
+    /**
+     * Return the latest persisted port snapshots for initial load and Reverb resync.
+     */
+    public function networkPorts(): JsonResponse
+    {
+        $olts = Olt::query()->pluck('name', 'id');
+        $ports = OltPortSnapshot::query()
+            ->orderByDesc('scanned_at')
+            ->limit(60)
+            ->get([
+                'olt_id', 'frame', 'slot', 'port', 'total_ont',
+                'online', 'offline', 'los', 'dying_gasp', 'state', 'scanned_at',
+            ])
+            ->map(function (OltPortSnapshot $snapshot) use ($olts): array {
+                return [
+                    'olt_id' => (int) $snapshot->olt_id,
+                    'olt_name' => $olts->get($snapshot->olt_id, 'OLT #'.$snapshot->olt_id),
+                    'frame' => (int) $snapshot->frame,
+                    'slot' => (int) $snapshot->slot,
+                    'port' => (int) $snapshot->port,
+                    'position' => "{$snapshot->frame}/{$snapshot->slot}/{$snapshot->port}",
+                    'total_ont' => (int) $snapshot->total_ont,
+                    'online' => (int) $snapshot->online,
+                    'offline' => (int) $snapshot->offline,
+                    'los' => (int) $snapshot->los,
+                    'dying_gasp' => (int) $snapshot->dying_gasp,
+                    'state' => (string) $snapshot->state,
+                    'scanned_at' => $snapshot->scanned_at?->toIso8601String(),
+                ];
+            });
+
+        return response()->json([
+            'data' => $ports,
+            'synced_at' => now()->toIso8601String(),
         ]);
     }
 
