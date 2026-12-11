@@ -288,7 +288,15 @@ class DashboardController extends Controller
         $data = $snapshots->map(function (OltPortSnapshot $port) use ($oltId, $frame, $descriptions, $health): array {
             $latestDown = $health->get($port->slot.':'.$port->port, collect())
                 ->filter(fn ($ont) => strtolower((string) $ont->run_state) === 'offline')
-                ->sortByDesc('last_down_time')->first();
+                ->sortByDesc(function ($ont): int {
+                    try {
+                        return $ont->last_down_time
+                            ? (\\Carbon\\Carbon::createFromFormat('d-m-Y H:i:s', $ont->last_down_time)?->timestamp ?? 0)
+                            : 0;
+                    } catch (\\Throwable) {
+                        return 0;
+                    }
+                })->first();
             return [
                 'olt_id' => $oltId, 'frame' => $frame, 'slot' => (int) $port->slot, 'port' => (int) $port->port,
                 'total_ont' => (int) $port->total_ont, 'online' => (int) $port->online,
