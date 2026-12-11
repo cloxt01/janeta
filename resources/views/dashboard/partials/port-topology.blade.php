@@ -99,22 +99,22 @@
         <div class="mb-5 grid grid-cols-2 overflow-hidden rounded-2xl border border-[#2e2e2e] bg-[#1c1c1c] md:grid-cols-4">
             <div class="border-b border-r border-[#2e2e2e] px-5 py-4 md:border-b-0">
                 <div class="text-[11px] text-[#8a8a8a]">Total ONT</div>
-                <div class="mt-2 text-2xl font-semibold tracking-tight text-[#f2f2f2]">{{ $summary['totalOnt'] ?? 0 }}</div>
+                <div class="mt-2 text-2xl font-semibold tracking-tight text-[#f2f2f2]" data-port-stat="total_ont">{{ $summary['totalOnt'] ?? 0 }}</div>
                 <div class="mt-1 text-[11px] text-[#8a8a8a]">terdeteksi</div>
             </div>
             <div class="border-b border-[#2e2e2e] px-5 py-4 md:border-b-0 md:border-r">
                 <div class="text-[11px] text-[#8a8a8a]">Online</div>
-                <div class="mt-2 text-2xl font-semibold tracking-tight text-[#4cd286]">{{ $summary['online'] ?? 0 }}</div>
+                <div class="mt-2 text-2xl font-semibold tracking-tight text-[#4cd286]" data-port-stat="online">{{ $summary['online'] ?? 0 }}</div>
                 <div class="mt-1 text-[11px] text-[#8a8a8a]">koneksi aktif</div>
             </div>
             <div class="border-r border-[#2e2e2e] px-5 py-4">
                 <div class="text-[11px] text-[#8a8a8a]">Offline</div>
-                <div class="mt-2 text-2xl font-semibold tracking-tight text-[#e0b155]">{{ $summary['offline'] ?? 0 }}</div>
+                <div class="mt-2 text-2xl font-semibold tracking-tight text-[#e0b155]" data-port-stat="offline">{{ $summary['offline'] ?? 0 }}</div>
                 <div class="mt-1 text-[11px] text-[#8a8a8a]">perlu diperiksa</div>
             </div>
             <div class="px-5 py-4">
                 <div class="text-[11px] text-[#8a8a8a]">LOS</div>
-                <div class="mt-2 text-2xl font-semibold tracking-tight text-[#f08a8a]">{{ $summary['los'] ?? 0 }}</div>
+                <div class="mt-2 text-2xl font-semibold tracking-tight text-[#f08a8a]" data-port-stat="los">{{ $summary['los'] ?? 0 }}</div>
                 <div class="mt-1 text-[11px] text-[#8a8a8a]">gangguan sinyal</div>
             </div>
         </div>
@@ -224,13 +224,13 @@
                     <tbody class="divide-y divide-[#272727] tabular-nums">
                     @foreach($slots as $slotScan)
                         @php $ps = collect($slotScan['ports']); $ss = $slotScan['summary'] ?? []; @endphp
-                        <tr class="transition-colors hover:bg-[#232323]">
+                        <tr class="transition-colors hover:bg-[#232323]" data-slot-row="{{ $slotScan['slot'] }}">
                             <td class="px-5 py-3.5 text-[13px] font-semibold text-[#f2f2f2]">Slot {{ $slotScan['slot'] }}</td>
-                            <td class="px-5 py-3.5 text-right text-xs text-[#c4c4c4]">{{ $ps->where('state', 'online')->count() }} / {{ $ps->count() }}</td>
-                            <td class="px-5 py-3.5 text-right text-xs text-[#c4c4c4]">{{ $ss['totalOnt'] ?? 0 }}</td>
-                            <td class="px-5 py-3.5 text-right text-xs text-[#4cd286]">{{ $ss['online'] ?? 0 }}</td>
-                            <td class="px-5 py-3.5 text-right text-xs text-[#e0b155]">{{ $ss['offline'] ?? 0 }}</td>
-                            <td class="px-5 py-3.5 text-right text-xs text-[#f08a8a]">{{ $ss['los'] ?? 0 }}</td>
+                            <td class="px-5 py-3.5 text-right text-xs text-[#c4c4c4]"><span data-slot-stat="up">{{ $ps->where('state', 'online')->count() }}</span> / {{ $ps->count() }}</td>
+                            <td class="px-5 py-3.5 text-right text-xs text-[#c4c4c4]"><span data-slot-stat="total_ont">{{ $ss['totalOnt'] ?? 0 }}</span></td>
+                            <td class="px-5 py-3.5 text-right text-xs text-[#4cd286]"><span data-slot-stat="online">{{ $ss['online'] ?? 0 }}</span></td>
+                            <td class="px-5 py-3.5 text-right text-xs text-[#e0b155]"><span data-slot-stat="offline">{{ $ss['offline'] ?? 0 }}</span></td>
+                            <td class="px-5 py-3.5 text-right text-xs text-[#f08a8a]"><span data-slot-stat="los">{{ $ss['los'] ?? 0 }}</span></td>
                         </tr>
                     @endforeach
                     </tbody>
