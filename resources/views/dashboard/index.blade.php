@@ -1,7 +1,14 @@
 {{-- resources/views/dashboard/network-intelligence.blade.php --}}
 <x-layouts.dashboard title="Network Intelligence">
 
-    {{-- DAFTAR PARTIAL: urutan, judul, dan hide & seek diatur di sini --}}
+    <div class="mb-4 flex justify-end gap-2">
+        <a href="{{ route('dashboard.customize') }}" class="rounded-lg border border-slate-500/25 px-3 py-2 text-xs font-semibold text-slate-400 hover:border-sky-500/50 hover:text-sky-400">Customize Dashboard</a>
+        @if(auth()->user()->hasPermission('access.manage'))
+            <a href="{{ route('dashboard-management.index') }}" class="rounded-lg border border-slate-500/25 px-3 py-2 text-xs font-semibold text-slate-400 hover:border-sky-500/50 hover:text-sky-400">Dashboard Management</a>
+        @endif
+    </div>
+
+    {{-- Widget layout is driven by the user's permitted preference. --}}
     @php
         $sections = [
             [
@@ -32,6 +39,8 @@
                 'open'        => true,
             ]
         ];
+        $sectionMap = collect($sections)->keyBy('key');
+        $sections = collect($dashboardWidgets ?? [])->filter(fn ($key) => $sectionMap->has($key))->map(fn ($key) => $sectionMap->get($key))->values()->all();
     @endphp
 
     {{-- PAGE HEADER --}}
@@ -60,8 +69,10 @@
         </div>
     </div>
 
-    {{-- RINGKASAN (selalu tampil, tanpa collapse) --}}
-    @include('dashboard.partials.network-metrics')
+    {{-- RINGKASAN --}}
+    @if(in_array('network-metrics', $dashboardWidgets ?? ['network-metrics'], true))
+        @include('dashboard.partials.network-metrics')
+    @endif
 
     {{-- SECTION COLLAPSIBLE --}}
     @foreach ($sections as $section)

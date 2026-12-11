@@ -12,13 +12,9 @@ class DashboardConfigurationController extends Controller
 {
     private const WIDGETS = [
         'network-metrics' => ['title' => 'Network Summary', 'permission' => 'dashboard.view', 'group' => 'Overview'],
-        'olt-fleet' => ['title' => 'OLT Directory', 'permission' => 'olt.view', 'group' => 'Port Topology'],
-        'slot-directory' => ['title' => 'Slot Directory', 'permission' => 'olt.view', 'group' => 'Port Topology'],
-        'port-directory' => ['title' => 'Port Directory', 'permission' => 'dashboard.view', 'group' => 'Port Topology'],
-        'incident-intelligence' => ['title' => 'Incident Intelligence', 'permission' => 'incident.view', 'group' => 'Operations'],
+        'port-topology' => ['title' => 'Port Topology (Slot & Port Directory)', 'permission' => 'dashboard.view', 'group' => 'Topology'],
+        'olt-fleet' => ['title' => 'OLT Fleet Status', 'permission' => 'dashboard.view', 'group' => 'Overview'],
         'recent-down-onts' => ['title' => 'Recent Offline ONT', 'permission' => 'dashboard.view', 'group' => 'Operations'],
-        'olt-activity' => ['title' => 'OLT Activity', 'permission' => 'activity.olt.view', 'group' => 'Activity'],
-        'mikrotik-monitoring' => ['title' => 'MikroTik Monitoring', 'permission' => 'router-mikrotik.view', 'group' => 'Network'],
     ];
 
     public function index()
