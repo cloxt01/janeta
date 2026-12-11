@@ -242,11 +242,7 @@ class DashboardController extends Controller
         }
 
 
-        $dashboardPreference = DB::table('user_dashboard_preferences')->where('user_id', $request->user()->id)->first();
-        $dashboardWidgets = $dashboardPreference ? (json_decode($dashboardPreference->widgets ?? '[]', true) ?: []) : ['network-metrics', 'port-topology', 'olt-fleet', 'recent-down-onts'];
-
         return view('dashboard.index', [
-            'dashboardWidgets' => $dashboardWidgets,
             'olts' => $olts,
             'whitelistCount' => WhitelistEntry::count(),
             'adminCount' => User::whereHas('roles', function ($query) {

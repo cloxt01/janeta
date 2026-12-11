@@ -56,7 +56,7 @@ return new class extends Migration
 
         $templates = DB::table('dashboard_templates')->pluck('id', 'slug');
         $widgets = ['network-metrics', 'port-topology', 'olt-fleet', 'recent-down-onts'];
-        foreach (DB::table('roles')->where('name', '<>', 'super-admin')->get() as $role) {
+        foreach (DB::table('roles')->get() as $role) {
             $default = match ($role->name) {
                 'operator' => $templates['port-monitoring'],
                 'viewer' => $templates['network-overview'],
