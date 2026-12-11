@@ -175,7 +175,21 @@ final class HuaweiParser
             // Jangan kirim NULL: pertahankan SN/model/jarak valid dari scrape sebelumnya.
             $identity = [];
             if ($m[2] !== '-') {
-                $identity['serial_number'] = strtoupper($m[2]);
+                $serial = strtoupper($m[2]);
+                $identity['serial_number'] = $serial;
+                $vendor = match (true) {
+                    str_starts_with($serial, '48575443') => 'HWTC',
+                    str_starts_with($serial, '43445443') => 'CDTC',
+                    str_starts_with($serial, '54504C47') => 'TPLG',
+                    str_starts_with($serial, '5A544547') => 'ZTEG',
+                    str_starts_with($serial, '46485454') => 'FHTT',
+                    str_starts_with($serial, '414C434C') => 'ALCL',
+                    str_starts_with($serial, '4E4F4B49') => 'NOKI',
+                    default => null,
+                };
+                if ($vendor !== null) {
+                    $identity['ont_vendor'] = $vendor;
+                }
             }
             if ($m[3] !== '-') {
                 $identity['ont_model'] = $m[3];
