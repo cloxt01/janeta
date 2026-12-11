@@ -74,7 +74,6 @@ class OntInspectorController extends Controller
                 'model' => $ont->ont_model,
                 'run_state' => $ont->run_state,
                 'last_down_cause' => $ont->last_down_cause,
-                'last_down_cause' => $ont->last_down_cause,
                 'distance_m' => $ont->distance_m,
                 'updated' => $ont->last_scraped_at?->diffForHumans(),
             ])->values(),
