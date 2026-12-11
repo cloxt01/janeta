@@ -1528,7 +1528,7 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 
 /* Map canvas backgrounds and Leaflet chrome inherit the active surface.
    Geographic tiles stay map imagery and are not recolored by the UI theme. */
-.jn-main #odpMap,.jn-main #map,.jn-main #historyMap { background:var(--jn-surface-2)!important; }
+.jn-main #map,.jn-main #historyMap { background:var(--jn-surface-2)!important; }
 .jn-main .history-page .leaflet-control-attribution {
   background:color-mix(in srgb,var(--jn-panel) 92%,transparent)!important;
   color:var(--jn-text-muted)!important;
