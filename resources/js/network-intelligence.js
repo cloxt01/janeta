@@ -100,6 +100,7 @@
             });
         }
 
+        const hasProgress = event.total_ports !== undefined;
         const total = Number(event.total_ports || 0);
         const processed = Number(event.processed_ports || 0);
         const percent = total > 0 ? Math.min(100, Math.round(processed / total * 100)) : 0;
@@ -110,9 +111,9 @@
         const currentLabel = root.querySelector('[data-scrape-current-port]');
         const updatedLabel = root.querySelector('[data-scrape-updated-at]');
 
-        if (bar) bar.style.width = percent + '%';
-        if (percentLabel) percentLabel.textContent = percent + '%';
-        if (countLabel) countLabel.textContent = processed.toLocaleString('id-ID') + ' / ' + total.toLocaleString('id-ID') + ' port';
+        if (hasProgress && bar) bar.style.width = percent + '%';
+        if (hasProgress && percentLabel) percentLabel.textContent = percent + '%';
+        if (hasProgress && countLabel) countLabel.textContent = processed.toLocaleString('id-ID') + ' / ' + total.toLocaleString('id-ID') + ' port';
         if (statusLabel) {
             statusLabel.textContent = event.status === 'completed' ? 'COMPLETED' : event.status === 'partial' ? 'PARTIAL' : event.status === 'failed' ? 'FAILED' : 'RUNNING';
             statusLabel.dataset.state = event.status || 'running';
