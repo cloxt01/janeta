@@ -370,10 +370,57 @@ final class ScrapeManager
                     $updateColumns = array_values(array_diff($columns, $uniqueBy));
 
                     OntSnapshot::upsert($rows, $uniqueBy, $updateColumns);
+                    $this->syncOntCatalog($rows);
                 }
             });
 
             unset($groups, $chunk);
+        }
+    }
+
+
+    /**
+     * Maintain the ONT type catalog from every saved scraper checkpoint.
+     * Existing dual_band values are intentionally never overwritten by scraping.
+     */
+    private function syncOntCatalog(array $rows): void
+    {
+        $brandNames = [
+            'HWTC' => 'Huawei',
+            'ZTEG' => 'ZTE',
+            'FHTT' => 'FiberHome',
+            'ALCL' => 'Alcatel-Lucent',
+            'NOKI' => 'Nokia',
+            'BDCM' => 'Broadcom',
+        ];
+
+        foreach ($rows as $row) {
+            $type = strtoupper(trim((string) ($row['ont_model'] ?? '')));
+            if ($type === '' || $type === 'UNKNOWN' || $type === '-') {
+                continue;
+            }
+
+            $vendorCode = strtoupper(trim((string) ($row['ont_vendor'] ?? '')));
+            $brand = null;
+
+            if ($vendorCode !== '' && $vendorCode !== '-') {
+                $brandName = $brandNames[$vendorCode] ?? $vendorCode;
+                $brand = \App\Models\HrisBrand::firstOrCreate(
+                    ['code' => $vendorCode],
+                    ['name' => $brandName]
+                );
+            }
+
+            $ontType = \App\Models\HrisOnt::firstOrCreate(
+                ['type' => $type],
+                ['brand_id' => $brand?->id, 'dual_band' => false]
+            );
+
+            // Brand may only become available when the optional ONT version phase runs.
+            // Attach it once when missing; never overwrite a manually maintained association.
+            if ($brand && $ontType->brand_id === null) {
+                $ontType->forceFill(['brand_id' => $brand->id])->save();
+            }
         }
     }
 
