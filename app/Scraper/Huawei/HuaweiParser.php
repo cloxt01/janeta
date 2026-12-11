@@ -12,22 +12,12 @@ final class HuaweiParser
     private const DETAIL_MAP = [
         'control flag' => ['control_flag', 'string'],
         'run state' => ['run_state', 'string'],
-        'config state' => ['config_state', 'string'],
-        'match state' => ['match_state', 'string'],
         'description' => ['description', 'string'],
         'ont distance(m)' => ['distance_m', 'int'],
         'temperature' => ['temperature_c', 'float'],
-        'cpu occupation' => ['cpu_percent', 'int'],
-        'memory occupation' => ['memory_percent', 'int'],
         'last down cause' => ['last_down_cause', 'string'],
         'last up time' => ['last_up_time', 'string'],
         'last down time' => ['last_down_time', 'string'],
-        'ont online duration' => ['online_duration', 'string'],
-        'line profile id' => ['line_profile', 'string'],
-        'line profile name' => ['line_profile', 'string'],
-        'service profile id' => ['service_profile', 'string'],
-        'service profile name' => ['service_profile', 'string'],
-        'ont ip 0 address/mask' => ['ip_address', 'string'],
     ];
 
     private const OPTICAL_MAP = [
@@ -95,7 +85,6 @@ final class HuaweiParser
         }
         if (isset($kv['sn']) && preg_match('/^([0-9A-F]{16})(?:\s*\((.+)\))?/i', $kv['sn'], $m)) {
             $ont['serial_number'] = strtoupper($m[1]);
-            $ont['serial_text'] = $m[2] ?? null;
         }
         foreach (self::DETAIL_MAP as $label => [$field, $type]) {
             if (array_key_exists($label, $kv)) {
@@ -123,7 +112,6 @@ final class HuaweiParser
                 'frame' => (int) $m[1], 'slot' => (int) $m[2], 'port' => (int) $m[3],
                 'ont_id' => (int) $m[4], 'serial_number' => strtoupper($m[5]),
                 'control_flag' => $t[0] ?? null, 'run_state' => $t[1] ?? null,
-                'config_state' => $t[2] ?? null, 'match_state' => $t[3] ?? null,
             ];
             $rest = array_slice($t, 4);
             if ($rest && preg_match('/^(yes|no)$/i', $rest[0])) {   // kolom "Protect side"
