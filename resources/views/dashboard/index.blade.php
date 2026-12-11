@@ -12,41 +12,7 @@
     </div>
 
 
-    <section class="jn-panel mb-5" data-network-intelligence data-endpoint="{{ route('api.v1.network.ports') }}">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h2 class="font-semibold">Live Port Intelligence</h2>
-                <p class="mt-1 text-xs text-slate-500">Perubahan status port dari OLT Summary Scraper secara realtime.</p>
-            </div>
-            <div class="flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 text-xs" data-network-connection data-state="connecting" aria-live="polite">
-                <span class="h-2 w-2 rounded-full bg-amber-400" data-network-connection-dot></span>
-                <span data-network-connection-label>Menyiapkan koneksi realtime…</span>
-            </div>
-        </div>
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-            <span data-network-sync-label>Memuat snapshot port…</span>
-            <button type="button" class="jn-link" data-network-resync>Sinkronkan ulang</button>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full min-w-[720px] text-left text-sm">
-                <thead class="text-xs uppercase tracking-wide text-slate-500">
-                    <tr class="border-b border-slate-200">
-                        <th class="pb-3 pr-4 font-medium">OLT / Port</th>
-                        <th class="pb-3 pr-4 font-medium">State</th>
-                        <th class="pb-3 pr-4 font-medium">ONT</th>
-                        <th class="pb-3 pr-4 font-medium">Online</th>
-                        <th class="pb-3 pr-4 font-medium">Offline</th>
-                        <th class="pb-3 pr-4 font-medium">LOS</th>
-                        <th class="pb-3 pr-4 font-medium">Scanned</th>
-                    </tr>
-                </thead>
-                <tbody data-network-port-rows>
-                    <tr><td colspan="7" class="py-6 text-center text-sm text-slate-500">Menunggu data port…</td></tr>
-                </tbody>
-            </table>
-        </div>
-        <p class="mt-3 text-[11px] text-slate-500">DYING-GASP ditampilkan sebagai data diagnostik, bukan alarm.</p>
-    </section>
+    @include('dashboard.partials.port-topology')
 
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         @foreach ([
