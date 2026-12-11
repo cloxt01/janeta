@@ -5,20 +5,16 @@
                     <h3 class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Port directory</h3>
                     <p class="mt-1 text-[11px] text-slate-500">{{ $totalPorts }} port terdaftar</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2" data-port-pagination>
-                    <label class="flex h-8 items-center gap-2 rounded-md border border-white/10 px-2.5 text-[11px] text-slate-500">
-                        Baris
-                        <select data-port-page-size class="bg-transparent text-xs text-slate-300 outline-none [&>option]:bg-[#222] [&>option]:text-slate-200">
-                            <option value="10" selected>10</option>
-                            <option value="25">25</option>
-                            <option value="50">50</option>
-                            <option value="100">100</option>
-                        </select>
-                    </label>
-                    <span class="min-w-[105px] text-right text-[10px] tabular-nums text-slate-500" data-port-page-info>Menampilkan 0–0 dari {{ $totalPorts }}</span>
-                    <button type="button" data-port-prev disabled class="h-8 rounded-md border border-white/10 px-2.5 text-[11px] text-slate-400 transition hover:bg-white/[.04] disabled:cursor-not-allowed disabled:opacity-30">Prev</button>
-                    <button type="button" data-port-next class="h-8 rounded-md border border-white/10 px-2.5 text-[11px] text-slate-400 transition hover:bg-white/[.04] disabled:cursor-not-allowed disabled:opacity-30">Next</button>
-                </div>
+                <label class="flex h-8 items-center gap-2 rounded-md border border-white/10 px-2.5 text-[11px] text-slate-500">
+                    Port
+                    <select data-port-filter class="bg-transparent text-xs text-slate-300 outline-none [&>option]:bg-[#222] [&>option]:text-slate-200">
+                        <option value="all" selected>Semua port</option>
+                        @foreach(collect($activeSlots)->flatMap(fn ($slotScan) => collect($slotScan['ports'])->pluck('port'))->unique()->sort()->values() as $portNumber)
+                            <option value="{{ $portNumber }}">Port {{ $portNumber }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <span class="text-[10px] tabular-nums text-slate-500" data-port-filter-info>{{ $totalPorts }} port ditampilkan</span>
             </div>
             <div class="max-h-[480px] overflow-auto">
                 <table class="w-full min-w-[760px] text-left text-xs">
