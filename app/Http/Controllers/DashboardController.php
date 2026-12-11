@@ -194,9 +194,9 @@ class DashboardController extends Controller
                             ->sortByDesc(function ($ont): int {
                                 try {
                                     return $ont->last_down_time
-                                        ? (\\Carbon\\Carbon::createFromFormat('d-m-Y H:i:s', $ont->last_down_time)?->timestamp ?? 0)
+                                        ? (\Carbon\Carbon::createFromFormat('d-m-Y H:i:s', $ont->last_down_time)?->timestamp ?? 0)
                                         : 0;
-                                } catch (\\Throwable) {
+                                } catch (\Throwable) {
                                     return 0;
                                 }
                             })->first();
@@ -260,38 +260,49 @@ class DashboardController extends Controller
     /**
      * Return the latest persisted port snapshots for initial load and Reverb resync.
      */
-    public function networkPorts(): JsonResponse
+    public function networkPorts(Request $request): JsonResponse
     {
-        $olts = Olt::query()->pluck('name', 'id');
-        $ports = OltPortSnapshot::query()
-            ->orderByDesc('scanned_at')
-            ->limit(60)
-            ->get([
-                'olt_id', 'frame', 'slot', 'port', 'total_ont',
-                'online', 'offline', 'los', 'dying_gasp', 'state', 'scanned_at',
-            ])
-            ->map(function (OltPortSnapshot $snapshot) use ($olts): array {
-                return [
-                    'olt_id' => (int) $snapshot->olt_id,
-                    'olt_name' => $olts->get($snapshot->olt_id, 'OLT #'.$snapshot->olt_id),
-                    'frame' => (int) $snapshot->frame,
-                    'slot' => (int) $snapshot->slot,
-                    'port' => (int) $snapshot->port,
-                    'position' => "{$snapshot->frame}/{$snapshot->slot}/{$snapshot->port}",
-                    'total_ont' => (int) $snapshot->total_ont,
-                    'online' => (int) $snapshot->online,
-                    'offline' => (int) $snapshot->offline,
-                    'los' => (int) $snapshot->los,
-                    'dying_gasp' => (int) $snapshot->dying_gasp,
-                    'state' => (string) $snapshot->state,
-                    'scanned_at' => $snapshot->scanned_at?->toIso8601String(),
-                ];
-            });
-
-        return response()->json([
-            'data' => $ports,
-            'synced_at' => now()->toIso8601String(),
+        $filters = $request->validate([
+            'olt_id' => ['required', 'integer', 'exists:olts,id'],
+            'frame' => ['required', 'integer', 'min:0'],
         ]);
+
+        $oltId = (int) $filters['olt_id'];
+        $frame = (int) $filters['frame'];
+        $snapshots = OltPortSnapshot::query()
+            ->where('olt_id', $oltId)
+            ->where('frame', $frame)
+            ->orderBy('slot')
+            ->orderBy('port')
+            ->get(['olt_id', 'frame', 'slot', 'port', 'total_ont', 'online', 'offline', 'los', 'dying_gasp', 'state', 'scanned_at']);
+
+        $positions = $snapshots->map(fn ($port) => [
+            'olt_id' => $oltId, 'frame' => $frame, 'slot' => $port->slot, 'port' => $port->port,
+        ]);
+        $descriptions = OltPortDescription::forPositions($positions);
+        $health = OntSnapshot::query()
+            ->where('olt_id', $oltId)->where('frame', $frame)
+            ->get(['slot', 'port', 'ont_id', 'run_state', 'last_down_time', 'last_down_cause'])
+            ->groupBy(fn ($ont) => $ont->slot.':'.$ont->port);
+
+        $data = $snapshots->map(function (OltPortSnapshot $port) use ($oltId, $frame, $descriptions, $health): array {
+            $latestDown = $health->get($port->slot.':'.$port->port, collect())
+                ->filter(fn ($ont) => strtolower((string) $ont->run_state) === 'offline')
+                ->sortByDesc('last_down_time')->first();
+            return [
+                'olt_id' => $oltId, 'frame' => $frame, 'slot' => (int) $port->slot, 'port' => (int) $port->port,
+                'total_ont' => (int) $port->total_ont, 'online' => (int) $port->online,
+                'offline' => (int) $port->offline, 'los' => (int) $port->los,
+                'dying_gasp' => (int) $port->dying_gasp, 'state' => (string) $port->state,
+                'scanned_at' => $port->scanned_at?->toIso8601String(),
+                'description' => $descriptions->get(OltPortDescription::positionKey($oltId, $frame, $port->slot, $port->port)),
+                'last_down_ont' => $latestDown?->ont_id,
+                'last_down_time' => $latestDown?->last_down_time,
+                'last_down_cause' => $latestDown?->last_down_cause,
+            ];
+        });
+
+        return response()->json(['data' => $data, 'synced_at' => now()->toIso8601String()]);
     }
 
     /*
