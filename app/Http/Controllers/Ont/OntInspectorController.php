@@ -23,7 +23,11 @@ class OntInspectorController extends Controller
     {
         $total = OntSnapshot::count();
         $online = OntSnapshot::whereRaw('LOWER(run_state) = ?', ['online'])->count();
-        $offline = max(0, $total - $online);
+        $offline = OntSnapshot::whereRaw("LOWER(COALESCE(run_state, '')) <> ?", ['online'])->count();
+        $dyingGasp = OntSnapshot::query()
+            ->whereRaw('LOWER(run_state) = ?', ['offline'])
+            ->whereRaw("LOWER(COALESCE(last_down_cause, '')) REGEXP ?", ['dying[[:space:]-]*gasp'])
+            ->count();
         $lastScrape = OntSnapshot::max('last_scraped_at');
 
         $vendorStats = OntSnapshot::selectRaw('ont_vendor as k, COUNT(*) as c')
@@ -40,6 +44,7 @@ class OntInspectorController extends Controller
             'total' => $total,
             'online' => $online,
             'offline' => $offline,
+            'dyingGasp' => $dyingGasp,
             'lastScrape' => $lastScrape,
             'vendorStats' => $vendorStats,
             'modelStats' => $modelStats,
@@ -68,6 +73,8 @@ class OntInspectorController extends Controller
                 'vendor' => $ont->ont_vendor,
                 'model' => $ont->ont_model,
                 'run_state' => $ont->run_state,
+                'last_down_cause' => $ont->last_down_cause,
+                'last_down_cause' => $ont->last_down_cause,
                 'distance_m' => $ont->distance_m,
                 'updated' => $ont->last_scraped_at?->diffForHumans(),
             ])->values(),
