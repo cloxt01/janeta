@@ -131,6 +131,18 @@ final class HuaweiMa5800Scraper implements OltScraper
             $ports = $this->discoverPorts($cli, $progress);
         }
         $totalPorts = count($ports);
+        $networkProgress = $opts['network_progress'] ?? null;
+        if ($networkProgress) {
+            $networkProgress([
+                'status' => 'running', 'stage' => 'scanning_ports',
+                'total_ports' => $totalPorts, 'processed_ports' => 0,
+                'current_port' => null,
+                'ports' => array_map(fn (array $position) => [
+                    'frame' => $position[0], 'slot' => $position[1], 'port' => $position[2],
+                ], $ports),
+                'total_onts' => 0,
+            ]);
+        }
         $phaseMs['discovery'] = $this->since($t);
         $this->say($progress, "{$totalPorts} port akan di-scan (".$this->fmtMs($phaseMs['discovery']).')', 'info');
 
@@ -145,12 +157,29 @@ final class HuaweiMa5800Scraper implements OltScraper
             $pos = ($i + 1)."/{$totalPorts}";
             $tp = hrtime(true);
 
+            if ($networkProgress) {
+                $networkProgress([
+                    'status' => 'running', 'stage' => 'scanning_ports',
+                    'total_ports' => $totalPorts, 'processed_ports' => $i,
+                    'current_port' => ['frame' => $f, 'slot' => $s, 'port' => $p],
+                    'port_status' => 'updating', 'total_onts' => $totalOnts,
+                ]);
+            }
+
             try {
                 $out = $this->exec($cli, $this->cmd('ont_port_all', compact('f', 's', 'p')), $progress);
                 $consecutiveFail = 0;
             } catch (Throwable $e) {
                 $errors[] = ['port' => $key, 'error' => $e->getMessage()];
                 $this->say($progress, "Port {$key} [{$pos}] GAGAL: {$e->getMessage()}", 'error');
+                if ($networkProgress) {
+                    $networkProgress([
+                        'status' => 'running', 'stage' => 'scanning_ports',
+                        'total_ports' => $totalPorts, 'processed_ports' => $i + 1,
+                        'current_port' => ['frame' => $f, 'slot' => $s, 'port' => $p],
+                        'port_status' => 'failed', 'total_onts' => $totalOnts,
+                    ]);
+                }
                 if (++$consecutiveFail >= self::MAX_CONSECUTIVE_FAILURES) {
                     throw new ScraperException(
                         "Dihentikan: {$consecutiveFail} port berturut-turut gagal (terakhir {$key}). Sesi CLI kemungkinan rusak. ".$e->getMessage()
@@ -169,6 +198,15 @@ final class HuaweiMa5800Scraper implements OltScraper
                     $errors[] = ['port' => $key, 'error' => $msg];
                     $this->say($progress, "Port {$key} [{$pos}]: error OLT: {$msg}", 'warn');
                 }
+                if ($networkProgress) {
+                    $networkProgress([
+                        'status' => 'running', 'stage' => 'scanning_ports',
+                        'total_ports' => $totalPorts, 'processed_ports' => $i + 1,
+                        'current_port' => ['frame' => $f, 'slot' => $s, 'port' => $p],
+                        'port_status' => in_array([$f, $s, $p], $scanned, true) ? 'completed' : 'failed',
+                        'total_onts' => $totalOnts,
+                    ]);
+                }
 
                 continue;
             }
@@ -178,6 +216,15 @@ final class HuaweiMa5800Scraper implements OltScraper
             if (! $rows) {
                 $this->say($progress, "Port {$key} [{$pos}]: 0 ONT", 'debug');
                 $this->checkpoint($checkpoint, [], $key, $progress);
+                if ($networkProgress) {
+                    $networkProgress([
+                        'status' => 'running', 'stage' => 'scanning_ports',
+                        'total_ports' => $totalPorts, 'processed_ports' => $i + 1,
+                        'current_port' => ['frame' => $f, 'slot' => $s, 'port' => $p],
+                        'port_status' => 'completed', 'port_onts' => 0,
+                        'total_onts' => $totalOnts,
+                    ]);
+                }
 
                 continue;                                   // port valid tapi kosong
             }
@@ -196,8 +243,29 @@ final class HuaweiMa5800Scraper implements OltScraper
                 $key, $pos, count($rows), $online, $this->fmtMs($this->since($tp)), $totalOnts
             ), 'info');
             $this->checkpoint($checkpoint, $groups[$key]['onts'], $key, $progress);
+            if ($networkProgress) {
+                $offline = max(0, count($rows) - $online);
+                $los = count(array_filter($rows, fn ($row) => preg_match('/los|lob/i', (string) ($row['last_down_cause'] ?? ''))));
+                $dyingGasp = count(array_filter($rows, fn ($row) => preg_match('/dying[-\\s]?gasp/i', (string) ($row['last_down_cause'] ?? ''))));
+                $networkProgress([
+                    'status' => 'running', 'stage' => 'scanning_ports',
+                    'total_ports' => $totalPorts, 'processed_ports' => $i + 1,
+                    'current_port' => ['frame' => $f, 'slot' => $s, 'port' => $p],
+                    'port_status' => 'completed', 'port_onts' => count($rows),
+                    'port_online' => $online, 'port_offline' => $offline,
+                    'port_los' => $los, 'port_dying_gasp' => $dyingGasp,
+                    'total_onts' => $totalOnts,
+                ]);
+            }
         }
-         $phaseMs['scan'] = $this->since($t);
+        if ($networkProgress) {
+            $networkProgress([
+                'status' => 'completed', 'stage' => 'ports_completed',
+                'total_ports' => $totalPorts, 'processed_ports' => $totalPorts,
+                'current_port' => null, 'total_onts' => $totalOnts,
+            ]);
+        }
+        $phaseMs['scan'] = $this->since($t);
         $this->say($progress, "Scan selesai: {$totalOnts} ONT di ".count($groups).' port ('.$this->fmtMs($phaseMs['scan']).')', 'info');
 
         // ---------------------------------------------------------------- Fase 3
