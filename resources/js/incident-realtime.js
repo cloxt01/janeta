@@ -34,7 +34,9 @@
         if (toggle) {
             toggle.textContent = audioEnabled ? '♫ Alarm ON' : '♫ Alarm OFF';
             toggle.setAttribute('aria-pressed', String(audioEnabled));
-            toggle.classList.toggle('is-muted', !audioEnabled);
+            toggle.classList.toggle('is-enabled', audioEnabled);
+            toggle.classList.toggle('is-disabled', !audioEnabled);
+            toggle.setAttribute('aria-label', audioEnabled ? 'Alarm audio aktif. Klik untuk mematikan.' : 'Alarm audio mati. Klik untuk mengaktifkan.');
         }
         if (ack) ack.disabled = !hasUnacknowledgedAlarm();
         if (count) count.textContent = activeIncidents.size ? activeIncidents.size + ' incident aktif' : 'No active alarm';
