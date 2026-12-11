@@ -249,8 +249,8 @@ final class HuaweiMa5800Scraper implements OltScraper
             $this->checkpoint($checkpoint, $groups[$key]['onts'], $key, $progress);
             if ($networkProgress) {
                 $offline = max(0, count($rows) - $online);
-                $los = count(array_filter($rows, fn ($row) => preg_match('/los|lob/i', (string) ($row['last_down_cause'] ?? ''))));
-                $dyingGasp = count(array_filter($rows, fn ($row) => preg_match('/dying[-\\s]?gasp/i', (string) ($row['last_down_cause'] ?? ''))));
+                $los = count(array_filter($rows, fn ($row) => preg_match('/los|lob/i', strtolower((string) ($row['run_state'] ?? '').' '.($row['last_down_cause'] ?? '')))));
+                $dyingGasp = count(array_filter($rows, fn ($row) => preg_match('/dying[-\\s]?gasp/i', strtolower((string) ($row['run_state'] ?? '').' '.($row['last_down_cause'] ?? '')))));
                 $totalLos += $los;
                 $totalDyingGasp += $dyingGasp;
                 $networkProgress([
