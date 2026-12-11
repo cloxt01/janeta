@@ -183,11 +183,19 @@ final class HuaweiParser
             }
 
             $description = trim($m[7]);
-            $rows[$id] = array_merge($rows[$id], [
-                'serial_number' => $m[2] === '-' ? null : strtoupper($m[2]),
-                'ont_model' => $m[3] === '-' ? null : $m[3],
-                'distance_m' => $m[4] === '-' ? null : (int) $m[4],
-             ]);
+            // Summary dapat mengembalikan "-" untuk identitas yang tidak tersedia.
+            // Jangan kirim NULL: pertahankan SN/model/jarak valid dari scrape sebelumnya.
+            $identity = [];
+            if ($m[2] !== '-') {
+                $identity['serial_number'] = strtoupper($m[2]);
+            }
+            if ($m[3] !== '-') {
+                $identity['ont_model'] = $m[3];
+            }
+            if ($m[4] !== '-') {
+                $identity['distance_m'] = (int) $m[4];
+            }
+            $rows[$id] = array_merge($rows[$id], $identity);
 
             if ($description !== '' && $description !== '-') {
                 $rows[$id]['description'] = $description;
