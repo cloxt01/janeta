@@ -14,7 +14,7 @@
     const rows = new Map([...root.querySelectorAll('[data-port-row]')].map(row => [key(row.dataset.slot, row.dataset.port), row]));
     const normalizeState = data => Number(data.online ?? 0) > 0
         ? 'online'
-        : (['offline', 'los', 'inactive'].includes(String(data.state || '').toLowerCase()) ? String(data.state).toLowerCase() : 'offline');
+        : (String(data.state || '').toLowerCase() === 'inactive' ? 'inactive' : 'offline');
 
     function setStatus(row, state, updating = false) {
         const label = row.querySelector('[data-port-status]');
@@ -34,9 +34,11 @@
         for (const field of ['total_ont', 'totalOnt']) {
             if (data[field] !== undefined) row.dataset.totalOnt = data[field];
         }
-        for (const field of ['online', 'offline', 'los', 'dyingGasp']) {
+        for (const field of ['online', 'offline', 'los']) {
             if (data[field] !== undefined) row.dataset[field] = data[field];
         }
+        const dyingGasp = data.dyingGasp ?? data.dying_gasp;
+        if (dyingGasp !== undefined) row.dataset.dyingGasp = dyingGasp;
         setStatus(row, state, false);
     }
 
