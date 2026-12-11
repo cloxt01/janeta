@@ -87,7 +87,7 @@
             <select name="vendor"><option value="">Semua vendor</option>@foreach($vendorOptions as $vendor)<option value="{{ $vendor }}" @selected(request('vendor') === $vendor)>{{ $vendor }}</option>@endforeach</select>
             <select name="state"><option value="">Semua status</option><option value="online" @selected(request('state') === 'online')>Online</option><option value="offline" @selected(request('state') === 'offline')>Offline</option></select>
             <button class="oi-btn" type="submit">Filter</button>
-            <a class="oi-btn" href="{{ route('dashboard.ont-inspector') }}">Reset</a>
+            <a class="oi-btn" href="{{ route('tools.ont-inspector') }}">Reset</a>
         </form>
 
         <div class="oi-table-wrap">
