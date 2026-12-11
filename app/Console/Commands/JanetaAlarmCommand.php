@@ -203,7 +203,7 @@ class JanetaAlarmCommand extends Command
                 );
                 $alarmLog->info('Alarm scan results', [
                     'alarm_count' => count($alarms),
-                    'los_ont_count' => count($currentAlarms),
+                    'offline_ont_count' => count($currentAlarms),
                     'affected_port_count' => count($grouped),
                     'duration_seconds' => round((hrtime(true) - $scanStartedAt) / 1_000_000_000, 2),
                 ]);
@@ -255,7 +255,7 @@ class JanetaAlarmCommand extends Command
                     $previous = [];
                 }
 
-                // Status port yang memenuhi threshold saat ini.
+                // Status port yang memenuhi threshold offline saat ini.
                 $current = [];
 
                 foreach ($grouped as $key => $group) {
@@ -275,7 +275,7 @@ class JanetaAlarmCommand extends Command
                                 'frame' => $group['frame'],
                                 'slot' => $group['slot'],
                                 'port' => $group['port'],
-                                'los_count' => $offlineCount,
+                                'offline_count' => $offlineCount,
                                 'threshold' => $threshold,
                             ]);
                         }
@@ -283,7 +283,7 @@ class JanetaAlarmCommand extends Command
                         continue;
                     }
 
-                    // Tandai port sedang mengalami mass LOS.
+                    // Tandai port sedang mengalami mass offline.
                     $current[$key] = true;
 
                     // Jangan kirim notifikasi berulang.
@@ -298,7 +298,7 @@ class JanetaAlarmCommand extends Command
                                 'frame' => $group['frame'],
                                 'slot' => $group['slot'],
                                 'port' => $group['port'],
-                                'los_count' => $offlineCount,
+                                'offline_count' => $offlineCount,
                             ]);
                         }
 
@@ -349,7 +349,7 @@ class JanetaAlarmCommand extends Command
                             'frame' => $group['frame'],
                             'slot' => $group['slot'],
                             'port' => $group['port'],
-                            'los_count' => $offlineCount,
+                            'offline_count' => $offlineCount,
                             'threshold' => $threshold,
                         ]);
                     }
@@ -391,7 +391,7 @@ class JanetaAlarmCommand extends Command
                         'frame' => $group['frame'],
                         'slot' => $group['slot'],
                         'port' => $group['port'],
-                        'los_count' => $offlineCount,
+                        'offline_count' => $offlineCount,
                         'threshold' => $threshold,
                         'url' => $incidentUrl,
                     ]);
