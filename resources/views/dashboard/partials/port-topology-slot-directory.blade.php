@@ -1,7 +1,7 @@
 {{-- Slot-level aggregate table --}}
 <div class="mt-4 border-t border-slate-500/20 pt-4">
             <h3 class="mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">Slot</h3>
-            <div class="overflow-x-auto">
+            <div class="h-[300px] overflow-auto">
                 <table class="w-full min-w-[600px] text-left text-xs">
                     <thead class="text-[10px] uppercase tracking-[0.1em] text-slate-500">
                     <tr class="border-b border-slate-500/20">
