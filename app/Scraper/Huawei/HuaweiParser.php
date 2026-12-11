@@ -197,7 +197,7 @@ final class HuaweiParser
      * Output `display ont version F S P all` (hanya ONT online):
      *   0/ 1/10/  1   HWTC    EG8141H5     V5R021C10S210     -
      *
-     * @return array<int,array> ont_id => [ont_vendor, ont_model, ont_sw_version]
+     * @return array<int,array> ont_id => [ont_vendor, ont_model]
      */
     public function parseOntVersionTable(string $out): array
     {
@@ -210,7 +210,6 @@ final class HuaweiParser
             $rows[(int) $m[4]] = [
                 'ont_vendor' => $this->cast($m[5], 'string'),
                 'ont_model' => $this->cast($m[6], 'string') ?? 'UNKNOWN',   // "UNKNOWN" = sudah dicek, agar tidak diambil ulang
-                'ont_sw_version' => $this->cast($m[7], 'string'),
             ];
         }
 
