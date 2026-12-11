@@ -122,9 +122,9 @@
                     </span>
                     <div>
                         <h2 class="flex items-center gap-2 text-sm font-semibold text-[#f2f2f2]">
-                            {{ $selectedOlt?->name ?? $scan['olt'] }}
+                            {{ $selectedOlt?->name ?? $monitorScan['olt'] }}
                             <span class="rounded-full border border-[#3a3a3a] bg-[#242424] px-2 py-0.5 text-[10px] font-medium text-[#bbb]">
-                                Frame {{ $scan['frame'] }}
+                                Frame {{ $monitorScan['frame'] }}
                             </span>
                         </h2>
                         <p class="mt-0.5 text-[11px] text-[#8a8a8a]">
@@ -135,12 +135,12 @@
 
                 <div class="text-right">
                     <div class="text-[11px] text-[#8a8a8a]">Terakhir diperbarui</div>
-                    <div class="mt-0.5 text-xs font-semibold text-[#e5e5e5]">{{ $scan['scanned_at']->format('d M Y, H:i:s') }}</div>
+                    <div class="mt-0.5 text-xs font-semibold text-[#e5e5e5]">{{ $monitorScan['scanned_at']->format('d M Y, H:i:s') }}</div>
                 </div>
             </div>
 
             @php
-                $slots = collect($scan['slots']);
+                $slots = collect($monitorScan['slots']);
                 $activeSlots = $slots->filter(fn ($sl) => count($sl['ports']) > 0);
                 $emptySlots = $slots->filter(fn ($sl) => count($sl['ports']) === 0)->pluck('slot');
                 $totalPorts = $activeSlots->sum(fn ($sl) => count($sl['ports']));
