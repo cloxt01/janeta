@@ -158,8 +158,11 @@ class IncidentController extends Controller
             return max(0, $endAt->getTimestamp() - $startAt->getTimestamp());
         });
 
+        $activeIncidentIds = Incident::query()->whereNull('resolved_at')->pluck('id')->values();
+
         return view('dashboard.incidents.index', [
             'incidents' => $incidents,
+            'activeIncidentIds' => $activeIncidentIds,
             'status' => $status,
             'search' => $search,
             'activeCount' => Incident::query()->whereNull('resolved_at')->count(),
