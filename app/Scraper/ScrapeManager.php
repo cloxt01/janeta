@@ -401,6 +401,19 @@ final class ScrapeManager
             }
 
             $vendorCode = strtoupper(trim((string) ($row['ont_vendor'] ?? '')));
+            if ($vendorCode === '' || $vendorCode === '-') {
+                // Huawei serials expose the manufacturer OUI even when the optional
+                // "display ont version" phase has not populated ont_vendor yet.
+                $serial = strtoupper(preg_replace('/[^A-F0-9]/', '', (string) ($row['serial_number'] ?? '')));
+                $vendorCode = match (true) {
+                    str_starts_with($serial, '48575443') => 'HWTC',
+                    str_starts_with($serial, '5A544547') => 'ZTEG',
+                    str_starts_with($serial, '46485454') => 'FHTT',
+                    str_starts_with($serial, '414C434C') => 'ALCL',
+                    str_starts_with($serial, '4E4F4B49') => 'NOKI',
+                    default => '',
+                };
+            }
             $brand = null;
 
             if ($vendorCode !== '' && $vendorCode !== '-') {
