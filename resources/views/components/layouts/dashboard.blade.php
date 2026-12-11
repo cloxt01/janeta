@@ -2062,13 +2062,6 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
             'items' => [
                 // Semua menu tools
                 [
-                    'label' => 'Port Monitor',
-                    'icon' => 'activity',
-                    'route' => 'tools.port-monitor',
-                    'match' => ['tools.port-monitor'],
-                    'can' => $can('tools.port-monitor'),
-                ],
-                [
                     'label' => 'Auto Provision',
                     'icon' => 'plug-zap',
                     'route' => 'auto-provision.index',
