@@ -20,7 +20,7 @@ class OntDetailHistoryTest extends TestCase
         config(['database.connections.mysql' => $mysqlConnection]);
         DB::purge('mysql');
 
-        Schema->create('ont_snapshots_log', function (Blueprint $table): void {
+        Schema::create('ont_snapshots_log', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('source_snapshot_id');
             $table->dateTime('captured_at');
@@ -38,7 +38,7 @@ class OntDetailHistoryTest extends TestCase
 
     protected function tearDown(): void
     {
-        Schema->dropIfExists('ont_snapshots_log');
+        Schema::dropIfExists('ont_snapshots_log');
         Schema::dropIfExists('olts');
         DB::purge('mysql');
 
