@@ -1,19 +1,19 @@
 {{-- Port topology: shared selectors and independent OLT panels --}}
 <style>
     /* ---------- Port state ---------- */
-    .port-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ef4444;box-shadow:0 0 5px 1px rgb(239 68 68 / 35%)}
-    .port-dot.online{background:#22c55e;box-shadow:0 0 5px 1px rgb(34 197 94 / 45%)}
-    .port-dot.los{background:#fb923c;box-shadow:0 0 5px 1px rgb(251 146 60 / 40%)}
-    [data-port-status].is-updating{color:#eab308}
-    [data-port-row].is-updating{background:rgb(234 179 8 / 5%)}
+    .port-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--jn-red);box-shadow:0 0 0 2px var(--jn-red-soft)}
+    .port-dot.online{background:var(--jn-green);box-shadow:0 0 0 2px var(--jn-green-soft)}
+    .port-dot.los{background:var(--jn-amber);box-shadow:0 0 0 2px var(--jn-amber-soft)}
+    [data-port-status].is-updating{color:var(--jn-amber)}
+    [data-port-row].is-updating{background:var(--jn-amber-soft)}
 
     /* ---------- Scraper progress (state driven via data-state) ---------- */
-    @keyframes janeta-scrape-pulse{50%{opacity:.35}}
-    .scrape-dot{background:#44474d}
-    [data-scrape-progress-status][data-state="running"] .scrape-dot{background:#eab308;box-shadow:0 0 7px 1px rgb(234 179 8 / 55%);animation:janeta-scrape-pulse 1s ease-in-out infinite}
-    [data-scrape-progress-status][data-state="completed"] .scrape-dot{background:#22c55e;box-shadow:0 0 6px 1px rgb(34 197 94 / 45%)}
-    [data-scrape-progress-status][data-state="failed"] .scrape-dot{background:#ef4444;box-shadow:0 0 6px 1px rgb(239 68 68 / 45%)}
-    [data-scrape-progress][data-state="failed"] [data-scrape-progress-bar]{background:#ef4444}
+    @keyframes janeta-scrape-pulse{50%{opacity:.45}}
+    .scrape-dot{background:var(--jn-subtle)}
+    [data-scrape-progress-status][data-state="running"] .scrape-dot{background:var(--jn-amber);box-shadow:0 0 0 3px var(--jn-amber-soft);animation:janeta-scrape-pulse 1.2s ease-in-out infinite}
+    [data-scrape-progress-status][data-state="completed"] .scrape-dot{background:var(--jn-green);box-shadow:0 0 0 3px var(--jn-green-soft)}
+    [data-scrape-progress-status][data-state="failed"] .scrape-dot{background:var(--jn-red);box-shadow:0 0 0 3px var(--jn-red-soft)}
+    [data-scrape-progress][data-state="failed"] [data-scrape-progress-bar]{background:var(--jn-red)}
 </style>
 <div class="space-y-4">
     @include('dashboard.partials.port-topology-toolbar')
