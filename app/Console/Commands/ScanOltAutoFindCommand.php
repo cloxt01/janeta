@@ -47,9 +47,6 @@ class ScanOltAutoFindCommand extends Command
             }
         }
 
-        // Cocokkan setelah seluruh OLT dalam putaran scan selesai, agar SN
-        // yang muncul di lebih dari satu OLT tidak langsung diprovision sembarang.
-        // --olt hanya memindai satu OLT; jangan mengambil keputusan global dari scan parsial.
         $waiting = $this->option('olt')
             ? collect()
             : OltProvisionRequest::where('status', 'waiting_autofind')->get();

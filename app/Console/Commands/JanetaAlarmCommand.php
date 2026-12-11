@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Log;
 class JanetaAlarmCommand extends Command
 {
     protected $signature = 'janeta:alarms {--debug : Aktifkan log detail scan OLT}';
-
+    
     protected $description = 'Monitor mass OLT LOS events';
 
     public function handle(
@@ -32,7 +32,7 @@ class JanetaAlarmCommand extends Command
             'debug' => $debug,
             'chat_configured' => (bool) $chatId,
         ]);
-
+        
         if ($debug) {
             config(['janeta.debug_enabled' => true]);
             $logPath = storage_path('logs/olt-'.now()->format('Y-m-d').'.log');
