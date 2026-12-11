@@ -2380,6 +2380,14 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
         const closeSidebar = () => {
             sidebar?.classList.remove('open');
             backdrop?.classList.remove('show');
+
+            if (!desktopSidebar.matches && toggle) {
+                toggle.innerHTML = '<i data-lucide="menu"></i>';
+                toggle.setAttribute('aria-expanded', 'false');
+                toggle.setAttribute('aria-label', 'Buka sidebar');
+                toggle.title = 'Buka sidebar';
+                window.lucide?.createIcons();
+            }
         };
 
         const setDesktopSidebarHidden = (hidden, persist = false) => {
