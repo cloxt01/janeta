@@ -50,7 +50,8 @@
     <div class="oi-kpis">
         <section class="jn-card oi-kpi"><span>Total ONT</span><strong>{{ number_format($total) }}</strong></section>
         <section class="jn-card oi-kpi"><span>Online</span><strong>{{ number_format($online) }}</strong></section>
-        <section class="jn-card oi-kpi"><span>Offline / LOS</span><strong>{{ number_format($offline) }}</strong></section>
+        <section class="jn-card oi-kpi"><span>Offline (termasuk LOS &amp; Dying Gasp)</span><strong>{{ number_format($offline) }}</strong></section>
+        <section class="jn-card oi-kpi"><span>Dying Gasp</span><strong>{{ number_format($dyingGasp) }}</strong></section>
     </div>
 
     <div class="oi-grid">
@@ -92,7 +93,7 @@
 
         <div class="oi-table-wrap">
             <table class="oi-table">
-                <thead><tr><th>Customer / SN</th><th>OLT / Posisi</th><th>Vendor / Model</th><th>Status</th><th>Jarak</th><th>Diperbarui</th></tr></thead>
+                <thead><tr><th>Customer / SN</th><th>OLT / Posisi</th><th>Vendor / Model</th><th>Status</th><th>Last down cause</th><th>Jarak</th><th>Diperbarui</th></tr></thead>
                 <tbody>
                     @forelse($onts as $ont)
                         <tr>
@@ -100,11 +101,21 @@
                             <td>{{ $ont->olt?->name ?? '—' }}<small>{{ $ont->frame }}/{{ $ont->slot }}/{{ $ont->port }} · ID {{ $ont->ont_id }}{{ $ont->port_description ? ' · '.$ont->port_description : '' }}</small></td>
                             <td>{{ $ont->ont_vendor ?: '—' }}<small>{{ $ont->ont_model ?: '—' }}</small></td>
                             <td><span class="oi-state {{ strtolower((string) $ont->run_state) === 'online' ? 'online' : '' }}">{{ $ont->run_state ?: 'Unknown' }}</span></td>
+                            <td>
+                                @php $cause = trim((string) $ont->last_down_cause); @endphp
+                                @if(strtolower((string) $ont->run_state) === 'offline' && preg_match('/\bdying[\s-]*gasp\b/i', $cause))
+                                    <span class="text-orange-300">Dying Gasp</span>
+                                @elseif(strtolower((string) $ont->run_state) === 'offline' && preg_match('/\b(?:los|losi|lofi|lob|lobi)\b/i', $cause))
+                                    <span class="text-slate-400" title="{{ $cause }}">LOS · log</span>
+                                @else
+                                    <span class="oi-muted">{{ $cause !== '' ? $cause : '—' }}</span>
+                                @endif
+                            </td>
                             <td>{{ is_null($ont->distance_m) ? '—' : number_format((float) $ont->distance_m).' m' }}</td>
                             <td>{{ $ont->last_scraped_at?->diffForHumans() ?? '—' }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="oi-muted">Tidak ada ONT yang cocok.</td></tr>
+                        <tr><td colspan="7" class="oi-muted">Tidak ada ONT yang cocok.</td></tr>
                     @endforelse
                 </tbody>
             </table>
