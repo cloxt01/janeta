@@ -157,9 +157,25 @@
 
         {{-- PORT DIRECTORY --}}
         <div class="mt-4 border-t border-slate-500/20 pt-4">
-            <div class="mb-2 flex items-baseline justify-between gap-3">
-                <h3 class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">Port directory</h3>
-                <span class="text-[11px] text-slate-500">{{ $totalPorts }} port terdaftar</span>
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Port directory</h3>
+                    <p class="mt-1 text-[11px] text-slate-500">{{ $totalPorts }} port terdaftar</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2" data-port-pagination>
+                    <label class="flex h-8 items-center gap-2 rounded-md border border-white/10 px-2.5 text-[11px] text-slate-500">
+                        Baris
+                        <select data-port-page-size class="bg-transparent text-xs text-slate-300 outline-none [&>option]:bg-[#222] [&>option]:text-slate-200">
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </label>
+                    <span class="min-w-[105px] text-right text-[10px] tabular-nums text-slate-500" data-port-page-info>Menampilkan 0–0 dari {{ $totalPorts }}</span>
+                    <button type="button" data-port-prev disabled class="h-8 rounded-md border border-white/10 px-2.5 text-[11px] text-slate-400 transition hover:bg-white/[.04] disabled:cursor-not-allowed disabled:opacity-30">Prev</button>
+                    <button type="button" data-port-next class="h-8 rounded-md border border-white/10 px-2.5 text-[11px] text-slate-400 transition hover:bg-white/[.04] disabled:cursor-not-allowed disabled:opacity-30">Next</button>
+                </div>
             </div>
             <div class="max-h-[480px] overflow-auto">
                 <table class="w-full min-w-[760px] text-left text-xs">
@@ -174,7 +190,7 @@
                         <th class="py-2 pl-4 text-right font-medium">Dying Gasp</th>
                     </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-500/15">
+                    <tbody class="divide-y divide-slate-500/15" data-port-directory-body>
                     @foreach($activeSlots as $slotScan)
                         @foreach($slotScan['ports'] as $port)
                             <tr class="transition-colors hover:bg-slate-500/[0.06]" data-port-row data-frame="{{ $monitorFrame }}" data-slot="{{ $slotScan['slot'] }}" data-port="{{ $port['port'] }}" data-state="{{ $port['state'] }}" data-total-ont="{{ $port['totalOnt'] ?? 0 }}" data-online="{{ $port['online'] }}" data-offline="{{ $port['offline'] }}" data-los="{{ $port['los'] }}" data-dying-gasp="{{ $port['dyingGasp'] }}">
