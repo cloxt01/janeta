@@ -1444,13 +1444,6 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 :root[data-theme="light"] .jn-main .oa-badge.completed { color:#087443; background:#eaf7ef; border-color:#b8dec7; }
 :root[data-theme="light"] .jn-main .oa-badge.failed { color:#b42335; background:#fff0f1; border-color:#f3c5cb; }
 
-/* ODP + live location map controls; external map tiles remain geographic map imagery. */
-.jn-main .odp-map .leaflet-control-attribution { background:color-mix(in srgb,var(--jn-panel) 92%,transparent)!important; color:var(--jn-text-muted)!important; }
-.jn-main .odp-map .leaflet-control-attribution a { color:var(--jn-primary)!important; }
-.jn-main .odp-map .leaflet-bar a { color:var(--jn-text)!important; background:var(--jn-panel)!important; border-color:var(--jn-border)!important; }
-.jn-main .odp-map .leaflet-popup-content-wrapper,.jn-main .odp-map .leaflet-popup-tip {
-  color:var(--jn-text)!important; background:var(--jn-panel)!important;
-}
 .jn-main .maplibregl-ctrl-group { background:var(--jn-panel)!important; border-color:var(--jn-border)!important; }
 .jn-main .maplibregl-ctrl-group button { border-color:var(--jn-border)!important; }
 .jn-main .maplibregl-ctrl-group button:hover { background:var(--jn-panel-hover)!important; }
@@ -2035,13 +2028,6 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
                     'route' => 'location.live',
                     'match' => ['location.live', 'location.history'],
                     'can' => $can('location.view'),
-                ],
-                [
-                    'label' => 'Peta ODP',
-                    'icon' => 'map',
-                    'route' => 'network.odps.index',
-                    'match' => ['network.odps.*'],
-                    'can' => $can('network.odps.view'),
                 ],
             ],
         ],
