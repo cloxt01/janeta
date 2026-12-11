@@ -82,7 +82,7 @@
 
     @if($monitorError)
         <div class="mb-5 rounded-2xl border border-[#5e2b2b] bg-[#2a1717] px-5 py-3.5 text-sm text-[#f08a8a]">
-            {{ $error }}
+            {{ $monitorError }}
         </div>
     @endif
 
