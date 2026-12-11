@@ -5,7 +5,6 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ErrorReportController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\LocationAdminController;
-use App\Http\Controllers\Network\OdpController;
 use App\Http\Controllers\Olt\OltActivityLogController;
 use App\Http\Controllers\Olt\AutoProvisionController;
 use App\Http\Controllers\OltController;
