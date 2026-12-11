@@ -115,7 +115,10 @@
         /* Desktop: hide the full sidebar and reclaim its width. */
         @media (min-width: 901px) {
             .jn-sidebar-collapsed .jn-sidebar {
-                transform: translateX(-100%);
+                transform: translateX(calc(-1 * var(--jn-sidebar-width) - 2px)) !important;
+                visibility: hidden;
+                pointer-events: none;
+                transition: transform .25s ease, visibility 0s linear .25s;
             }
 
             .jn-sidebar-collapsed .jn-workspace {
