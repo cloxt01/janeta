@@ -12,6 +12,52 @@
 
     const key = (slot, port) => Number(slot) + ':' + Number(port);
     const rows = new Map([...root.querySelectorAll('[data-port-row]')].map(row => [key(row.dataset.slot, row.dataset.port), row]));
+
+    // Client-side pagination keeps the complete snapshot in the DOM so Reverb
+    // can continue updating every port, including rows on other pages.
+    const pagination = root.querySelector('[data-port-pagination]');
+    const pageSizeSelect = pagination?.querySelector('[data-port-page-size]');
+    const pageInfo = pagination?.querySelector('[data-port-page-info]');
+    const previousButton = pagination?.querySelector('[data-port-prev]');
+    const nextButton = pagination?.querySelector('[data-port-next]');
+    let currentPage = 0;
+    let pageSize = Number(pageSizeSelect?.value || 10);
+
+    function renderPortPage() {
+        if (!pagination) return;
+        const allRows = [...rows.values()];
+        const total = allRows.length;
+        const pageCount = Math.max(1, Math.ceil(total / pageSize));
+        currentPage = Math.min(currentPage, pageCount - 1);
+        const start = currentPage * pageSize;
+        const end = Math.min(start + pageSize, total);
+
+        allRows.forEach((row, index) => {
+            row.hidden = index < start || index >= end;
+        });
+
+        if (pageInfo) pageInfo.textContent = total
+            ? 'Menampilkan ' + (start + 1) + '–' + end + ' dari ' + total
+            : 'Tidak ada port';
+        if (previousButton) previousButton.disabled = currentPage <= 0;
+        if (nextButton) nextButton.disabled = currentPage >= pageCount - 1;
+    }
+
+    pageSizeSelect?.addEventListener('change', () => {
+        pageSize = Number(pageSizeSelect.value) || 10;
+        currentPage = 0;
+        renderPortPage();
+    });
+    previousButton?.addEventListener('click', () => {
+        currentPage = Math.max(0, currentPage - 1);
+        renderPortPage();
+    });
+    nextButton?.addEventListener('click', () => {
+        currentPage += 1;
+        renderPortPage();
+    });
+    renderPortPage();
+
     const normalizeState = data => Number(data.online ?? 0) > 0
         ? 'online'
         : (String(data.state || '').toLowerCase() === 'inactive' ? 'inactive' : 'offline');
