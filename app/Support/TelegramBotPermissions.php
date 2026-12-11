@@ -10,7 +10,7 @@ final class TelegramBotPermissions
     {
         return match ($command) {
             '/check', '/checksn', '/findportont' => ['ont.lookup'],
-            '/findport' => ['tools.port-monitor'],
+            '/findport' => ['olt.port.scan'],
             '/deactive' => ['ont.lookup', 'ont.deactivate'],
             '/active' => ['ont.lookup', 'ont.activate'],
             '/list', '/list_admin' => ['telegram.whitelist.view'],
@@ -24,7 +24,7 @@ final class TelegramBotPermissions
     {
         return match ($operation) {
             'ont.lookup', 'ont.version', 'ont.serial', 'ont.find', 'ont.description' => ['ont.lookup'],
-            'ont.port_scan' => ['tools.port-monitor'],
+            'ont.port_scan' => ['olt.port.scan'],
             'ont.restart' => ['ont.restart'],
             'ont.activate' => ['ont.activate'],
             'ont.deactivate' => ['ont.deactivate'],
