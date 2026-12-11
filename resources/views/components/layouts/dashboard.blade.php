@@ -112,17 +112,146 @@
             transition: margin-left .25s ease;
         }
 
-        /* Desktop: hide the full sidebar and reclaim its width. */
+        /* Desktop collapsed mode: keep a compact icon rail. */
         @media (min-width: 901px) {
+            .jn-sidebar-collapsed {
+                --jn-sidebar-width: 72px;
+            }
+
             .jn-sidebar-collapsed .jn-sidebar {
-                transform: translateX(calc(-1 * var(--jn-sidebar-width) - 2px)) !important;
-                visibility: hidden;
-                pointer-events: none;
-                transition: transform .25s ease, visibility 0s linear .25s;
+                width: 72px;
+                transform: none !important;
+                visibility: visible;
+                pointer-events: auto;
+                transition: width .25s ease;
             }
 
             .jn-sidebar-collapsed .jn-workspace {
-                margin-left: 0;
+                margin-left: 72px;
+            }
+
+            .jn-sidebar-collapsed .jn-sidebar-brand {
+                justify-content: center;
+                padding: 0;
+            }
+
+            .jn-sidebar-collapsed .jn-brand-logo {
+                display: none;
+            }
+
+            .jn-sidebar-collapsed .jn-sidebar-scroll {
+                overflow-x: visible;
+                padding: 13px 9px 24px;
+            }
+
+            .jn-sidebar-collapsed .jn-sidebar-section {
+                margin-top: 10px;
+            }
+
+            .jn-sidebar-collapsed .jn-section-label,
+            .jn-sidebar-collapsed .jn-nav-item span,
+            .jn-sidebar-collapsed .jn-nav-group > summary span,
+            .jn-sidebar-collapsed .jn-nav-chevron,
+            .jn-sidebar-collapsed .jn-sidebar-footer {
+                display: none;
+            }
+
+            .jn-sidebar-collapsed .jn-nav-item,
+            .jn-sidebar-collapsed .jn-nav-group > summary {
+                width: 46px;
+                height: 42px;
+                min-height: 42px;
+                justify-content: center;
+                padding: 0;
+                margin: 3px auto;
+                border-radius: 9px;
+            }
+
+            .jn-sidebar-collapsed .jn-nav-item svg,
+            .jn-sidebar-collapsed .jn-nav-group > summary svg {
+                width: 19px;
+                height: 19px;
+            }
+
+            .jn-sidebar-collapsed .jn-nav-item::after,
+            .jn-sidebar-collapsed .jn-nav-group > summary::after {
+                content: attr(data-tooltip);
+                position: absolute;
+                left: calc(100% + 12px);
+                top: 50%;
+                z-index: 300;
+                transform: translateY(-50%) translateX(-4px);
+                padding: 7px 10px;
+                border: 1px solid var(--jn-border);
+                border-radius: 7px;
+                background: #252525;
+                color: #f3f3f3;
+                font-size: 12px;
+                font-weight: 500;
+                line-height: 1.2;
+                white-space: nowrap;
+                box-shadow: 0 8px 22px rgba(0,0,0,.28);
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transition: opacity .12s ease, transform .12s ease, visibility .12s;
+            }
+
+            .jn-sidebar-collapsed .jn-nav-item:hover::after,
+            .jn-sidebar-collapsed .jn-nav-group > summary:hover::after,
+            .jn-sidebar-collapsed .jn-nav-item:focus-visible::after,
+            .jn-sidebar-collapsed .jn-nav-group > summary:focus-visible::after {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(-50%) translateX(0);
+            }
+
+            .jn-sidebar-collapsed .jn-nav-children {
+                display: none;
+                position: absolute;
+                left: calc(100% + 5px);
+                top: 0;
+                z-index: 250;
+                width: 205px;
+                margin: 0;
+                padding: 7px;
+                border: 1px solid var(--jn-border);
+                border-radius: 9px;
+                background: var(--jn-sidebar);
+                box-shadow: 0 12px 28px rgba(0,0,0,.35);
+            }
+
+            .jn-sidebar-collapsed .jn-nav-group {
+                position: relative;
+            }
+
+            .jn-sidebar-collapsed .jn-nav-group:hover > .jn-nav-children,
+            .jn-sidebar-collapsed .jn-nav-group:focus-within > .jn-nav-children,
+            .jn-sidebar-collapsed .jn-nav-group[open] > .jn-nav-children {
+                display: block;
+            }
+
+            .jn-sidebar-collapsed .jn-nav-children .jn-nav-item,
+            .jn-sidebar-collapsed .jn-nav-children .jn-nav-group > summary {
+                width: 100%;
+                justify-content: flex-start;
+                padding: 0 10px;
+                margin: 2px 0;
+            }
+
+            .jn-sidebar-collapsed .jn-nav-children .jn-nav-item span,
+            .jn-sidebar-collapsed .jn-nav-children .jn-nav-group > summary span,
+            .jn-sidebar-collapsed .jn-nav-children .jn-nav-chevron {
+                display: inline-flex;
+            }
+
+            .jn-sidebar-collapsed .jn-nav-children .jn-nav-item::after,
+            .jn-sidebar-collapsed .jn-nav-children .jn-nav-group > summary::after {
+                display: none;
+            }
+
+            .jn-sidebar-toggle {
+                display: none !important;
             }
         }
 
@@ -151,6 +280,42 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
+        }
+
+        .jn-brand-logo {
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .jn-desktop-collapse-toggle {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            margin-left: auto;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            color: #999;
+            cursor: pointer;
+        }
+
+        .jn-desktop-collapse-toggle:hover {
+            background: var(--jn-panel-hover);
+            border-color: var(--jn-border);
+            color: var(--jn-text);
+        }
+
+        .jn-desktop-collapse-toggle svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        @media (max-width: 900px) {
+            .jn-desktop-collapse-toggle { display: none; }
         }
 
         .jn-brand-name {
@@ -2196,9 +2361,20 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
     {{-- SIDEBAR --}}
     <aside class="jn-sidebar" id="jnSidebar">
 
-        <a href="{{ route('dashboard') }}" class="jn-sidebar-brand">
+        <div class="jn-sidebar-brand">
+            <a href="{{ route('dashboard') }}" class="jn-brand-logo" aria-label="JANETA Dashboard">
                 <img style="width: 150px;" src="{{ asset('images/jangkau-logo-light.png') }}" alt="JANETA">
-        </a>
+            </a>
+            <button type="button"
+                    class="jn-desktop-collapse-toggle"
+                    id="jnDesktopSidebarToggle"
+                    aria-label="Collapse sidebar"
+                    aria-controls="jnSidebar"
+                    aria-expanded="true"
+                    title="Collapse sidebar">
+                <i data-lucide="panel-left-close"></i>
+            </button>
+        </div>
 
         <div class="jn-sidebar-scroll">
 
@@ -2341,6 +2517,7 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
     document.addEventListener('DOMContentLoaded', () => {
         const sidebar = document.getElementById('jnSidebar');
         const toggle = document.getElementById('jnSidebarToggle');
+        const desktopToggle = document.getElementById('jnDesktopSidebarToggle');
         const backdrop = document.getElementById('jnSidebarBackdrop');
         const themeToggle = document.getElementById('jnThemeToggle');
         const root = document.documentElement;
@@ -2396,6 +2573,15 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
         const setDesktopSidebarHidden = (hidden, persist = false) => {
             root.classList.toggle('jn-sidebar-collapsed', hidden);
             setToggleState(hidden);
+            if (desktopToggle) {
+                const icon = hidden ? 'panel-left-open' : 'panel-left-close';
+                const label = hidden ? 'Expand sidebar' : 'Collapse sidebar';
+                desktopToggle.innerHTML = `<i data-lucide="${icon}"></i>`;
+                desktopToggle.setAttribute('aria-expanded', String(!hidden));
+                desktopToggle.setAttribute('aria-label', label);
+                desktopToggle.title = label;
+                window.lucide?.createIcons();
+            }
             if (persist) {
                 try { localStorage.setItem(sidebarStorageKey, hidden ? '1' : '0'); } catch (_) {}
             }
@@ -2426,6 +2612,12 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 
         applySidebarMode();
         desktopSidebar.addEventListener?.('change', applySidebarMode);
+
+        desktopToggle?.addEventListener('click', () => {
+            if (desktopSidebar.matches) {
+                setDesktopSidebarHidden(!root.classList.contains('jn-sidebar-collapsed'), true);
+            }
+        });
 
         toggle?.addEventListener('click', () => {
             if (desktopSidebar.matches) {
