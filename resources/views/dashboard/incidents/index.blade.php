@@ -32,7 +32,7 @@
         .ia-segment.ongoing{background:#e8bd42;box-shadow:0 0 10px rgba(232,189,66,.16)}
         .ia-segment.recovered{background:#22c58b;box-shadow:0 0 10px rgba(34,197,139,.2)}
         .ia-empty-timeline{padding:28px 10px;text-align:center;color:var(--jn-text-muted);font-size:12px;border:1px dashed var(--jn-border);border-radius:8px}
-        .ia-period{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+        .ia-audio-toggle{padding:7px 10px;border:1px solid var(--jn-border);border-radius:6px;background:transparent;color:var(--jn-text-muted);font-size:10px;white-space:nowrap;cursor:pointer;transition:all .15s}\n        .ia-audio-toggle:hover,.ia-audio-toggle.is-enabled{border-color:var(--jn-accent);color:var(--jn-text-strong);background:var(--jn-accent-soft)}\n        .ia-period{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
         .ia-period button{padding:7px 10px;border:1px solid var(--jn-border);border-radius:6px;background:transparent;color:var(--jn-text-muted);font-size:10px;white-space:nowrap;cursor:pointer}
         .ia-period button.active{background:var(--jn-accent-soft);border-color:var(--jn-accent);color:var(--jn-text-strong)}
         .ia-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 16px}
@@ -74,10 +74,13 @@
                 <h1 class="ia-title">Incident Availability</h1>
                 <p class="ia-subtitle">Timeline gangguan port berdasarkan status ONT Summary · {{ $periodLabel }} terakhir.</p>
             </div>
-            <div class="ia-legend" style="align-self:center">
-                <span><i style="background:#e35d68"></i> Impacting</span>
-                <span><i style="background:#e8bd42"></i> Ongoing</span>
-                <span><i style="background:#22c58b"></i> Recovered</span>
+            <div class="ia-head-tools" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                <div class="ia-legend">
+                    <span><i style="background:#e35d68"></i> Impacting</span>
+                    <span><i style="background:#e8bd42"></i> Ongoing</span>
+                    <span><i style="background:#22c58b"></i> Recovered</span>
+                </div>
+                <button type="button" class="ia-audio-toggle" data-ia-audio-toggle aria-pressed="false">♫ Aktifkan suara</button>
             </div>
         </header>
 
