@@ -23,7 +23,7 @@ final class PortMonitorSnapshotBuilder
                 'los' => (int) $snapshot->los,
                 'dyingGasp' => (int) $snapshot->dying_gasp,
                 'totalOnt' => (int) $snapshot->total_ont,
-                'state' => $snapshot->state,
+                'state' => (int) $snapshot->online > 0 ? 'online' : $snapshot->state,
             ];
         }
 
