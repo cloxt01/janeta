@@ -1,10 +1,10 @@
 <?php
 
-namespace Database\\Seeders;
+namespace Database\Seeders;
 
-use App\\Models\\HrisBrand;
-use App\\Models\\HrisOnt;
-use Illuminate\\Database\\Seeder;
+use App\Models\HrisBrand;
+use App\Models\HrisOnt;
+use Illuminate\Database\Seeder;
 
 class HrisOntSeeder extends Seeder
 {
