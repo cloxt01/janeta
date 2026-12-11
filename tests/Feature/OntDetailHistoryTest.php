@@ -20,15 +20,6 @@ class OntDetailHistoryTest extends TestCase
         config(['database.default' => 'mysql', 'database.connections.mysql' => $mysqlConnection]);
         DB::purge('mysql');
 
-        Schema::create('ont_snapshots_log', function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('source_snapshot_id');
-            $table->dateTime('captured_at');
-            $table->unsignedTinyInteger('cpu_percent')->nullable();
-            $table->unsignedTinyInteger('memory_percent')->nullable();
-            $table->decimal('temperature_c')->nullable();
-        });
-
         Schema::create('olts', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
@@ -38,43 +29,35 @@ class OntDetailHistoryTest extends TestCase
 
     protected function tearDown(): void
     {
-        Schema::dropIfExists('ont_snapshots_log');
         Schema::dropIfExists('olts');
         DB::purge('mysql');
 
         parent::tearDown();
     }
 
-    public function test_detail_receives_the_latest_48_history_samples_in_chronological_order(): void
+    public function test_detail_page_does_not_depend_on_removed_snapshot_columns(): void
     {
-        $rows = [];
-        for ($i = 0; $i < 50; $i++) {
-            $rows[] = [
-                'source_snapshot_id' => 42,
-                'captured_at' => now()->subMinutes(50 - $i)->toDateTimeString(),
-                'cpu_percent' => $i,
-            ];
-        }
-        $rows[] = [
-            'source_snapshot_id' => 99,
-            'captured_at' => now()->toDateTimeString(),
-            'cpu_percent' => 100,
-        ];
-        DB->table('ont_snapshots_log')->insert($rows);
-
         $snapshot = new OntSnapshot;
-        $snapshot->setRawAttributes(['id' => 42, 'olt_id' => 1]);
+        $snapshot->setRawAttributes([
+            'id' => 42,
+            'olt_id' => 1,
+            'frame' => 0,
+            'slot' => 1,
+            'port' => 2,
+            'ont_id' => 3,
+            'serial_number' => '485754430A1B2C3D',
+            'customer_name' => 'Test Customer',
+            'run_state' => 'online',
+            'distance_m' => 1200,
+        ]);
 
         $view = app(OntSearchController::class)->show($snapshot);
-        $history = $view->getData()['history'];
-
-        $this->assertCount(48, $history);
-        $this->assertSame(2, (int) $history->first()->cpu_percent);
-        $this->assertSame(49, (int) $history->last()->cpu_percent);
-
         $html = $view->render();
-        $this->assertStringContainsString('Grafik histori CPU', $html);
-        $this->assertStringContainsString('data-default-field="cpu_percent"', $html);
-        $this->assertStringContainsString('data-field="memory_percent"', $html);
+
+        $this->assertStringContainsString('Test Customer', $html);
+        $this->assertStringContainsString('485754430A1B2C3D', $html);
+        $this->assertStringNotContainsString('CPU', $html);
+        $this->assertStringNotContainsString('Memory', $html);
+        $this->assertStringNotContainsString('Line Profile', $html);
     }
 }
