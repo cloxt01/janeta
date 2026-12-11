@@ -74,6 +74,11 @@ class HuaweiScraperTest extends TestCase
         $this->assertSame(['display ont info summary 0/1/0'], $session->commands);
         $this->assertSame('online', $result['onts'][0]['run_state']);
         $this->assertSame('485754430A1B2C3D', $result['onts'][0]['serial_number']);
+        $this->assertSame('EG8141H5', $result['onts'][0]['ont_model']);
+        $this->assertSame(1235, $result['onts'][0]['distance_m']);
+        $this->assertSame('CUSTOMER-ONE', $result['onts'][0]['description']);
+        $this->assertSame('485754430A1B2C3E', $result['onts'][1]['serial_number']);
+        $this->assertSame('EG8141H5', $result['onts'][1]['ont_model']);
         $this->assertArrayNotHasKey('ont_rx_power_dbm', $result['onts'][0]);
         $this->assertArrayNotHasKey('ont_tx_power_dbm', $result['onts'][0]);
         $this->assertSame(1235, $result['onts'][0]['distance_m']);
@@ -124,6 +129,19 @@ class HuaweiScraperTest extends TestCase
         $this->assertSame('485754430A1B2C3D', $rows[0]['serial_number']);
         $this->assertArrayNotHasKey('ont_rx_power_dbm', $rows[0]);
         $this->assertArrayNotHasKey('ont_tx_power_dbm', $rows[0]);
+    }
+
+    public function test_summary_does_not_emit_null_identity_fields_for_dash_values(): void
+    {
+        $rows = (new HuaweiParser)->parseOntSummary(
+            "0 offline - - -\\n"
+            ."0 - - - -/- -\\n"
+        );
+
+        $this->assertCount(1, $rows);
+        $this->assertArrayNotHasKey('serial_number', $rows[0]);
+        $this->assertArrayNotHasKey('ont_model', $rows[0]);
+        $this->assertArrayNotHasKey('distance_m', $rows[0]);
     }
 
     public function test_it_parses_wan_ipv4_address_and_ignores_unassigned_address(): void
