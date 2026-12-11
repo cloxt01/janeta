@@ -56,16 +56,6 @@
         .ia-link:hover{color:var(--jn-accent)}
         .ia-empty{padding:34px!important;text-align:center;color:var(--jn-text-muted)}
         .ia-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 15px;flex-wrap:wrap}
-        .ia-audio-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-        .ia-audio-state{font-size:10px;color:var(--jn-text-muted);font-variant-numeric:tabular-nums}
-        .ia-audio-btn{height:32px;padding:0 11px;border:1px solid var(--jn-border);border-radius:7px;background:var(--jn-panel);color:var(--jn-text);font-size:10px;font-weight:650;cursor:pointer}
-        .ia-audio-btn[aria-pressed="true"]{border-color:rgba(239,98,108,.55);color:#ef626c}
-        .ia-audio-btn.is-muted{color:var(--jn-text-muted);border-color:var(--jn-border)}
-        .ia-audio-ack{background:rgba(239,98,108,.12);border-color:rgba(239,98,108,.35);color:#ef626c}
-        .ia-audio-btn:disabled{opacity:.4;cursor:not-allowed}
-        .ia-alarm-active .ia-audio-state{color:#ef626c;font-weight:700}
-        @media(max-width:650px){.ia-audio-controls{width:100%}}
-
         @media(max-width:850px){.ia-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.ia-axis{margin-left:0}.ia-lane{grid-template-columns:82px minmax(0,1fr);gap:8px}}
         @media(max-width:520px){.ia-title{font-size:20px}.ia-summary{gap:7px}.ia-metric{padding:11px}.ia-metric-value{font-size:20px}.ia-timeline{padding:13px 11px}.ia-lane{grid-template-columns:72px minmax(0,1fr)}.ia-axis{font-size:8px}}
     </style>
@@ -77,7 +67,7 @@
         $timelineResolved = $timelineIncidents->whereNotNull('resolved_at')->count();
     @endphp
 
-    <div class="ia-page">
+    <div class="ia-page" data-active-incidents="@json($activeIncidentIds)">
         <header class="ia-head">
             <div>
                 <p class="ia-kicker">Network Intelligence · Monitoring</p>
@@ -88,12 +78,6 @@
                 <span><i style="background:#e35d68"></i> Impacting</span>
                 <span><i style="background:#e8bd42"></i> Ongoing</span>
                 <span><i style="background:#22c58b"></i> Recovered</span>
-            </div>
-
-            <div class="ia-audio-controls" aria-label="Incident alarm controls">
-                <span class="ia-audio-state" data-ia-audio-count aria-live="polite">No active alarm</span>
-                <button type="button" class="ia-audio-btn" data-ia-audio-toggle aria-pressed="true">♫ Alarm ON</button>
-                <button type="button" class="ia-audio-btn ia-audio-ack" data-ia-audio-ack disabled>ACK / Silence</button>
             </div>
         </header>
 
