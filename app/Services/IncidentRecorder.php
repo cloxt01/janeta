@@ -12,6 +12,12 @@ use Illuminate\Support\Facades\Log;
 
 class IncidentRecorder
 {
+    public function syncMassOffline(array $groups, int $threshold, ?array $portScope = null): array
+    {
+        return $this->syncMassLos($groups, $threshold, $portScope);
+    }
+
+    /** @deprecated Use syncMassOffline() for all offline causes. */
     public function syncMassLos(array $groups, int $threshold, ?array $portScope = null): array
     {
         if ($portScope === []) {
