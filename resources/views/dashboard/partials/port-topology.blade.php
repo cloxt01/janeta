@@ -17,7 +17,10 @@
 </style>
 <div class="space-y-4">
     @include('dashboard.partials.port-topology-toolbar')
-    <div class="grid grid-cols-1 2xl:grid-cols-2 gap-4">
+    <div @class([
+        'grid grid-cols-1 gap-4 items-start',
+        '2xl:grid-cols-2' => count($monitorPanels) > 1,
+    ])>
         @foreach($monitorPanels as $panel)
             @php $selectedMonitorOlt = $panel['olt']; $monitorScan = $panel['scan']; $monitorError = $panel['error']; @endphp
             @include('dashboard.partials.port-topology-panel')
