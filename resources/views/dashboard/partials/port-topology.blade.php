@@ -182,17 +182,13 @@
             @php
                 $slots = collect($monitorScan['slots']);
                 $activeSlots = $slots->filter(fn ($sl) => count($sl['ports']) > 0);
-                $emptySlots = $slots->filter(fn ($sl) => count($sl['ports']) === 0)->pluck('slot');
                 $totalPorts = $activeSlots->sum(fn ($sl) => count($sl['ports']));
-                $chassisMin = 300 + ($totalPorts / 2) * 36 + $activeSlots->count() * 34;
             @endphp
 
             <div class="px-5 pb-2 pt-5">
 
                 {{-- Ilustrasi perangkat OLT dinonaktifkan; status port ditampilkan pada tabel di bawah. --}}
 
-
-          </div>
             </div>
 
             {{-- SLOT TABLE --}}
@@ -286,9 +282,10 @@
 
             {{-- LEGEND --}}
             <div class="flex flex-wrap gap-x-5 gap-y-2 border-t border-[#2e2e2e] px-5 py-4 text-[11px] text-[#8a8a8a]">
-                <span class="inline-flex items-center gap-1.5"><i class="port-dot online"></i>Up (LED hijau menyala)</span>
-                <span class="inline-flex items-center gap-1.5"><i class="port-dot"></i>Down (LED mati)</span>
-                <span class="inline-flex items-center gap-1.5"><i class="port-dot los"></i>LOS / gangguan sinyal</span>
+                <span class="inline-flex items-center gap-1.5"><i class="port-dot online"></i>Online · minimal 1 ONT aktif</span>
+                <span class="inline-flex items-center gap-1.5"><i class="port-dot"></i>Offline</span>
+                <span class="inline-flex items-center gap-1.5"><i class="port-dot los"></i>LOS</span>
+                <span class="inline-flex items-center gap-1.5 text-[#eab308]">Updating ditampilkan pada status tabel saat scraper berjalan</span>
             </div>
 
         </section>
