@@ -268,7 +268,7 @@ final class HuaweiMa5800Scraper implements OltScraper
         }
         if ($networkProgress) {
             $networkProgress([
-                'status' => 'completed', 'stage' => 'ports_completed',
+                'status' => $errors ? 'partial' : 'completed', 'stage' => 'ports_completed',
                 'total_ports' => $totalPorts, 'processed_ports' => $totalPorts,
                 'current_port' => null, 'total_onts' => $totalOnts,
                 'total_online_onts' => $totalOnline,
