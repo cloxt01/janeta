@@ -33,7 +33,7 @@
     cp .env.example .env
     ```
 
-2. Isi koneksi database, kredensial OLT, dan konfigurasi Telegram jika diperlukan.
+2. Isi koneksi database utama, JANETA operasional, Billing, kredensial OLT, dan konfigurasi Telegram jika diperlukan.
 
     ```dotenv
     DB_CONNECTION=mysql
@@ -316,7 +316,7 @@ Jadwal otomatis berjalan tiap menit dan dapat dinonaktifkan dengan `SCRAPER_SCHE
 
 Saat incident aktif, `scraper:incident-ports` menginisialisasi sesi SSH OLT, lalu hanya mengambil tabel ONT Summary (`display ont info summary F/S/P`) untuk port terdampak. Setelah scan port berhasil, status ONT pada port tersebut direkonsiliasi ke incident. Incident ditandai selesai saat jumlah ONT yang masih down turun di bawah threshold yang tersimpan pada incident; ONT yang masih down tetap ditampilkan sebagai belum pulih. Pesan pemulihan menyertakan sisa ONT down dan dikirim jika `JANETA_ALARM_CHAT_ID` dikonfigurasi. Port yang gagal discan tidak direkonsiliasi. Optical dan WAN tidak dibaca oleh proses bulk maupun incident scraper.
 
-Port Monitor membaca ringkasan port terbaru dari `olt_port_snapshots` di koneksi billing. Tabel ini diisi oleh SSH scraper, termasuk port kosong; data per-ONT tetap tersimpan di `ont_snapshots`. Halaman tidak membuat koneksi SNMP atau SSH langsung. OLT tanpa SSH aktif tidak ditampilkan. Buat tabel billing dengan `php artisan migrate --database=billing --path=database/migrations/billing/2026_12_03_000005_create_olt_port_snapshots_table.php`.
+Port Monitor membaca ringkasan port terbaru dari `olt_port_snapshots` di koneksi janeta. Tabel ini diisi oleh SSH scraper, termasuk port kosong; data per-ONT tetap tersimpan di `ont_snapshots`. Halaman tidak membuat koneksi SNMP atau SSH langsung. OLT tanpa SSH aktif tidak ditampilkan. Tabel ini dibuat oleh migration khusus JANETA.
 
 Menu Incident di `/dashboard/incidents` menampilkan incident aktif dan selesai, ringkasan port, jumlah ONT terdampak, serta waktu down dan pemulihan per ONT. Akses diberikan kepada role Admin dan Network Operation Center melalui permission `incident.view`; jalankan `php artisan db:seed --class=AccessControlSeeder` untuk memperbarui permission dan role yang sudah ada.
 
