@@ -42,6 +42,8 @@
         .port-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#44474d}
         .port-dot.online{background:#22c55e;box-shadow:0 0 5px 1px rgb(34 197 94 / 50%)}
         .port-dot.los{background:#ef4444}
+        [data-port-status].is-updating{color:#eab308}
+        [data-port-row].is-updating{background:rgb(234 179 8 / 5%)}
     </style>
 
     <section class="jn-panel mb-5" data-network-intelligence data-endpoint="{{ route('api.v1.network.ports') }}" data-olt-id="{{ $selectedMonitorOlt?->id }}" data-frame="{{ $monitorFrame }}">
@@ -187,55 +189,10 @@
 
             <div class="px-5 pb-2 pt-5">
 
-                <div class="rack-scroll">
-                    <div class="chassis" style="min-width:{{ (int) $chassisMin }}px">
-                        <div class="chassis-top"></div>
-                        <div class="chassis-face">
-                            <div class="chassis-left">
-                                <div class="chassis-vent"></div>
-                                <div class="chassis-console"><div class="db9"></div><span class="chassis-label">CONSOLE</span></div>
-                            </div>
+                {{-- Ilustrasi perangkat OLT dinonaktifkan; status port ditampilkan pada tabel di bawah. --}}
 
-                            <div class="chassis-slots">
-                                @foreach($activeSlots as $slotScan)
-                                    @php $ports = collect($slotScan['ports']); $cols = (int) ceil($ports->count() / 2); @endphp
-                                    <div class="slot-group" style="flex:{{ max($cols, 1) }} 1 {{ max($cols, 1) * 30 }}px">
-                                        <div class="slot-group-head">
-                                            <span>Slot {{ $slotScan['slot'] }}</span>
-                                            <small>{{ $ports->where('state', 'online')->count() }}/{{ $ports->count() }} up</small>
-                                        </div>
-                                        <div class="sfp-bank">
-                                            @foreach($ports as $port)
-                                                @php $health = $ontHealthByPort->get($slotScan['slot'].':'.$port['port'], []); @endphp
-                                                <div class="sfp {{ $port['state'] }}" tabindex="0"
-                                                     data-frame="{{ $monitorFrame }}" data-slot="{{ $slotScan['slot'] }}" data-port="{{ $port['port'] }}" data-state="{{ $port['state'] }}" data-scrape-state="idle"
-                                                     data-description="{{ $port['description'] ?? '' }}"
-                                                     data-ont="{{ $port['totalOnt'] ?? 0 }}" data-online="{{ $port['online'] }}" data-offline="{{ $port['offline'] }}" data-los="{{ $port['los'] }}"
-                                                     data-last-down-ont="{{ $health['last_down_ont'] ?? '' }}"
-                                                     data-last-down-time="{{ $health['last_down_time'] ?? '' }}" data-last-down-cause="{{ $health['last_down_cause'] ?? '' }}">
-                                                    <i class="sfp-led"></i>
-                                                    <div class="sfp-cage"></div>
-                                                    <span class="sfp-num">{{ $port['port'] }}</span>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                @if($emptySlots->isNotEmpty())
-                    <p class="mt-1 text-center text-[11px] text-[#8a8a8a]">
-                        Slot {{ $emptySlots->implode(', ') }} tidak terpasang kartu (tanpa port).
-                    </p>
-                @endif
-
-                <div id="dashboardPortDetail" aria-live="polite"
-                     class="mt-3 flex min-h-[44px] flex-wrap items-center gap-x-5 gap-y-1.5 rounded-xl border border-[#2e2e2e] bg-[#202020] px-4 py-2.5 text-xs text-[#8a8a8a]">
-                    Arahkan kursor atau fokus ke sebuah port untuk melihat detailnya.
-                </div>
+          </div>
             </div>
 
             {{-- SLOT TABLE --}}
@@ -306,13 +263,13 @@
                         <tbody class="divide-y divide-[#272727]">
                         @foreach($activeSlots as $slotScan)
                             @foreach($slotScan['ports'] as $port)
-                                <tr class="transition-colors hover:bg-[#232323]">
+                                <tr class="transition-colors hover:bg-[#232323]" data-port-row data-frame="{{ $monitorFrame }}" data-slot="{{ $slotScan['slot'] }}" data-port="{{ $port['port'] }}" data-state="{{ $port['state'] }}" data-total-ont="{{ $port['totalOnt'] ?? 0 }}" data-online="{{ $port['online'] }}" data-offline="{{ $port['offline'] }}" data-los="{{ $port['los'] }}">
                                     <td class="whitespace-nowrap px-5 py-3 font-semibold text-[#d8d8d8]">{{ $monitorFrame }}/{{ $slotScan['slot'] }}/{{ $port['port'] }}</td>
                                     <td class="px-5 py-3 font-medium text-[#f2f2f2]">{{ $port['description'] ?: 'Belum ada nama port' }}</td>
                                     <td class="px-5 py-3">
-                                        <span class="inline-flex items-center gap-1.5">
-                                            <i class="port-dot {{ $port['state'] }}"></i>
-                                            <span class="{{ $port['state'] === 'online' ? 'text-[#4cd286]' : ($port['state'] === 'los' ? 'text-[#f08a8a]' : 'text-[#e0b155]') }}">{{ strtoupper($port['state']) }}</span>
+                                        <span class="inline-flex items-center gap-1.5" data-port-status-wrap>
+                                            <i class="port-dot {{ $port['state'] }}" data-port-status-dot></i>
+                                            <span data-port-status class="font-semibold {{ $port['state'] === 'online' ? 'text-[#4cd286]' : ($port['state'] === 'los' ? 'text-[#f08a8a]' : 'text-[#e0b155]') }}">{{ strtoupper($port['state']) }}</span>
                                         </span>
                                     </td>
                                     <td class="px-5 py-3 text-right tabular-nums text-[#c4c4c4]">{{ number_format((int) ($port['totalOnt'] ?? 0)) }}</td>
@@ -337,49 +294,4 @@
         </section>
     @endif
 
-    <script>
-        (function () {
-            var box = document.getElementById('dashboardPortDetail');
-            if (!box) return;
-
-            var current = null;
-            var label = {online: 'UP', offline: 'DOWN', los: 'LOS'};
-
-            function show(el) {
-                if (current) current.classList.remove('is-active');
-                current = el;
-                el.classList.add('is-active');
-
-                var d = el.dataset, st = d.state;
-                box.textContent = '';
-
-                function add(text, cls, color) {
-                    var n = document.createElement('span');
-                    n.textContent = text;
-                    if (cls) n.className = cls;
-                    if (color) n.style.color = color;
-                    box.appendChild(n);
-                    return n;
-                }
-
-                var title = add('Slot ' + d.slot + ' · Port ' + d.port, '', '#f2f2f2');
-                title.style.fontWeight = '650';
-
-                add(label[st] || st.toUpperCase(), 'pd-state ' + st);
-                if (d.description) add('Deskripsi: ' + d.description, '', '#c4c4c4');
-                add(d.ont + ' ONT', '', '#c4c4c4');
-                add('Online ' + d.online, '', '#4cd286');
-                add('Offline ' + d.offline, '', '#e0b155');
-                add('LOS ' + d.los, '', '#f08a8a');
-                if (d.lastDownTime) {
-                    add('Last down ONT ' + (d.lastDownOnt || '-') + ': ' + d.lastDownTime, '', '#c4c4c4');
-                    if (d.lastDownCause) add('Cause: ' + d.lastDownCause, '', '#f08a8a');
-                }
-            }
-
-            document.querySelectorAll('.sfp').forEach(function (el) {
-                el.addEventListener('mouseenter', function () { show(el); });
-                el.addEventListener('focus', function () { show(el); });
-            });
-        })();
-    </script>
+    
