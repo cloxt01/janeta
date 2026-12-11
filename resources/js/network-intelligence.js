@@ -1,6 +1,5 @@
-(() => {
-    const root = document.querySelector('[data-network-intelligence]');
-    if (!root || root.dataset.initialized === '1') return;
+document.querySelectorAll('[data-network-intelligence]').forEach(root => {
+    if (root.dataset.initialized === '1') return;
     root.dataset.initialized = '1';
 
     const endpoint = root.dataset.endpoint;
@@ -14,26 +13,20 @@
     const rows = new Map([...root.querySelectorAll('[data-port-row]')].map(row => [key(row.dataset.slot, row.dataset.port), row]));
 
     // Filter directory by port number while keeping every row in the DOM for Reverb updates.
-    const portFilter = root.querySelector('[data-port-filter]');
-    const portFilterInfo = root.querySelector('[data-port-filter-info]');
-    let selectedPort = portFilter?.value || 'all';
+    const slotFilter = root.querySelector('[data-slot-filter]');
+    const slotFilterInfo = root.querySelector('[data-slot-filter-info]');
+    let selectedSlot = slotFilter?.value || 'all';
 
-    function renderPortFilter() {
+    function renderSlotFilter() {
         const allRows = [...rows.values()];
-        const visibleRows = allRows.filter(row => selectedPort === 'all' || Number(row.dataset.port) === Number(selectedPort));
+        const visibleRows = allRows.filter(row => selectedSlot === 'all' || Number(row.dataset.slot) === Number(selectedSlot));
         allRows.forEach(row => {
-            row.hidden = selectedPort !== 'all' && Number(row.dataset.port) !== Number(selectedPort);
+            row.hidden = selectedSlot !== 'all' && Number(row.dataset.slot) !== Number(selectedSlot);
         });
-        if (portFilterInfo) {
-            portFilterInfo.textContent = visibleRows.length.toLocaleString('id-ID') + ' dari ' + allRows.length.toLocaleString('id-ID') + ' port ditampilkan';
-        }
+        if (slotFilterInfo) slotFilterInfo.textContent = visibleRows.length.toLocaleString('id-ID') + ' dari ' + allRows.length.toLocaleString('id-ID') + ' port ditampilkan';
     }
-
-    portFilter?.addEventListener('change', () => {
-        selectedPort = portFilter.value || 'all';
-        renderPortFilter();
-    });
-    renderPortFilter();
+    slotFilter?.addEventListener('change', () => { selectedSlot = slotFilter.value || 'all'; renderSlotFilter(); });
+    renderSlotFilter();
 
     const normalizeState = data => Number(data.online ?? 0) > 0
         ? 'online'
@@ -205,4 +198,4 @@
     if (window.Echo) subscribe();
     window.JanetaRealtime?.subscribe(state => { if (state === 'connected') { subscribe(); sync(); } });
     sync();
-})();
+});
