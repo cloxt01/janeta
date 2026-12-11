@@ -1,0 +1,8 @@
+<x-layouts.dashboard title="Customize Dashboard">
+    <div class="mb-7"><p class="text-xs font-semibold uppercase tracking-[.2em] text-sky-500">JANETA / PERSONALIZATION</p><h1 class="mt-2 text-3xl font-bold">Customize Dashboard</h1><p class="mt-1 text-sm text-slate-500">Pilih template dan widget yang diizinkan administrator.</p></div>
+    <form method="POST" action="{{ route('dashboard.customize.save') }}" class="max-w-4xl rounded-xl border border-slate-500/20 bg-slate-900/50 p-5">@csrf
+        <label class="block text-sm font-medium">Dashboard template<select name="template_id" required class="mt-2 block w-full rounded-lg border border-slate-500/30 bg-slate-950 p-3">@foreach($allowedTemplates as $template)<option value="{{ $template->id }}" @selected($selectedTemplate == $template->id)>{{ $template->name }} — {{ $template->description }}</option>@endforeach</select></label>
+        <div class="mt-6"><h2 class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Widgets</h2><div class="grid gap-3 sm:grid-cols-2">@foreach($allowedWidgets as $key => $widget)<label class="flex items-center gap-3 rounded-lg border border-slate-500/15 p-3 text-sm"><input type="checkbox" name="widgets[]" value="{{ $key }}" @checked(in_array($key, json_decode($preference->widgets ?? '[]', true) ?: [], true) || ! $preference)>{{ ucwords(str_replace('-', ' ', $key)) }}</label>@endforeach</div></div>
+        <button class="mt-6 rounded-lg bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white">Simpan Preferensi</button>
+    </form>
+</x-layouts.dashboard>

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccessControlController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DashboardConfigurationController;
 use App\Http\Controllers\ErrorReportController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\LocationAdminController;
@@ -41,6 +42,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/api/v1/logout', [DashboardController::class, 'logout'])
         ->middleware('api.response')
         ->name('api.v1.logout');
+
+    Route::get('/dashboard/customize', [DashboardConfigurationController::class, 'customize'])->name('dashboard.customize');
+    Route::post('/dashboard/customize', [DashboardConfigurationController::class, 'savePreference'])->name('dashboard.customize.save');
+    Route::get('/dashboard/management/dashboards', [DashboardConfigurationController::class, 'index'])->middleware('permission:access.manage')->name('dashboard-management.index');
+    Route::put('/dashboard/management/dashboards/roles/{role}', [DashboardConfigurationController::class, 'updateRole'])->middleware('permission:access.manage')->name('dashboard-management.roles.update');
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])
