@@ -2400,7 +2400,7 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 
                     const top = el('div', 'jn-sr-top');
                     top.append(
-                        el('span', 'jn-sr-title', r.customer_name || r.description || r.serial_text || r.serial_number),
+                        el('span', 'jn-sr-title', r.customer_name || r.description || r.serial_number),
                         el('span',
                             'jn-sr-badge' + ((r.run_state || '').toLowerCase() === 'online' ? ' ok' : ''),
                             r.run_state || '-')
@@ -2408,7 +2408,7 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 
                     const sub = [
                         r.customer_id,
-                        r.serial_text || r.serial_number,
+                        r.serial_number,
                         r.olt && `${r.olt} ${r.position}`,
                         r.rx != null && `${r.rx} dBm`,
                     ].filter(Boolean).join(' · ');
