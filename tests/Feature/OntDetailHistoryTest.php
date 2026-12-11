@@ -15,12 +15,12 @@ class OntDetailHistoryTest extends TestCase
     {
         parent::setUp();
 
-        $janetaConnection = config('database.connections.sqlite');
-        $janetaConnection['database'] = ':memory:';
-        config(['database.connections.janeta' => $janetaConnection]);
-        DB::purge('janeta');
+        $mysqlConnection = config('database.connections.sqlite');
+        $mysqlConnection['database'] = ':memory:';
+        config(['database.connections.mysql' => $mysqlConnection]);
+        DB::purge('mysql');
 
-        Schema::connection('janeta')->create('ont_snapshots_log', function (Blueprint $table): void {
+        Schema->create('ont_snapshots_log', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('source_snapshot_id');
             $table->dateTime('captured_at');
@@ -38,9 +38,9 @@ class OntDetailHistoryTest extends TestCase
 
     protected function tearDown(): void
     {
-        Schema::connection('janeta')->dropIfExists('ont_snapshots_log');
+        Schema->dropIfExists('ont_snapshots_log');
         Schema::dropIfExists('olts');
-        DB::purge('janeta');
+        DB::purge('mysql');
 
         parent::tearDown();
     }
@@ -60,7 +60,7 @@ class OntDetailHistoryTest extends TestCase
             'captured_at' => now()->toDateTimeString(),
             'cpu_percent' => 100,
         ];
-        DB::connection('janeta')->table('ont_snapshots_log')->insert($rows);
+        DB->table('ont_snapshots_log')->insert($rows);
 
         $snapshot = new OntSnapshot;
         $snapshot->setRawAttributes(['id' => 42, 'olt_id' => 1]);
