@@ -2317,6 +2317,289 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
     .incident-footer { padding:12px 14px; }
 }
 
+/* ===== janeta-cloudguard-layout =====
+   Tempel sebagai <style id="janeta-cloudguard-layout"> PALING AKHIR di <head>
+   (setelah semua <style> yang sudah ada). Prefix `:root[data-theme]` dipakai
+   supaya menang dari aturan light/dark lama yang specificity-nya sama. */
+
+/* ---------- Token: abu-abu netral, panel putih ---------- */
+:root[data-theme="light"] {
+  --jn-bg:#ececed; --jn-sidebar:#ececed;
+  --jn-panel:#fff; --jn-panel-hover:#f4f4f5; --jn-surface:#fff; --jn-surface-2:#f6f6f7;
+  --jn-border:#e7e7e9; --jn-line:#ececee; --jn-line-soft:#f1f1f3; --jn-line-input:#d9d9dd;
+  --jn-text:#4a4a50; --jn-text-strong:#151517;
+  --jn-text-muted:#85858c; --jn-muted:#85858c; --jn-subtle:#a4a4ab;
+  --jn-nav-active:#fff; --jn-nav-hover:rgba(0,0,0,.045);
+  --jn-radius:16px; --jn-topbar-height:64px;
+}
+:root[data-theme="dark"] {
+  --jn-bg:#141415; --jn-sidebar:#141415;
+  --jn-panel:#1c1c1e; --jn-panel-hover:#242427; --jn-surface:#1c1c1e; --jn-surface-2:#222225;
+  --jn-border:#2d2d31; --jn-line:#2d2d31; --jn-line-soft:rgba(255,255,255,.06); --jn-line-input:#3a3a3f;
+  --jn-text:#d2d2d8; --jn-text-strong:#f6f6f8;
+  --jn-text-muted:#8f8f98; --jn-muted:#8f8f98; --jn-subtle:#6f6f78;
+  --jn-nav-active:#252528; --jn-nav-hover:rgba(255,255,255,.05);
+  --jn-radius:16px; --jn-topbar-height:64px;
+}
+
+/* ---------- Sidebar: menyatu dengan background, tanpa garis ---------- */
+:root[data-theme] .jn-sidebar {
+  background:var(--jn-sidebar); border-right:0; box-shadow:none;
+}
+:root[data-theme] .jn-sidebar-brand {
+  height:var(--jn-topbar-height); padding:0 14px 0 20px;
+  background:transparent; border-bottom:0;
+}
+:root[data-theme] .jn-desktop-collapse-toggle {
+  width:30px; height:30px; border-radius:9px; color:var(--jn-subtle);
+}
+:root[data-theme] .jn-desktop-collapse-toggle:hover {
+  color:var(--jn-text-strong); background:var(--jn-nav-hover); border-color:transparent;
+}
+:root[data-theme] .jn-sidebar-scroll { padding:8px 12px 16px; }
+:root[data-theme] .jn-sidebar-section { margin-top:20px; }
+:root[data-theme] .jn-sidebar-section:first-child { margin-top:10px; }
+:root[data-theme] .jn-sidebar-footer {
+  padding:12px 20px; border-top:0; color:var(--jn-subtle)!important;
+}
+
+/* Workspace switcher (pill putih di bawah logo) */
+.jn-ws-card {
+  display:flex; align-items:center; gap:10px; margin:2px 12px 4px; padding:9px 10px;
+  border:1px solid var(--jn-border); border-radius:14px; background:var(--jn-surface);
+  box-shadow:0 1px 2px rgba(0,0,0,.04); color:var(--jn-text-strong);
+}
+.jn-ws-logo {
+  width:26px; height:26px; flex:0 0 26px; display:grid; place-items:center;
+  border-radius:8px; background:var(--jn-text-strong); color:var(--jn-surface);
+  font-size:12px; font-weight:700;
+}
+.jn-ws-name {
+  flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:13px; font-weight:550;
+}
+.jn-ws-card > svg { width:14px; height:14px; flex:0 0 14px; color:var(--jn-subtle); }
+
+/* Label section & item navigasi */
+:root[data-theme] .jn-section-label {
+  padding:0 10px; margin-bottom:6px; font-size:10.5px; font-weight:600;
+  letter-spacing:.07em; text-transform:uppercase; color:var(--jn-subtle)!important;
+}
+:root[data-theme] .jn-nav-item,
+:root[data-theme] .jn-nav-group > summary {
+  min-height:36px; gap:10px; border-radius:10px;
+  font-size:13px; font-weight:500; color:var(--jn-text-muted);
+}
+:root[data-theme] .jn-nav-item:hover,
+:root[data-theme] .jn-nav-group > summary:hover {
+  background:var(--jn-nav-hover); color:var(--jn-text-strong);
+}
+/* Aktif = pill putih mengambang, tanpa bar hijau di kiri */
+:root[data-theme] .jn-sidebar .jn-nav-item.active,
+:root[data-theme] .jn-sidebar .jn-nav-group.active > summary {
+  background:var(--jn-nav-active)!important; color:var(--jn-text-strong)!important;
+  font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.07), 0 0 0 1px var(--jn-border);
+}
+:root[data-theme] .jn-nav-item.active::before { display:none; }
+:root[data-theme] .jn-nav-item svg,
+:root[data-theme] .jn-nav-group > summary svg { width:16px; height:16px; }
+:root[data-theme] .jn-nav-children { margin-left:19px; border-left-color:var(--jn-border); }
+
+/* Badge hitungan di kanan item (pakai <span class="jn-nav-badge">3</span>) */
+.jn-nav-badge {
+  margin-left:auto; min-width:22px; height:22px; padding:0 6px;
+  display:grid; place-items:center; border-radius:7px;
+  background:var(--jn-surface); color:var(--jn-text-muted);
+  font-size:11px; font-weight:600; box-shadow:0 0 0 1px var(--jn-border);
+}
+
+/* ---------- Topbar: transparan, search pill di kiri, ikon kotak di kanan ---------- */
+:root[data-theme] .jn-topbar {
+  padding:0 18px 0 8px; gap:12px;
+  background:var(--jn-bg); border-bottom:0; box-shadow:none;
+  backdrop-filter:none; -webkit-backdrop-filter:none;
+}
+:root[data-theme] .jn-topbar-left { flex:0 0 auto; }
+:root[data-theme] .jn-topbar-right { flex:1 1 auto; min-width:0; gap:10px; }
+
+:root[data-theme] .jn-theme-toggle,
+:root[data-theme] .jn-mobile-toggle,
+:root[data-theme] .jn-logout {
+  width:38px; height:38px; border:1px solid var(--jn-border); border-radius:11px;
+  background:var(--jn-surface); color:var(--jn-text-muted);
+  box-shadow:0 1px 2px rgba(0,0,0,.03);
+}
+:root[data-theme] .jn-theme-toggle:hover,
+:root[data-theme] .jn-mobile-toggle:hover {
+  background:var(--jn-panel-hover); color:var(--jn-text-strong); border-color:var(--jn-border);
+}
+:root[data-theme] .jn-logout:hover { background:rgba(229,72,77,.1); color:#d23f48; }
+:root[data-theme] .jn-avatar {
+  width:36px; height:36px; border:1px solid var(--jn-border);
+  background:var(--jn-surface); color:var(--jn-text-strong);
+}
+
+.jn-kbd {
+  flex:0 0 auto; padding:3px 7px; border-radius:7px; border:1px solid var(--jn-border);
+  background:var(--jn-surface-2); color:var(--jn-text-muted);
+  font:600 11px/1 Inter, system-ui, sans-serif;
+}
+:root[data-theme] .jn-sr { border-radius:12px; }
+
+@media (min-width:601px) {
+  :root[data-theme] .jn-global-search {
+    order:-1; margin-right:auto; width:min(440px,100%); height:40px;
+    padding:0 8px 0 13px; border:1px solid var(--jn-border); border-radius:12px;
+    background:var(--jn-surface); box-shadow:0 1px 2px rgba(0,0,0,.03);
+  }
+}
+
+/* ---------- Konten: satu panel putih besar yang mengambang ---------- */
+:root[data-theme] .jn-workspace { padding:0 14px 14px 0; }
+:root[data-theme] .jn-main {
+  max-width:none; margin:0;
+  min-height:calc(100vh - var(--jn-topbar-height) - 14px);
+  padding:26px 28px 36px;
+  background:var(--jn-panel); border:1px solid var(--jn-border);
+  border-radius:22px; box-shadow:0 1px 2px rgba(16,16,20,.04);
+}
+/* Card di dalam panel: datar, hanya border tipis */
+:root[data-theme] .jn-main :is(.jn-card,.jn-section,.jn-stat-card,.jn-panel,.incident-card,.incident-stats) {
+  box-shadow:none; border-radius:16px;
+}
+
+/* ---------- Desktop ---------- */
+@media (min-width:901px) {
+  /* judul halaman tampil di dalam panel, bukan di topbar */
+  :root[data-theme] .jn-page-heading,
+  :root[data-theme] .jn-topbar .jn-sidebar-toggle { display:none!important; }
+
+  /* rail ikon saat sidebar diciutkan */
+  :root[data-theme].jn-sidebar-collapsed .jn-sidebar-brand { padding:0; }
+  :root[data-theme].jn-sidebar-collapsed .jn-ws-card {
+    width:46px; margin:2px auto 4px; padding:9px 0; justify-content:center;
+  }
+  :root[data-theme].jn-sidebar-collapsed .jn-ws-name,
+  :root[data-theme].jn-sidebar-collapsed .jn-ws-card > svg { display:none; }
+}
+
+/* ---------- Tablet & mobile ---------- */
+@media (max-width:900px) {
+  :root[data-theme] .jn-sidebar { background:var(--jn-bg); border-right:1px solid var(--jn-border); }
+  :root[data-theme] .jn-workspace { padding:0 8px 8px; }
+  :root[data-theme] .jn-topbar { padding:0 8px; }
+  :root[data-theme] .jn-main { padding:18px 16px 28px; border-radius:18px; }
+}
+@media (max-width:600px) {
+  :root[data-theme] .jn-main { padding:16px 14px 24px; border-radius:16px; }
+  .jn-kbd { display:none; }
+}
+
+:root[data-theme] body {
+  font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  font-feature-settings: "cv11", "ss01", "tnum";
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-theme] .jn-main { letter-spacing: -0.005em; }
+
+:root[data-theme] .jn-topbar { padding:0; gap:0; }
+@media (min-width:901px) {
+  :root[data-theme] .jn-topbar-left { display:none; }
+}
+@media (max-width:900px) {
+  :root[data-theme] .jn-topbar { padding:0; gap:10px; }
+}
+
+/* Hapus kotak input di dalam pill search (border dobel) */
+:root[data-theme] .jn-global-search input[type="search"] {
+  height:100%; padding:0; border:0!important; border-radius:0;
+  background:transparent!important; box-shadow:none!important; outline:none!important;
+}
+/* Fokus ditampilkan di pill-nya, bukan di input */
+:root[data-theme] .jn-global-search:focus-within {
+  border-color:var(--jn-primary);
+  box-shadow:0 0 0 3px var(--jn-primary-soft);
+}
+
+/* Napas antara sidebar dan panel (desktop) */
+@media (min-width:901px) {
+  :root[data-theme] .jn-workspace { padding:0 16px 16px 14px; }
+  :root[data-theme] .jn-main { min-height:calc(100vh - var(--jn-topbar-height) - 16px); }
+}
+
+/* Sembunyikan scrollbar sidebar (scroll mouse/trackpad tetap jalan) */
+:root[data-theme] .jn-sidebar-scroll { scrollbar-width:none; padding-right:12px; }
+:root[data-theme] .jn-sidebar-scroll::-webkit-scrollbar { display:none; }
+
+/* Isi panel lebih lega */
+:root[data-theme] .jn-main { padding:32px 36px 44px; }
+:root[data-theme] .jn-breadcrumb { margin-bottom:20px; }
+
+/* Sidebar sedikit lebih lega */
+:root[data-theme] .jn-sidebar-section { margin-top:24px; }
+:root[data-theme] .jn-nav-item,
+:root[data-theme] .jn-nav-group > summary { min-height:38px; }
+:root[data-theme] .jn-nav-item + .jn-nav-item { margin-top:2px; }
+
+/* Tablet & mobile tetap padat */
+@media (max-width:900px) {
+  :root[data-theme] .jn-main { padding:18px 16px 28px; }
+}
+@media (max-width:600px) {
+  :root[data-theme] .jn-main { padding:16px 14px 24px; }
+}
+
+.jn-logo { width:300px; height:auto; display:block; }
+:root[data-theme="light"] .jn-logo--for-dark  { display:none; }
+:root[data-theme="dark"]  .jn-logo--for-light { display:none; }
+
+:root[data-theme] .jn-brand-logo {
+  height:100%; display:flex; align-items:center; flex:0 1 auto;
+}
+:root[data-theme] .jn-logo {
+  height:34px; max-width:170px;
+}
+:root[data-theme] .jn-logo--for-dark  { display:block; }
+:root[data-theme] .jn-logo--for-light { display:none; }
+:root[data-theme="light"] .jn-logo--for-dark  { display:none; }
+:root[data-theme="light"] .jn-logo--for-light { display:block; }
+:root[data-theme="dark"]  .jn-logo--for-light { display:none; }
+
+/* Tombol collapse sejajar dengan logo */
+:root[data-theme] .jn-desktop-collapse-toggle { align-self:center; margin-top:0; margin-bottom:0; }
+
+/* Logo besar & rata tengah di sidebar */
+:root[data-theme] .jn-sidebar-brand {
+  position:relative; justify-content:center; padding:0 48px;
+}
+:root[data-theme] .jn-brand-logo {
+  flex:1 1 auto; justify-content:center; align-items:center; height:100%;
+}
+:root[data-theme] .jn-logo {
+  height:42px; width:auto; max-width:100%;
+  object-fit:contain; object-position:center;
+}
+:root[data-theme] .jn-desktop-collapse-toggle {
+  position:absolute; right:12px; top:50%; transform:translateY(-50%); margin:0;
+}
+
+/* Mode sidebar ciut: tombol kembali ke tengah rail */
+@media (min-width:901px) {
+  :root[data-theme].jn-sidebar-collapsed .jn-desktop-collapse-toggle {
+    position:static; transform:none; margin:0 auto;
+  }
+}
+
+@media (min-width:901px) {
+  :root[data-theme].jn-sidebar-collapsed .jn-brand-logo,
+  :root[data-theme].jn-sidebar-collapsed .jn-logo {
+    display:none!important;
+  }
+  :root[data-theme].jn-sidebar-collapsed .jn-sidebar-brand {
+    justify-content:center; padding:0;
+  }
+}
+
 </style>
 
 
@@ -2519,7 +2802,10 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 
         <div class="jn-sidebar-brand">
             <a href="{{ route('dashboard') }}" class="jn-brand-logo" aria-label="JANETA Dashboard">
-                <img style="width: 150px;" src="{{ asset('images/jangkau-logo-light.png') }}" alt="JANETA">
+                <img class="jn-logo jn-logo--for-dark"
+                    src="{{ asset('images/jangkau-logo-light.png') }}" alt="JANETA">
+                <img class="jn-logo jn-logo--for-light"
+                    src="{{ asset('images/jangkaunet-logo-dark.png') }}" alt="JANETA">
             </a>
             <button type="button"
                     class="jn-desktop-collapse-toggle"
