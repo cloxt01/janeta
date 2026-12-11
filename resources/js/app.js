@@ -1,5 +1,6 @@
 import './bootstrap';
 import './network-intelligence';
+import './incident-realtime';
 
 import 'flowbite';
 
