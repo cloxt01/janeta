@@ -6,15 +6,15 @@
                     <p class="mt-1 text-[11px] text-slate-500">{{ $totalPorts }} port terdaftar</p>
                 </div>
                 <label class="flex h-8 items-center gap-2 rounded-md border border-white/10 px-2.5 text-[11px] text-slate-500">
-                    Port
-                    <select data-port-filter class="bg-transparent text-xs text-slate-300 outline-none [&>option]:bg-[#222] [&>option]:text-slate-200">
-                        <option value="all" selected>Semua port</option>
-                        @foreach(collect($activeSlots)->flatMap(fn ($slotScan) => collect($slotScan['ports'])->pluck('port'))->unique()->sort()->values() as $portNumber)
-                            <option value="{{ $portNumber }}">Port {{ $portNumber }}</option>
+                    Slot
+                    <select data-slot-filter class="bg-transparent text-xs text-slate-300 outline-none [&>option]:bg-[#222] [&>option]:text-slate-200">
+                        <option value="all" selected>Semua slot</option>
+                        @foreach($activeSlots as $slotOption)
+                            <option value="{{ $slotOption['slot'] }}">Slot {{ $slotOption['slot'] }}</option>
                         @endforeach
                     </select>
                 </label>
-                <span class="text-[10px] tabular-nums text-slate-500" data-port-filter-info>{{ $totalPorts }} port ditampilkan</span>
+                <span class="text-[10px] tabular-nums text-slate-500" data-slot-filter-info>{{ $totalPorts }} port ditampilkan</span>
             </div>
             <div class="max-h-[480px] overflow-auto">
                 <table class="w-full min-w-[760px] text-left text-xs">
