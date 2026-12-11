@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Events;
+namespace App\Events;
 
-use Illuminate\\Broadcasting\\PrivateChannel;
-use Illuminate\\Contracts\\Broadcasting\\ShouldBroadcastNow;
-use Illuminate\\Contracts\\Events\\ShouldDispatchAfterCommit;
-use Illuminate\\Foundation\\Events\\Dispatchable;
-use Illuminate\\Queue\\SerializesModels;
+use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
 
 class IncidentUpdated implements ShouldBroadcastNow, ShouldDispatchAfterCommit
 {
