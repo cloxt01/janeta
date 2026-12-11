@@ -33,13 +33,13 @@
     cp .env.example .env
     ```
 
-2. Isi koneksi database utama, JANETA operasional, Billing, kredensial OLT, dan konfigurasi Telegram jika diperlukan.
+2. Isi koneksi database utama JANETA, Billing eksternal, kredensial OLT, dan konfigurasi Telegram jika diperlukan.
 
     ```dotenv
     DB_CONNECTION=mysql
     DB_HOST=127.0.0.1
     DB_PORT=3306
-    DB_DATABASE=janeta_app
+    DB_DATABASE=janeta
     DB_USERNAME=<USERNAME-DBMU>
     DB_PASSWORD=<PASSWORD-DBMU>
     ```
@@ -47,7 +47,7 @@
 3. Buat database MySQL.
 
     ```sql
-    CREATE DATABASE janeta_app;\n    CREATE DATABASE janeta;
+    CREATE DATABASE janeta;
     ```
 
 4. Jalankan:
@@ -302,7 +302,7 @@ Task terjadwal didefinisikan di `routes/console.php`:
 
 ### ONT Scraper Huawei
 
-Scraper terjadwal memakai tabel `olts` di database aplikasi dan menjalankan `display ont info summary F/S/P`. Hanya status, identitas, waktu up/down, penyebab down, jarak, dan deskripsi yang diproses ke snapshot `ont_snapshots` pada koneksi `billing`. Optical RX/TX dan WAN tidak dikumpulkan oleh bulk scraper. API client dan riwayat scrape disimpan di database aplikasi. Tidak diperlukan koneksi atau variabel `JANETA_DB_*` terpisah.
+Scraper terjadwal memakai tabel `olts` di database aplikasi dan menjalankan `display ont info summary F/S/P`. Hanya status, identitas, waktu up/down, penyebab down, jarak, dan deskripsi yang diproses ke snapshot `ont_snapshots` pada database utama (`mysql`). Optical RX/TX dan WAN tidak dikumpulkan oleh bulk scraper. API client dan riwayat scrape disimpan di database aplikasi. Tidak ada koneksi atau variabel `JANETA_DB_*` terpisah; gunakan koneksi `mysql` untuk seluruh data JANETA.
 
 Jalankan satu OLT atau seluruh OLT aktif dengan SSH:
 
@@ -316,11 +316,11 @@ Jadwal otomatis berjalan tiap menit dan dapat dinonaktifkan dengan `SCRAPER_SCHE
 
 Saat incident aktif, `scraper:incident-ports` menginisialisasi sesi SSH OLT, lalu hanya mengambil tabel ONT Summary (`display ont info summary F/S/P`) untuk port terdampak. Setelah scan port berhasil, status ONT pada port tersebut direkonsiliasi ke incident. Incident ditandai selesai saat jumlah ONT yang masih down turun di bawah threshold yang tersimpan pada incident; ONT yang masih down tetap ditampilkan sebagai belum pulih. Pesan pemulihan menyertakan sisa ONT down dan dikirim jika `JANETA_ALARM_CHAT_ID` dikonfigurasi. Port yang gagal discan tidak direkonsiliasi. Optical dan WAN tidak dibaca oleh proses bulk maupun incident scraper.
 
-Port Monitor membaca ringkasan port terbaru dari `olt_port_snapshots` di koneksi janeta. Tabel ini diisi oleh SSH scraper, termasuk port kosong; data per-ONT tetap tersimpan di `ont_snapshots`. Halaman tidak membuat koneksi SNMP atau SSH langsung. OLT tanpa SSH aktif tidak ditampilkan. Tabel ini dibuat oleh migration khusus JANETA.
+Port Monitor membaca ringkasan port terbaru dari `olt_port_snapshots` di database utama (`mysql`). Tabel ini diisi oleh SSH scraper, termasuk port kosong; data per-ONT tetap tersimpan di `ont_snapshots`. Halaman tidak membuat koneksi SNMP atau SSH langsung. OLT tanpa SSH aktif tidak ditampilkan. Tabel ini dibuat melalui migration database utama.
 
 Menu Incident di `/dashboard/incidents` menampilkan incident aktif dan selesai, ringkasan port, jumlah ONT terdampak, serta waktu down dan pemulihan per ONT. Akses diberikan kepada role Admin dan Network Operation Center melalui permission `incident.view`; jalankan `php artisan db:seed --class=AccessControlSeeder` untuk memperbarui permission dan role yang sudah ada.
 
-Optical RX/TX dan WAN hanya dibaca saat teknisi menjalankan **ONT Lookup** dan ditampilkan langsung pada hasil lookup; nilainya tidak disimpan ke snapshot maupun histori. Tombol **Remote ONT** tersedia di bagian WAN jika IP valid dan pengguna memiliki permission `ont.remote`. URL portal menggunakan `ONT_REMOTE_PORTAL_URL`, `{ip}` diganti dengan IP WAN, dan default-nya `http://{ip}`. Untuk database yang sudah pernah menyimpan kolom optical/WAN, jalankan migrasi pembersihan: `php artisan migrate --path=database/migrations/billing/2026_12_10_150000_drop_unused_ont_optical_wan_columns.php`. Migrasi ini menghapus nilai historis kolom tersebut secara permanen.
+Optical RX/TX dan WAN hanya dibaca saat teknisi menjalankan **ONT Lookup** dan ditampilkan langsung pada hasil lookup; nilainya tidak disimpan ke snapshot maupun histori. Tombol **Remote ONT** tersedia di bagian WAN jika IP valid dan pengguna memiliki permission `ont.remote`. URL portal menggunakan `ONT_REMOTE_PORTAL_URL`, `{ip}` diganti dengan IP WAN, dan default-nya `http://{ip}`. Untuk database utama yang sudah pernah menyimpan kolom optical/WAN, jalankan migrasi pembersihan: `php artisan migrate --path=database/migrations/2026_12_10_150000_drop_unused_ont_optical_wan_columns.php`. Migrasi ini menghapus nilai historis kolom tersebut secara permanen.
 
 API scraper berada di `/api/v1` dan memerlukan API key. Buat key dengan `php artisan scraper:api-client "Nama client"`; key hanya ditampilkan saat dibuat. Kirim lewat header `X-API-Key`. Endpoint konfigurasi OLT hanya-baca; endpoint scrape menjalankan perintah read-only dan menyimpan snapshot. Pengelolaan konfigurasi OLT tetap melalui aplikasi.
 
