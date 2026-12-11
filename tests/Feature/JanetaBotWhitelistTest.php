@@ -179,7 +179,7 @@ class JanetaBotWhitelistTest extends TestCase
         $telegram->shouldReceive('sendMessage')
             ->once()
             ->withArgs(fn ($chatId, $text, $buttons = null): bool => (string) $chatId === '123456789'
-                && str_contains($text, 'permission: tools.port-monitor')
+                && str_contains($text, 'permission: olt.port.scan')
                 && $buttons === null);
 
         $this->bot($telegram)->handle([
@@ -219,9 +219,9 @@ class JanetaBotWhitelistTest extends TestCase
         $user = $this->createPortalUser();
         $role = Role::query()->create(['name' => 'noc', 'display_name' => 'NOC']);
         $permission = Permission::query()->create([
-            'name' => 'tools.port-monitor',
-            'display_name' => 'Memantau Port',
-            'module' => 'Tools',
+            'name' => 'olt.port.scan',
+            'display_name' => 'Menjalankan pemindaian port OLT',
+            'module' => 'OLT',
         ]);
         $user->roles()->attach($role);
         $role->permissions()->attach($permission);
