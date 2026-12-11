@@ -139,6 +139,13 @@
                 display: none;
             }
 
+            /* Keep the expand control centered in the compact rail. */
+            .jn-sidebar-collapsed .jn-desktop-collapse-toggle {
+                margin: 0 auto;
+                flex: 0 0 34px;
+                transform: none;
+            }
+
             .jn-sidebar-collapsed .jn-sidebar-scroll {
                 overflow-x: visible;
                 padding: 13px 9px 24px;
