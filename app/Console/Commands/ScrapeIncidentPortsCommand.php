@@ -91,7 +91,7 @@ class ScrapeIncidentPortsCommand extends Command
         }
 
         if ($scannedPorts !== []) {
-            $resolvedIncidents = $incidentRecorder->syncMassLos(
+            $resolvedIncidents = $incidentRecorder->syncMassOffline(
                 [],
                 max(1, (int) config('janeta.alarm_threshold', 8)),
                 $scannedPorts
