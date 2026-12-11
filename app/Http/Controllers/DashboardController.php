@@ -263,8 +263,14 @@ class DashboardController extends Controller
     public function networkPorts(Request $request): JsonResponse
     {
         $filters = $request->validate([
-            'olt_id' => ['required', 'integer', 'exists:olts,id'],
-            'frame' => ['required', 'integer', 'min:0'],
+            'olt_id' => [
+                'required',
+                'integer',
+                Rule::exists('olts', 'id')->where(fn ($query) => $query
+                    ->where('is_active', true)
+                    ->where('ssh_enabled', true)),
+            ],
+            'frame' => ['required', 'integer', 'min:0', 'max:15'],
         ]);
 
         $oltId = (int) $filters['olt_id'];
