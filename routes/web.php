@@ -227,9 +227,6 @@ Route::middleware('auth')->group(function () {
         ->group(function () {
             Route::get('/ont-inspector', [OntInspectorController::class, 'index'])
                 ->name('ont-inspector');
-            Route::get('/port-monitor', [ToolsController::class, 'portMonitor'])
-                ->middleware('permission:tools.port-monitor')
-                ->name('port-monitor');
         });
 
     Route::prefix('dashboard/network/odps')
