@@ -34,28 +34,28 @@
         for (const field of ['total_ont', 'totalOnt']) {
             if (data[field] !== undefined) row.dataset.totalOnt = data[field];
         }
-        for (const field of ['online', 'offline', 'los']) {
+        for (const field of ['online', 'offline', 'los', 'dyingGasp']) {
             if (data[field] !== undefined) row.dataset[field] = data[field];
         }
         setStatus(row, state, false);
     }
 
     function refreshMetrics() {
-        const totals = { total_ont: 0, online: 0, offline: 0, los: 0 };
+        const totals = { total_ont: 0, online: 0, offline: 0, dyingGasp: 0 };
         const slots = new Map();
         rows.forEach(row => {
             const slot = Number(row.dataset.slot);
-            const stats = slots.get(slot) || { up: 0, total_ont: 0, online: 0, offline: 0, los: 0 };
+            const stats = slots.get(slot) || { up: 0, total_ont: 0, online: 0, offline: 0, dyingGasp: 0 };
             stats.total_ont += Number(row.dataset.totalOnt || 0);
             stats.online += Number(row.dataset.online || 0);
             stats.offline += Number(row.dataset.offline || 0);
-            stats.los += Number(row.dataset.los || 0);
+            stats.dyingGasp += Number(row.dataset.dyingGasp || 0);
             if (row.dataset.state === 'online') stats.up++;
             slots.set(slot, stats);
             totals.total_ont += Number(row.dataset.totalOnt || 0);
             totals.online += Number(row.dataset.online || 0);
             totals.offline += Number(row.dataset.offline || 0);
-            totals.los += Number(row.dataset.los || 0);
+            totals.dyingGasp += Number(row.dataset.dyingGasp || 0);
         });
         Object.entries(totals).forEach(([name, value]) => {
             const target = root.querySelector('[data-port-stat="' + name + '"]');
@@ -144,6 +144,7 @@
                         online: event.port_online ?? row.dataset.online,
                         offline: event.port_offline ?? row.dataset.offline,
                         los: event.port_los ?? row.dataset.los,
+                        dyingGasp: event.port_dying_gasp ?? row.dataset.dyingGasp,
                         state: row.dataset.state,
                     });
                 }
