@@ -13,6 +13,7 @@ use App\Scraper\Contracts\OltScraper;
 use App\Scraper\Exceptions\OltBusyException;
 use App\Scraper\Exceptions\OltInactiveException;
 use App\Scraper\Exceptions\ScraperException;
+use App\Services\NetworkPortChangePublisher;
 use App\Services\PortSnapshotRecorder;
 use Closure;
 use Illuminate\Contracts\Cache\Lock;
@@ -31,7 +32,8 @@ final class ScrapeManager
 {
     public function __construct(
         private CliSessionFactory $sessions,
-        private PortSnapshotRecorder $portSnapshots
+        private PortSnapshotRecorder $portSnapshots,
+        private NetworkPortChangePublisher $networkPortPublisher
     ) {}
 
     public function findBySerial(Olt $olt, string $serial, array $opts = [], ?bool $save = null, ?ApiClient $client = null): array
@@ -197,6 +199,10 @@ final class ScrapeManager
                 );
                 $this->archiveSnapshots($olt, $run->uuid, $res['scanned_ports']);
             }
+
+            // Flush the remaining changed-port batch at the end of this scrape run.
+            $this->networkPortPublisher->flush($run->uuid);
+
             $ms = (int) ((hrtime(true) - $t0) / 1e6);
             $run->update([
                 'status' => $res['errors'] ? 'partial' : 'success',
@@ -218,6 +224,8 @@ final class ScrapeManager
             ]];
         } catch (Throwable $e) {
             if ($run) {
+                // Do not lose already persisted port changes if a later scrape step fails.
+                $this->networkPortPublisher->flush($run->uuid);
                 $run->update([
                     'status' => 'failed', 'error' => Str::limit($e->getMessage(), 1000),
                     'finished_at' => now(), 'duration_ms' => (int) ((hrtime(true) - $t0) / 1e6),
