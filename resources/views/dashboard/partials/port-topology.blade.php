@@ -39,6 +39,7 @@
         .port-dot.los{background:#ef4444}
     </style>
 
+    <section class="jn-panel mb-5" data-network-intelligence data-endpoint="{{ route('api.v1.network.ports') }}" data-olt-id="{{ $selectedMonitorOlt?->id }}" data-frame="{{ $monitorFrame }}">
     @php
         $selectedOlt = $selectedMonitorOlt;
         $summary = $monitorScan['summary'] ?? [];
@@ -59,10 +60,14 @@
         </div>
 
         {{-- TOOLBAR --}}
+        <div class="flex flex-wrap items-center gap-3">
+        <div data-realtime-status class="flex items-center gap-2 rounded-full border border-[#3a3a3a] px-3 py-2 text-[11px]" data-state="initialized">
+            <span class="h-2 w-2 rounded-full bg-amber-400"></span><span data-realtime-label>Menyiapkan Reverb…</span>
+        </div>
         <form method="get" action="{{ route('dashboard') }}" class="flex flex-wrap items-center gap-2">
             <select name="olt" onchange="this.form.submit()"
                     class="h-9 max-w-[280px] rounded-full border border-[#3a3a3a] bg-[#1c1c1c] px-4 text-xs text-[#d0d0d0] outline-none focus:border-[#5a5a5a]">
-                @foreach($olts as $olt)
+                @foreach($monitorOlts as $olt)
                     <option value="{{ $olt->name }}" @selected($monitorOltName === $olt->name)>{{ $olt->name }} · {{ $olt->host }}</option>
                 @endforeach
             </select>
@@ -78,6 +83,7 @@
                 Muat ulang
             </button>
         </form>
+        </div>
     </div>
 
     @if($monitorError)
