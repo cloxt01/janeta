@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Models;
+namespace App\Models;
 
-use App\\Events\\IncidentUpdated;
-use Illuminate\\Database\\Eloquent\\Model;
+use App\Events\IncidentUpdated;
+use Illuminate\Database\Eloquent\Model;
 
 class Incident extends Model
 {
