@@ -51,7 +51,6 @@ Hak akses berikut mengacu pada role bawaan yang didefinisikan pada konfigurasi a
 | Port Monitor | — | ✓ | ✓ |
 | Daftar dan detail incident | ✓ | ✓ | ✓ |
 | Auto Provision ONT | — | ✓ | ✓ |
-| Peta ODP | — | ✓ | ✓ |
 | Kelola OLT dan MikroTik | — | — | ✓ |
 | Log aktivitas OLT, MikroTik, dan pengguna | — | — | ✓ |
 | Kelola whitelist Telegram | — | — | ✓ |
@@ -180,7 +179,6 @@ NOC menggunakan JANETA untuk pemeriksaan dan penanganan teknis jaringan, antara 
 - Meninjau incident dan pemulihan pelanggan.
 - Menjalankan tindakan ONT yang diizinkan.
 - Mengirim permintaan Auto Provision ONT.
-- Melihat peta ODP sebagai referensi lokasi jaringan.
 
 ## 11. Pemeriksaan ONT
 
@@ -217,7 +215,7 @@ Port Monitor menggunakan data snapshot hasil pengumpulan. Pada konfigurasi SSH, 
 ### Langkah analisis gangguan port
 
 1. Periksa apakah hanya satu ONT atau banyak ONT pada port yang sama terdampak.
-2. Cocokkan frame/slot/port dengan deskripsi lokasi atau ODP.
+2. Cocokkan frame/slot/port dengan deskripsi port dan informasi jaringan yang tersedia.
 3. Periksa incident yang terkait dengan posisi port tersebut.
 4. Jalankan ONT Lookup untuk memeriksa nilai optical RX/TX terkini dan status ONT yang terdampak.
 5. Tentukan apakah gangguan bersifat individual atau berpotensi gangguan bersama.
@@ -317,13 +315,6 @@ Sebelum tindakan:
 
 Aktivasi/deaktivasi berdampak langsung pada layanan. Gunakan hanya untuk tujuan operasional yang sah dan terdokumentasi.
 
-## 16. Peta ODP
-
-Gunakan menu peta ODP untuk melihat data ODP yang tersedia. Peta dapat membantu menghubungkan informasi pelanggan/port dengan lokasi distribusi jaringan.
-
-Data peta bergantung pada file KMZ/KML yang telah diimpor oleh pihak yang memiliki izin. Jika titik ODP tidak tampil atau lokasinya tidak sesuai, laporkan kepada administrator untuk pemeriksaan data sumber.
-
----
 
 # BAGIAN C — SUPER ADMIN
 
