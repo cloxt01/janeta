@@ -124,12 +124,12 @@ class HuaweiScraperTest extends TestCase
         $parser = new HuaweiParser;
 
         $rows = $parser->parseOntSummary(
-            "0 online 22-10-2026 10:28:46 22-10-2026 09:39:28 dying-gasp\\n"
-            ."0 485754430A1B2C3D EG8141H5 1235 -25.53/2.28 CUSTOMER-ONE\\n"
-            ."1 online 22-10-2026 10:28:46 22-10-2026 09:39:28 -\\n"
-            ."1 434454430A1B2C3E FD511GD 1235 -25.53/2.28 CUSTOMER-TWO\\n"
-            ."2 online 22-10-2026 10:28:46 22-10-2026 09:39:28 -\\n"
-            ."2 54504C47A1B2C3E XC220-G3 1235 -25.53/2.28 CUSTOMER-THREE\\n"
+            "0 online 22-10-2026 10:28:46 22-10-2026 09:39:28 dying-gasp\n"
+            ."0 485754430A1B2C3D EG8141H5 1235 -25.53/2.28 CUSTOMER-ONE\n"
+            ."1 online 22-10-2026 10:28:46 22-10-2026 09:39:28 -\n"
+            ."1 434454430A1B2C3E FD511GD 1235 -25.53/2.28 CUSTOMER-TWO\n"
+            ."2 online 22-10-2026 10:28:46 22-10-2026 09:39:28 -\n"
+            ."2 54504C47A1B2C3E XC220-G3 1235 -25.53/2.28 CUSTOMER-THREE\n"
         );
 
         $this->assertSame(['HWTC', 'CDTC', 'TPLG'], array_column($rows, 'ont_vendor'));
@@ -152,8 +152,8 @@ class HuaweiScraperTest extends TestCase
     public function test_summary_does_not_emit_null_identity_fields_for_dash_values(): void
     {
         $rows = (new HuaweiParser)->parseOntSummary(
-            "0 offline - - -\\n"
-            ."0 - - - -/- -\\n"
+            "0 offline - - -\n"
+            ."0 - - - -/- -\n"
         );
 
         $this->assertCount(1, $rows);
