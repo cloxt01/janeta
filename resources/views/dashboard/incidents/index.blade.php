@@ -30,7 +30,11 @@
         .ia-track{height:24px;position:relative;border:1px solid var(--jn-border);border-radius:5px;overflow:hidden;background:repeating-linear-gradient(to right,transparent 0,transparent calc(8.333% - 1px),var(--jn-border) calc(8.333% - 1px),var(--jn-border) 8.333%)}
         .ia-segment{position:absolute;top:4px;height:14px;min-width:4px;border-radius:3px;background:#e35d68;box-shadow:0 0 10px rgba(227,93,104,.18)}
         .ia-segment.ongoing{background:#e8bd42;box-shadow:0 0 10px rgba(232,189,66,.16)}
+        .ia-segment.recovered{background:#22c58b;box-shadow:0 0 10px rgba(34,197,139,.2)}
         .ia-empty-timeline{padding:28px 10px;text-align:center;color:var(--jn-text-muted);font-size:12px;border:1px dashed var(--jn-border);border-radius:8px}
+        .ia-period{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+        .ia-period button{padding:7px 10px;border:1px solid var(--jn-border);border-radius:6px;background:transparent;color:var(--jn-text-muted);font-size:10px;white-space:nowrap;cursor:pointer}
+        .ia-period button.active{background:var(--jn-accent-soft);border-color:var(--jn-accent);color:var(--jn-text-strong)}
         .ia-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 16px}
         .ia-tabs{display:flex;gap:4px;align-items:center}
         .ia-tab{padding:7px 10px;border-radius:6px;font-size:11px;color:var(--jn-text-muted);border:1px solid transparent}
@@ -68,7 +72,7 @@
             <div>
                 <p class="ia-kicker">Network Intelligence · Monitoring</p>
                 <h1 class="ia-title">Incident Availability</h1>
-                <p class="ia-subtitle">Timeline gangguan port berdasarkan status ONT Summary · 24 jam terakhir.</p>
+                <p class="ia-subtitle">Timeline gangguan port berdasarkan status ONT Summary · {{ $period }} hari terakhir.</p>
             </div>
             <div class="ia-legend" style="align-self:center">
                 <span><i style="background:#e35d68"></i> Impacting</span>
@@ -81,17 +85,17 @@
             <div class="ia-metric">
                 <div class="ia-metric-label"><i class="ia-dot red"></i> Impacting duration</div>
                 <div class="ia-metric-value">{{ $impactHours }}<span style="font-size:13px">h</span> {{ $impactMinutes }}<span style="font-size:13px">m</span></div>
-                <div class="ia-metric-foot">Akumulasi durasi incident port dalam 24 jam</div>
+                <div class="ia-metric-foot">Akumulasi durasi incident port dalam {{ $period }} hari</div>
             </div>
             <div class="ia-metric">
                 <div class="ia-metric-label"><i class="ia-dot yellow"></i> Ongoing</div>
                 <div class="ia-metric-value">{{ number_format($timelineActive) }}</div>
-                <div class="ia-metric-foot">Incident yang masih aktif</div>
+                <div class="ia-metric-foot">Incident aktif pada rentang waktu</div>
             </div>
             <div class="ia-metric">
                 <div class="ia-metric-label"><i class="ia-dot green"></i> Recovered</div>
                 <div class="ia-metric-value">{{ number_format($timelineResolved) }}</div>
-                <div class="ia-metric-foot">Incident pulih dalam 24 jam</div>
+                <div class="ia-metric-foot">Incident pulih pada rentang waktu</div>
             </div>
             <div class="ia-metric">
                 <div class="ia-metric-label"><i class="ia-dot blue"></i> Total events</div>
@@ -104,17 +108,23 @@
             <div class="ia-card-head">
                 <div>
                     <h2 class="ia-card-title">Availability timeline</h2>
-                    <p class="ia-card-sub">{{ $timelineStart->format('d M Y H:i') }} — {{ $timelineEnd->format('H:i') }} · Local time</p>
+                    <p class="ia-card-sub">{{ $timelineStart->format('d M Y H:i') }} — {{ $timelineEnd->format('d M Y H:i') }} · {{ $period }} hari</p>
                 </div>
-                <span class="ia-status active">24H WINDOW</span>
+                <form method="GET" action="{{ route('incidents.index') }}" class="ia-period" aria-label="Timeline period">
+                    <input type="hidden" name="status" value="{{ $status }}">
+                    @if($search !== '')<input type="hidden" name="q" value="{{ $search }}">@endif
+                    @foreach([3 => '3 Days', 7 => '7 Days', 30 => '30 Days', 180 => '6 Months', 365 => '1 Year'] as $days => $label)
+                        <button type="submit" name="period" value="{{ $days }}" @class(['active' => $period === $days])>{{ $label }}</button>
+                    @endforeach
+                </form>
             </div>
             <div class="ia-timeline">
                 @if($timelineIncidents->isEmpty())
                     <div class="ia-empty-timeline">Belum ada incident pada 24 jam terakhir.</div>
                 @else
                     <div class="ia-axis">
-                        @for($hour = 0; $hour <= 12; $hour++)
-                            <span>{{ $timelineStart->copy()->addHours($hour * 2)->format('H:i') }}</span>
+                        @for($tick = 0; $tick <= 6; $tick++)
+                            <span>{{ $timelineStart->copy()->addSeconds((int) (($timelineEnd->getTimestamp() - $timelineStart->getTimestamp()) * $tick / 6))->format($period <= 7 ? 'd M H:i' : 'd M') }}</span>
                         @endfor
                     </div>
                     <div class="ia-lanes">
@@ -126,7 +136,7 @@
                                 </div>
                                 <div class="ia-track" title="Incident #{{ $event->id }} · {{ $event->timeline_duration }}">
                                     <a href="{{ route('incidents.show', $event->id) }}"
-                                       class="ia-segment {{ $event->resolved_at ? '' : 'ongoing' }}"
+                                       class="ia-segment {{ $event->resolved_at ? 'recovered' : 'ongoing' }}"
                                        style="left:{{ number_format($event->timeline_left, 3, '.', '') }}%;width:{{ number_format($event->timeline_width, 3, '.', '') }}%"
                                        aria-label="Incident #{{ $event->id }} {{ $event->resolved_at ? 'recovered' : 'ongoing' }}"></a>
                                 </div>
@@ -148,12 +158,13 @@
             <div class="ia-toolbar">
                 <nav class="ia-tabs" aria-label="Filter status incident">
                     @foreach(['active' => 'Active', 'resolved' => 'Recovered', 'all' => 'All events'] as $value => $label)
-                        <a href="{{ route('incidents.index', ['status' => $value, 'q' => $search ?: null]) }}"
+                        <a href="{{ route('incidents.index', ['status' => $value, 'q' => $search ?: null, 'period' => $period]) }}"
                            @class(['ia-tab', 'active' => $status === $value])>{{ $label }}</a>
                     @endforeach
                 </nav>
                 <form method="GET" action="{{ route('incidents.index') }}" class="ia-search">
                     <input type="hidden" name="status" value="{{ $status }}">
+                    <input type="hidden" name="period" value="{{ $period }}">
                     <input name="q" value="{{ $search }}" placeholder="Search OLT, port, customer or ID" autocomplete="off">
                     <button type="submit">Search</button>
                 </form>
