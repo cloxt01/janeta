@@ -236,6 +236,14 @@ final class ScrapeManager
             ]];
         } catch (Throwable $e) {
             if ($run) {
+                NetworkScrapingProgress::dispatch([
+                    'run_id' => $run->uuid,
+                    'olt' => ['id' => $olt->id, 'name' => $olt->name],
+                    'status' => 'failed',
+                    'stage' => 'failed',
+                    'message' => Str::limit($e->getMessage(), 300),
+                    'updated_at' => now()->toISOString(),
+                ]);
                 // Do not lose already persisted port changes if a later scrape step fails.
                 $this->networkPortPublisher->flush($run->uuid);
                 $run->update([
