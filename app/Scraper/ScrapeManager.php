@@ -2,6 +2,7 @@
 
 namespace App\Scraper;
 
+use App\Events\NetworkScrapingProgress;
 use App\Models\ApiClient;
 use App\Models\Olt;
 use App\Models\OntSnapshot;
@@ -176,6 +177,17 @@ final class ScrapeManager
                 $opts['checkpoint'] = function (array $onts, string $position) use ($olt, $runUuid): void {
                     $this->persist($olt, $onts);
                     $this->portSnapshots->recordPort($olt, $runUuid, $position, $onts);
+                };
+            }
+
+            if ($type === 'bulk') {
+                $opts['network_progress'] = function (array $progress) use ($olt, $run): void {
+                    NetworkScrapingProgress::dispatch([
+                        'run_id' => $run->uuid,
+                        'olt' => ['id' => $olt->id, 'name' => $olt->name],
+                        ...$progress,
+                        'updated_at' => now()->toISOString(),
+                    ]);
                 };
             }
 
