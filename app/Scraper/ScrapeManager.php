@@ -419,14 +419,14 @@ final class ScrapeManager
             // Match by code OR unique brand name. This prevents HWTC/HUAWEI aliases
             // from trying to insert a second row named "Huawei".
             $brandName = $brandNames[$vendorCode] ?? $vendorCode;
-            $brand = \App\Models\\HrisBrand::query()
+            $brand = \App\Models\HrisBrand::query()
                 ->where(function ($query) use ($vendorCode, $brandName) {
                     $query->where('code', $vendorCode)->orWhere('name', $brandName);
                 })
                 ->first();
 
             if (! $brand) {
-                $brand = new \App\Models\\HrisBrand;
+                $brand = new \App\Models\HrisBrand;
                 $brand->code = $vendorCode;
                 $brand->name = $brandName;
                 $brand->save();
@@ -441,10 +441,10 @@ final class ScrapeManager
             return;
         }
 
-        $ontType = \App\Models\\HrisOnt::query()->where('type', $type)->first();
+        $ontType = \App\Models\HrisOnt::query()->where('type', $type)->first();
         if (! $ontType) {
             $brand = isset($brand) ? $brand : null;
-            $ontType = \App\Models\\HrisOnt::create([
+            $ontType = \App\Models\HrisOnt::create([
                 'type' => $type,
                 'brand_id' => $brand?->id,
                 'dual_band' => false,
