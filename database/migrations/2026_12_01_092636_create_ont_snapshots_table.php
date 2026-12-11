@@ -7,9 +7,10 @@ use Illuminate\Support\Facades\Schema;
 
 
 return new class extends Migration {
+    protected $connection = 'mysql';
     public function up(): void
     {
-        Schema::create('ont_snapshots', function (Blueprint $table) {
+        Schema::connection('mysql')->create('ont_snapshots', function (Blueprint $table) {
             $table->id();
             $table->foreignId('olt_id');
             $table->unsignedTinyInteger('frame');
@@ -58,6 +59,6 @@ return new class extends Migration {
 
     public function down(): void
     {
-        Schema::dropIfExists('ont_snapshots');
+        Schema::connection('mysql')->dropIfExists('ont_snapshots');
     }
 };
