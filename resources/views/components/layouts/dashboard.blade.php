@@ -1183,6 +1183,155 @@
             .jn-main [role="button"]:active { transform: none; }
         }
 
+
+        /* =========================================================
+           JANETA MONITORING DESIGN SYSTEM
+           Restrained, data-first surfaces inspired by NOC consoles.
+           Shared by every page rendered through this dashboard shell.
+        ========================================================= */
+        :root {
+            --jn-bg: #101820;
+            --jn-sidebar: #111b27;
+            --jn-panel: #162333;
+            --jn-panel-raised: #1a2a3c;
+            --jn-panel-hover: #203247;
+            --jn-surface: #142131;
+            --jn-surface-2: #19283a;
+            --jn-text: #dce5ef;
+            --jn-text-strong: #f2f6fb;
+            --jn-muted: #9aaabd;
+            --jn-subtle: #71839a;
+            --jn-border: #2a3b50;
+            --jn-border-soft: rgba(166,188,211,.13);
+            --jn-green: #35c58a;
+            --jn-green-soft: rgba(53,197,138,.12);
+            --jn-blue: #6ba8e8;
+            --jn-blue-soft: rgba(107,168,232,.12);
+            --jn-amber: #e7ad55;
+            --jn-amber-soft: rgba(231,173,85,.12);
+            --jn-red: #e4777e;
+            --jn-red-soft: rgba(228,119,126,.12);
+            --jn-radius: 9px;
+            --jn-shadow: 0 8px 24px rgba(0,0,0,.12);
+            --jn-focus: 0 0 0 3px rgba(107,168,232,.22);
+        }
+
+        :root[data-theme="light"] {
+            --jn-bg: #f3f6fa;
+            --jn-sidebar: #ffffff;
+            --jn-panel: #ffffff;
+            --jn-panel-raised: #ffffff;
+            --jn-panel-hover: #f2f6fb;
+            --jn-surface: #ffffff;
+            --jn-surface-2: #f7f9fc;
+            --jn-text: #42536a;
+            --jn-text-strong: #17283e;
+            --jn-muted: #687b92;
+            --jn-subtle: #8b9aab;
+            --jn-border: #dbe3ed;
+            --jn-border-soft: rgba(37,59,86,.10);
+            --jn-green: #168b61;
+            --jn-green-soft: rgba(22,139,97,.09);
+            --jn-blue: #3478bd;
+            --jn-blue-soft: rgba(52,120,189,.09);
+            --jn-amber: #b87920;
+            --jn-amber-soft: rgba(184,121,32,.10);
+            --jn-red: #c64f5c;
+            --jn-red-soft: rgba(198,79,92,.09);
+            --jn-shadow: 0 5px 18px rgba(31,55,82,.055);
+            --jn-focus: 0 0 0 3px rgba(52,120,189,.15);
+        }
+
+        html, body { background: var(--jn-bg); color: var(--jn-text); }
+        body { font-family: Inter, "Segoe UI", sans-serif; letter-spacing: 0; }
+        ::selection { background: var(--jn-blue-soft); color: var(--jn-text-strong); }
+        :focus-visible { outline: none; box-shadow: var(--jn-focus); }
+
+        .jn-sidebar { background: var(--jn-sidebar); border-color: var(--jn-border); }
+        .jn-sidebar-brand, .jn-topbar { border-color: var(--jn-border); }
+        .jn-topbar {
+            background: color-mix(in srgb, var(--jn-bg) 94%, transparent);
+            box-shadow: 0 1px 0 var(--jn-border-soft);
+        }
+        .jn-page-heading, .jn-brand-name { color: var(--jn-text-strong); }
+        .jn-nav-item, .jn-nav-group > summary { color: var(--jn-muted); }
+        .jn-nav-item:hover, .jn-nav-group > summary:hover { background: var(--jn-panel-hover); color: var(--jn-text-strong); }
+        .jn-nav-item.active, .jn-nav-group.active > summary { background: var(--jn-blue-soft); color: var(--jn-text-strong); }
+        .jn-nav-item.active::before { background: var(--jn-blue); }
+        .jn-section-label { color: var(--jn-subtle); text-transform: uppercase; letter-spacing: .075em; font-size: 10px; font-weight: 650; }
+        .jn-main { max-width: 1920px; padding-top: 22px; }
+        .jn-card, .jn-panel, .jn-section, [class*="rounded"][class*="border"] {
+            border-color: var(--jn-border);
+        }
+        .jn-card {
+            background: var(--jn-panel);
+            border-radius: var(--jn-radius);
+            box-shadow: var(--jn-shadow);
+        }
+        .jn-card-header { padding: 15px 16px 0; }
+        .jn-card-title { color: var(--jn-text-strong); font-weight: 620; }
+        .jn-card-description { color: var(--jn-muted); }
+
+        /* Shared data surfaces: tables remain compact and scannable. */
+        table { border-collapse: separate; border-spacing: 0; }
+        thead th {
+            color: var(--jn-muted);
+            background: var(--jn-surface-2);
+            font-size: 10px;
+            font-weight: 650;
+            letter-spacing: .065em;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--jn-border);
+        }
+        tbody td { border-bottom: 1px solid var(--jn-border-soft); color: var(--jn-text); }
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover td { background: var(--jn-panel-hover); }
+        th, td { vertical-align: middle; }
+        hr { border-color: var(--jn-border); opacity: 1; }
+
+        /* Form controls share consistent sizing, focus and contrast. */
+        input:not([type="checkbox"]):not([type="radio"]),
+        select, textarea {
+            color: var(--jn-text-strong);
+            background: var(--jn-surface);
+            border: 1px solid var(--jn-border);
+            border-radius: 7px;
+        }
+        input::placeholder, textarea::placeholder { color: var(--jn-subtle); }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--jn-blue);
+            outline: none;
+            box-shadow: var(--jn-focus);
+        }
+        button { transition: background-color .14s ease, border-color .14s ease, color .14s ease; }
+        button:disabled { cursor: not-allowed; opacity: .55; }
+
+        /* Status colors are semantic and restrained, not decorative. */
+        .text-green-500, .text-green-600, .text-emerald-500, .text-emerald-600 { color: var(--jn-green) !important; }
+        .text-red-500, .text-red-600, .text-rose-500, .text-rose-600 { color: var(--jn-red) !important; }
+        .text-amber-500, .text-amber-600, .text-yellow-500 { color: var(--jn-amber) !important; }
+        .bg-green-500\/10, .bg-emerald-500\/10 { background: var(--jn-green-soft) !important; }
+        .bg-red-500\/10, .bg-rose-500\/10 { background: var(--jn-red-soft) !important; }
+        .bg-amber-500\/10, .bg-yellow-500\/10 { background: var(--jn-amber-soft) !important; }
+
+        :root[data-theme="light"] .jn-sidebar,
+        :root[data-theme="light"] .jn-sidebar-brand,
+        :root[data-theme="light"] .jn-topbar { color: var(--jn-text); }
+        :root[data-theme="light"] .jn-nav-item:hover,
+        :root[data-theme="light"] .jn-nav-group > summary:hover { color: var(--jn-text-strong); }
+        :root[data-theme="light"] .jn-global-search { background: var(--jn-surface); border-color: var(--jn-border); }
+        :root[data-theme="light"] .jn-global-search input { color: var(--jn-text-strong); }
+        :root[data-theme="light"] .jn-avatar { background: var(--jn-surface-2); color: var(--jn-text); }
+        :root[data-theme="light"] .jn-logout { color: var(--jn-muted); }
+        :root[data-theme="light"] .jn-sidebar-collapsed .jn-nav-item::after,
+        :root[data-theme="light"] .jn-sidebar-collapsed .jn-nav-group > summary::after {
+            background: #17283e; color: #fff; border-color: #17283e;
+        }
+
+        @media (max-width: 900px) {
+            .jn-main { padding: 18px 15px 28px; }
+        }
+
     </style>
 <style id="janeta-theme-system">
 /* ===== janeta-design-refresh ===== */
