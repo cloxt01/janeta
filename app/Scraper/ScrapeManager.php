@@ -313,7 +313,7 @@ final class ScrapeManager
         $timestamp = now();
 
         // Kolom turunan/tambahan ditulis eksplisit di sini, jadi tidak perlu diubah di SCRAPE_COLUMNS.
-        $extra = ['customer_id', 'customer_name', 'ont_vendor', 'ont_model', 'ont_sw_version'];
+        $extra = ['customer_id', 'customer_name', 'ont_vendor', 'ont_model'];
 
         $allowed = array_flip(array_values(array_unique(array_merge(
             $uniqueBy,
@@ -324,7 +324,7 @@ final class ScrapeManager
 
         // Selalu ada di tabel port pada tiap scan (nilai kosong memang berarti kosong di OLT).
         // SN hanya di-update jika summary benar-benar memberikan nilainya; jangan NULL-kan SN lama.
-        $always = ['control_flag', 'run_state', 'config_state', 'match_state'];
+        $always = ['control_flag', 'run_state'];
 
         foreach (array_chunk($onts, 200) as $chunk) {
             $groups = [];   // signature kolom => baris
