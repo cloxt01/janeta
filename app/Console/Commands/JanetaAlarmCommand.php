@@ -363,7 +363,7 @@ class JanetaAlarmCommand extends Command
                         . "• OLT: `{$group['olt']}`\n"
                         . "• Port GPON: `{$portCoordinate}`\n"
                         . (filled($portDescription) ? "• Deskripsi port: `{$portDescription}`\n" : '')
-                        . "• Total ONT LOS: *{$offlineCount}*\n"
+                        . "• Total ONT Offline: *{$offlineCount}*\n"
                         . "• Threshold: {$threshold} ONT\n"
                         . "• Interval scan: {$interval} detik\n\n";
 
