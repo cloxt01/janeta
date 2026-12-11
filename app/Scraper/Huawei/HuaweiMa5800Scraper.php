@@ -150,6 +150,9 @@ final class HuaweiMa5800Scraper implements OltScraper
         $t = hrtime(true);
         $this->say($progress, "[2/5] Scan tabel ONT per port ({$totalPorts} port)", 'phase');
         $totalOnts = 0;
+        $totalOnline = 0;
+        $totalLos = 0;
+        $totalDyingGasp = 0;
         $consecutiveFail = 0;
 
         foreach ($ports as $i => [$f, $s, $p]) {
@@ -238,6 +241,7 @@ final class HuaweiMa5800Scraper implements OltScraper
             $totalOnts += count($rows);
 
             $online = count(array_filter($rows, fn ($r) => strtolower((string) ($r['run_state'] ?? '')) === 'online'));
+            $totalOnline += $online;
             $this->say($progress, sprintf(
                 'Port %s [%s]: %d ONT (%d online) %s | total %d',
                 $key, $pos, count($rows), $online, $this->fmtMs($this->since($tp)), $totalOnts
@@ -247,6 +251,8 @@ final class HuaweiMa5800Scraper implements OltScraper
                 $offline = max(0, count($rows) - $online);
                 $los = count(array_filter($rows, fn ($row) => preg_match('/los|lob/i', (string) ($row['last_down_cause'] ?? ''))));
                 $dyingGasp = count(array_filter($rows, fn ($row) => preg_match('/dying[-\\s]?gasp/i', (string) ($row['last_down_cause'] ?? ''))));
+                $totalLos += $los;
+                $totalDyingGasp += $dyingGasp;
                 $networkProgress([
                     'status' => 'running', 'stage' => 'scanning_ports',
                     'total_ports' => $totalPorts, 'processed_ports' => $i + 1,
@@ -254,7 +260,9 @@ final class HuaweiMa5800Scraper implements OltScraper
                     'port_status' => 'completed', 'port_onts' => count($rows),
                     'port_online' => $online, 'port_offline' => $offline,
                     'port_los' => $los, 'port_dying_gasp' => $dyingGasp,
-                    'total_onts' => $totalOnts,
+                    'total_onts' => $totalOnts, 'total_online_onts' => $totalOnline,
+                    'total_offline_onts' => max(0, $totalOnts - $totalOnline),
+                    'total_los' => $totalLos, 'total_dying_gasp' => $totalDyingGasp,
                 ]);
             }
         }
@@ -263,6 +271,9 @@ final class HuaweiMa5800Scraper implements OltScraper
                 'status' => 'completed', 'stage' => 'ports_completed',
                 'total_ports' => $totalPorts, 'processed_ports' => $totalPorts,
                 'current_port' => null, 'total_onts' => $totalOnts,
+                'total_online_onts' => $totalOnline,
+                'total_offline_onts' => max(0, $totalOnts - $totalOnline),
+                'total_los' => $totalLos, 'total_dying_gasp' => $totalDyingGasp,
             ]);
         }
         $phaseMs['scan'] = $this->since($t);
