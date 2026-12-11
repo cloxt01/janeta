@@ -119,6 +119,22 @@ class HuaweiScraperTest extends TestCase
         $this->assertSame([[0, 1, 1]], $result['scanned_ports']);
     }
 
+    public function test_summary_parser_resolves_vendor_from_serial_oui_without_model_phase(): void
+    {
+        $parser = new HuaweiParser;
+
+        $rows = $parser->parseOntSummary(
+            "0 online 22-10-2026 10:28:46 22-10-2026 09:39:28 dying-gasp\\n"
+            ."0 485754430A1B2C3D EG8141H5 1235 -25.53/2.28 CUSTOMER-ONE\\n"
+            ."1 online 22-10-2026 10:28:46 22-10-2026 09:39:28 -\\n"
+            ."1 434454430A1B2C3E FD511GD 1235 -25.53/2.28 CUSTOMER-TWO\\n"
+            ."2 online 22-10-2026 10:28:46 22-10-2026 09:39:28 -\\n"
+            ."2 54504C47A1B2C3E XC220-G3 1235 -25.53/2.28 CUSTOMER-THREE\\n"
+        );
+
+        $this->assertSame(['HWTC', 'CDTC', 'TPLG'], array_column($rows, 'ont_vendor'));
+    }
+
     public function test_summary_parser_does_not_collect_optical_power(): void
     {
         $rows = (new HuaweiParser)->parseOntSummary(
