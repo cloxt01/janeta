@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OntSnapshot extends Model
 {
-    protected $connection = 'janeta';
     protected $table = 'ont_snapshots';
 
     public const SCRAPE_COLUMNS = [
