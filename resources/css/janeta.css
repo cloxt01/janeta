@@ -847,3 +847,130 @@ a {
 
 [data-collapse-toggle] svg{transition:transform .25s ease}
 [data-collapse-toggle][aria-expanded="false"] svg{transform:rotate(-90deg)} */
+
+/* ==========================================================================
+   JANETA GLOBAL MONITORING THEME
+   Loaded from app.css so every Blade view using the Vite app bundle shares
+   the same visual language. Keep page-specific layout and behavior intact.
+   ========================================================================== */
+html:root {
+    color-scheme: dark;
+    --jn-bg: #101a27;
+    --jn-sidebar: #111c2a;
+    --jn-panel: #162436;
+    --jn-panel-hover: #1e3044;
+    --jn-surface: #142235;
+    --jn-surface-2: #1a2a3d;
+    --jn-active: #20364d;
+    --jn-border: #2b3d52;
+    --jn-border-soft: rgba(166,188,211,.13);
+    --jn-line: #2a3c51;
+    --jn-line-soft: #223348;
+    --jn-line-input: #34485e;
+    --jn-text: #dce6f1;
+    --jn-text-strong: #f1f5fa;
+    --jn-text-muted: #9aadc1;
+    --jn-muted: #9aadc1;
+    --jn-subtle: #71869d;
+    --jn-accent: #6ba8e8;
+    --jn-accent-hover: #82b8ef;
+    --jn-accent-soft: rgba(107,168,232,.13);
+    --jn-ok: #43c995;
+    --jn-ok-dot: #35c58a;
+    --jn-ok-bg: rgba(53,197,138,.11);
+    --jn-ok-border: rgba(53,197,138,.28);
+    --jn-danger: #e47b83;
+    --jn-danger-dot: #e4777e;
+    --jn-danger-bg: rgba(228,119,126,.11);
+    --jn-danger-bg-hover: rgba(228,119,126,.17);
+    --jn-danger-border: rgba(228,119,126,.28);
+    --jn-warn: #e7b35f;
+    --jn-warn-bg: rgba(231,179,95,.11);
+    --jn-warn-bg-hover: rgba(231,179,95,.17);
+    --jn-warn-border: rgba(231,179,95,.28);
+    --jn-radius: 9px;
+}
+
+html:root[data-theme="light"] {
+    color-scheme: light;
+    --jn-bg: #f3f6fa;
+    --jn-sidebar: #ffffff;
+    --jn-panel: #ffffff;
+    --jn-panel-hover: #f2f6fb;
+    --jn-surface: #ffffff;
+    --jn-surface-2: #f6f8fb;
+    --jn-active: #eaf1f8;
+    --jn-border: #dbe3ed;
+    --jn-border-soft: rgba(37,59,86,.10);
+    --jn-line: #e1e7ef;
+    --jn-line-soft: #edf1f6;
+    --jn-line-input: #d4deea;
+    --jn-text: #42536a;
+    --jn-text-strong: #17283e;
+    --jn-text-muted: #687b92;
+    --jn-muted: #687b92;
+    --jn-subtle: #8999ab;
+    --jn-accent: #3478bd;
+    --jn-accent-hover: #2869aa;
+    --jn-accent-soft: rgba(52,120,189,.10);
+    --jn-ok: #168b61;
+    --jn-ok-dot: #168b61;
+    --jn-ok-bg: rgba(22,139,97,.09);
+    --jn-ok-border: rgba(22,139,97,.22);
+    --jn-danger: #c64f5c;
+    --jn-danger-dot: #c64f5c;
+    --jn-danger-bg: rgba(198,79,92,.09);
+    --jn-danger-bg-hover: rgba(198,79,92,.14);
+    --jn-danger-border: rgba(198,79,92,.22);
+    --jn-warn: #a96c18;
+    --jn-warn-bg: rgba(184,121,32,.10);
+    --jn-warn-bg-hover: rgba(184,121,32,.15);
+    --jn-warn-border: rgba(184,121,32,.22);
+}
+
+html, body { background: var(--jn-bg); color: var(--jn-text); }
+body { font-family: Inter, "Segoe UI", ui-sans-serif, system-ui, sans-serif; }
+a { color: inherit; }
+hr { border-color: var(--jn-border); }
+:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--jn-accent-soft); }
+
+.jn-sidebar { background: var(--jn-sidebar); border-color: var(--jn-border); }
+.jn-sidebar-brand, .jn-topbar { border-color: var(--jn-border); }
+.jn-topbar { background: color-mix(in srgb, var(--jn-bg) 95%, transparent); }
+.jn-page-heading, .jn-brand-name { color: var(--jn-text-strong); }
+.jn-section-label { color: var(--jn-subtle); text-transform: uppercase; letter-spacing: .07em; font-size: 10px; font-weight: 650; }
+.jn-nav-item, .jn-nav-group > summary { color: var(--jn-muted); }
+.jn-nav-item:hover, .jn-nav-group > summary:hover { background: var(--jn-panel-hover); color: var(--jn-text-strong); }
+.jn-nav-item.active, .jn-nav-group.active > summary { background: var(--jn-accent-soft); color: var(--jn-text-strong); }
+.jn-nav-item.active::before { background: var(--jn-accent); }
+.jn-main { color: var(--jn-text); }
+
+.jn-card, .jn-panel {
+    background: var(--jn-panel);
+    border-color: var(--jn-border);
+    border-radius: var(--jn-radius);
+    box-shadow: 0 5px 18px rgba(0,0,0,.055);
+}
+.jn-card-title, .jn-panel-title { color: var(--jn-text-strong); }
+.jn-card-description, .jn-panel-description { color: var(--jn-muted); }
+
+/* Common tables across pages */
+table { color: var(--jn-text); border-color: var(--jn-border); }
+thead th { color: var(--jn-muted); background: var(--jn-surface-2); border-color: var(--jn-border); font-size: 10px; font-weight: 650; letter-spacing: .055em; text-transform: uppercase; }
+tbody td { color: var(--jn-text); border-color: var(--jn-border-soft); }
+tbody tr:hover td { background: var(--jn-panel-hover); }
+hr { opacity: 1; }
+
+/* Shared controls */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    color: var(--jn-text-strong);
+    background-color: var(--jn-surface);
+    border-color: var(--jn-border);
+}
+input::placeholder, textarea::placeholder { color: var(--jn-subtle); }
+input:focus, select:focus, textarea:focus { border-color: var(--jn-accent); outline: none; box-shadow: 0 0 0 3px var(--jn-accent-soft); }
+
+/* Semantic status utilities */
+.text-green-500, .text-green-600, .text-emerald-500, .text-emerald-600 { color: var(--jn-ok) !important; }
+.text-red-500, .text-red-600, .text-rose-500, .text-rose-600 { color: var(--jn-danger) !important; }
+.text-amber-500, .text-amber-600, .text-yellow-500 { color: var(--jn-warn) !important; }
