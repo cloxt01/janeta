@@ -140,22 +140,22 @@ final class PortSnapshotRecorder
                 continue;
             }
 
-            $cause = $runState.' '.strtolower((string) ($ont['last_down_cause'] ?? ''));
-            if (preg_match('/(?:los|lob)i?/', $cause)) {
+            // Every non-online ONT is offline. Cause counters are breakdowns,
+            // not mutually exclusive alternatives to the offline total.
+            $ports[$key]['offline']++;
+
+            $cause = strtolower((string) ($ont['last_down_cause'] ?? ''));
+            if (preg_match('/\b(?:los|losi|lofi|lob|lobi)\b/i', $cause)) {
                 $ports[$key]['los']++;
-            } elseif (preg_match('/dying[-\s]?gasp/', $cause)) {
+            } elseif (preg_match('/\bdying[\s-]*gasp\b/i', $cause)) {
                 $ports[$key]['dying_gasp']++;
-            } else {
-                $ports[$key]['offline']++;
             }
         }
 
         foreach ($ports as &$port) {
-            $port['state'] = $port['los'] > 0
-                ? 'los'
-                : ($port['online'] > 0
-                    ? 'online'
-                    : (($port['offline'] + $port['dying_gasp']) > 0 ? 'offline' : 'inactive'));
+            $port['state'] = $port['online'] > 0
+                ? 'online'
+                : ($port['total_ont'] > 0 ? 'offline' : 'inactive');
         }
         unset($port);
 
