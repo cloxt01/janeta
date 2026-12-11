@@ -72,7 +72,7 @@
             <div>
                 <p class="ia-kicker">Network Intelligence · Monitoring</p>
                 <h1 class="ia-title">Incident Availability</h1>
-                <p class="ia-subtitle">Timeline gangguan port berdasarkan status ONT Summary · {{ $period }} hari terakhir.</p>
+                <p class="ia-subtitle">Timeline gangguan port berdasarkan status ONT Summary · {{ $periodLabel }} terakhir.</p>
             </div>
             <div class="ia-legend" style="align-self:center">
                 <span><i style="background:#e35d68"></i> Impacting</span>
@@ -85,7 +85,7 @@
             <div class="ia-metric">
                 <div class="ia-metric-label"><i class="ia-dot red"></i> Impacting duration</div>
                 <div class="ia-metric-value">{{ $impactHours }}<span style="font-size:13px">h</span> {{ $impactMinutes }}<span style="font-size:13px">m</span></div>
-                <div class="ia-metric-foot">Akumulasi durasi incident port dalam {{ $period }} hari</div>
+                <div class="ia-metric-foot">Akumulasi durasi incident port dalam {{ $periodLabel }}</div>
             </div>
             <div class="ia-metric">
                 <div class="ia-metric-label"><i class="ia-dot yellow"></i> Ongoing</div>
@@ -108,23 +108,23 @@
             <div class="ia-card-head">
                 <div>
                     <h2 class="ia-card-title">Availability timeline</h2>
-                    <p class="ia-card-sub">{{ $timelineStart->format('d M Y H:i') }} — {{ $timelineEnd->format('d M Y H:i') }} · {{ $period }} hari</p>
+                    <p class="ia-card-sub">{{ $timelineStart->format('d M Y H:i') }} — {{ $timelineEnd->format('d M Y H:i') }} · {{ $periodLabel }}</p>
                 </div>
                 <form method="GET" action="{{ route('incidents.index') }}" class="ia-period" aria-label="Timeline period">
                     <input type="hidden" name="status" value="{{ $status }}">
                     @if($search !== '')<input type="hidden" name="q" value="{{ $search }}">@endif
-                    @foreach([3 => '3 Days', 7 => '7 Days', 30 => '30 Days', 180 => '6 Months', 365 => '1 Year'] as $days => $label)
-                        <button type="submit" name="period" value="{{ $days }}" @class(['active' => $period === $days])>{{ $label }}</button>
+                    @foreach([30 => '30m', 60 => '1h', 180 => '3h', 360 => '6h', 720 => '12h', 1440 => '24h', 4320 => '3d', 10080 => '7d', 43200 => '30d', 259200 => '6mo', 525600 => '1y'] as $minutes => $label)
+                        <button type="submit" name="period" value="{{ $minutes }}" @class(['active' => $period === $minutes])>{{ $label }}</button>
                     @endforeach
                 </form>
             </div>
             <div class="ia-timeline">
                 @if($timelineIncidents->isEmpty())
-                    <div class="ia-empty-timeline">Belum ada incident pada 24 jam terakhir.</div>
+                    <div class="ia-empty-timeline">Belum ada incident pada rentang waktu ini.</div>
                 @else
                     <div class="ia-axis">
                         @for($tick = 0; $tick <= 6; $tick++)
-                            <span>{{ $timelineStart->copy()->addSeconds((int) (($timelineEnd->getTimestamp() - $timelineStart->getTimestamp()) * $tick / 6))->format($period <= 7 ? 'd M H:i' : 'd M') }}</span>
+                            <span>{{ $timelineStart->copy()->addSeconds((int) (($timelineEnd->getTimestamp() - $timelineStart->getTimestamp()) * $tick / 6))->format($period <= 1440 ? 'H:i' : ($period <= 10080 ? 'd M H:i' : 'd M')) }}</span>
                         @endfor
                     </div>
                     <div class="ia-lanes">
