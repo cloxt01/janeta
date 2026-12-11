@@ -2402,8 +2402,14 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
                 setDesktopSidebarHidden(hidden);
             } else {
                 root.classList.remove('jn-sidebar-collapsed');
-                setToggleState(false);
                 closeSidebar();
+                if (toggle) {
+                    toggle.innerHTML = '<i data-lucide="menu"></i>';
+                    toggle.setAttribute('aria-expanded', 'false');
+                    toggle.setAttribute('aria-label', 'Buka sidebar');
+                    toggle.title = 'Buka sidebar';
+                    window.lucide?.createIcons();
+                }
             }
         };
 
