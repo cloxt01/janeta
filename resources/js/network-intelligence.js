@@ -114,14 +114,14 @@
         if (percentLabel) percentLabel.textContent = percent + '%';
         if (countLabel) countLabel.textContent = processed.toLocaleString('id-ID') + ' / ' + total.toLocaleString('id-ID') + ' port';
         if (statusLabel) {
-            statusLabel.textContent = event.status === 'completed' ? 'COMPLETED' : 'RUNNING';
+            statusLabel.textContent = event.status === 'completed' ? 'COMPLETED' : event.status === 'partial' ? 'PARTIAL' : event.status === 'failed' ? 'FAILED' : 'RUNNING';
             statusLabel.dataset.state = event.status || 'running';
         }
         if (currentLabel) {
             const port = event.current_port;
             currentLabel.textContent = port
                 ? 'Port ' + port.frame + '/' + port.slot + '/' + port.port + (event.port_status === 'updating' ? ' · Updating...' : event.port_status === 'failed' ? ' · Failed' : ' · Completed')
-                : (event.status === 'completed' ? 'Seluruh port selesai dipindai' : 'Menyiapkan port...');
+                : (event.status === 'completed' ? 'Seluruh port selesai dipindai' : event.status === 'partial' ? 'Pemindaian selesai dengan beberapa error' : event.status === 'failed' ? (event.message || 'Scraping gagal') : 'Menyiapkan port...');
         }
 
         const metrics = {
