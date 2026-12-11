@@ -103,8 +103,8 @@
                     <dd class="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[#f87171]" data-port-stat="offline">{{ $summary['offline'] ?? 0 }}</dd>
                 </div>
                 <div class="px-5 last:pr-0">
-                    <dt class="text-[10px] uppercase tracking-[0.1em] text-slate-500">LOS</dt>
-                    <dd class="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[#fb923c]" data-port-stat="los">{{ $summary['los'] ?? 0 }}</dd>
+                    <dt class="text-[10px] uppercase tracking-[0.1em] text-slate-500">Dying Gasp</dt>
+                    <dd class="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[#fb923c]" data-port-stat="dyingGasp">{{ $summary['dyingGasp'] ?? 0 }}</dd>
                 </div>
             </dl>
         </div>
@@ -113,7 +113,7 @@
         <div class="mt-4 border-t border-slate-500/20 pt-4">
             <h3 class="mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">Slot</h3>
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[560px] text-left text-xs">
+                <table class="w-full min-w-[600px] text-left text-xs">
                     <thead class="text-[10px] uppercase tracking-[0.1em] text-slate-500">
                     <tr class="border-b border-slate-500/20">
                         <th class="py-2 pr-4 font-medium">Slot</th>
@@ -121,7 +121,7 @@
                         <th class="px-4 py-2 text-right font-medium">Total ONT</th>
                         <th class="px-4 py-2 text-right font-medium">Online</th>
                         <th class="px-4 py-2 text-right font-medium">Offline</th>
-                        <th class="py-2 pl-4 text-right font-medium">LOS</th>
+                        <th class="py-2 pl-4 text-right font-medium">Dying Gasp</th>
                     </tr>
                     </thead>
 
@@ -134,7 +134,7 @@
                             <td class="px-4 py-2 text-right"><span data-slot-stat="total_ont">{{ $ss['totalOnt'] ?? 0 }}</span></td>
                             <td class="px-4 py-2 text-right text-[#4cd286]"><span data-slot-stat="online">{{ $ss['online'] ?? 0 }}</span></td>
                             <td class="px-4 py-2 text-right text-[#f87171]"><span data-slot-stat="offline">{{ $ss['offline'] ?? 0 }}</span></td>
-                            <td class="py-2 pl-4 text-right text-[#fb923c]"><span data-slot-stat="los">{{ $ss['los'] ?? 0 }}</span></td>
+                            <td class="py-2 pl-4 text-right text-[#fb923c]"><span data-slot-stat="dyingGasp">{{ $ss['dyingGasp'] ?? 0 }}</span></td>
                         </tr>
                     @endforeach
                     </tbody>
@@ -148,7 +148,7 @@
                         <td class="px-4 py-2 text-right">{{ $summary['totalOnt'] ?? 0 }}</td>
                         <td class="px-4 py-2 text-right text-[#4cd286]">{{ $summary['online'] ?? 0 }}</td>
                         <td class="px-4 py-2 text-right text-[#f87171]">{{ $summary['offline'] ?? 0 }}</td>
-                        <td class="py-2 pl-4 text-right text-[#fb923c]">{{ $summary['los'] ?? 0 }}</td>
+                        <td class="py-2 pl-4 text-right text-[#fb923c]">{{ $summary['dyingGasp'] ?? 0 }}</td>
                     </tr>
                     </tfoot>
                 </table>
@@ -162,7 +162,7 @@
                 <span class="text-[11px] text-slate-500">{{ $totalPorts }} port terdaftar</span>
             </div>
             <div class="max-h-[480px] overflow-auto">
-                <table class="w-full min-w-[720px] text-left text-xs">
+                <table class="w-full min-w-[760px] text-left text-xs">
                     <thead class="text-[10px] uppercase tracking-[0.1em] text-slate-500">
                     <tr class="border-b border-slate-500/20">
                         <th class="py-2 pr-4 font-medium">Port</th>
@@ -171,13 +171,13 @@
                         <th class="px-4 py-2 text-right font-medium">Total</th>
                         <th class="px-4 py-2 text-right font-medium">Online</th>
                         <th class="px-4 py-2 text-right font-medium">Offline</th>
-                        <th class="py-2 pl-4 text-right font-medium">LOS</th>
+                        <th class="py-2 pl-4 text-right font-medium">Dying Gasp</th>
                     </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-500/15">
                     @foreach($activeSlots as $slotScan)
                         @foreach($slotScan['ports'] as $port)
-                            <tr class="transition-colors hover:bg-slate-500/[0.06]" data-port-row data-frame="{{ $monitorFrame }}" data-slot="{{ $slotScan['slot'] }}" data-port="{{ $port['port'] }}" data-state="{{ $port['state'] }}" data-total-ont="{{ $port['totalOnt'] ?? 0 }}" data-online="{{ $port['online'] }}" data-offline="{{ $port['offline'] }}" data-los="{{ $port['los'] }}">
+                            <tr class="transition-colors hover:bg-slate-500/[0.06]" data-port-row data-frame="{{ $monitorFrame }}" data-slot="{{ $slotScan['slot'] }}" data-port="{{ $port['port'] }}" data-state="{{ $port['state'] }}" data-total-ont="{{ $port['totalOnt'] ?? 0 }}" data-online="{{ $port['online'] }}" data-offline="{{ $port['offline'] }}" data-los="{{ $port['los'] }}" data-dying-gasp="{{ $port['dyingGasp'] }}">
                                 <td class="whitespace-nowrap py-2 pr-4 font-mono font-medium">{{ $monitorFrame }}/{{ $slotScan['slot'] }}/{{ $port['port'] }}</td>
                                 <td class="px-4 py-2">{{ $port['description'] ?: 'Belum ada nama port' }}</td>
                                 <td class="px-4 py-2">
@@ -189,7 +189,7 @@
                                 <td class="px-4 py-2 text-right font-mono tabular-nums">{{ number_format((int) ($port['totalOnt'] ?? 0)) }}</td>
                                 <td class="px-4 py-2 text-right font-mono tabular-nums text-[#4cd286]">{{ number_format((int) $port['online']) }}</td>
                                 <td class="px-4 py-2 text-right font-mono tabular-nums text-[#f87171]">{{ number_format((int) $port['offline']) }}</td>
-                                <td class="py-2 pl-4 text-right font-mono tabular-nums text-[#fb923c]">{{ number_format((int) $port['los']) }}</td>
+                                <td class="py-2 pl-4 text-right font-mono tabular-nums text-[#fb923c]">{{ number_format((int) $port['dyingGasp']) }}</td>
                             </tr>
                         @endforeach
                     @endforeach
@@ -201,7 +201,7 @@
             <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 border-t border-slate-500/20 pt-3 text-[11px] text-slate-500">
                 <span class="inline-flex items-center gap-1.5"><i class="port-dot online"></i>Online · min. 1 ONT aktif</span>
                 <span class="inline-flex items-center gap-1.5"><i class="port-dot"></i>Offline</span>
-                <span class="inline-flex items-center gap-1.5"><i class="port-dot los"></i>LOS</span>
+                <span class="inline-flex items-center gap-1.5 text-[#fb923c]">Dying Gasp · bagian dari Offline</span>
                 <span class="inline-flex items-center gap-1.5 text-[#eab308]">Kuning = sedang di-scrape</span>
             </div>
         </div>
