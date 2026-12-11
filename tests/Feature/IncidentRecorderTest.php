@@ -23,10 +23,10 @@ class IncidentRecorderTest extends TestCase
             $this->markTestSkipped('PDO SQLite driver is not installed.');
         }
 
-        $janetaConnection = config('database.connections.sqlite');
-        $janetaConnection['database'] = ':memory:';
-        config(['database.connections.janeta' => $janetaConnection]);
-        DB::purge('janeta');
+        $mysqlConnection = config('database.connections.sqlite');
+        $mysqlConnection['database'] = ':memory:';
+        config(['database.connections.mysql' => $mysqlConnection]);
+        DB::purge('mysql');
 
         Schema::create('olts', function (Blueprint $table): void {
             $table->id();
@@ -57,7 +57,7 @@ class IncidentRecorderTest extends TestCase
             $table->dateTime('up_email_sent_at')->nullable();
             $table->primary(['incident_id', 'olt_id', 'frame', 'slot', 'port', 'ont_id']);
         });
-        Schema::connection('janeta')->create('ont_snapshots', function (Blueprint $table): void {
+        Schema->create('ont_snapshots', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('olt_id');
             $table->unsignedTinyInteger('frame');
@@ -77,8 +77,8 @@ class IncidentRecorderTest extends TestCase
             Schema::dropIfExists('incident_customers');
             Schema::dropIfExists('incidents');
             Schema::dropIfExists('olts');
-            Schema::connection('janeta')->dropIfExists('ont_snapshots');
-            DB::purge('janeta');
+            Schema->dropIfExists('ont_snapshots');
+            DB::purge('mysql');
         }
 
         parent::tearDown();
@@ -231,7 +231,7 @@ class IncidentRecorderTest extends TestCase
                 'customer_id' => "CUST-{$port}",
                 'down_at' => $downAt,
             ]);
-            DB::connection('janeta')->table('ont_snapshots')->insert([
+            DB->table('ont_snapshots')->insert([
                 'olt_id' => $olt->id,
                 'frame' => 0,
                 'slot' => 1,
