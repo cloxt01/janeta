@@ -9,7 +9,7 @@ return new class extends Migration
 
     public function up(): void
     {
-        Schema->table('ont_snapshots_log', function (Blueprint $table): void {
+        Schema::table('ont_snapshots_log', function (Blueprint $table): void {
             $table->index(
                 ['source_snapshot_id', 'captured_at'],
                 'ont_snapshots_log_source_captured_index'
@@ -19,7 +19,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema->table('ont_snapshots_log', function (Blueprint $table): void {
+        Schema::table('ont_snapshots_log', function (Blueprint $table): void {
             $table->dropIndex('ont_snapshots_log_source_captured_index');
         });
     }
