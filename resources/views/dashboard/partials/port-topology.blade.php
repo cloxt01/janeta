@@ -52,7 +52,7 @@
     @endif
 
     {{-- SCRAPER PROGRESS --}}
-    <div class="mt-4 border-t border-slate-500/20 pt-4" data-scrape-progress data-state="idle">
+    <!-- <div class="mt-4 border-t border-slate-500/20 pt-4" data-scrape-progress data-state="idle">
         <div class="flex items-center gap-4 text-xs">
             <span class="flex w-24 shrink-0 items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400"
                   data-scrape-progress-status data-state="idle">
@@ -67,7 +67,7 @@
             <div class="h-full rounded-full bg-[#16a34a] transition-[width] duration-300" style="width:0%" data-scrape-progress-bar></div>
         </div>
         <div class="mt-1.5 text-[10px] text-slate-500" data-scrape-updated-at>Last updated —</div>
-    </div>
+    </div> -->
 
     @if($monitorScan)
         @php
