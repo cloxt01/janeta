@@ -15,7 +15,9 @@
             ])
             @if($active) open @endif
         >
-            <summary @class(['active' => $active])>
+            <summary @class(['active' => $active])
+                     data-tooltip="{{ $item['label'] }}"
+                     title="{{ $item['label'] }}">
                 <i data-lucide="{{ $item['icon'] ?? 'circle' }}"></i>
 
                 <span>{{ $item['label'] }}</span>
@@ -38,6 +40,8 @@
                'jn-nav-item',
                'active' => $active,
            ])
+           data-tooltip="{{ $item['label'] }}"
+           title="{{ $item['label'] }}"
            @if($active) aria-current="page" @endif>
 
             <i data-lucide="{{ $item['icon'] ?? 'circle' }}"></i>
