@@ -61,7 +61,7 @@ final class PortSnapshotRecorder
             return;
         }
 
-        DB::connection('janeta')->transaction(function () use ($olt, $rows, $replaceInventory): void {
+        DB->transaction(function () use ($olt, $rows, $replaceInventory): void {
             if ($replaceInventory) {
                 $knownPositions = array_fill_keys(
                     array_map(fn (array $row) => $this->positionKey($row['frame'], $row['slot'], $row['port']), $rows),
