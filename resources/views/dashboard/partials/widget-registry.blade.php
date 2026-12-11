@@ -37,4 +37,4 @@
         $showMetrics = in_array('network-metrics', $dashboardWidgets ?? ['network-metrics'], true);
     @endphp
 
-    <div class="mx-auto max-w-[1600px]">
+    {{-- Registry variables are shared with the including dashboard view. --}}
