@@ -97,7 +97,6 @@ class AutoProvisionController extends Controller
                     'package_id' => $input['package_id'],
                     'olt_id' => $olt->id,
                     'description' => trim($input['description']),
-                    'customer_id' => trim($input['description']),
                     'created_by' => null,
                     'status' => 'waiting_autofind',
                     'autofind_id' => null,
