@@ -21,7 +21,6 @@ class OltServicePackage extends Model
     {
         return [
             'olt_id' => 'integer',
-            'service_id' => 'integer',
             'ont_lineprofile_id' => 'integer',
             'ont_srvprofile_id' => 'integer',
             'gemport' => 'integer',
