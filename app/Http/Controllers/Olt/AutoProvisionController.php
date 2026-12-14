@@ -90,7 +90,6 @@ class AutoProvisionController extends Controller
                     'created_by' => $request->user()->id,
                     'status' => 'waiting_autofind',
                     'autofind_id' => null,
-                    'olt_id' => null,
                     'ont_id' => null,
                     'last_error' => null,
                 ]
