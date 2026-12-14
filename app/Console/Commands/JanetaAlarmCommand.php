@@ -157,21 +157,28 @@ class JanetaAlarmCommand extends Command
                     'Total alarm ditemukan: ' . count($alarms)
                 );
 
-                /* Semua ONT active dengan run_state offline dihitung.
-                 * LOS dan DYING-GASP menjadi breakdown penyebab; sisanya OTHER. */
+                /*
+                 * JANETA_ALARM_LOS_THRESHOLD khusus untuk LOS/LOB.
+                 * DYING-GASP dan OTHER tetap dapat diklasifikasikan untuk
+                 * informasi/log, tetapi tidak boleh masuk hitungan threshold,
+                 * grouping port, incident mass-LOS, maupun notifikasi LOS.
+                 */
                 $currentAlarms = array_filter(
                     $alarms,
-                    function ($alarm) {
-                        return
-                            strtolower($alarm['controlFlag'] ?? '') === 'active'
-                            && strtolower($alarm['runState'] ?? '') === 'offline'
-;
-                    }
+                    static fn (array $alarm): bool =>
+                        strtolower($alarm['controlFlag'] ?? '') === 'active'
+                        && strtolower($alarm['runState'] ?? '') === 'offline'
+                        && strtoupper($alarm['type'] ?? '') === 'LOS'
                 );
 
-                $this->info(
-                    'Total ONT Offline: ' . count($currentAlarms)
-                );
+                $dyingGaspCount = count(array_filter(
+                    $alarms,
+                    static fn (array $alarm): bool =>
+                        strtoupper($alarm['type'] ?? '') === 'DYING-GASP'
+                ));
+
+                $this->info('Total ONT LOS: ' . count($currentAlarms));
+                $this->line('Total DYING-GASP (tidak dihitung threshold LOS): ' . $dyingGaspCount);
 
                 // Kelompokkan berdasarkan OLT dan port GPON.
                 $grouped = [];
@@ -203,7 +210,8 @@ class JanetaAlarmCommand extends Command
                 );
                 $alarmLog->info('Alarm scan results', [
                     'alarm_count' => count($alarms),
-                    'offline_ont_count' => count($currentAlarms),
+                    'los_ont_count' => count($currentAlarms),
+                    'dying_gasp_ont_count' => $dyingGaspCount,
                     'affected_port_count' => count($grouped),
                     'duration_seconds' => round((hrtime(true) - $scanStartedAt) / 1_000_000_000, 2),
                 ]);
