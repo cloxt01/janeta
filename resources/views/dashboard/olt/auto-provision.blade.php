@@ -213,7 +213,7 @@
                     <option value="">Pilih paket</option>
                     @foreach($packages as $package)
                         <option value="{{ $package->id }}" data-olt-id="{{ $package->olt_id }}" @selected(old('package_id') == $package->id)>
-                            {{ $package->name }} · VLAN {{ $package->vlan_id }}
+                            {{ $package->name }} · Line {{ $package->ont_lineprofile_id }} · Service {{ $package->ont_srvprofile_id }} · GEM {{ $package->gemport }} · VLAN {{ $package->vlan_id }}
                         </option>
                     @endforeach
                 </select>
