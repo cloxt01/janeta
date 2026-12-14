@@ -9,6 +9,7 @@ use App\Http\Requests\Api\V1\IndexAutoProvisionRequest;
 use App\Http\Requests\Api\V1\StoreAutoProvisionRequest;
 use App\Http\Resources\Api\V1\AutoProvisionRequestResource;
 use App\Jobs\ProcessAutoProvision;
+use App\Models\Olt;
 use App\Models\OltOntAutofind;
 use App\Models\OltProvisionRequest;
 use App\Models\OltServicePackage;
@@ -26,10 +27,9 @@ class AutoProvisionController extends Controller
      */
     public function packages(): JsonResponse
     {
-        $packages = OltServicePackage::query()
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get(['id', 'name', 'ont_lineprofile_id', 'ont_srvprofile_id', 'gemport', 'vlan_id']);
+        $packages = OltServicePackage::query()->where('is_active', true)
+            ->when(request()->filled('olt_id'), fn ($query) => $query->where('olt_id', request()->integer('olt_id')))
+            ->orderBy('name')->get(['id', 'olt_id', 'name', 'ont_lineprofile_id', 'ont_srvprofile_id', 'gemport', 'vlan_id']);
 
         return $this->ok($packages);
     }
@@ -44,10 +44,9 @@ class AutoProvisionController extends Controller
         $input = $request->validated();
         $serial = strtoupper($input['serial_number']);
 
-        $package = OltServicePackage::query()
-            ->whereKey($input['package_id'])
-            ->where('is_active', true)
-            ->first();
+        $olt = Olt::query()->whereKey($input['olt_id'])->where('is_active', true)->where('connection_type', 'ssh')->where('ssh_enabled', true)->first();
+        if (! $olt) return $this->fail('olt_unavailable', 'OLT tujuan tidak aktif atau tidak mendukung SSH.', 422, ['olt_id' => ['Pilih OLT SSH yang aktif.']]);
+        $package = OltServicePackage::query()->whereKey($input['package_id'])->where('olt_id', $olt->id)->where('is_active', true)->first();
 
         if (! $package) {
             return $this->fail(
@@ -74,7 +73,7 @@ class AutoProvisionController extends Controller
             );
         }
 
-        $result = DB::transaction(function () use ($serial, $input): array {
+        $result = DB::transaction(function () use ($serial, $input, $olt): array {
             $existing = OltProvisionRequest::query()
                 ->where('serial_number', $serial)
                 ->lockForUpdate()
@@ -96,7 +95,9 @@ class AutoProvisionController extends Controller
                 ['serial_number' => $serial],
                 [
                     'package_id' => $input['package_id'],
-                    'customer_id' => $input['customer_id'] ?? null,
+                    'olt_id' => $olt->id,
+                    'description' => trim($input['description']),
+                    'customer_id' => trim($input['description']),
                     'created_by' => null,
                     'status' => 'waiting_autofind',
                     'autofind_id' => null,
@@ -106,7 +107,7 @@ class AutoProvisionController extends Controller
                 ]
             );
 
-            $matches = $this->findRecentAutofindMatches($serial);
+            $matches = $this->findRecentAutofindMatches($serial, $olt->id);
             $oltIds = $matches->pluck('olt_id')->unique()->values();
 
             if ($oltIds->count() > 1) {
@@ -162,6 +163,7 @@ class AutoProvisionController extends Controller
         return $this->ok([
             'id' => $provision->id,
             'serial_number' => $provision->serial_number,
+            'description' => $provision->description,
             'customer_id' => $provision->customer_id,
             'package' => $package->name,
             'status' => $provision->status,
@@ -226,9 +228,9 @@ class AutoProvisionController extends Controller
      * Ambil data AutoFind terbaru agar request yang baru masuk bisa langsung
      * diproses tanpa menunggu siklus scheduler berikutnya.
      */
-    private function findRecentAutofindMatches(string $serial)
+    private function findRecentAutofindMatches(string $serial, int $oltId)
     {
-        return OltOntAutofind::query()
+        return OltOntAutofind::query()->where('olt_id', $oltId)
             ->where('serial_number', $serial)
             ->whereIn('status', ['pending', 'error'])
             ->where('last_seen_at', '>=', now()->subMinutes(2))
