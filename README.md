@@ -422,4 +422,4 @@ php artisan db:seed --class=AccessControlSeeder
 php artisan schedule:work
 ```
 
-Worker tidak digunakan untuk AutoFind/provision; proses memakai SSH session dan semaphore internal `OltService`. Paket menggunakan `service_id` yang sama untuk line profile dan service profile, serta `vlan_id` untuk service-port.
+Worker tidak digunakan untuk AutoFind/provision; proses memakai SSH session dan semaphore internal `OltService`. Setiap paket menyimpan `ont_lineprofile_id`, `ont_srvprofile_id`, `gemport`, dan `vlan_id` secara terpisah untuk konfigurasi ONT dan service-port.
