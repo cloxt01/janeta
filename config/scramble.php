@@ -4,11 +4,17 @@ use Dedoc\Scramble\Http\Middleware\RestrictedDocsAccess;
 
 return [
     /*
-     * Dokumentasikan seluruh endpoint API v1, termasuk:
-     * - OLT: GET /api/v1/olts dan GET /api/v1/olts/{olt}
-     * - ONT, scraping, scrape runs, dan provisioning.
+     * Dokumentasikan hanya dua kelompok endpoint publik:
+     * - AutoProvision: /api/v1/provisioning/*
+     * - OLT: /api/v1/olts/* (termasuk GET, POST, dan operasi terkait OLT)
+     * Prefix lain di bawah api/v1 tidak ditampilkan di dokumentasi.
      */
-    'api_path' => 'api/v1',
+    'api_path' => [
+        'include' => [
+            'api/v1/provisioning',
+            'api/v1/olts',
+        ],
+    ],
 
     'api_domain' => null,
     'export_path' => 'api.json',
