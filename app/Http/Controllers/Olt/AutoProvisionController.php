@@ -20,20 +20,18 @@ class AutoProvisionController extends Controller
     public function index(): View
     {
         return view('dashboard.olt.auto-provision', [
+            'olts' => Olt::query()->where('is_active', true)->where('connection_type', 'ssh')->where('ssh_enabled', true)->orderBy('name')->get(['id', 'name']),
             'packages' => OltServicePackage::where('is_active', true)->orderBy('name')->get(),
             'requests' => OltProvisionRequest::with(['package', 'olt'])
                 ->latest()->paginate(30),
         ]);
     }
 
-    public function packages(): JsonResponse
+    public function packages(Request $request): JsonResponse
     {
-        return response()->json([
-            'success' => true,
-            'data' => OltServicePackage::where('is_active', true)
-                ->orderBy('name')
-                ->get(['id', 'name', 'ont_lineprofile_id', 'ont_srvprofile_id', 'gemport', 'vlan_id']),
-        ]);
+        $query = OltServicePackage::query()->where('is_active', true);
+        if ($request->filled('olt_id')) $query->where('olt_id', $request->integer('olt_id'));
+        return response()->json(['success' => true, 'data' => $query->orderBy('name')->get(['id', 'olt_id', 'name', 'ont_lineprofile_id', 'ont_srvprofile_id', 'gemport', 'vlan_id'])]);
     }
 
     public function requests(): JsonResponse
@@ -55,13 +53,15 @@ class AutoProvisionController extends Controller
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
+            'olt_id' => ['required', 'integer', 'exists:olts,id'],
             'serial_number' => ['required', 'string', 'min:8', 'max:32', 'regex:/^[A-Za-z0-9]+$/'],
+            'description' => ['required', 'string', 'min:1', 'max:32', 'regex:/^[A-Za-z0-9_. -]+$/'],
             'package_id' => ['required', 'integer', 'exists:olt_service_packages,id'],
-            'customer_id' => ['nullable', 'string', 'max:32', 'regex:/^[A-Za-z0-9_.-]+$/'],
         ]);
 
         $sn = strtoupper($data['serial_number']);
-        $package = OltServicePackage::whereKey($data['package_id'])
+        $olt = Olt::query()->whereKey($data['olt_id'])->where('is_active', true)->where('connection_type', 'ssh')->where('ssh_enabled', true)->firstOrFail();
+        $package = OltServicePackage::whereKey($data['package_id'])->where('olt_id', $olt->id)
             ->where('is_active', true)->firstOrFail();
 
         foreach (['ont_lineprofile_id', 'ont_srvprofile_id', 'gemport', 'vlan_id'] as $field) {
@@ -73,7 +73,7 @@ class AutoProvisionController extends Controller
             }
         }
 
-        $record = DB::transaction(function () use ($sn, $data, $request) {
+        $record = DB::transaction(function () use ($sn, $data, $request, $olt) {
             $existing = OltProvisionRequest::where('serial_number', $sn)->lockForUpdate()->first();
 
             if ($existing && in_array($existing->status, ['waiting_autofind', 'matched', 'processing', 'completed'], true)) {
@@ -84,7 +84,9 @@ class AutoProvisionController extends Controller
                 ['serial_number' => $sn],
                 [
                     'package_id' => $data['package_id'],
-                    'customer_id' => $data['customer_id'] ?? null,
+                    'olt_id' => $olt->id,
+                    'description' => trim($data['description']),
+                    'customer_id' => trim($data['description']),
                     'created_by' => $request->user()->id,
                     'status' => 'waiting_autofind',
                     'autofind_id' => null,
@@ -94,7 +96,7 @@ class AutoProvisionController extends Controller
                 ]
             );
 
-            $found = OltOntAutofind::where('serial_number', $sn)
+            $found = OltOntAutofind::where('olt_id', $olt->id)->where('serial_number', $sn)
                 ->whereIn('status', ['pending', 'error'])
                 ->where('last_seen_at', '>=', now()->subMinutes(2))
                 ->orderByDesc('last_seen_at')
@@ -153,7 +155,7 @@ class AutoProvisionController extends Controller
     {
         abort_unless(in_array($provisionRequest->status, ['failed'], true), 409, 'Hanya permintaan gagal yang dapat diulang.');
 
-        $matched = OltOntAutofind::where('serial_number', $provisionRequest->serial_number)
+        $matched = OltOntAutofind::where('olt_id', $provisionRequest->olt_id)->where('serial_number', $provisionRequest->serial_number)
             ->whereIn('status', ['pending', 'error'])
             ->where('last_seen_at', '>=', now()->subMinutes(2))
             ->orderByDesc('last_seen_at')
@@ -173,7 +175,7 @@ class AutoProvisionController extends Controller
         $provisionRequest->update([
             'status' => 'matched',
             'autofind_id' => $ont->id,
-            'olt_id' => $ont->olt_id,
+            'olt_id' => $provisionRequest->olt_id,
             'ont_id' => null,
             'last_error' => null,
         ]);
