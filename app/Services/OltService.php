@@ -2318,7 +2318,7 @@ class OltService
         $port = (int) $data['port'];
 
         $sn = strtoupper((string) $data['serial_number']);
-        $customerId = trim((string) $data['customer_id']);
+        $description = trim((string) ($data['description'] ?? $data['customer_id'] ?? ''));
 
         $lineProfileId = (int) $data['ont_lineprofile_id'];
         $srvProfileId = (int) $data['ont_srvprofile_id'];
@@ -2336,7 +2336,7 @@ class OltService
             );
         }
 
-        $desc = preg_replace('/[^A-Za-z0-9_. -]/', '', $customerId) ?: $sn;
+        $desc = preg_replace('/[^A-Za-z0-9_. -]/', '', $description) ?: $sn;
         $desc = substr($desc, 0, 32);
 
         $olt = $this->activeOlt($oltName);
