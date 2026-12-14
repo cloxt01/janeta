@@ -24,7 +24,8 @@ class ScanOltAutoFindCommand extends Command
 
         $failed = false;
         $scanStartedAt = now();
-        foreach ($query->orderBy('id')->get() as $olt) {
+        $scannedOlts = $query->orderBy('id')->get();
+        foreach ($scannedOlts as $olt) {
             try {
                 $found = $service->scanAutoFind($olt->name);
                 foreach ($found as $item) {
@@ -47,9 +48,9 @@ class ScanOltAutoFindCommand extends Command
             }
         }
 
-        $waiting = $this->option('olt')
-            ? collect()
-            : OltProvisionRequest::where('status', 'waiting_autofind')->get();
+        $waiting = OltProvisionRequest::where('status', 'waiting_autofind')
+            ->whereIn('olt_id', $scannedOlts->pluck('id'))
+            ->get();
         foreach ($waiting as $request) {
             try {
                 DB::transaction(function () use ($request, $scanStartedAt) {
