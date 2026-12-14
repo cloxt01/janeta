@@ -12,6 +12,7 @@ class AutoProvisionRequestResource extends JsonResource
         return [
             'id' => $this->id,
             'serial_number' => $this->serial_number,
+            'description' => $this->description,
             'customer_id' => $this->customer_id,
             'package' => $this->package?->name,
             'olt' => $this->olt?->name,
