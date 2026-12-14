@@ -94,7 +94,7 @@ class ProcessAutoProvision implements ShouldQueue
         $olt = $request->olt_id ? Olt::find($request->olt_id) : null;
 
         try {
-            if (!$autofind || !$olt || !$package || (int) $package->olt_id !== (int) $request->olt_id) {
+            if (!$autofind || !$olt || !$package || (int) $package->olt_id !== (int) $request->olt_id || (int) $autofind->olt_id !== (int) $request->olt_id) {
                 throw new \RuntimeException('Data AutoFind, OLT, atau service package tidak lagi tersedia.');
             }
 
