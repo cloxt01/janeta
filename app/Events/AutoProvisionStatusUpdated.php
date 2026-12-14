@@ -34,6 +34,7 @@ class AutoProvisionStatusUpdated implements ShouldBroadcastNow
         return [
             'id' => $request->id,
             'serial_number' => $request->serial_number,
+            'description' => $request->description,
             'status' => $request->status,
             'package' => $request->package?->name,
             'olt' => $request->olt?->name,
