@@ -114,7 +114,7 @@ class ProcessAutoProvision implements ShouldQueue
                 'slot' => $autofind->slot,
                 'port' => $autofind->port,
                 'serial_number' => $request->serial_number,
-                'customer_id' => $request->description ?: $request->serial_number,
+                'description' => $request->description ?: ($request->customer_id ?: $request->serial_number),
                 'ont_lineprofile_id' => $package->ont_lineprofile_id,
                 'ont_srvprofile_id' => $package->ont_srvprofile_id,
                 'gemport' => $package->gemport,
