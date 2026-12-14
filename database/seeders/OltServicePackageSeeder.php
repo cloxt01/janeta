@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Olt;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -52,18 +53,20 @@ class OltServicePackageSeeder extends Seeder
             ],
         ];
 
-        foreach ($packages as $package) {
-            DB::table('olt_service_packages')->updateOrInsert(
-                ['name' => $package['name']],
-                [
+        foreach (Olt::query()->where('is_active', true)->get(['id']) as $olt) {
+            foreach ($packages as $package) {
+                DB::table('olt_service_packages')->updateOrInsert(
+                    ['olt_id' => $olt->id, 'name' => $package['name']],
+                    [
                     'service_id' => $package['service_id'],
                     'ont_lineprofile_id' => $package['ont_lineprofile_id'],
                     'ont_srvprofile_id' => $package['ont_srvprofile_id'],
                     'gemport' => $package['gemport'],
                     'vlan_id' => $package['vlan_id'],
-                    'is_active' => true,
-                ]
-            );
+                        'is_active' => true,
+                    ]
+                );
+            }
         }
     }
 }
