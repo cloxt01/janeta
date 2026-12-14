@@ -190,6 +190,16 @@
             @csrf
 
             <div class="provision-field">
+                <label for="provision-olt">Target OLT</label>
+                <select id="provision-olt" name="olt_id" required>
+                    <option value="">Pilih OLT tujuan</option>
+                    @foreach($olts as $olt)
+                        <option value="{{ $olt->id }}" @selected(old('olt_id') == $olt->id)>{{ $olt->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="provision-field">
                 <label for="provision-serial">Serial Number ONT</label>
                 <input id="provision-serial" name="serial_number" value="{{ old('serial_number') }}"
                        required minlength="8" maxlength="32" pattern="[A-Za-z0-9]+"
@@ -199,10 +209,10 @@
 
             <div class="provision-field">
                 <label for="provision-package">Service Package</label>
-                <select id="provision-package" name="package_id" required>
+                <select id="provision-package" name="package_id" required disabled>
                     <option value="">Pilih paket</option>
                     @foreach($packages as $package)
-                        <option value="{{ $package->id }}" @selected(old('package_id') == $package->id)>
+                        <option value="{{ $package->id }}" data-olt-id="{{ $package->olt_id }}" @selected(old('package_id') == $package->id)>
                             {{ $package->name }} · VLAN {{ $package->vlan_id }}
                         </option>
                     @endforeach
@@ -210,10 +220,10 @@
             </div>
 
             <div class="provision-field">
-                <label for="provision-customer">Customer ID <span>(opsional)</span></label>
-                <input id="provision-customer" name="customer_id" value="{{ old('customer_id') }}"
-                       maxlength="32" pattern="[A-Za-z0-9_.-]+"
-                       placeholder="ID pelanggan / deskripsi" autocomplete="off">
+                <label for="provision-customer">Description ONT</label>
+                <input id="provision-customer" name="description" value="{{ old('description') }}"
+                       required maxlength="32" pattern="[A-Za-z0-9_. -]+"
+                       placeholder="Contoh: PELANGGAN-ANDI-RT05" autocomplete="off">
             </div>
 
             <div class="provision-form-actions">
@@ -242,6 +252,7 @@
                     <thead>
                         <tr>
                             <th>Serial Number</th>
+                            <th>Description</th>
                             <th>Package</th>
                             <th>OLT / ONT-ID</th>
                             <th>Status</th>
@@ -263,6 +274,7 @@
                             @endphp
                             <tr data-request-id="{{ $item->id }}">
                                 <td class="provision-serial font-mono">{{ $item->serial_number }}</td>
+                                <td>{{ $item->description ?? '—' }}</td>
                                 <td>{{ $item->package?->name ?? '—' }}</td>
                                 <td>
                                     {{ $item->olt?->name ?? '—' }}
@@ -302,7 +314,7 @@
                             </tr>
                         @empty
                             <tr data-empty-row>
-                                <td colspan="6" class="provision-empty">
+                                <td colspan="7" class="provision-empty">
                                     <i data-lucide="inbox" class="mx-auto mb-2 h-6 w-6"></i>
                                     Belum ada permintaan provisioning.
                                 </td>
@@ -331,6 +343,23 @@
         <script>
             document.addEventListener('DOMContentLoaded', () => {
                 const tableBody = document.querySelector('[data-request-table]');
+                const oltSelect = document.getElementById('provision-olt');
+                const packageSelect = document.getElementById('provision-package');
+                const packageOptions = packageSelect ? Array.from(packageSelect.options).slice(1) : [];
+                function filterPackages() {
+                    if (!oltSelect || !packageSelect) return;
+                    const selectedOlt = oltSelect.value;
+                    let count = 0;
+                    packageOptions.forEach(option => {
+                        const visible = !!selectedOlt && option.dataset.oltId === selectedOlt;
+                        option.hidden = !visible; option.disabled = !visible;
+                        if (visible) count++;
+                    });
+                    if (!packageOptions.some(option => option.value === packageSelect.value && !option.disabled)) packageSelect.value = '';
+                    packageSelect.disabled = !selectedOlt || count === 0;
+                }
+                oltSelect?.addEventListener('change', filterPackages);
+                filterPackages();
                 const notice = document.getElementById('provisionLiveNotice');
                 if (!tableBody) return;
 
@@ -422,6 +451,7 @@
 
                         row.append(
                             makeCell(payload.serial_number, 'provision-serial font-mono'),
+                            makeCell(payload.description),
                             makeCell(payload.package),
                             makeCell(payload.olt || '—'),
                             makeCell(''),
@@ -433,9 +463,10 @@
 
                     const cells = row.querySelectorAll('td');
                     if (payload.serial_number) cells[0].textContent = payload.serial_number;
-                    if (payload.package) cells[1].textContent = payload.package;
+                    if (payload.description) cells[1].textContent = payload.description;
+                    if (payload.package) cells[2].textContent = payload.package;
 
-                    const oltCell = cells[2];
+                    const oltCell = cells[3];
                     oltCell.replaceChildren();
                     oltCell.append(document.createTextNode(payload.olt || '—'));
                     const ontId = document.createElement('span');
@@ -447,7 +478,7 @@
                     pill.dataset.statusPill = '';
                     pill.className = 'provision-status ' + statusClass(payload.status);
                     pill.textContent = labels[payload.status] || String(payload.status || 'UNKNOWN').toUpperCase();
-                    cells[3].replaceChildren(pill);
+                    cells[4].replaceChildren(pill);
 
                     const detailItems = [];
                     if (payload.last_error || payload.message) {
@@ -464,7 +495,7 @@
                         empty.textContent = '—';
                         detailItems.push(empty);
                     }
-                    cells[5].replaceChildren(...detailItems);
+                    cells[6].replaceChildren(...detailItems);
 
                     if (notice) {
                         notice.textContent = 'Update terakhir ' + new Date().toLocaleTimeString('id-ID');
