@@ -162,6 +162,8 @@ class AutoProvisionController extends Controller
         return $this->ok([
             'id' => $provision->id,
             'serial_number' => $provision->serial_number,
+            'olt_id' => $olt->id,
+            'olt' => $olt->name,
             'description' => $provision->description,
             'customer_id' => $provision->customer_id,
             'package' => $package->name,
