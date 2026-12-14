@@ -143,6 +143,9 @@ class AutoProvisionController extends Controller
                 'data' => [
                     'id' => $created->id,
                     'serial_number' => $created->serial_number,
+                    'description' => $created->description,
+                    'olt_id' => $olt->id,
+                    'olt' => $olt->name,
                     'package' => $package->name,
                     'status' => $created->status,
                 ],
