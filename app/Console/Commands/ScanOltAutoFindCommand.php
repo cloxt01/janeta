@@ -56,7 +56,7 @@ class ScanOltAutoFindCommand extends Command
                     $locked = OltProvisionRequest::whereKey($request->id)->lockForUpdate()->first();
                     if (!$locked || $locked->status !== 'waiting_autofind') return;
 
-                    $matches = OltOntAutofind::where('serial_number', $locked->serial_number)
+                    $matches = OltOntAutofind::where('olt_id', $locked->olt_id)->where('serial_number', $locked->serial_number)
                         ->whereIn('status', ['pending', 'error'])
                         ->where('last_seen_at', '>=', $scanStartedAt)
                         ->orderByDesc('last_seen_at')
