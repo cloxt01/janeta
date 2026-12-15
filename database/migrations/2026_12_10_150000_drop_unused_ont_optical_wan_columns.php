@@ -26,7 +26,7 @@ return new class extends Migration
     {
         $schema = Schema::connection('mysql');
 
-        foreach (['ont_snapshots', 'ont_snapshots_log'] as $tableName) {
+        foreach (['ont_snapshots'] as $tableName) {
             $columns = array_values(array_filter(
                 self::UNUSED_COLUMNS,
                 fn (string $column): bool => $schema->hasColumn($tableName, $column)
