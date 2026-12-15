@@ -1,17 +1,17 @@
 <?php
 
-namespace App\\Http\\Controllers\\Ont;
+namespace App\Http\Controllers\Ont;
 
-use App\\Http\\Controllers\\AuditController;
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Olt;
-use App\\Models\\OltPortDescription;
-use App\\Models\\OntSnapshot;
-use App\\Support\\OntRemotePortalUrl;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Pagination\\LengthAwarePaginator;
-use Illuminate\\Support\\Facades\\DB;
+use App\Http\Controllers\AuditController;
+use App\Http\Controllers\Controller;
+use App\Models\Olt;
+use App\Models\OltPortDescription;
+use App\Models\OntSnapshot;
+use App\Support\OntRemotePortalUrl;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 class OntInspectorController extends Controller
 {
@@ -111,7 +111,7 @@ class OntInspectorController extends Controller
                 ->selectRaw('status_customer as status, COUNT(*) as total')
                 ->groupBy('status_customer')
                 ->pluck('total', 'status');
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             report($e);
 
             return collect();
@@ -156,7 +156,7 @@ class OntInspectorController extends Controller
                 $ont->setAttribute('billing_fullname', $customer?->fullname);
                 $ont->setAttribute('billing_status', $customer?->status_customer);
             }
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             report($e);
 
             foreach ($onts->getCollection() as $ont) {
@@ -231,7 +231,7 @@ class OntInspectorController extends Controller
                         if ($billingIds !== []) {
                             $w->orWhereIn('customer_id', $billingIds);
                         }
-                    } catch (\\Throwable $e) {
+                    } catch (\Throwable $e) {
                         report($e);
                     }
                 });
@@ -265,7 +265,7 @@ class OntInspectorController extends Controller
                 ->whereRaw("LOWER(COALESCE(last_down_cause, '')) REGEXP ?", ['dying[[:space:]-]*gasp']);
         } elseif ($state === 'los') {
             $query->whereRaw('LOWER(run_state) = ?', ['offline'])
-                ->whereRaw("LOWER(COALESCE(last_down_cause, '')) REGEXP ?", ['\\\\b(los|losi|lofi|lob|lobi)\\\\b']);
+                ->whereRaw("LOWER(COALESCE(last_down_cause, '')) REGEXP ?", ['\\b(los|losi|lofi|lob|lobi)\\b']);
         }
 
         return $query
