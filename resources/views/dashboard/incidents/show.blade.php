@@ -58,6 +58,44 @@
         <section class="incident-card">
             <div class="incident-section-head">
                 <div>
+                    <h2 class="text-[13px] font-semibold text-[var(--jn-text-strong)]">Area terdampak</h2>
+                    <p class="mt-1 text-[11px] text-[var(--jn-text-muted)]">Pemetaan pelanggan dari database Billing saat incident tercatat.</p>
+                </div>
+                <span class="incident-muted-text">{{ $areaImpacts->count() }} kelompok area</span>
+            </div>
+            <div class="incident-table-wrap">
+                <table class="incident-table">
+                    <thead>
+                        <tr>
+                            <th>Area</th>
+                            <th>Sub-area / Cluster</th>
+                            <th>Branch</th>
+                            <th>Pelanggan</th>
+                            <th>Down</th>
+                            <th>Pulih</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($areaImpacts as $area)
+                            <tr>
+                                <td class="incident-primary-text">{{ $area->area_name }}</td>
+                                <td>{{ $area->sub_area_name }}</td>
+                                <td>{{ $area->branch_id ?: '—' }}</td>
+                                <td class="tabular-nums">{{ number_format($area->total) }}</td>
+                                <td class="tabular-nums">{{ number_format($area->down) }}</td>
+                                <td class="tabular-nums">{{ number_format($area->recovered) }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6" class="incident-empty">Belum ada data area Billing untuk pelanggan pada incident ini.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="incident-card">
+            <div class="incident-section-head">
+                <div>
                     <h2 class="text-[13px] font-semibold text-[var(--jn-text-strong)]">ONT terdampak</h2>
                     <p class="mt-1 text-[11px] text-[var(--jn-text-muted)]">Status pemulihan untuk setiap ONT yang tercatat.</p>
                 </div>
@@ -73,6 +111,8 @@
                         <tr>
                             <th>ONT ID</th>
                             <th>ID Pelanggan</th>
+                            <th>Nama Pelanggan</th>
+                            <th>Area / Cluster</th>
                             <th>Terpantau down</th>
                             <th>Pulih</th>
                             <th>Status</th>
@@ -83,6 +123,8 @@
                             <tr>
                                 <td class="tabular-nums incident-primary-text">{{ $customer->ont_id }}</td>
                                 <td>{{ $customer->customer_id ?: '—' }}</td>
+                                <td>{{ $customer->billing_fullname ?: '—' }}</td>
+                                <td>{{ $customer->billing_area_name ?: '—' }}{{ $customer->billing_sub_area_name ? ' / ' . $customer->billing_sub_area_name : '' }}</td>
                                 <td class="whitespace-nowrap incident-muted-text">{{ $customer->down_at->format('d M Y H:i:s') }}</td>
                                 <td class="whitespace-nowrap incident-muted-text">{{ $customer->up_at?->format('d M Y H:i:s') ?? '—' }}</td>
                                 <td>
@@ -97,7 +139,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="incident-empty">Belum ada data ONT untuk incident ini.</td>
+                                <td colspan="7" class="incident-empty">Belum ada data ONT untuk incident ini.</td>
                             </tr>
                         @endforelse
                     </tbody>
