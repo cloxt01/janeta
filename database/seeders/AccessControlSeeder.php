@@ -88,6 +88,10 @@ class AccessControlSeeder extends Seeder
                     'router-mikrotik.test'    => 'Testing Koneksi Router MikroTik',
                 ],
 
+                'Cacti' => [
+                    'cacti.view' => 'Melihat monitoring Cacti',
+                ],
+
                 'Tools' => [
                     'tools.ont-inspector' => 'Melihat detail ONT',
                     'tools.auto-provision' => 'Melihat Auto Provision ONT',
@@ -185,6 +189,7 @@ class AccessControlSeeder extends Seeder
 
                 // Administrasi sistem
                 'admin' => [
+                    'cacti.view',
                     'dashboard.view',
 
                     // ONT
