@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Services\\Cacti;
+namespace App\Services\Cacti;
 
-use Illuminate\\Database\\Connection;
-use Illuminate\\Support\\Facades\\DB;
+use Illuminate\Database\Connection;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class CactiDatabase
