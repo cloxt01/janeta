@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\\Database\\Migrations\\Migration;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Schema;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -20,7 +20,7 @@ return new class extends Migration
             DELETE older FROM ont_snapshots AS older
             INNER JOIN ont_snapshots AS newer
                 ON newer.serial_number = older.serial_number
-                AND newer.id > older.id
+                AND (\n                    COALESCE(newer.last_scraped_at, newer.updated_at, newer.created_at) > COALESCE(older.last_scraped_at, older.updated_at, older.created_at)\n                    OR (\n                        COALESCE(newer.last_scraped_at, newer.updated_at, newer.created_at) = COALESCE(older.last_scraped_at, older.updated_at, older.created_at)\n                        AND newer.id > older.id\n                    )\n                )
             WHERE older.serial_number IS NOT NULL
               AND TRIM(older.serial_number) <> ''
         ");
