@@ -34,7 +34,7 @@
                 <div class="space-y-2">
                     @foreach($templates as $template)
                         <label class="flex items-start gap-2.5 rounded-lg border border-white/[.06] px-3 py-2.5 text-xs text-slate-300 hover:bg-white/[.02]">
-                            <input type="checkbox" name="templates[]" value="{{ $template->id }}" class="mt-0.5 h-3.5 w-3.5 accent-emerald-500" @checked($roleTemplates->get($role->id, collect())->contains('template_id', $template->id))>
+                            <input type="checkbox" name="templates[]" value="{{ $template->id }}" class="jn-checkbox mt-0.5" @checked($roleTemplates->get($role->id, collect())->contains('template_id', $template->id))>
                             <span>
                                 <span class="block font-medium">{{ $template->name }}</span>
                                 @if($template->description)
@@ -66,11 +66,11 @@
                         @php($setting = $roleWidgets->get($role->id, collect())->firstWhere('widget_key', $key))
                         <div class="rounded-lg border border-white/[.07] p-3">
                             <label class="flex items-start gap-2 text-xs text-slate-300">
-                                <input type="checkbox" name="widgets[{{ $key }}][allowed]" value="1" class="mt-0.5 h-3.5 w-3.5 accent-emerald-500" @checked($setting?->allowed)>
+                                <input type="checkbox" name="widgets[{{ $key }}][allowed]" value="1" class="jn-checkbox mt-0.5" @checked($setting?->allowed)>
                                 <span class="font-medium">{{ $widget['title'] }}</span>
                             </label>
                             <label class="mt-2 flex items-center gap-2 pl-5 text-[10px] text-slate-500">
-                                <input type="checkbox" name="widgets[{{ $key }}][required]" value="1" class="h-3 w-3 accent-emerald-500" @checked($setting?->required) @disabled(! $setting?->allowed)>
+                                <input type="checkbox" name="widgets[{{ $key }}][required]" value="1" class="jn-checkbox" @checked($setting?->required) @disabled(! $setting?->allowed)>
                                 Wajib ditampilkan
                             </label>
                             <p class="mt-1 pl-5 text-[10px] text-slate-600">{{ $widget['group'] }}</p>

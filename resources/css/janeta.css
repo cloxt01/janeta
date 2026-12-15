@@ -974,3 +974,31 @@ input:focus, select:focus, textarea:focus { border-color: var(--jn-accent); outl
 .text-green-500, .text-green-600, .text-emerald-500, .text-emerald-600 { color: var(--jn-ok) !important; }
 .text-red-500, .text-red-600, .text-rose-500, .text-rose-600 { color: var(--jn-danger) !important; }
 .text-amber-500, .text-amber-600, .text-yellow-500 { color: var(--jn-warn) !important; }
+
+
+/* Dashboard Management: keep native checkboxes visibly rendered on dark surfaces. */
+.jn-checkbox {
+    appearance: auto !important;
+    -webkit-appearance: checkbox !important;
+    display: inline-block !important;
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px;
+    flex: 0 0 16px;
+    margin: 1px 0 0;
+    padding: 0;
+    accent-color: #35c58a;
+    opacity: 1 !important;
+    visibility: visible !important;
+    cursor: pointer;
+    vertical-align: middle;
+}
+.jn-checkbox:disabled {
+    opacity: .4 !important;
+    cursor: not-allowed;
+}
+.jn-checkbox:focus-visible {
+    outline: 2px solid var(--jn-accent);
+    outline-offset: 2px;
+    box-shadow: none;
+}
