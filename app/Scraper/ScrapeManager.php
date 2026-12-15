@@ -6,7 +6,6 @@ use App\Events\NetworkScrapingProgress;
 use App\Models\ApiClient;
 use App\Models\Olt;
 use App\Models\OntSnapshot;
-use App\Models\OntSnapshotLog;
 use App\Models\ScrapeRun;
 use App\Scraper\Cli\CliSessionFactory;
 use App\Scraper\Contracts\CliSession;
@@ -21,7 +20,6 @@ use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -193,18 +191,16 @@ final class ScrapeManager
 
             $res = $work($scraper, $cli, $opts) + ['errors' => [], 'scanned_ports' => [], 'info' => []];
 
-            $prunedSnapshots = 0;
+            $archivedSnapshots = 0;
             if ($save && $type === 'bulk') {
                 if ($res['onts']) {
                     $this->persist($olt, $res['onts']);
                 }
 
-                // Full auto-discovery scan is authoritative for every successfully scanned port:
-                // remove stale rows even when a port (or the whole scan) currently has zero ONTs.
-                // Explicit/partial port scans keep the old opt-in --prune behavior.
-                $shouldPrune = (bool) ($opts['prune'] ?? false) || $target === 'auto';
-                if ($shouldPrune && $res['scanned_ports']) {
-                    $prunedSnapshots = $this->prune($olt, $res['scanned_ports'], $run->started_at);
+                // Reconcile only ports that the scraper confirms were scanned successfully.
+                // A failed/unscanned port is never used as evidence that its ONTs disappeared.
+                if ($res['scanned_ports'] && ! ($opts['defer_reconcile'] ?? false)) {
+                    $archivedSnapshots = $this->reconcileSnapshots($olt, $run->uuid, $res['scanned_ports'], $run->started_at);
                 }
             }
 
@@ -216,7 +212,6 @@ final class ScrapeManager
                     $res['onts'],
                     $target === 'auto' && $res['errors'] === []
                 );
-                $this->archiveSnapshots($olt, $run->uuid, $res['scanned_ports']);
             }
 
             // Flush the remaining changed-port batch at the end of this scrape run.
@@ -230,7 +225,9 @@ final class ScrapeManager
                 'meta' => [
                     'errors' => $res['errors'],
                     'ports_scanned' => count($res['scanned_ports']),
-                    'pruned_snapshots' => $prunedSnapshots,
+                    'archived_snapshots' => $archivedSnapshots,
+                    'scanned_ports' => $res['scanned_ports'],
+                    'started_at' => $run->started_at?->toDateTimeString(),
                 ],
             ]);
 
@@ -241,7 +238,9 @@ final class ScrapeManager
                 'olt' => ['id' => $olt->id, 'name' => $olt->name, 'host' => $olt->host],
                 'saved' => $run->saved, 'total' => count($res['onts']),
                 'error_count' => count($res['errors']), 'duration_ms' => $ms,
-                'pruned_snapshots' => $prunedSnapshots,
+                'archived_snapshots' => $archivedSnapshots,
+                'scanned_ports' => $res['scanned_ports'],
+                'started_at' => $run->started_at?->toDateTimeString(),
             ]];
         } catch (Throwable $e) {
             if ($run) {
@@ -318,14 +317,20 @@ final class ScrapeManager
             return;
         }
 
-        $uniqueBy = ['olt_id', 'frame', 'slot', 'port', 'ont_id'];
+        $uniqueBy = ['serial_number'];
         $timestamp = now();
 
         // Kolom turunan/tambahan ditulis eksplisit di sini, jadi tidak perlu diubah di SCRAPE_COLUMNS.
         $extra = ['customer_id', 'customer_name', 'ont_vendor', 'ont_model', 'ont_dual_band'];
 
+        // Position fields are required by the table and must be included in every insert.
+        // They are intentionally not part of SCRAPE_COLUMNS because that list contains
+        // optional attributes returned by the Huawei summary/detail parser.
+        $positionColumns = ['olt_id', 'frame', 'slot', 'port', 'ont_id'];
+
         $allowed = array_flip(array_values(array_unique(array_merge(
             $uniqueBy,
+            $positionColumns,
             OntSnapshot::SCRAPE_COLUMNS,
             $extra,
             ['last_scraped_at']
@@ -339,12 +344,17 @@ final class ScrapeManager
             $groups = [];   // signature kolom => baris
 
             foreach ($chunk as $ont) {
-                foreach (['frame', 'slot', 'port', 'ont_id'] as $field) {
+                foreach (['frame', 'slot', 'port', 'ont_id', 'serial_number'] as $field) {
                     if (! array_key_exists($field, $ont) || $ont[$field] === null) {
                         throw new \RuntimeException(
                             "Field {$field} tidak ditemukan untuk ONT ".($ont['serial_number'] ?? 'UNKNOWN')
                         );
                     }
+                }
+
+                $ont['serial_number'] = strtoupper(trim((string) $ont['serial_number']));
+                if ($ont['serial_number'] === '') {
+                    throw new \RuntimeException('Serial number kosong; snapshot tidak dapat diidentifikasi secara global.');
                 }
 
                 // Resolve vendor/model dari data summary juga; tidak bergantung pada fase detail/model.
@@ -488,65 +498,62 @@ final class ScrapeManager
         return [null, $d];
     }
 
-    /** Hapus ONT yang tidak ditemukan lagi pada port yang berhasil di-scan. */
-    private function prune(Olt $olt, array $scannedPorts, $startedAt): int
+    /**
+     * Arsipkan ONT yang tidak lagi ditemukan pada port yang sukses discan.
+     * Perbandingan menggunakan last_scraped_at agar checkpoint port yang sudah selesai
+     * tetap aman jika keseluruhan scrape kemudian mengalami error.
+     */
+    public function reconcileSnapshots(Olt $olt, string $runId, array $scannedPorts, $startedAt): int
     {
-        $deleted = 0;
+        $archived = 0;
 
-        foreach ($scannedPorts as [$f, $s, $p]) {
-            $deleted += OntSnapshot::where([
-                'olt_id' => $olt->id,
-                'frame' => $f,
-                'slot' => $s,
-                'port' => $p,
-            ])
-                ->where('last_scraped_at', '<', $startedAt)
-                ->delete();
-        }
-
-        return $deleted;
-    }
-
-    private function archiveSnapshots(Olt $olt, string $runId, array $scannedPorts): void
-    {
-        if ($scannedPorts === []) {
-            return;
-        }
-
-        $portsBySlot = [];
         foreach ($scannedPorts as [$frame, $slot, $port]) {
-            $portsBySlot["{$frame}:{$slot}"][] = (int) $port;
-        }
+            OntSnapshot::query()
+                ->where('olt_id', $olt->id)
+                ->where('frame', $frame)
+                ->where('slot', $slot)
+                ->where('port', $port)
+                ->where(function ($query) use ($startedAt): void {
+                    $query->whereNull('last_scraped_at')
+                        ->orWhere('last_scraped_at', '<', $startedAt);
+                })
+                ->orderBy('id')
+                ->chunkById(200, function ($snapshots) use ($runId, &$archived): void {
+                    DB::transaction(function () use ($snapshots, $runId, &$archived): void {
+                        $removedAt = now();
+                        $rows = $snapshots->map(function (OntSnapshot $snapshot) use ($runId, $removedAt): array {
+                            $attributes = $snapshot->getAttributes();
 
-        $capturedAt = now();
-        // Snapshot dan tabel log dapat berbeda versi skema pada deployment lama.
-        // Ambil hanya kolom yang benar-benar tersedia di tabel tujuan.
-        $logColumns = array_flip(Schema::getColumnListing('ont_snapshots_log'));
-
-        DB::transaction(function () use ($olt, $runId, $capturedAt, $portsBySlot, $logColumns): void {
-            foreach ($portsBySlot as $position => $ports) {
-                [$frame, $slot] = array_map('intval', explode(':', $position));
-                OntSnapshot::query()
-                    ->where('olt_id', $olt->id)
-                    ->where('frame', $frame)
-                    ->where('slot', $slot)
-                    ->whereIn('port', array_values(array_unique($ports)))
-                    ->orderBy('id')
-                    ->chunkById(200, function ($snapshots) use ($runId, $capturedAt, $logColumns): void {
-                        $rows = $snapshots->map(function (OntSnapshot $snapshot) use ($runId, $capturedAt, $logColumns): array {
-                            $row = $snapshot->getAttributes();
-                            $row['source_snapshot_id'] = $row['id'];
-                            unset($row['id']);
-                            $row['scrape_run_id'] = $runId;
-                            $row['captured_at'] = $capturedAt;
-
-                            return array_intersect_key($row, $logColumns);
+                            return [
+                                'serial_number' => $snapshot->serial_number,
+                                'olt_id' => $snapshot->olt_id,
+                                'frame' => $snapshot->frame,
+                                'slot' => $snapshot->slot,
+                                'port' => $snapshot->port,
+                                'ont_id' => $snapshot->ont_id,
+                                'description' => $snapshot->description,
+                                'control_flag' => $snapshot->control_flag,
+                                'run_state' => $snapshot->run_state,
+                                'last_seen_at' => $snapshot->last_scraped_at ?? $snapshot->updated_at ?? $snapshot->created_at,
+                                'removed_at' => $removedAt,
+                                'last_run_id' => $runId,
+                                'reason' => 'not_found',
+                                'snapshot_data' => json_encode($attributes, JSON_UNESCAPED_UNICODE),
+                                'created_at' => $removedAt,
+                                'updated_at' => $removedAt,
+                            ];
                         })->all();
 
-                        OntSnapshotLog::query()->insert($rows);
+                        if ($rows !== []) {
+                            DB::table('ont_snapshot_histories')->insert($rows);
+                            OntSnapshot::query()->whereIn('id', $snapshots->pluck('id'))->delete();
+                            $archived += count($rows);
+                        }
                     });
-            }
-        });
+                });
+        }
+
+        return $archived;
     }
 
     private function present(array $ont, bool $withRaw): array

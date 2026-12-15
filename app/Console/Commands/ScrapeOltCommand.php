@@ -13,7 +13,6 @@ class ScrapeOltCommand extends Command
         {--all : Scrape semua OLT aktif yang mengaktifkan SSH}
         {--ports=* : Port F/S/P (kosong = auto-discovery)}
         {--detail : Ambil detail per-ONT (lambat)}
-        {--prune : Hapus ONT stale pada port yang di-scan (full auto-scan selalu prune)}
         {--no-save : Jangan simpan ke DB}
         {--smart : Detail hanya untuk ONT baru / status berubah}
         {--model : Ambil tipe/model ONT (hanya ONT online yang belum punya model)}';
@@ -77,6 +76,7 @@ class ScrapeOltCommand extends Command
         };
 
         $failed = false;
+        $completedScans = [];
         foreach ($olts as $olt) {
             $this->info("Mulai scraping OLT {$olt->name} ({$olt->host})".($debug ? ' [DEBUG]' : ''));
 
@@ -84,12 +84,15 @@ class ScrapeOltCommand extends Command
                 $res = $manager->bulk($olt, [
                     'ports' => $this->option('ports'),
                     'detail' => $this->option('smart') ? 'smart' : (bool) $this->option('detail'),
-                    'prune' => (bool) $this->option('prune'),
                     'model' => (bool) $this->option('model'),
                     'debug' => $debug,
+                    'defer_reconcile' => (bool) $this->option('all'),
                 ], ! $this->option('no-save'), null, $progress);
 
                 $meta = $res['meta'];
+                if ($this->option('all') && ! $this->option('no-save')) {
+                    $completedScans[] = ['olt' => $olt, 'meta' => $meta];
+                }
                 $this->newLine();
                 $this->info("OLT {$olt->name}: {$meta['total']} ONT, {$meta['error_count']} error, {$meta['duration_ms']} ms, "
                     .($meta['saved'] ? 'tersimpan ke DB' : 'TIDAK disimpan')
@@ -103,6 +106,23 @@ class ScrapeOltCommand extends Command
                 $this->error("OLT {$olt->name}: {$exception->getMessage()}");
                 $failed = true;
             }
+        }
+
+        // When scanning all OLTs, reconcile only after every OLT completed successfully.
+        // This lets a globally unique SN move from one OLT to another without being archived
+        // merely because the old OLT happened to be scanned first.
+        if ($this->option('all') && ! $this->option('no-save') && ! $failed) {
+            $archived = 0;
+            foreach ($completedScans as $scan) {
+                $meta = $scan['meta'];
+                $archived += $manager->reconcileSnapshots(
+                    $scan['olt'],
+                    $meta['run_id'],
+                    $meta['scanned_ports'],
+                    $meta['started_at']
+                );
+            }
+            $this->info("Rekonsiliasi seluruh OLT selesai: {$archived} ONT dipindahkan ke histori.");
         }
 
         return $failed ? self::FAILURE : self::SUCCESS;

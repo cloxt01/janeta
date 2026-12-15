@@ -56,7 +56,7 @@ class ScrapeController extends Controller
         return $d === 'smart' ? 'smart' : filter_var($d, FILTER_VALIDATE_BOOLEAN);
     }
 
-    /** POST /olts/{olt}/scrape/bulk  {ports?: ["0/1/0"], optical?, detail?, save?, prune?, raw?} */
+    /** POST /olts/{olt}/scrape/bulk  {ports?: ["0/1/0"], optical?, detail?, save?, raw?} */
     public function bulk(Request $r, Olt $olt)
     {
         $r->validate([
@@ -66,13 +66,11 @@ class ScrapeController extends Controller
             'wan' => ['sometimes', 'boolean'],
             //            'detail' => ['sometimes', 'boolean'],
             'save' => ['sometimes', 'boolean'],
-            'prune' => ['sometimes', 'boolean'],
             'raw' => ['sometimes', 'boolean'],
         ]);
         $opts = $this->opts($r) + [
             'ports' => $r->input('ports', []),
             'detail' => $this->detailMode($r),
-            'prune' => $r->boolean('prune', false),
         ];
         $res = $this->manager->bulk($olt, $opts, $this->save($r), $this->client($r));
 
