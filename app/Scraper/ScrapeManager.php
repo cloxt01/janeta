@@ -199,8 +199,8 @@ final class ScrapeManager
 
                 // Reconcile only ports that the scraper confirms were scanned successfully.
                 // A failed/unscanned port is never used as evidence that its ONTs disappeared.
-                if ($res['scanned_ports']) {
-                    $archivedSnapshots = $this->archiveMissingSnapshots($olt, $run->uuid, $res['scanned_ports'], $run->started_at);
+                if ($res['scanned_ports'] && ! ($opts['defer_reconcile'] ?? false)) {
+                    $archivedSnapshots = $this->reconcileSnapshots($olt, $run->uuid, $res['scanned_ports'], $run->started_at);
                 }
             }
 
@@ -226,6 +226,8 @@ final class ScrapeManager
                     'errors' => $res['errors'],
                     'ports_scanned' => count($res['scanned_ports']),
                     'archived_snapshots' => $archivedSnapshots,
+                    'scanned_ports' => $res['scanned_ports'],
+                    'started_at' => $run->started_at?->toDateTimeString(),
                 ],
             ]);
 
@@ -237,6 +239,8 @@ final class ScrapeManager
                 'saved' => $run->saved, 'total' => count($res['onts']),
                 'error_count' => count($res['errors']), 'duration_ms' => $ms,
                 'archived_snapshots' => $archivedSnapshots,
+                'scanned_ports' => $res['scanned_ports'],
+                'started_at' => $run->started_at?->toDateTimeString(),
             ]];
         } catch (Throwable $e) {
             if ($run) {
@@ -493,7 +497,7 @@ final class ScrapeManager
      * Perbandingan menggunakan last_scraped_at agar checkpoint port yang sudah selesai
      * tetap aman jika keseluruhan scrape kemudian mengalami error.
      */
-    private function archiveMissingSnapshots(Olt $olt, string $runId, array $scannedPorts, $startedAt): int
+    public function reconcileSnapshots(Olt $olt, string $runId, array $scannedPorts, $startedAt): int
     {
         $archived = 0;
 
