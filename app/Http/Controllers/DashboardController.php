@@ -292,11 +292,37 @@ class DashboardController extends Controller
             ];
         }
 
-        $dashboardPreference = DB::table('user_dashboard_preferences')->where('user_id', $request->user()->id)->first();
-        $dashboardWidgets = $dashboardPreference ? (json_decode($dashboardPreference->widgets ?? '[]', true) ?: []) : ['network-metrics', 'port-topology', 'olt-fleet', 'recent-down-onts'];
+        $dashboardPreference = DB::table('user_dashboard_preferences')
+            ->where('user_id', $request->user()->id)
+            ->first();
 
-        $dashboardPreference = DB::table('user_dashboard_preferences')->where('user_id', $request->user()->id)->first();
-        $dashboardWidgets = $dashboardPreference ? (json_decode($dashboardPreference->widgets ?? '[]', true) ?: []) : ['network-metrics', 'port-topology', 'olt-fleet', 'recent-down-onts'];
+        $roleIds = $request->user()->roles()->pluck('roles.id');
+        $roleWidgetSettings = DB::table('dashboard_role_widgets')
+            ->whereIn('role_id', $roleIds)
+            ->get();
+
+        $allowedDashboardWidgets = $roleWidgetSettings
+            ->where('allowed', true)
+            ->pluck('widget_key')
+            ->unique()
+            ->values()
+            ->all();
+        $requiredDashboardWidgets = $roleWidgetSettings
+            ->where('required', true)
+            ->pluck('widget_key')
+            ->unique()
+            ->values()
+            ->all();
+
+        $savedDashboardWidgets = $dashboardPreference
+            ? (json_decode($dashboardPreference->widgets ?? '[]', true) ?: $allowedDashboardWidgets)
+            : $allowedDashboardWidgets;
+
+        // A saved preference can never expose a widget denied by the user's role.
+        $dashboardWidgets = array_values(array_unique(array_merge(
+            array_intersect($savedDashboardWidgets, $allowedDashboardWidgets),
+            $requiredDashboardWidgets
+        )));
 
         return view('dashboard.index', [
             'dashboardWidgets' => $dashboardWidgets,
