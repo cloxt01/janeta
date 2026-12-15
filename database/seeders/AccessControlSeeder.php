@@ -252,6 +252,7 @@ class AccessControlSeeder extends Seeder
                 // Operasional jaringan
                 'noc' => [
                     'dashboard.view',
+                    'cacti.view',
 
                     // ONT
                     'ont.lookup',
