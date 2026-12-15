@@ -2681,6 +2681,13 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
             'label' => 'Monitoring',
             'items' => [
                 [
+                    'label' => 'Cacti',
+                    'icon' => 'activity',
+                    'route' => 'cacti.index',
+                    'match' => ['cacti.*'],
+                    'can' => $can('cacti.view'),
+                ],
+                [
                     'label' => 'Incident',
                     'icon' => 'triangle-alert',
                     'route' => 'incidents.index',
