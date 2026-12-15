@@ -199,7 +199,12 @@ class IncidentController extends Controller
             ->where('incident_id', $incident->id)
             ->orderBy('down_at')
             ->orderBy('ont_id')
-            ->get(['customer_id', 'ont_id', 'down_at', 'up_at'])
+            ->get([
+                'customer_id', 'ont_id', 'down_at', 'up_at',
+                'billing_fullname', 'billing_address', 'billing_branch_id',
+                'billing_area_id', 'billing_area_name',
+                'billing_sub_area_id', 'billing_sub_area_name',
+            ])
             ->map(function (object $customer): object {
                 $customer->down_at = Carbon::parse($customer->down_at);
                 $customer->up_at = $customer->up_at ? Carbon::parse($customer->up_at) : null;
@@ -208,11 +213,30 @@ class IncidentController extends Controller
             });
 
         $recoveredCount = $customers->filter(fn (object $customer): bool => $customer->up_at !== null)->count();
+        $areaImpacts = $customers->groupBy(function (object $customer): string {
+            return implode(':', [
+                $customer->billing_area_id ?? 'unknown',
+                $customer->billing_sub_area_id ?? 'unknown',
+                $customer->billing_branch_id ?? 'unknown',
+            ]);
+        })->map(function ($items): object {
+            $first = $items->first();
+
+            return (object) [
+                'area_name' => $first->billing_area_name ?: 'Area belum terpetakan',
+                'sub_area_name' => $first->billing_sub_area_name ?: 'Sub-area belum terpetakan',
+                'branch_id' => $first->billing_branch_id,
+                'total' => $items->count(),
+                'down' => $items->whereNull('up_at')->count(),
+                'recovered' => $items->whereNotNull('up_at')->count(),
+            ];
+        })->sortByDesc('total')->values();
 
         return view('dashboard.incidents.show', [
             'incident' => $incident,
             'portDescription' => $portDescription,
             'customers' => $customers,
+            'areaImpacts' => $areaImpacts,
             'recoveredCount' => $recoveredCount,
             'downCount' => $customers->count() - $recoveredCount,
             'durationLabel' => $incident->started_at?->diffForHumans($incident->resolved_at ?? now(), true) ?? '—',
