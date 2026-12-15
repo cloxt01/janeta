@@ -299,12 +299,12 @@ Task terjadwal didefinisikan di `routes/console.php`:
 |---|---|---|
 | `janeta:collect-snmp` | Nonaktif | Jadwal otomatis dikomentari di `routes/console.php`. |
 | `scraper:incident-ports` | Setiap menit saat ada incident aktif | Memindai status ONT saja pada port terdampak, berjalan di background bersama scrape penuh; output ditulis ke `storage/logs/incident-scraper.log`. |
-| `scraper:scrape --all` | Setiap menit | Scrape ringkasan ONT dari OLT aktif ber-SSH saja; tidak mengambil detail per-ONT, optical, atau WAN. Run berjalan di background dan tidak overlap. Output ditulis ke `storage/logs/scraper.log`. |
+| `scraper:scrape --all` | Setiap menit | Scrape ringkasan ONT dari OLT aktif ber-SSH saja; tidak mengambil detail per-ONT, optical, atau WAN. Snapshot aktif direkonsiliasi dengan SN global; ONT yang hilang dari port yang berhasil discan dipindahkan ke `ont_snapshot_histories`. Run berjalan di background dan tidak overlap. Output ditulis ke `storage/logs/scraper.log`. |
 | `janeta-mikrotik-log-collector` | Setiap 1 menit | Mengirim job `CollectMikrotikLogs` ke queue `router` untuk setiap router Mikrotik yang `is_active` dan `api_enabled`. |
 
 ### ONT Scraper Huawei
 
-Scraper terjadwal memakai tabel `olts` di database aplikasi dan menjalankan `display ont info summary F/S/P`. Hanya status, identitas, waktu up/down, penyebab down, jarak, dan deskripsi yang diproses ke snapshot `ont_snapshots` pada database utama (`mysql`). Optical RX/TX dan WAN tidak dikumpulkan oleh bulk scraper. API client dan riwayat scrape disimpan di database aplikasi. Tidak ada koneksi atau variabel `JANETA_DB_*` terpisah; gunakan koneksi `mysql` untuk seluruh data JANETA.
+Scraper terjadwal memakai tabel `olts` di database aplikasi dan menjalankan `display ont info summary F/S/P`. Hanya status, identitas, waktu up/down, penyebab down, jarak, dan deskripsi yang diproses ke snapshot `ont_snapshots` pada database utama (`mysql`). `serial_number` menjadi identitas unik global; perpindahan port/OLT memperbarui record yang sama. ONT yang tidak ditemukan pada port yang berhasil discan diarsipkan ke `ont_snapshot_histories` beserta posisi terakhir, waktu terakhir terlihat, waktu dihapus, dan data snapshot. Port gagal tidak direkonsiliasi. ONT yang ditemukan kembali masuk lagi ke `ont_snapshots`, tanpa menghapus histori sebelumnya. Optical RX/TX dan WAN tidak dikumpulkan oleh bulk scraper. API client dan riwayat proses scrape disimpan di database aplikasi. Tidak ada koneksi atau variabel `JANETA_DB_*` terpisah; gunakan koneksi `mysql` untuk seluruh data JANETA.
 
 Jalankan satu OLT atau seluruh OLT aktif dengan SSH:
 
@@ -323,6 +323,8 @@ Port Monitor membaca ringkasan port terbaru dari `olt_port_snapshots` di databas
 Menu Incident di `/dashboard/incidents` menampilkan incident aktif dan selesai, ringkasan port, jumlah ONT terdampak, serta waktu down dan pemulihan per ONT. Akses diberikan kepada role Admin dan Network Operation Center melalui permission `incident.view`; jalankan `php artisan db:seed --class=AccessControlSeeder` untuk memperbarui permission dan role yang sudah ada.
 
 Optical RX/TX dan WAN hanya dibaca saat teknisi menjalankan **ONT Lookup** dan ditampilkan langsung pada hasil lookup; nilainya tidak disimpan ke snapshot maupun histori. Tombol **Remote ONT** tersedia di bagian WAN jika IP valid dan pengguna memiliki permission `ont.remote`. URL portal menggunakan `ONT_REMOTE_PORTAL_URL`, `{ip}` diganti dengan IP WAN, dan default-nya `http://{ip}`. Untuk database utama yang sudah pernah menyimpan kolom optical/WAN, jalankan migrasi pembersihan: `php artisan migrate --path=database/migrations/2026_12_10_150000_drop_unused_ont_optical_wan_columns.php`. Migrasi ini menghapus nilai historis kolom tersebut secara permanen.
+
+Tabel lama `ont_snapshots_log` sudah dipensiunkan dan dihapus oleh migration `2026_12_15_000003_drop_legacy_ont_snapshots_log_table`; seluruh log salinan per-scrape digantikan oleh histori lifecycle ONT yang hanya mencatat ONT yang benar-benar hilang. Migration `2026_12_15_000002_make_ont_snapshot_serial_number_unique` membersihkan duplikat SN lama dan menerapkan unique global pada `ont_snapshots.serial_number`.
 
 API scraper berada di `/api/v1` dan memerlukan API key. Buat key dengan `php artisan scraper:api-client "Nama client"`; key hanya ditampilkan saat dibuat. Kirim lewat header `X-API-Key`. Endpoint konfigurasi OLT hanya-baca; endpoint scrape menjalankan perintah read-only dan menyimpan snapshot. Pengelolaan konfigurasi OLT tetap melalui aplikasi.
 
