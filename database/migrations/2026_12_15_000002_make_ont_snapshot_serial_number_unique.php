@@ -20,7 +20,13 @@ return new class extends Migration
             DELETE older FROM ont_snapshots AS older
             INNER JOIN ont_snapshots AS newer
                 ON newer.serial_number = older.serial_number
-                AND (\n                    COALESCE(newer.last_scraped_at, newer.updated_at, newer.created_at) > COALESCE(older.last_scraped_at, older.updated_at, older.created_at)\n                    OR (\n                        COALESCE(newer.last_scraped_at, newer.updated_at, newer.created_at) = COALESCE(older.last_scraped_at, older.updated_at, older.created_at)\n                        AND newer.id > older.id\n                    )\n                )
+                AND (
+                    COALESCE(newer.last_scraped_at, newer.updated_at, newer.created_at) > COALESCE(older.last_scraped_at, older.updated_at, older.created_at)
+                    OR (
+                        COALESCE(newer.last_scraped_at, newer.updated_at, newer.created_at) = COALESCE(older.last_scraped_at, older.updated_at, older.created_at)
+                        AND newer.id > older.id
+                    )
+                )
             WHERE older.serial_number IS NOT NULL
               AND TRIM(older.serial_number) <> ''
         ");
