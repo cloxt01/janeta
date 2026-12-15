@@ -245,12 +245,11 @@ class OntInspectorController extends Controller
             $query->whereIn('customer_id', $ids);
         } elseif ($billing === 'unmatched') {
             $ids = $this->billingCustomerIds();
-            $query->where(function ($q) use ($ids) {
-                $q->whereNull('customer_id');
-                if ($ids !== []) {
-                    $q->orWhereNotIn('customer_id', $ids);
-                }
-            });
+            if ($ids !== []) {
+                $query->where(function ($q) use ($ids) {
+                    $q->whereNull('customer_id')->orWhereNotIn('customer_id', $ids);
+                });
+            }
         }
 
         $state = $request->query('state');
