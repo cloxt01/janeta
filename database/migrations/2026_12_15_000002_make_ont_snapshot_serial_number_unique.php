@@ -21,9 +21,9 @@ return new class extends Migration
             INNER JOIN ont_snapshots AS newer
                 ON newer.serial_number = older.serial_number
                 AND (
-                    COALESCE(newer.last_scraped_at, newer.updated_at, newer.created_at) > COALESCE(older.last_scraped_at, older.updated_at, older.created_at)
+                    COALESCE(newer.last_scraped_at, newer.updated_at, newer.created_at, '1000-01-01 00:00:00') > COALESCE(older.last_scraped_at, older.updated_at, older.created_at, '1000-01-01 00:00:00')
                     OR (
-                        COALESCE(newer.last_scraped_at, newer.updated_at, newer.created_at) = COALESCE(older.last_scraped_at, older.updated_at, older.created_at)
+                        COALESCE(newer.last_scraped_at, newer.updated_at, newer.created_at, '1000-01-01 00:00:00') = COALESCE(older.last_scraped_at, older.updated_at, older.created_at, '1000-01-01 00:00:00')
                         AND newer.id > older.id
                     )
                 )
