@@ -1,0 +1,59 @@
+<?php
+
+use Illuminate\\Database\\Migrations\\Migration;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Support\\Facades\\Schema;
+
+return new class extends Migration
+{
+    protected $connection = 'mysql';
+
+    public function up(): void
+    {
+        if (! Schema::connection('mysql')->hasTable('ont_snapshots')) {
+            return;
+        }
+
+        // Snapshot identity is the ONT serial number, not its current F/S/P/ONT position.
+        // Keep the newest duplicate before enforcing global uniqueness.
+        DB::connection('mysql')->statement("
+            DELETE older FROM ont_snapshots AS older
+            INNER JOIN ont_snapshots AS newer
+                ON newer.serial_number = older.serial_number
+                AND newer.id > older.id
+            WHERE older.serial_number IS NOT NULL
+              AND TRIM(older.serial_number) <> ''
+        ");
+
+        DB::connection('mysql')->table('ont_snapshots')
+            ->whereNull('serial_number')
+            ->orWhere('serial_number', '')
+            ->delete();
+
+        Schema::connection('mysql')->table('ont_snapshots', function ($table): void {
+            $table->dropUnique('ont_position_unique');
+            $table->dropIndex('ont_snapshots_serial_number_index');
+        });
+
+        DB::connection('mysql')->statement(
+            'ALTER TABLE ont_snapshots MODIFY serial_number VARCHAR(255) NOT NULL'
+        );
+
+        Schema::connection('mysql')->table('ont_snapshots', function ($table): void {
+            $table->unique('serial_number', 'ont_snapshots_serial_number_unique');
+        });
+    }
+
+    public function down(): void
+    {
+        if (! Schema::connection('mysql')->hasTable('ont_snapshots')) {
+            return;
+        }
+
+        Schema::connection('mysql')->table('ont_snapshots', function ($table): void {
+            $table->dropUnique('ont_snapshots_serial_number_unique');
+        });
+
+        // Position uniqueness is intentionally not restored: ONT identity is globally SN-based.
+    }
+};
