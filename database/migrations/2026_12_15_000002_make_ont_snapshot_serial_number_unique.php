@@ -14,6 +14,9 @@ return new class extends Migration
             return;
         }
 
+        // Normalize serials before deduplication so case/whitespace variants collapse too.
+        DB::connection('mysql')->statement("UPDATE ont_snapshots SET serial_number = UPPER(TRIM(serial_number)) WHERE serial_number IS NOT NULL");
+
         // Snapshot identity is the ONT serial number, not its current F/S/P/ONT position.
         // Keep the newest duplicate before enforcing global uniqueness.
         DB::connection('mysql')->statement("
