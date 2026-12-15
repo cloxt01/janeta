@@ -284,7 +284,6 @@ class IncidentRecorder
                 ->get([
                     'c.customer_id',
                     'c.fullname',
-                    'c.address',
                     'c.branch_id',
                     'c.area_id',
                     'c.sub_area_id',
@@ -313,7 +312,6 @@ class IncidentRecorder
 
         return [
             'billing_fullname' => $billing->fullname ?: null,
-            'billing_address' => $billing->address ?: null,
             'billing_branch_id' => filled($billing->branch_id) ? (string) $billing->branch_id : null,
             'billing_area_id' => $areaId > 0 ? $areaId : null,
             'billing_area_name' => $billing->billing_area_name ?: null,
