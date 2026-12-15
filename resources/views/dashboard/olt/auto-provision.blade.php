@@ -190,16 +190,6 @@
             @csrf
 
             <div class="provision-field">
-                <label for="provision-olt">Target OLT</label>
-                <select id="provision-olt" name="olt_id" required>
-                    <option value="">Pilih OLT tujuan</option>
-                    @foreach($olts as $olt)
-                        <option value="{{ $olt->id }}" @selected(old('olt_id') == $olt->id)>{{ $olt->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="provision-field">
                 <label for="provision-serial">Serial Number ONT</label>
                 <input id="provision-serial" name="serial_number" value="{{ old('serial_number') }}"
                        required minlength="8" maxlength="32" pattern="[A-Za-z0-9]+"
@@ -208,12 +198,12 @@
             </div>
 
             <div class="provision-field">
-                <label for="provision-package">Service Package</label>
+                <label for="provision-package">Service Package / OLT</label>
                 <select id="provision-package" name="package_id" required disabled>
                     <option value="">Pilih paket</option>
                     @foreach($packages as $package)
-                        <option value="{{ $package->id }}" data-olt-id="{{ $package->olt_id }}" @selected(old('package_id') == $package->id)>
-                            {{ $package->name }} · Line {{ $package->ont_lineprofile_id }} · Service {{ $package->ont_srvprofile_id }} · GEM {{ $package->gemport }} · VLAN {{ $package->vlan_id }}
+                        <option value="{{ $package->id }}" @selected(old('package_id') == $package->id)>
+                            {{ $package->name }} · {{ $package->olt?->name ?? 'OLT tidak tersedia' }} · Line {{ $package->ont_lineprofile_id }} · Service {{ $package->ont_srvprofile_id }} · GEM {{ $package->gemport }} · VLAN {{ $package->vlan_id }}
                         </option>
                     @endforeach
                 </select>
@@ -343,23 +333,8 @@
         <script>
             document.addEventListener('DOMContentLoaded', () => {
                 const tableBody = document.querySelector('[data-request-table]');
-                const oltSelect = document.getElementById('provision-olt');
                 const packageSelect = document.getElementById('provision-package');
-                const packageOptions = packageSelect ? Array.from(packageSelect.options).slice(1) : [];
-                function filterPackages() {
-                    if (!oltSelect || !packageSelect) return;
-                    const selectedOlt = oltSelect.value;
-                    let count = 0;
-                    packageOptions.forEach(option => {
-                        const visible = !!selectedOlt && option.dataset.oltId === selectedOlt;
-                        option.hidden = !visible; option.disabled = !visible;
-                        if (visible) count++;
-                    });
-                    if (!packageOptions.some(option => option.value === packageSelect.value && !option.disabled)) packageSelect.value = '';
-                    packageSelect.disabled = !selectedOlt || count === 0;
-                }
-                oltSelect?.addEventListener('change', filterPackages);
-                filterPackages();
+                if (packageSelect) packageSelect.disabled = false;
                 const notice = document.getElementById('provisionLiveNotice');
                 if (!tableBody) return;
 
