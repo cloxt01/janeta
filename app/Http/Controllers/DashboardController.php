@@ -166,8 +166,34 @@ class DashboardController extends Controller
             ->limit(10)
             ->get([
                 'olt_id', 'frame', 'slot', 'port', 'ont_id', 'serial_number',
-                'description', 'last_down_time', 'last_down_cause', 'last_scraped_at',
+                'customer_id', 'description', 'last_down_time', 'last_down_cause', 'last_scraped_at',
             ]);
+
+        // Customer details live in the external RADIUS/Billing database.
+        // Keep the dashboard available even when the billing connection is unavailable.
+        $customerIds = $recentDownOnts->pluck('customer_id')
+            ->filter(fn ($customerId) => filled($customerId))
+            ->unique()
+            ->values();
+
+        $billingCustomers = collect();
+        if ($customerIds->isNotEmpty()) {
+            try {
+                $billingCustomers = DB::connection('billing')
+                    ->table('tbl_customers')
+                    ->whereIn('customer_id', $customerIds)
+                    ->get(['customer_id', 'fullname', 'status_customer'])
+                    ->keyBy('customer_id');
+            } catch (\\Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        $recentDownOnts->each(function ($ont) use ($billingCustomers): void {
+            $customer = $billingCustomers->get($ont->customer_id);
+            $ont->customer_name = $customer?->fullname;
+            $ont->customer_status = $customer?->status_customer;
+        });
 
         $oltNames = $olts->keyBy('id');
         $monitorOlts = Olt::query()
