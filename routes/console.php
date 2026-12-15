@@ -66,3 +66,11 @@ Schedule::command('janeta:olt-autofind')
     ->everyMinute()
     ->withoutOverlapping(2)
     ->appendOutputTo(storage_path('logs/olt-autofind.log'));
+
+
+// Cacti metadata/traffic synchronization (disabled until CACTI_SYNC_ENABLED=true).
+Schedule::command('janeta:cacti-sync')
+    ->everyMinute()
+    ->withoutOverlapping(2)
+    ->when(fn (): bool => (bool) config('cacti.enabled') && (bool) config('cacti.sync_enabled'))
+    ->appendOutputTo(storage_path('logs/cacti-sync.log'));
