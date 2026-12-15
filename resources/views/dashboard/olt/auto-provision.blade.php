@@ -199,7 +199,7 @@
 
             <div class="provision-field">
                 <label for="provision-package">Service Package / OLT</label>
-                <select id="provision-package" name="package_id" required disabled>
+                <select id="provision-package" name="package_id" required>
                     <option value="">Pilih paket</option>
                     @foreach($packages as $package)
                         <option value="{{ $package->id }}" @selected(old('package_id') == $package->id)>
