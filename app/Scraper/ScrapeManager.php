@@ -193,12 +193,19 @@ final class ScrapeManager
 
             $res = $work($scraper, $cli, $opts) + ['errors' => [], 'scanned_ports' => [], 'info' => []];
 
-            if ($save && $res['onts']) {
-                $this->persist($olt, $res['onts']);
-                if (($opts['prune'] ?? false) && $type === 'bulk') {
-                    $this->prune($olt, $res['scanned_ports'], $run->started_at);
+            $prunedSnapshots = 0;
+            if ($save && $type === 'bulk') {
+                if ($res['onts']) {
+                    $this->persist($olt, $res['onts']);
                 }
 
+                // Full auto-discovery scan is authoritative for every successfully scanned port:
+                // remove stale rows even when a port (or the whole scan) currently has zero ONTs.
+                // Explicit/partial port scans keep the old opt-in --prune behavior.
+                $shouldPrune = (bool) ($opts['prune'] ?? false) || $target === 'auto';
+                if ($shouldPrune && $res['scanned_ports']) {
+                    $prunedSnapshots = $this->prune($olt, $res['scanned_ports'], $run->started_at);
+                }
             }
 
             if ($save && $type === 'bulk') {
@@ -218,11 +225,12 @@ final class ScrapeManager
             $ms = (int) ((hrtime(true) - $t0) / 1e6);
             $run->update([
                 'status' => $res['errors'] ? 'partial' : 'success',
-                'total_onts' => count($res['onts']), 'saved' => $save && (bool) $res['onts'],
+                'total_onts' => count($res['onts']), 'saved' => $save && ($type === 'bulk' ? (bool) $res['scanned_ports'] : (bool) $res['onts']),
                 'finished_at' => now(), 'duration_ms' => $ms,
                 'meta' => [
                     'errors' => $res['errors'],
                     'ports_scanned' => count($res['scanned_ports']),
+                    'pruned_snapshots' => $prunedSnapshots,
                 ],
             ]);
 
@@ -233,6 +241,7 @@ final class ScrapeManager
                 'olt' => ['id' => $olt->id, 'name' => $olt->name, 'host' => $olt->host],
                 'saved' => $run->saved, 'total' => count($res['onts']),
                 'error_count' => count($res['errors']), 'duration_ms' => $ms,
+                'pruned_snapshots' => $prunedSnapshots,
             ]];
         } catch (Throwable $e) {
             if ($run) {
@@ -480,13 +489,22 @@ final class ScrapeManager
     }
 
     /** Hapus ONT yang tidak ditemukan lagi pada port yang berhasil di-scan. */
-    private function prune(Olt $olt, array $scannedPorts, $startedAt): void
+    private function prune(Olt $olt, array $scannedPorts, $startedAt): int
     {
+        $deleted = 0;
+
         foreach ($scannedPorts as [$f, $s, $p]) {
-            OntSnapshot::where(['olt_id' => $olt->id, 'frame' => $f, 'slot' => $s, 'port' => $p])
+            $deleted += OntSnapshot::where([
+                'olt_id' => $olt->id,
+                'frame' => $f,
+                'slot' => $s,
+                'port' => $p,
+            ])
                 ->where('last_scraped_at', '<', $startedAt)
                 ->delete();
         }
+
+        return $deleted;
     }
 
     private function archiveSnapshots(Olt $olt, string $runId, array $scannedPorts): void
