@@ -325,3 +325,7 @@ Route::prefix('dashboard/location')->name('location.')->group(function () {
         ->middleware('permission:location.history')
         ->name('history');
 });
+
+
+// Cacti read-only monitoring module.
+require __DIR__.'/cacti.php';
