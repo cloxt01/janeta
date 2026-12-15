@@ -28,7 +28,7 @@ class AutoProvisionController extends Controller
     public function packages(): JsonResponse
     {
         $packages = OltServicePackage::query()->where('is_active', true)
-            ->when(request()->filled('olt_id'), fn ($query) => $query->where('olt_id', request()->integer('olt_id')))
+            ->with('olt:id,name')
             ->orderBy('name')->get(['id', 'olt_id', 'name', 'ont_lineprofile_id', 'ont_srvprofile_id', 'gemport', 'vlan_id']);
 
         return $this->ok($packages);
@@ -44,9 +44,7 @@ class AutoProvisionController extends Controller
         $input = $request->validated();
         $serial = strtoupper($input['serial_number']);
 
-        $olt = Olt::query()->whereKey($input['olt_id'])->where('is_active', true)->where('connection_type', 'ssh')->where('ssh_enabled', true)->first();
-        if (! $olt) return $this->fail('olt_unavailable', 'OLT tujuan tidak aktif atau tidak mendukung SSH.', 422, ['olt_id' => ['Pilih OLT SSH yang aktif.']]);
-        $package = OltServicePackage::query()->whereKey($input['package_id'])->where('olt_id', $olt->id)->where('is_active', true)->first();
+        $package = OltServicePackage::query()->whereKey($input['package_id'])->where('is_active', true)->first();
 
         if (! $package) {
             return $this->fail(
@@ -56,6 +54,9 @@ class AutoProvisionController extends Controller
                 ['package_id' => ['Pilih paket layanan yang aktif.']]
             );
         }
+
+        $olt = Olt::query()->whereKey($package->olt_id)->where('is_active', true)->where('connection_type', 'ssh')->where('ssh_enabled', true)->first();
+        if (! $olt) return $this->fail('olt_unavailable', 'OLT pada paket tidak aktif atau tidak mendukung SSH.', 422, ['package_id' => ['Paket terhubung ke OLT yang tidak tersedia.']]);
 
         $incompleteFields = collect([
             'ont_lineprofile_id',
@@ -95,7 +96,7 @@ class AutoProvisionController extends Controller
                 ['serial_number' => $serial],
                 [
                     'package_id' => $input['package_id'],
-                    'olt_id' => $olt->id,
+                            'olt_id' => $olt->id,
                     'description' => trim($input['description']),
                     'created_by' => null,
                     'status' => 'waiting_autofind',
