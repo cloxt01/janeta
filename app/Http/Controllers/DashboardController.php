@@ -166,8 +166,33 @@ class DashboardController extends Controller
             ->limit(10)
             ->get([
                 'olt_id', 'frame', 'slot', 'port', 'ont_id', 'serial_number',
-                'description', 'last_down_time', 'last_down_cause', 'last_scraped_at',
+                'customer_id', 'last_down_time', 'last_down_cause', 'last_scraped_at',
             ]);
+
+        // Resolve customer names in one batch from the Billing database.
+        $billingCustomers = collect();
+        $customerIds = $recentDownOnts->pluck('customer_id')
+            ->filter(fn ($id) => filled($id))
+            ->unique()
+            ->values();
+
+        if ($customerIds->isNotEmpty()) {
+            try {
+                $billingCustomers = DB::connection('billing')
+                    ->table('tbl_customers')
+                    ->whereIn('customer_id', $customerIds)
+                    ->get(['customer_id', 'fullname'])
+                    ->keyBy('customer_id');
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        $recentDownOnts->each(function ($ont) use ($billingCustomers): void {
+            $customer = $billingCustomers->get((string) $ont->customer_id);
+            $ont->customer_id = $customer?->customer_id ?? $ont->customer_id;
+            $ont->customer_name = $customer?->fullname;
+        });
 
         $oltNames = $olts->keyBy('id');
         $monitorOlts = Olt::query()
