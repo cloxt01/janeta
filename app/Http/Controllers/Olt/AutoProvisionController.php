@@ -20,8 +20,7 @@ class AutoProvisionController extends Controller
     public function index(): View
     {
         return view('dashboard.olt.auto-provision', [
-            'olts' => Olt::query()->where('is_active', true)->where('connection_type', 'ssh')->where('ssh_enabled', true)->orderBy('name')->get(['id', 'name']),
-            'packages' => OltServicePackage::where('is_active', true)->orderBy('name')->get(),
+            'packages' => OltServicePackage::with('olt:id,name')->where('is_active', true)->orderBy('name')->get(),
             'requests' => OltProvisionRequest::with(['package', 'olt'])
                 ->latest()->paginate(30),
         ]);
@@ -29,9 +28,9 @@ class AutoProvisionController extends Controller
 
     public function packages(Request $request): JsonResponse
     {
-        $query = OltServicePackage::query()->where('is_active', true);
-        if ($request->filled('olt_id')) $query->where('olt_id', $request->integer('olt_id'));
-        return response()->json(['success' => true, 'data' => $query->orderBy('name')->get(['id', 'olt_id', 'name', 'ont_lineprofile_id', 'ont_srvprofile_id', 'gemport', 'vlan_id'])]);
+        $packages = OltServicePackage::query()->where('is_active', true)->with('olt:id,name')
+            ->orderBy('name')->get(['id', 'olt_id', 'name', 'ont_lineprofile_id', 'ont_srvprofile_id', 'gemport', 'vlan_id']);
+        return response()->json(['success' => true, 'data' => $packages]);
     }
 
     public function requests(): JsonResponse
@@ -53,16 +52,14 @@ class AutoProvisionController extends Controller
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
-            'olt_id' => ['required', 'integer', 'exists:olts,id'],
             'serial_number' => ['required', 'string', 'min:8', 'max:32', 'regex:/^[A-Za-z0-9]+$/'],
             'description' => ['required', 'string', 'min:1', 'max:32', 'regex:/^[A-Za-z0-9_. -]+$/'],
             'package_id' => ['required', 'integer', 'exists:olt_service_packages,id'],
         ]);
 
         $sn = strtoupper($data['serial_number']);
-        $olt = Olt::query()->whereKey($data['olt_id'])->where('is_active', true)->where('connection_type', 'ssh')->where('ssh_enabled', true)->firstOrFail();
-        $package = OltServicePackage::whereKey($data['package_id'])->where('olt_id', $olt->id)
-            ->where('is_active', true)->firstOrFail();
+        $package = OltServicePackage::whereKey($data['package_id'])->where('is_active', true)->firstOrFail();
+        $olt = Olt::query()->whereKey($package->olt_id)->where('is_active', true)->where('connection_type', 'ssh')->where('ssh_enabled', true)->firstOrFail();
 
         foreach (['ont_lineprofile_id', 'ont_srvprofile_id', 'gemport', 'vlan_id'] as $field) {
             if ((int) $package->{$field} < 1) {
