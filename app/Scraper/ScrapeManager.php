@@ -344,7 +344,7 @@ final class ScrapeManager
 
                 $ont['serial_number'] = strtoupper(trim((string) $ont['serial_number']));
                 if ($ont['serial_number'] === '') {
-                    throw new \\RuntimeException('Serial number kosong; snapshot tidak dapat diidentifikasi secara global.');
+                    throw new \RuntimeException('Serial number kosong; snapshot tidak dapat diidentifikasi secara global.');
                 }
 
                 // Resolve vendor/model dari data summary juga; tidak bergantung pada fase detail/model.
