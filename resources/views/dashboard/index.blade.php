@@ -23,7 +23,7 @@
                 [
                     'key' => 'recent-down-onts',
                     'title' => 'ONT Offline Terbaru',
-                    'description' => 'Waktu down dan penyebab terakhir dari ONT Summary.',
+                    'description' => 'Customer ID dan nama dari Billing, beserta waktu dan penyebab down.',
                     'icon' => 'wifi-off',
                     'badge' => count($recentDownOnts) . ' ONT',
                     'view' => 'dashboard.partials.recent-down-onts',
