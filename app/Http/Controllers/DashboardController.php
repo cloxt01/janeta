@@ -182,7 +182,7 @@ class DashboardController extends Controller
                     ->table('tbl_customers')
                     ->whereIn('customer_id', $customerIds)
                     ->pluck('fullname', 'customer_id');
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 report($exception);
             }
         }
