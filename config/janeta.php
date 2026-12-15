@@ -27,6 +27,10 @@ return [
     'alarm_chat_id' => env('JANETA_ALARM_CHAT_ID'),
 
     'ssh_timeout' => (int) env('OLT_SSH_TIMEOUT', 10),
+    // Timeout untuk setiap command CLI setelah SSH login.
+    // Sebelumnya key ini belum didefinisikan sehingga OltService selalu
+    // memakai fallback 30 detik, walaupun OLT_SSH_TIMEOUT sudah diatur.
+    'ssh_command_timeout' => (int) env('OLT_SSH_COMMAND_TIMEOUT', 15),
     'ssh_max_sessions' => (int) env('OLT_SSH_SESSION', 3),
     'ssh_session_wait' => (int) env('OLT_SSH_SESSION_WAIT', 60),
     'ssh_session_lock_ttl' => (int) env('OLT_SSH_SESSION_TTL', 120),
