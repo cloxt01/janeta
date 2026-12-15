@@ -170,7 +170,7 @@ class DashboardController extends Controller
             ]);
 
         // Resolve customer names in one batch from the Billing database.
-        $customerNames = collect();
+        $billingCustomers = collect();
         $customerIds = $recentDownOnts->pluck('customer_id')
             ->filter(fn ($id) => filled($id))
             ->unique()
@@ -178,17 +178,20 @@ class DashboardController extends Controller
 
         if ($customerIds->isNotEmpty()) {
             try {
-                $customerNames = DB::connection('billing')
+                $billingCustomers = DB::connection('billing')
                     ->table('tbl_customers')
                     ->whereIn('customer_id', $customerIds)
-                    ->pluck('fullname', 'customer_id');
+                    ->get(['customer_id', 'fullname'])
+                    ->keyBy('customer_id');
             } catch (\Throwable $exception) {
                 report($exception);
             }
         }
 
-        $recentDownOnts->each(function ($ont) use ($customerNames): void {
-            $ont->customer_name = $customerNames->get((string) $ont->customer_id);
+        $recentDownOnts->each(function ($ont) use ($billingCustomers): void {
+            $customer = $billingCustomers->get((string) $ont->customer_id);
+            $ont->customer_id = $customer?->customer_id ?? $ont->customer_id;
+            $ont->customer_name = $customer?->fullname;
         });
 
         $oltNames = $olts->keyBy('id');
