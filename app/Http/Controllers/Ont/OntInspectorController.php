@@ -11,9 +11,19 @@ use App\Support\OntRemotePortalUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 class OntInspectorController extends Controller
 {
+    private const BILLING_STATUSES = [
+        'Active',
+        'Dismantle',
+        'Registered',
+        'Not registered in any plan',
+        'Expired',
+        'Terminated',
+    ];
+
     private const SORTABLE = [
         'customer_name', 'customer_id', 'serial_number', 'ont_vendor',
         'ont_model', 'run_state', 'distance_m', 'last_scraped_at',
@@ -36,8 +46,9 @@ class OntInspectorController extends Controller
         $modelStats = OntSnapshot::selectRaw('ont_vendor as vendor, ont_model as model, COUNT(*) as c')
             ->groupBy('ont_vendor', 'ont_model')->orderByDesc('c')->get();
 
-        $with = ['olt:id,name'];
-        $onts = $this->filteredOnts($request, $with);
+        $billingStats = $this->billingStats();
+        $onts = $this->filteredOnts($request, ['olt:id,name']);
+        $this->attachBillingCustomers($onts);
         $this->attachPortDescriptions($onts);
 
         return view('dashboard.ont-inspector', [
@@ -48,6 +59,8 @@ class OntInspectorController extends Controller
             'lastScrape' => $lastScrape,
             'vendorStats' => $vendorStats,
             'modelStats' => $modelStats,
+            'billingStats' => $billingStats,
+            'billingStatuses' => self::BILLING_STATUSES,
             'onts' => $onts,
             'vendorOptions' => $vendorStats->pluck('k')->filter()->values(),
             'oltOptions' => Olt::orderBy('name')->pluck('name', 'id'),
@@ -57,12 +70,14 @@ class OntInspectorController extends Controller
     public function data(Request $request): JsonResponse
     {
         $onts = $this->filteredOnts($request, ['olt:id,name']);
+        $this->attachBillingCustomers($onts);
         $this->attachPortDescriptions($onts);
 
         return response()->json([
             'data' => $onts->getCollection()->map(fn (OntSnapshot $ont) => [
-                'name' => $ont->customer_name ?: $ont->serial_number,
+                'name' => $ont->billing_fullname ?: $ont->customer_name ?: $ont->serial_number,
                 'customer_id' => $ont->customer_id ?: $ont->serial_number,
+                'billing_status' => $ont->billing_status,
                 'detail_url' => route('dashboard.ont.show', $ont),
                 'olt_name' => $ont->olt?->name ?? '—',
                 'frame' => $ont->frame,
@@ -86,6 +101,69 @@ class OntInspectorController extends Controller
                 'to' => $onts->lastItem(),
             ],
         ]);
+    }
+
+    private function billingStats()
+    {
+        try {
+            return DB::connection('billing')
+                ->table('tbl_customers')
+                ->selectRaw('status_customer as status, COUNT(*) as total')
+                ->groupBy('status_customer')
+                ->pluck('total', 'status');
+        } catch (\Throwable $e) {
+            report($e);
+
+            return collect();
+        }
+    }
+
+    private function billingCustomerIds(?string $status = null, ?string $search = null): array
+    {
+        $query = DB::connection('billing')->table('tbl_customers')
+            ->whereNotNull('customer_id')
+            ->where('customer_id', '<>', '');
+
+        if ($status !== null && $status !== '') {
+            $query->where('status_customer', $status);
+        }
+
+        if ($search !== null && $search !== '') {
+            $query->where('fullname', 'like', '%'.$search.'%');
+        }
+
+        return $query->pluck('customer_id')->map(fn ($id) => (string) $id)->all();
+    }
+
+    private function attachBillingCustomers(LengthAwarePaginator $onts): void
+    {
+        $customerIds = $onts->getCollection()->pluck('customer_id')->filter()->unique()->values();
+
+        if ($customerIds->isEmpty()) {
+            return;
+        }
+
+        try {
+            $customers = DB::connection('billing')
+                ->table('tbl_customers')
+                ->select(['customer_id', 'fullname', 'status_customer'])
+                ->whereIn('customer_id', $customerIds)
+                ->get()
+                ->keyBy(fn ($customer) => (string) $customer->customer_id);
+
+            foreach ($onts->getCollection() as $ont) {
+                $customer = $customers->get((string) $ont->customer_id);
+                $ont->setAttribute('billing_fullname', $customer?->fullname);
+                $ont->setAttribute('billing_status', $customer?->status_customer);
+            }
+        } catch (\Throwable $e) {
+            report($e);
+
+            foreach ($onts->getCollection() as $ont) {
+                $ont->setAttribute('billing_fullname', null);
+                $ont->setAttribute('billing_status', null);
+            }
+        }
     }
 
     private function attachPortDescriptions(LengthAwarePaginator $onts): void
@@ -136,22 +214,60 @@ class OntInspectorController extends Controller
             ? $request->query('sort')
             : 'last_scraped_at';
         $dir = $request->query('dir') === 'asc' ? 'asc' : 'desc';
+        $billing = $request->query('billing');
+        $search = trim((string) $request->query('q', ''));
 
-        return OntSnapshot::with($with)
-            ->when($request->filled('q'), function ($q) use ($request) {
-                $term = '%'.$request->query('q').'%';
-                $q->where(fn ($w) => $w
-                    ->where('customer_name', 'like', $term)
-                    ->orWhere('customer_id', 'like', $term)
-                    ->orWhere('serial_number', 'like', $term)
-                    ->orWhere('description', 'like', $term));
+        $query = OntSnapshot::with($with)
+            ->when($search !== '', function ($q) use ($search) {
+                $term = '%'.$search.'%';
+                $q->where(function ($w) use ($term, $search) {
+                    $w->where('customer_name', 'like', $term)
+                        ->orWhere('customer_id', 'like', $term)
+                        ->orWhere('serial_number', 'like', $term)
+                        ->orWhere('description', 'like', $term);
+
+                    try {
+                        $billingIds = $this->billingCustomerIds(null, $search);
+                        if ($billingIds !== []) {
+                            $w->orWhereIn('customer_id', $billingIds);
+                        }
+                    } catch (\Throwable $e) {
+                        report($e);
+                    }
+                });
             })
             ->when($request->filled('vendor'), fn ($q) => $q->where('ont_vendor', $request->query('vendor')))
             ->when($request->filled('model'), fn ($q) => $q->where('ont_model', $request->query('model')))
-            ->when($request->filled('olt'), fn ($q) => $q->where('olt_id', $request->query('olt')))
-            ->when($request->query('state') === 'online', fn ($q) => $q->whereRaw('LOWER(run_state) = ?', ['online']))
-            ->when($request->query('state') === 'offline', fn ($q) => $q->where(fn ($w) => $w
-                ->whereNull('run_state')->orWhereRaw('LOWER(run_state) <> ?', ['online'])))
+            ->when($request->filled('olt'), fn ($q) => $q->where('olt_id', $request->query('olt')));
+
+        if (in_array($billing, self::BILLING_STATUSES, true)) {
+            $ids = $this->billingCustomerIds($billing);
+            $query->whereIn('customer_id', $ids);
+        } elseif ($billing === 'unmatched') {
+            $ids = $this->billingCustomerIds();
+            if ($ids !== []) {
+                $query->where(function ($q) use ($ids) {
+                    $q->whereNull('customer_id')->orWhereNotIn('customer_id', $ids);
+                });
+            }
+        }
+
+        $state = $request->query('state');
+        if ($state === 'online') {
+            $query->whereRaw('LOWER(run_state) = ?', ['online']);
+        } elseif ($state === 'offline') {
+            $query->whereRaw('LOWER(COALESCE(run_state, \'\')) = ?', ['offline']);
+        } elseif ($state === 'unknown') {
+            $query->where(fn ($q) => $q->whereNull('run_state')->orWhere('run_state', ''));
+        } elseif ($state === 'dying_gasp') {
+            $query->whereRaw('LOWER(run_state) = ?', ['offline'])
+                ->whereRaw("LOWER(COALESCE(last_down_cause, '')) REGEXP ?", ['dying[[:space:]-]*gasp']);
+        } elseif ($state === 'los') {
+            $query->whereRaw('LOWER(run_state) = ?', ['offline'])
+                ->whereRaw("LOWER(COALESCE(last_down_cause, '')) REGEXP ?", ['\\b(los|losi|lofi|lob|lobi)\\b']);
+        }
+
+        return $query
             ->orderByRaw("{$sort} IS NULL")
             ->orderBy($sort, $dir)
             ->paginate(25)
