@@ -13,7 +13,7 @@ class ScrapeOltCommand extends Command
         {--all : Scrape semua OLT aktif yang mengaktifkan SSH}
         {--ports=* : Port F/S/P (kosong = auto-discovery)}
         {--detail : Ambil detail per-ONT (lambat)}
-        {--prune : Hapus ONT yang sudah tidak ada di port yang di-scan}
+        {--prune : Hapus ONT stale pada port yang di-scan (full auto-scan selalu prune)}
         {--no-save : Jangan simpan ke DB}
         {--smart : Detail hanya untuk ONT baru / status berubah}
         {--model : Ambil tipe/model ONT (hanya ONT online yang belum punya model)}';
