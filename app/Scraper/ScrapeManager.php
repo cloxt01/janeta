@@ -323,8 +323,14 @@ final class ScrapeManager
         // Kolom turunan/tambahan ditulis eksplisit di sini, jadi tidak perlu diubah di SCRAPE_COLUMNS.
         $extra = ['customer_id', 'customer_name', 'ont_vendor', 'ont_model', 'ont_dual_band'];
 
+        // Position fields are required by the table and must be included in every insert.
+        // They are intentionally not part of SCRAPE_COLUMNS because that list contains
+        // optional attributes returned by the Huawei summary/detail parser.
+        $positionColumns = ['olt_id', 'frame', 'slot', 'port', 'ont_id'];
+
         $allowed = array_flip(array_values(array_unique(array_merge(
             $uniqueBy,
+            $positionColumns,
             OntSnapshot::SCRAPE_COLUMNS,
             $extra,
             ['last_scraped_at']
