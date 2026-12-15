@@ -47,43 +47,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        DB::table('dashboard_templates')->insert([
-            ['name' => 'Network Overview', 'slug' => 'network-overview', 'description' => 'Ringkasan kondisi jaringan dan fleet OLT.', 'is_system' => true, 'created_at' => now(), 'updated_at' => now()],
-            ['name' => 'Port Monitoring', 'slug' => 'port-monitoring', 'description' => 'Fokus pada OLT, slot, port, dan kesehatan ONT.', 'is_system' => true, 'created_at' => now(), 'updated_at' => now()],
-            ['name' => 'Incident Operations', 'slug' => 'incident-operations', 'description' => 'Fokus pada incident dan ONT offline.', 'is_system' => true, 'created_at' => now(), 'updated_at' => now()],
-            ['name' => 'NOC Operations', 'slug' => 'noc-operations', 'description' => 'Ringkasan operasional jaringan.', 'is_system' => true, 'created_at' => now(), 'updated_at' => now()],
-        ]);
 
-        $templates = DB::table('dashboard_templates')->pluck('id', 'slug');
-        $widgets = ['network-metrics', 'port-topology', 'olt-fleet', 'recent-down-onts'];
-        foreach (DB::table('roles')->get() as $role) {
-            $default = match ($role->name) {
-                'operator' => $templates['port-monitoring'],
-                'viewer' => $templates['network-overview'],
-                default => $templates['noc-operations'],
-            };
-            $allowedTemplates = match ($role->name) {
-                'operator' => [$templates['port-monitoring'], $templates['network-overview']],
-                'viewer' => [$templates['network-overview']],
-                default => array_values($templates->all()),
-            };
-            foreach ($allowedTemplates as $templateId) {
-                DB::table('dashboard_role_templates')->insert([
-                    'role_id' => $role->id, 'template_id' => $templateId,
-                    'is_default' => $templateId === $default, 'allow_customization' => true,
-                    'created_at' => now(), 'updated_at' => now(),
-                ]);
-            }
-            foreach ($widgets as $widget) {
-                $allowed = ! in_array($widget, ['olt-activity', 'mikrotik-monitoring'], true)
-                    || in_array($role->name, ['admin'], true);
-                DB::table('dashboard_role_widgets')->insert([
-                    'role_id' => $role->id, 'widget_key' => $widget,
-                    'allowed' => $allowed, 'required' => $widget === 'network-metrics',
-                    'created_at' => now(), 'updated_at' => now(),
-                ]);
-            }
-        }
     }
 
     public function down(): void
