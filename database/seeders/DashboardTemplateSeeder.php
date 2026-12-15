@@ -1,17 +1,15 @@
 <?php
 
-namespace Database\\Seeders;
+namespace Database\Seeders;
 
-use Illuminate\\Database\\Seeder;
-use Illuminate\\Support\\Facades\\DB;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DashboardTemplateSeeder extends Seeder
 {
     /**
-     * System dashboard templates and the default role composition.
-     *
-     * Safe to run repeatedly: templates and pivots are upserted by their
-     * natural keys, so existing IDs and user preferences remain intact.
+     * Seed the system templates and role-level dashboard access.
+     * Safe to run repeatedly without changing existing template IDs.
      */
     public function run(): void
     {
@@ -61,8 +59,7 @@ class DashboardTemplateSeeder extends Seeder
             'recent-down-onts',
         ];
 
-        $roles = DB::table('roles')->get();
-        foreach ($roles as $role) {
+        foreach (DB::table('roles')->get() as $role) {
             // Customer Care gets a focused offline-ONT workspace only.
             $allowedTemplateSlugs = $role->name === 'customer-care'
                 ? ['incident-operations']
@@ -97,7 +94,7 @@ class DashboardTemplateSeeder extends Seeder
                 );
             }
 
-            // NOC (and administrators) can use every currently registered widget.
+            // NOC and administrators can use all current dashboard widgets.
             // Customer Care sees only Recent Offline ONT, and it is mandatory.
             foreach ($widgets as $widgetKey) {
                 $isCustomerCareWidget = $role->name === 'customer-care'
