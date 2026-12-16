@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             AccessControlSeeder::class,
             OltPortDescriptionSeeder::class,
             OltServicePackageSeeder::class,
+            OltRemotePackageSeeder::class,
             HrisOntSeeder::class,
             DashboardTemplateSeeder::class,
         ]);
