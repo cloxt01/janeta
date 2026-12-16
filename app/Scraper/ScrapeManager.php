@@ -378,7 +378,7 @@ final class ScrapeManager
                 // History uses exactly the successful summary/detail row persisted to ont_snapshots.
                 // Checkpoint retries are safe because CustomerDowntimeRecorder deduplicates open outages.
                 if (isset($ont['run_state'])) {
-                    app(\\App\\Services\\CustomerDowntimeRecorder::class)->record(
+                    app(\App\Services\CustomerDowntimeRecorder::class)->record(
                         $olt,
                         $ont,
                         $previousStates->get($ont['serial_number'])
