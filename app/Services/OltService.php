@@ -1934,7 +1934,7 @@ class OltService
         string $slot,
         string $port,
         string $ontId
-    ): ?string {
+    ): array {
         $this->debug('ssh.ont_restart.started', compact(
             'olt', 'frame', 'slot', 'port', 'ontId'
         ));
@@ -2038,7 +2038,17 @@ class OltService
                 'response' => $result,
             ]);
 
-            return $result;
+            return [
+                'ok' => true,
+                'status' => 'command_accepted',
+                'message' => "Perintah restart ONT {$frame}/{$slot}/{$port}:{$ontId} berhasil diterima OLT.",
+                'olt' => $olt,
+                'frame' => (int) $frame,
+                'slot' => (int) $slot,
+                'port' => (int) $port,
+                'ont_id' => (int) $ontId,
+                'command_response' => trim($result),
+            ];
 
         } catch (\Throwable $e) {
             $this->debug('ssh.ont_restart.failed', [
