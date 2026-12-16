@@ -61,8 +61,11 @@ class IncidentRecorder
             )
         );
         $alarmSnapshots = $this->snapshotsByPosition($alarmPositions);
+        $billingCustomers = $this->billingCustomersById(
+            $alarmSnapshots->pluck('customer_id')->filter()->unique()->values()->all()
+        );
 
-        return DB::transaction(function () use ($ports, $alarmSnapshots, $threshold, $portScope): array {
+        return DB::transaction(function () use ($ports, $alarmSnapshots, $billingCustomers, $threshold, $portScope): array {
             $activeIncidents = Incident::query()
                 ->whereNull('resolved_at')
                 ->orderBy('id')
@@ -108,7 +111,7 @@ class IncidentRecorder
                     $activeIncidents->put($key, $incident);
                 }
 
-                $this->syncIncidentCustomers($incident, $group, $alarmSnapshots, $now);
+                $this->syncIncidentCustomers($incident, $group, $alarmSnapshots, $billingCustomers, $now);
             }
 
             $activeIds = $activeIncidents->pluck('id');
@@ -191,6 +194,7 @@ class IncidentRecorder
         Incident $incident,
         array $group,
         Collection $alarmSnapshots,
+        Collection $billingCustomers,
         mixed $now
     ): void {
         $existing = DB::table('incident_customers')
@@ -209,6 +213,7 @@ class IncidentRecorder
             ];
             $key = $this->customerKey($position);
             $customerId = $alarmSnapshots->get($key)?->customer_id;
+            $billing = $customerId ? $billingCustomers->get((string) $customerId) : null;
             $customer = $existing->get($key);
 
             if (! $customer) {
@@ -216,6 +221,7 @@ class IncidentRecorder
                     'incident_id' => $incident->id,
                     ...$position,
                     'customer_id' => $customerId,
+                    ...$this->billingSnapshotAttributes($billing),
                     'down_at' => $now,
                 ]);
 
@@ -233,6 +239,9 @@ class IncidentRecorder
             if ($customerId !== null && $customer->customer_id !== $customerId) {
                 $changes['customer_id'] = $customerId;
             }
+            if ($billing !== null) {
+                $changes = array_merge($changes, $this->billingSnapshotAttributes($billing));
+            }
 
             if ($changes !== []) {
                 DB::table('incident_customers')
@@ -245,6 +254,70 @@ class IncidentRecorder
                     ->update($changes);
             }
         }
+    }
+
+    /**
+     * Resolve customer and area metadata from the read-only Billing database.
+     * Snapshot tables remain exclusively on the primary JANETA connection.
+     */
+    private function billingCustomersById(array $customerIds): Collection
+    {
+        $customerIds = collect($customerIds)
+            ->filter(fn ($id) => is_scalar($id) && trim((string) $id) !== '')
+            ->map(fn ($id) => trim((string) $id))
+            ->unique()
+            ->values();
+
+        if ($customerIds->isEmpty() || ! config('database.connections.billing.host')) {
+            return collect();
+        }
+
+        try {
+            return DB::connection('billing')
+                ->table('tbl_customers as c')
+                ->leftJoin('tbl_area as a', DB::raw('CAST(c.area_id AS UNSIGNED)'), '=', 'a.id')
+                ->leftJoin('tbl_area_sub as s', function ($join): void {
+                    $join->on(DB::raw('CAST(c.sub_area_id AS UNSIGNED)'), '=', 's.id')
+                        ->on('s.area_id', '=', 'a.id');
+                })
+                ->whereIn('c.customer_id', $customerIds->all())
+                ->get([
+                    'c.customer_id',
+                    'c.fullname',
+                    'c.branch_id',
+                    'c.area_id',
+                    'c.sub_area_id',
+                    'a.area_name as billing_area_name',
+                    's.sub_area_name as billing_sub_area_name',
+                ])
+                ->keyBy(fn (object $row): string => (string) $row->customer_id);
+        } catch (\Throwable $exception) {
+            Log::warning('Incident: metadata pelanggan Billing tidak dapat dimuat; pencatatan incident tetap dilanjutkan.', [
+                'customer_count' => $customerIds->count(),
+                'message' => $exception->getMessage(),
+            ]);
+
+            return collect();
+        }
+    }
+
+    private function billingSnapshotAttributes(?object $billing): array
+    {
+        if ($billing === null) {
+            return [];
+        }
+
+        $areaId = (int) ($billing->area_id ?? 0);
+        $subAreaId = (int) ($billing->sub_area_id ?? 0);
+
+        return [
+            'billing_fullname' => $billing->fullname ?: null,
+            'billing_branch_id' => filled($billing->branch_id) ? (string) $billing->branch_id : null,
+            'billing_area_id' => $areaId > 0 ? $areaId : null,
+            'billing_area_name' => $billing->billing_area_name ?: null,
+            'billing_sub_area_id' => $subAreaId > 0 ? $subAreaId : null,
+            'billing_sub_area_name' => $billing->billing_sub_area_name ?: null,
+        ];
     }
 
     private function snapshotsByPosition(iterable $positions): Collection
