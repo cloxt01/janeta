@@ -129,7 +129,7 @@ final class HuaweiParser
 
     /**
      * Output Huawei display ont info summary F/S/P.
-     * Ambil status, identitas, jarak, dan deskripsi. Optical pada summary sengaja diabaikan.
+     * Ambil status, identitas, jarak, deskripsi, serta RX/TX optical power dari tabel summary.
      */
     public function parseOntSummary(string $out): array
     {
@@ -198,6 +198,17 @@ final class HuaweiParser
                 $identity['distance_m'] = (int) $m[4];
             }
             $rows[$id] = array_merge($rows[$id], $identity);
+
+            // Kolom Rx/Tx power pada summary berformat "Rx/Tx power (dBm)".
+            // Tanda "-" berarti belum ada pembacaan; jangan menimpa nilai snapshot sebelumnya.
+            $rxPower = $this->cast($m[5], 'float');
+            $txPower = $this->cast($m[6], 'float');
+            if ($rxPower !== null) {
+                $rows[$id]['ont_rx_power_dbm'] = $rxPower;
+            }
+            if ($txPower !== null) {
+                $rows[$id]['ont_tx_power_dbm'] = $txPower;
+            }
 
             if ($description !== '' && $description !== '-') {
                 $rows[$id]['description'] = $description;
