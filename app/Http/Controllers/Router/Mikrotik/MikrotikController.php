@@ -40,7 +40,7 @@ class MikrotikController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $this->authorizePermission($request, 'mikrotik.view');
+        $this->authorizePermission($request, 'router-mikrotik.store');
 
         $validated = $request->validate([
             'name' => [
@@ -136,7 +136,7 @@ class MikrotikController extends Controller
         Request $request,
         MikrotikRouter $mikrotik
     ): View {
-        $this->authorizePermission($request, 'mikrotik.view');
+        $this->authorizePermission($request, 'router-mikrotik.show');
 
         return view('dashboard.router.mikrotik-show', [
             'title' => "MikroTik · {$mikrotik->name}",
@@ -155,7 +155,7 @@ class MikrotikController extends Controller
         Request $request,
         MikrotikRouter $mikrotik
     ): RedirectResponse {
-        $this->authorizePermission($request, 'mikrotik.view');
+        $this->authorizePermission($request, 'router-mikrotik.update');
 
         $validated = $request->validate([
             'name' => [
@@ -266,7 +266,7 @@ class MikrotikController extends Controller
         Request $request,
         MikrotikRouter $mikrotik
     ): RedirectResponse {
-        $this->authorizePermission($request, 'mikrotik.view');
+        $this->authorizePermission($request, 'router-mikrotik.destroy');
 
         $name = $mikrotik->name;
 
@@ -380,7 +380,7 @@ class MikrotikController extends Controller
         Request $request,
         MikrotikRouter $mikrotik
     ): RedirectResponse {
-        $this->authorizePermission($request, 'mikrotik.view');
+        $this->authorizePermission($request, 'router-mikrotik.test');
 
         $result = $this->probeDevice($mikrotik);
 
@@ -410,7 +410,7 @@ class MikrotikController extends Controller
 
     public function testAll(Request $request): RedirectResponse
     {
-        $this->authorizePermission($request, 'mikrotik.view');
+        $this->authorizePermission($request, 'router-mikrotik.test');
 
         $devices = MikrotikRouter::query()
             ->orderBy('name')
@@ -460,7 +460,7 @@ class MikrotikController extends Controller
         Request $request,
         ?MikrotikRouter $mikrotik = null
     ): RedirectResponse {
-        $this->authorizePermission($request, 'mikrotik.view');
+        $this->authorizePermission($request, 'router-mikrotik.capture');
 
         $device = $mikrotik;
 
