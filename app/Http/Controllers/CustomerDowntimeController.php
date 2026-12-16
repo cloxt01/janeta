@@ -60,8 +60,28 @@ class CustomerDowntimeController extends Controller
             'downtime' => (int) (clone $base)->whereNotNull('duration_seconds')->sum('duration_seconds'),
         ];
 
+        $histories = $query->paginate(25)->withQueryString();
+
+        // Billing remains the source of truth for customer names; this module only reads it.
+        $customerIds = $histories->getCollection()->pluck('customer_id')->filter()->unique()->values();
+        $billingCustomers = collect();
+        if ($customerIds->isNotEmpty()) {
+            try {
+                $billingCustomers = \\Illuminate\\Support\\Facades\\DB::connection('billing')
+                    ->table('tbl_customers')
+                    ->whereIn('customer_id', $customerIds)
+                    ->get(['customer_id', 'fullname'])
+                    ->keyBy('customer_id');
+            } catch (\\Throwable $exception) {
+                report($exception);
+            }
+        }
+        $histories->getCollection()->each(function ($history) use ($billingCustomers): void {
+            $history->customer_name = $billingCustomers->get((string) $history->customer_id)?->fullname;
+        });
+
         return view('dashboard.customer-downtime.index', [
-            'histories' => $query->paginate(25)->withQueryString(),
+            'histories' => $histories,
             'olts' => Olt::orderBy('name')->get(['id', 'name']),
             'stats' => $stats,
             'filters' => $filters,
