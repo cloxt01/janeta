@@ -201,7 +201,7 @@ class IncidentController extends Controller
             ->orderBy('ont_id')
             ->get([
                 'customer_id', 'ont_id', 'down_at', 'up_at',
-                'billing_fullname', 'billing_address', 'billing_branch_id',
+                'billing_fullname', 'billing_branch_id',
                 'billing_area_id', 'billing_area_name',
                 'billing_sub_area_id', 'billing_sub_area_name',
             ])
