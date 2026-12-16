@@ -110,6 +110,7 @@ class ProcessAutoProvision implements ShouldQueue
 
             $result = $service->provisionAutoFindOnt([
                 'olt_name' => $olt->name,
+                'olt_id' => $olt->id,
                 'frame' => $autofind->frame,
                 'slot' => $autofind->slot,
                 'port' => $autofind->port,
@@ -128,8 +129,9 @@ class ProcessAutoProvision implements ShouldQueue
                     'customer_id' => $request->customer_id,
                     'package_id' => $package->id,
                     'step' => str_starts_with($command, 'ont add') ? 'ont_add'
+                        : (str_starts_with($command, 'ont ipconfig') ? 'ont_ipconfig'
                         : (str_starts_with($command, 'service-port') ? 'service_port'
-                        : (str_starts_with($command, 'display ont info') ? 'profile_check' : 'check')),
+                        : (str_starts_with($command, 'display ont info') ? 'profile_check' : 'check'))),
                     'success' => !preg_match('/Failure\s*:|Error\s*:|Unknown command|Parameter error/i', $output),
                     'command' => $command,
                     'output' => $output,

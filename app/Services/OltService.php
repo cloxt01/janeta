@@ -5,6 +5,7 @@ namespace App\Services;
 use phpseclib3\Net\SSH2;
 use phpseclib3\Crypt\PublicKeyLoader;
 use App\Models\Olt;
+use App\Models\OltRemotePackage;
 use App\Models\OltSnmpSnapshot;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -2270,6 +2271,17 @@ class OltService
 
                 $ontId = (int) $id[1];
 
+                // Apply remote DHCP configuration immediately after ont add.
+                $remotePackage = OltRemotePackage::where('olt_id', $olt->id)->where('is_active', true)->first();
+                if ($remotePackage) {
+                    $ipConfigCommand = "ont ipconfig {$port} {$ontId} {$remotePackage->ip_mode} vlan {$remotePackage->vlan_id} priority {$remotePackage->priority}";
+                    $ipConfigOutput = $this->command($oltName, $ipConfigCommand) ?? '';
+                    $commands[] = [$ipConfigCommand, $ipConfigOutput];
+                    if (preg_match('/Failure\\s*:|Error\\s*:|Unknown command|Parameter error/i', $ipConfigOutput)) {
+                        throw new \RuntimeException('Gagal mengatur IP remote ONT: '.trim($ipConfigOutput));
+                    }
+                }
+
                 $quit = $this->command($oltName, 'quit') ?? '';
                 $commands[] = ['quit', $quit];
 
@@ -2286,6 +2298,25 @@ class OltService
                     throw new \RuntimeException(
                         'Gagal masuk configuration mode: '.trim($configOut)
                     );
+                }
+                $remotePackage = OltRemotePackage::where('olt_id', $olt->id)->where('is_active', true)->first();
+                if ($remotePackage) {
+                    $interfaceCommand = "interface gpon {$frame}/{$slot}";
+                    $interfaceOutput = $this->command($oltName, $interfaceCommand) ?? '';
+                    $commands[] = [$interfaceCommand, $interfaceOutput];
+                    if (preg_match('/Failure\\s*:|Error\\s*:|Unknown command|Parameter error/i', $interfaceOutput)) {
+                        throw new \RuntimeException('Gagal masuk interface GPON untuk IP remote: '.trim($interfaceOutput));
+                    }
+
+                    $ipConfigCommand = "ont ipconfig {$port} {$ontId} {$remotePackage->ip_mode} vlan {$remotePackage->vlan_id} priority {$remotePackage->priority}";
+                    $ipConfigOutput = $this->command($oltName, $ipConfigCommand) ?? '';
+                    $commands[] = [$ipConfigCommand, $ipConfigOutput];
+                    if (preg_match('/Failure\\s*:|Error\\s*:|Unknown command|Parameter error/i', $ipConfigOutput)) {
+                        throw new \RuntimeException('Gagal mengatur IP remote ONT: '.trim($ipConfigOutput));
+                    }
+
+                    $quit = $this->command($oltName, 'quit') ?? '';
+                    $commands[] = ['quit', $quit];
                 }
             }
 
@@ -2403,6 +2434,33 @@ class OltService
                     'ONT berhasil terdaftar (ONT-ID '.$ontId.
                     '), tetapi pembuatan service-port gagal: '.trim($spOut)
                 );
+            }
+
+            // Add the dedicated remote/WAN service-port after the normal package service-port.
+            $remotePackage = OltRemotePackage::where('olt_id', $olt->id)->where('is_active', true)->first();
+            if ($remotePackage) {
+                $remoteVlan = (int) $remotePackage->vlan_id;
+                $remoteGemport = (int) $remotePackage->gemport;
+                if ($remoteVlan < 1 || $remoteGemport < 1) {
+                    throw new \RuntimeException("Konfigurasi remote package OLT {$olt->id} tidak valid.");
+                }
+
+                $remoteServicePort = "service-port vlan {$remoteVlan}".
+                    " gpon {$frame}/{$slot}/{$port}".
+                    " ont {$ontId}".
+                    " gemport {$remoteGemport}".
+                    " multi-service".
+                    " user-vlan {$remoteVlan}".
+                    " tag-transform translate";
+                $remoteSpOut = $this->command($oltName, $remoteServicePort) ?? '';
+                $commands[] = [$remoteServicePort, $remoteSpOut];
+
+                if (
+                    preg_match('/Failure\\s*:|Error\\s*:|Unknown command|Parameter error/i', $remoteSpOut) &&
+                    !preg_match('/already exists|already exist|has existed/i', $remoteSpOut)
+                ) {
+                    throw new \RuntimeException('Service-port remote gagal dibuat: '.trim($remoteSpOut));
+                }
             }
 
             return [
