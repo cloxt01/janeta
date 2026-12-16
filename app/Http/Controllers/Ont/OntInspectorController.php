@@ -61,6 +61,19 @@ class OntInspectorController extends Controller
         $modelStats = OntSnapshot::selectRaw('ont_vendor as vendor, ont_model as model, COUNT(*) as c')
             ->groupBy('ont_vendor', 'ont_model')->orderByDesc('c')->get();
 
+        // RX average is calculated from online ONTs with a valid optical reading only.
+        $vendorRxStats = OntSnapshot::query()
+            ->whereRaw('LOWER(run_state) = ?', ['online'])
+            ->whereNotNull('ont_rx_power_dbm')
+            ->selectRaw('ont_vendor as vendor, COUNT(*) as samples, AVG(ont_rx_power_dbm) as avg_rx, MIN(ont_rx_power_dbm) as min_rx, MAX(ont_rx_power_dbm) as max_rx')
+            ->groupBy('ont_vendor')->orderByRaw('AVG(ont_rx_power_dbm) ASC')->get();
+
+        $modelRxStats = OntSnapshot::query()
+            ->whereRaw('LOWER(run_state) = ?', ['online'])
+            ->whereNotNull('ont_rx_power_dbm')
+            ->selectRaw('ont_vendor as vendor, ont_model as model, COUNT(*) as samples, AVG(ont_rx_power_dbm) as avg_rx, MIN(ont_rx_power_dbm) as min_rx, MAX(ont_rx_power_dbm) as max_rx')
+            ->groupBy('ont_vendor', 'ont_model')->orderByRaw('AVG(ont_rx_power_dbm) ASC')->get();
+
         $billingStats = $this->billingStats();
         $onts = $this->filteredOnts($request, ['olt:id,name']);
         $this->attachBillingCustomers($onts);
@@ -75,6 +88,8 @@ class OntInspectorController extends Controller
             'lastScrape' => $lastScrape,
             'vendorStats' => $vendorStats,
             'modelStats' => $modelStats,
+            'vendorRxStats' => $vendorRxStats,
+            'modelRxStats' => $modelRxStats,
             'billingStats' => $billingStats,
             'billingStatuses' => self::BILLING_STATUSES,
             'onts' => $onts,
