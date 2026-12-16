@@ -29,7 +29,7 @@
         .oi-table a{color:#eee;text-decoration:none;font-weight:600}
         .oi-table a:hover{color:var(--jn-green)}
         .oi-table small{display:block;margin-top:3px;color:#858585;font-size:11px}
-        .oi-state{display:inline-flex;align-items:center;gap:7px}
+        .oi-optical{font-variant-numeric:tabular-nums;font-weight:600}.oi-optical.rx{color:#55c7ff}.oi-optical.tx{color:#c4a5ff}.oi-optical-na{color:#777;font-weight:400}.oi-state{display:inline-flex;align-items:center;gap:7px}
         .oi-state:before{content:'';width:7px;height:7px;border-radius:50%;background:#e5605c}
         .oi-state.online:before{background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.13)}
         .oi-pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 17px;color:#888;font-size:12px}
@@ -93,7 +93,7 @@
 
         <div class="oi-table-wrap">
             <table class="oi-table">
-                <thead><tr><th>Customer / SN</th><th>OLT / Posisi</th><th>Vendor / Model</th><th>Status</th><th>Last down cause</th><th>Jarak</th><th>Diperbarui</th></tr></thead>
+                <thead><tr><th>Customer / SN</th><th>OLT / Posisi</th><th>Vendor / Model</th><th>Status</th><th>Last down cause</th><th>RX Power</th><th>TX Power</th><th>Jarak</th><th>Diperbarui</th></tr></thead>
                 <tbody>
                     @forelse($onts as $ont)
                         <tr>
@@ -111,11 +111,13 @@
                                     <span class="oi-muted">{{ $cause !== '' ? $cause : '—' }}</span>
                                 @endif
                             </td>
+                            <td>@if(!is_null($ont->ont_rx_power_dbm))<span class="oi-optical rx">{{ number_format((float) $ont->ont_rx_power_dbm, 2) }} dBm</span>@else<span class="oi-optical-na">—</span>@endif</td>
+                            <td>@if(!is_null($ont->ont_tx_power_dbm))<span class="oi-optical tx">{{ number_format((float) $ont->ont_tx_power_dbm, 2) }} dBm</span>@else<span class="oi-optical-na">—</span>@endif</td>
                             <td>{{ is_null($ont->distance_m) ? '—' : number_format((float) $ont->distance_m).' m' }}</td>
                             <td>{{ $ont->last_scraped_at?->diffForHumans() ?? '—' }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="oi-muted">Tidak ada ONT yang cocok.</td></tr>
+                        <tr><td colspan="9" class="oi-muted">Tidak ada ONT yang cocok.</td></tr>
                     @endforelse
                 </tbody>
             </table>
