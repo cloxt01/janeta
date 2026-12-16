@@ -484,7 +484,14 @@ class JanetaAlarmCommand extends Command
                         ];
                     }
 
-                    $areaGroups[$key]['onts'][$customerId] = $alarm;
+                    $ontKey = implode(':', [
+                        $alarm['olt'],
+                        $alarm['frame'],
+                        $alarm['slot'],
+                        $alarm['port'],
+                        $alarm['ontId'],
+                    ]);
+                    $areaGroups[$key]['onts'][$ontKey] = $alarm;
                     $areaGroups[$key]['ports'][$alarm['olt'] . ':' . $alarm['frame'] . '/' . $alarm['slot'] . '/' . $alarm['port']] = [
                         'olt' => $alarm['olt'],
                         'coordinate' => $alarm['frame'] . '/' . $alarm['slot'] . '/' . $alarm['port'],
