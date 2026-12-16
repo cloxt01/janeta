@@ -1956,19 +1956,19 @@ class OltService
             ) ?? '';
 
             $locationFound = preg_match(
-                '/F\\/S\\/P\\s*:\\s*'.preg_quote($frame, '/').'\\s*\\/\\s*'
-                .preg_quote($slot, '/').'\\s*\\/\\s*'.preg_quote($port, '/').'/i',
+                '/F\/S\/P\s*:\s*'.preg_quote($frame, '/').'\s*\/\s*'
+                .preg_quote($slot, '/').'\s*\/\s*'.preg_quote($port, '/').'/i',
                 $precheck
             ) && preg_match(
-                '/ONT-ID\\s*:\\s*'.preg_quote($ontId, '/').'/i',
+                '/ONT-ID\s*:\s*'.preg_quote($ontId, '/').'/i',
                 $precheck
             );
 
             if (!$locationFound || preg_match(
-                '/Failure\\s*:|Unknown command|Parameter error/i',
+                '/Failure\s*:|Unknown command|Parameter error/i',
                 $precheck
             )) {
-                throw new \\RuntimeException(
+                throw new \RuntimeException(
                     "ONT {$frame}/{$slot}/{$port}:{$ontId} tidak ditemukan pada OLT {$olt}. "
                     . trim($precheck)
                 );
@@ -2072,7 +2072,7 @@ class OltService
                     $verification['attempts'] = $attempt;
 
                     if (preg_match(
-                        '/Run\\s*state\\s*:\\s*(online|offline)/i',
+                        '/Run\s*state\s*:\s*(online|offline)/i',
                         $statusOutput,
                         $stateMatch
                     )) {
@@ -2083,7 +2083,7 @@ class OltService
                             break;
                         }
                     }
-                } catch (\\Throwable $verificationError) {
+                } catch (\Throwable $verificationError) {
                     $this->debug('ssh.ont_restart.verify_retry', [
                         'olt' => $olt,
                         'frame' => $frame,
