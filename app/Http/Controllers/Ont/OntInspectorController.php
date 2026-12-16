@@ -38,6 +38,21 @@ class OntInspectorController extends Controller
             ->whereRaw('LOWER(run_state) = ?', ['offline'])
             ->whereRaw("LOWER(COALESCE(last_down_cause, '')) REGEXP ?", ['dying[[:space:]-]*gasp'])
             ->count();
+        $los = OntSnapshot::query()
+            ->whereRaw('LOWER(run_state) = ?', ['offline'])
+            ->whereRaw("LOWER(COALESCE(last_down_cause, '')) REGEXP ?", ['(^|[^a-z])(los|losi|lofi|lob|lobi)([^a-z]|$)'])
+            ->count();
+        $unknown = OntSnapshot::query()
+            ->where(fn ($q) => $q->whereNull('run_state')->orWhere('run_state', ''))
+            ->count();
+        $normalOffline = max(0, $offline - $dyingGasp - $los - $unknown);
+        $statusStats = collect([
+            (object) ['k' => 'Online', 'state' => 'online', 'c' => $online],
+            (object) ['k' => 'Offline', 'state' => 'offline', 'c' => $normalOffline],
+            (object) ['k' => 'LOS', 'state' => 'los', 'c' => $los],
+            (object) ['k' => 'Dying Gasp', 'state' => 'dying_gasp', 'c' => $dyingGasp],
+            (object) ['k' => 'Unknown', 'state' => 'unknown', 'c' => $unknown],
+        ]);
         $lastScrape = OntSnapshot::max('last_scraped_at');
 
         $vendorStats = OntSnapshot::selectRaw('ont_vendor as k, COUNT(*) as c')
@@ -56,6 +71,7 @@ class OntInspectorController extends Controller
             'online' => $online,
             'offline' => $offline,
             'dyingGasp' => $dyingGasp,
+            'statusStats' => $statusStats,
             'lastScrape' => $lastScrape,
             'vendorStats' => $vendorStats,
             'modelStats' => $modelStats,
