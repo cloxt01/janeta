@@ -29,7 +29,7 @@
         .oi-table a{color:#eee;text-decoration:none;font-weight:600}
         .oi-table a:hover{color:var(--jn-green)}
         .oi-table small{display:block;margin-top:3px;color:#858585;font-size:11px}
-        .oi-optical{fo
+        .oi-optical{font-weight:600}.oi-optical.rx{color:#55d895}.oi-optical.tx{color:#7db7ff}.oi-optical-na{color:#777}
         .oi-state{display:inline-flex;align-items:center;gap:7px}
         .oi-state:before{content:'';width:7px;height:7px;border-radius:50%;background:#e5605c}
         .oi-state.online:before{background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.13)}
