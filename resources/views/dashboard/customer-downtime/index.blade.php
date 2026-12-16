@@ -29,7 +29,7 @@
             <div class="cd-stat"><div class="cd-label">Total outage</div><div class="cd-value">{{ number_format($stats['total']) }}</div></div>
             <div class="cd-stat"><div class="cd-label">Sedang down</div><div class="cd-value" style="color:#ff858d">{{ number_format($stats['ongoing']) }}</div></div>
             <div class="cd-stat"><div class="cd-label">Recovered</div><div class="cd-value" style="color:#22c58b">{{ number_format($stats['recovered']) }}</div></div>
-            <div class="cd-stat"><div class="cd-label">Akumulasi downtime</div><div class="cd-value">{{ intdiv($stats['downtime'],3600) }}<small style="font-size:12px">j</small> {{ intdiv($stats['downtime']%3600,60) }}<small style="font-size:12px">m</small></div></div>
+            <div class="cd-stat"><div class="cd-label">Akumulasi downtime</div><div class="cd-value" style="font-size:19px">@php $totalDays=intdiv($stats['downtime'],86400); $totalHours=intdiv($stats['downtime']%86400,3600); $totalMinutes=intdiv($stats['downtime']%3600,60); @endphp {{ $totalDays }} hari {{ $totalHours }} jam {{ $totalMinutes }} menit</div></div>
         </section>
         <section class="cd-panel">
             <form class="cd-filters" method="GET">
@@ -43,14 +43,20 @@
                 <thead><tr><th>Customer</th><th>Serial Number</th><th>OLT / Position</th><th>Down time</th><th>Up time</th><th>Durasi</th><th>Penyebab</th><th>Status</th></tr></thead>
                 <tbody>
                 @forelse($histories as $item)
-                    @php $seconds = $item->duration_seconds ?? now()->diffInSeconds($item->down_at); @endphp
+                    @php
+                        $seconds = (int) ($item->duration_seconds ?? now()->diffInSeconds($item->down_at));
+                        $days = intdiv($seconds, 86400);
+                        $hours = intdiv($seconds % 86400, 3600);
+                        $minutes = intdiv($seconds % 3600, 60);
+                        $remainingSeconds = $seconds % 60;
+                    @endphp
                     <tr>
                         <td><div class="cd-primary">{{ $item->customer_name ?: ($item->customer_id ?: 'Belum terpetakan') }}</div><div class="cd-muted">{{ $item->customer_id ?: '—' }}</div></td>
                         <td class="cd-muted">{{ $item->serial_number }}</td>
                         <td><div class="cd-primary">{{ $item->olt?->name ?? 'OLT #'.$item->olt_id }}</div><div class="cd-muted">{{ $item->frame }}/{{ $item->slot }}/{{ $item->port }} · ONT {{ $item->ont_id }}</div></td>
                         <td class="cd-muted">{{ $item->down_at?->format('d M Y H:i:s') }}</td>
                         <td class="cd-muted">{{ $item->up_at?->format('d M Y H:i:s') ?? '—' }}</td>
-                        <td class="cd-primary">{{ intdiv($seconds,3600) }}j {{ intdiv($seconds%3600,60) }}m {{ $seconds%60 }}d</td>
+                        <td class="cd-primary">{{ $days }} hari {{ $hours }} jam {{ $minutes }} menit{{ $days === 0 && $hours === 0 && $minutes === 0 ? ' '.$remainingSeconds.' detik' : '' }}</td>
                         <td class="cd-muted">{{ $item->down_cause ?: 'Unknown' }}</td>
                         <td><span class="cd-pill {{ $item->status==='ONGOING'?'cd-open':'cd-done' }}">{{ $item->status }}</span></td>
                     </tr>
