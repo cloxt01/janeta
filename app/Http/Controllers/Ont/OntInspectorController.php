@@ -26,7 +26,7 @@ class OntInspectorController extends Controller
 
     private const SORTABLE = [
         'customer_name', 'customer_id', 'serial_number', 'ont_vendor',
-        'ont_model', 'run_state', 'distance_m', 'last_scraped_at',
+        'ont_model', 'run_state', 'distance_m', 'ont_rx_power_dbm', 'ont_tx_power_dbm', 'last_scraped_at',
     ];
 
     public function index(Request $request)
@@ -90,6 +90,8 @@ class OntInspectorController extends Controller
                 'run_state' => $ont->run_state,
                 'last_down_cause' => $ont->last_down_cause,
                 'distance_m' => $ont->distance_m,
+                'ont_rx_power_dbm' => $ont->ont_rx_power_dbm,
+                'ont_tx_power_dbm' => $ont->ont_tx_power_dbm,
                 'updated' => $ont->last_scraped_at?->diffForHumans(),
             ])->values(),
             'meta' => [

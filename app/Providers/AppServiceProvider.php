@@ -35,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
         OltPortSnapshot::observe(OltPortSnapshotObserver::class);
 
         Gate::define('viewApiDocs', function ($user = null) {
-            return true;
+            return $user?->isAdmin() ?? false;
         });
     }
 }

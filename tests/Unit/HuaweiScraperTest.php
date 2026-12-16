@@ -81,13 +81,14 @@ class HuaweiScraperTest extends TestCase
         $this->assertSame('CUSTOMER-ONE', $result['onts'][0]['description']);
         $this->assertSame('485754430A1B2C3E', $result['onts'][1]['serial_number']);
         $this->assertSame('EG8141H5', $result['onts'][1]['ont_model']);
-        $this->assertArrayNotHasKey('ont_rx_power_dbm', $result['onts'][0]);
-        $this->assertArrayNotHasKey('ont_tx_power_dbm', $result['onts'][0]);
+        $this->assertSame(-25.53, $result['onts'][0]['ont_rx_power_dbm']);
+        $this->assertSame(2.28, $result['onts'][0]['ont_tx_power_dbm']);
         $this->assertSame(1235, $result['onts'][0]['distance_m']);
         $this->assertSame('22-10-2026 09:39:28', $result['onts'][0]['last_down_time']);
         $this->assertSame('dying-gasp', $result['onts'][0]['last_down_cause']);
         $this->assertSame('offline', $result['onts'][1]['run_state']);
         $this->assertArrayNotHasKey('ont_rx_power_dbm', $result['onts'][1]);
+        $this->assertArrayNotHasKey('ont_tx_power_dbm', $result['onts'][1]);
         $this->assertSame([[0, 1, 0]], $result['scanned_ports']);
     }
 
@@ -135,7 +136,7 @@ class HuaweiScraperTest extends TestCase
         $this->assertSame(['HWTC', 'CDTC', 'TPLG'], array_column($rows, 'ont_vendor'));
     }
 
-    public function test_summary_parser_does_not_collect_optical_power(): void
+    public function test_summary_parser_collects_rx_tx_optical_power(): void
     {
         $rows = (new HuaweiParser)->parseOntSummary(
             "0 online 22-10-2026 10:28:46 22-10-2026 09:39:28 dying-gasp\n"
@@ -145,8 +146,8 @@ class HuaweiScraperTest extends TestCase
         $this->assertCount(1, $rows);
         $this->assertSame('online', $rows[0]['run_state']);
         $this->assertSame('485754430A1B2C3D', $rows[0]['serial_number']);
-        $this->assertArrayNotHasKey('ont_rx_power_dbm', $rows[0]);
-        $this->assertArrayNotHasKey('ont_tx_power_dbm', $rows[0]);
+        $this->assertSame(-25.53, $rows[0]['ont_rx_power_dbm']);
+        $this->assertSame(2.28, $rows[0]['ont_tx_power_dbm']);
     }
 
     public function test_summary_does_not_emit_null_identity_fields_for_dash_values(): void

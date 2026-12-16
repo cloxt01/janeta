@@ -72,7 +72,7 @@ class PasswordController extends Controller
             403
         );
 
-        if ($user->hasRole('super_admin')) {
+        if ($user->hasRole('super-admin')) {
             return back()->with('error', 'Password Super Admin tidak dapat direset.');
         }
 

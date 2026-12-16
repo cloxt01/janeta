@@ -11,6 +11,7 @@ class OntSnapshot extends Model
 
     public const SCRAPE_COLUMNS = [
         'serial_number', 'description', 'control_flag', 'run_state', 'distance_m',
+        'ont_rx_power_dbm', 'ont_tx_power_dbm',
         'last_up_time', 'last_down_time', 'last_down_cause',
     ];
 
@@ -18,6 +19,7 @@ class OntSnapshot extends Model
         'olt_id', 'frame', 'slot', 'port', 'ont_id', 'serial_number',
         'ont_vendor', 'ont_model', 'ont_dual_band', 'description',
         'customer_id', 'customer_name', 'control_flag', 'run_state', 'distance_m',
+        'ont_rx_power_dbm', 'ont_tx_power_dbm',
         'last_up_time', 'last_down_time', 'last_down_cause', 'last_scraped_at',
     ];
 
