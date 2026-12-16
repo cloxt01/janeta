@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccessControlController;
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DashboardController;\nuse App\Http\Controllers\CustomerDowntimeController;
 use App\Http\Controllers\DashboardConfigurationController;
 use App\Http\Controllers\ErrorReportController;
 use App\Http\Controllers\IncidentController;
