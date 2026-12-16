@@ -67,12 +67,12 @@ class CustomerDowntimeController extends Controller
         $billingCustomers = collect();
         if ($customerIds->isNotEmpty()) {
             try {
-                $billingCustomers = \\Illuminate\\Support\\Facades\\DB::connection('billing')
+                $billingCustomers = \Illuminate\\Support\\Facades\\DB::connection('billing')
                     ->table('tbl_customers')
                     ->whereIn('customer_id', $customerIds)
                     ->get(['customer_id', 'fullname'])
                     ->keyBy('customer_id');
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 report($exception);
             }
         }
