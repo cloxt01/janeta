@@ -11,6 +11,7 @@ use App\Services\IncidentRecoveryNotifier;
 use App\Services\TelegramClient;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class JanetaAlarmCommand extends Command
@@ -133,6 +134,7 @@ class JanetaAlarmCommand extends Command
                                 'slot' => (string) $snapshot->slot,
                                 'port' => (string) $snapshot->port,
                                 'ontId' => (string) $snapshot->ont_id,
+                                'customerId' => $snapshot->customer_id,
                                 'controlFlag' => $controlFlag,
                                 'runState' => $runState,
                                 'equipmentId' => $snapshot->ont_model ?: '-',
@@ -417,6 +419,131 @@ class JanetaAlarmCommand extends Command
                         . "({$offlineCount} ONTs)"
                     );
                 }
+
+                /*
+                 * Area GAMAS: agregasi LOS lintas port berdasarkan mapping Billing.
+                 * Ini mendeteksi konsentrasi gangguan pada area/sub-area, bukan hanya port tunggal.
+                 */
+                $areaCacheKey = 'janeta:mass_los_area_alert_state';
+                $customerIds = collect($currentAlarms)
+                    ->pluck('customerId')
+                    ->filter(fn ($id) => is_scalar($id) && trim((string) $id) !== '')
+                    ->map(fn ($id) => trim((string) $id))
+                    ->unique()
+                    ->values();
+
+                try {
+                    $billingRows = $customerIds->isEmpty()
+                        ? collect()
+                        : DB::connection('billing')
+                            ->table('tbl_customers as c')
+                            ->leftJoin('tbl_area as a', DB::raw('CAST(c.area_id AS UNSIGNED)'), '=', 'a.id')
+                            ->leftJoin('tbl_area_sub as s', function ($join): void {
+                                $join->on(DB::raw('CAST(c.sub_area_id AS UNSIGNED)'), '=', 's.id')
+                                    ->on('s.area_id', '=', 'a.id');
+                            })
+                            ->whereIn('c.customer_id', $customerIds->all())
+                            ->get([
+                                'c.customer_id',
+                                'c.branch_id',
+                                'c.area_id',
+                                'c.sub_area_id',
+                                'a.area_name',
+                                's.sub_area_name',
+                            ])
+                            ->keyBy(fn (object $row): string => (string) $row->customer_id);
+                } catch (\Throwable $billingException) {
+                    $billingRows = collect();
+                    $alarmLog->warning('Area GAMAS: Billing mapping unavailable; area alert skipped.', [
+                        'message' => $billingException->getMessage(),
+                    ]);
+                }
+
+                $areaGroups = [];
+                foreach ($currentAlarms as $alarm) {
+                    $customerId = trim((string) ($alarm['customerId'] ?? ''));
+                    $billing = $customerId !== '' ? $billingRows->get($customerId) : null;
+                    if (! $billing || (int) ($billing->area_id ?? 0) <= 0) {
+                        continue;
+                    }
+
+                    $areaId = (string) $billing->area_id;
+                    $subAreaId = (int) ($billing->sub_area_id ?? 0) > 0
+                        ? (string) $billing->sub_area_id
+                        : 'unknown';
+                    $key = $areaId . ':' . $subAreaId;
+                    if (! isset($areaGroups[$key])) {
+                        $areaGroups[$key] = [
+                            'area_id' => $areaId,
+                            'area_name' => $billing->area_name ?: "Area #{$areaId}",
+                            'sub_area_id' => $subAreaId,
+                            'sub_area_name' => $billing->sub_area_name ?: 'Sub-area belum terpetakan',
+                            'branches' => [],
+                            'onts' => [],
+                            'ports' => [],
+                        ];
+                    }
+
+                    $areaGroups[$key]['onts'][$customerId] = $alarm;
+                    $areaGroups[$key]['ports'][$alarm['olt'] . ':' . $alarm['frame'] . '/' . $alarm['slot'] . '/' . $alarm['port']] = [
+                        'olt' => $alarm['olt'],
+                        'coordinate' => $alarm['frame'] . '/' . $alarm['slot'] . '/' . $alarm['port'],
+                    ];
+                    if (filled($billing->branch_id)) {
+                        $areaGroups[$key]['branches'][(string) $billing->branch_id] = true;
+                    }
+                }
+
+                $previousAreas = Cache::get($areaCacheKey, []);
+                if (! is_array($previousAreas)) {
+                    $previousAreas = [];
+                }
+                $currentAreas = [];
+
+                foreach ($areaGroups as $areaKey => $area) {
+                    $areaOntCount = count($area['onts']);
+                    if ($areaOntCount < $threshold) {
+                        continue;
+                    }
+
+                    $currentAreas[$areaKey] = true;
+                    if (isset($previousAreas[$areaKey])) {
+                        continue;
+                    }
+
+                    $portLines = collect($area['ports'])->values()
+                        ->map(fn (array $port): string => '• ' . $port['olt'] . ' / ' . $port['coordinate'])
+                        ->implode("\n");
+                    $branchCount = count($area['branches']);
+                    $subAreaLabel = $area['sub_area_id'] === 'unknown'
+                        ? $area['sub_area_name']
+                        : $area['sub_area_name'] . ' (#' . $area['sub_area_id'] . ')';
+
+                    $areaMessage =
+                        "🚨 *INDIKASI GAMAS AREA — MASS LOS*\n\n"
+                        . "📍 *AREA TERDAMPAK*\n"
+                        . "• Area: *{$area['area_name']}* (#{$area['area_id']})\n"
+                        . "• Sub-area/Cluster: *{$subAreaLabel}*\n"
+                        . "• Branch terdampak: {$branchCount}\n\n"
+                        . "📊 *RINGKASAN DAMPAK*\n"
+                        . "• Total pelanggan ONT LOS: *{$areaOntCount}*\n"
+                        . "• Ambang deteksi: {$threshold} ONT\n"
+                        . "• Jumlah port terdampak: " . count($area['ports']) . "\n\n"
+                        . "🔌 *PORT TERDAMPAK*\n"
+                        . ($portLines !== '' ? $portLines : '• Tidak tersedia')
+                        . "\n\n⚠️ *Indikasi konsentrasi LOS pada area/cluster yang sama.*"
+                        . "\nPeriksa jalur distribusi, feeder, splitter, dan ODP terkait.";
+
+                    $telegram->sendMessage($chatId, $areaMessage);
+                    $alarmLog->info('Area GAMAS notification sent', [
+                        'area_id' => $area['area_id'],
+                        'sub_area_id' => $area['sub_area_id'],
+                        'los_ont_count' => $areaOntCount,
+                        'affected_port_count' => count($area['ports']),
+                    ]);
+                }
+
+                Cache::put($areaCacheKey, $currentAreas, now()->addDays(7));
 
                 /*
                  * Reset status port yang tidak lagi memenuhi
