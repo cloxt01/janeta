@@ -72,6 +72,17 @@
         .oi-legend-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
         .oi-legend-value{color:#eef1f5;font-weight:650;font-variant-numeric:tabular-nums}
         .oi-model-note{color:#747d89;font-size:10px;margin-top:12px;line-height:1.5}
+        .oi-rx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+        .oi-rx-card{padding:16px 18px;min-width:0}
+        .oi-rx-table{width:100%;border-collapse:collapse;font-size:11px}
+        .oi-rx-table th,.oi-rx-table td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left;white-space:nowrap}
+        .oi-rx-table th{color:#89919d;font-weight:500}
+        .oi-rx-table td{color:#d9dee7}
+        .oi-rx-table tr:last-child td{border-bottom:0}
+        .oi-rx-value{font-weight:700;font-variant-numeric:tabular-nums}
+        .oi-rx-good{color:#55d895!important}.oi-rx-warn{color:#f0bd70!important}.oi-rx-bad{color:#ef7185!important}.oi-rx-na{color:#858b96!important}
+        .oi-rx-meta{color:#858b96;font-size:10px;margin-top:10px;line-height:1.5}
+        @media(max-width:760px){.oi-rx-grid{grid-template-columns:1fr}}
         @media(max-width:1150px){.oi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:760px){.oi-grid{grid-template-columns:1fr}.oi-chart-body{grid-template-columns:minmax(112px,136px) minmax(0,1fr)}}
 
@@ -200,6 +211,61 @@
             </section>
         @endforeach
     </div>
+
+    <section class="oi-rx-grid">
+        <div class="jn-card oi-rx-card">
+            <div class="oi-chart-head">
+                <span class="oi-chart-title">Rata-rata RX per Vendor</span>
+                <span class="oi-chart-total">Online · RX valid</span>
+            </div>
+            <div class="oi-table-wrap">
+                <table class="oi-rx-table">
+                    <thead><tr><th>Vendor</th><th>Rata-rata RX</th><th>Terendah</th><th>Tertinggi</th><th>Sampel</th></tr></thead>
+                    <tbody>
+                        @forelse($vendorRxStats as $row)
+                            @php $rx = (float) $row->avg_rx; $rxClass = $rx <= -28 ? 'oi-rx-bad' : ($rx < -25 ? 'oi-rx-warn' : 'oi-rx-good'); @endphp
+                            <tr>
+                                <td>{{ $row->vendor ?: 'Tidak diketahui' }}</td>
+                                <td class="oi-rx-value {{ $rxClass }}">{{ number_format($rx, 2) }} dBm</td>
+                                <td>{{ number_format((float) $row->min_rx, 2) }}</td>
+                                <td>{{ number_format((float) $row->max_rx, 2) }}</td>
+                                <td>{{ number_format($row->samples) }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="oi-muted">Belum ada data RX online.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <p class="oi-rx-meta">Rata-rata daya optik terima ONT (RX), bukan redaman jalur absolut. Nilai makin negatif berarti sinyal makin lemah.</p>
+        </div>
+        <div class="jn-card oi-rx-card">
+            <div class="oi-chart-head">
+                <span class="oi-chart-title">Rata-rata RX per Model</span>
+                <span class="oi-chart-total">{{ number_format($modelRxStats->count()) }} model</span>
+            </div>
+            <div class="oi-table-wrap">
+                <table class="oi-rx-table">
+                    <thead><tr><th>Vendor / Model</th><th>Rata-rata RX</th><th>Terendah</th><th>Tertinggi</th><th>Sampel</th></tr></thead>
+                    <tbody>
+                        @forelse($modelRxStats as $row)
+                            @php $rx = (float) $row->avg_rx; $rxClass = $rx <= -28 ? 'oi-rx-bad' : ($rx < -25 ? 'oi-rx-warn' : 'oi-rx-good'); @endphp
+                            <tr>
+                                <td>{{ $row->vendor ?: '—' }}<small>{{ $row->model ?: 'Model tidak diketahui' }}</small></td>
+                                <td class="oi-rx-value {{ $rxClass }}">{{ number_format($rx, 2) }} dBm</td>
+                                <td>{{ number_format((float) $row->min_rx, 2) }}</td>
+                                <td>{{ number_format((float) $row->max_rx, 2) }}</td>
+                                <td>{{ number_format($row->samples) }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="oi-muted">Belum ada data RX online.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <p class="oi-rx-meta">Hanya ONT berstatus Online dengan RX Power terisi yang dihitung. Warna: baik di atas -25 dBm, perhatian -25 s/d -28 dBm, kritis ≤ -28 dBm.</p>
+        </div>
+    </section>
 
     <section class="jn-card">
         <form class="oi-filter" method="GET">
