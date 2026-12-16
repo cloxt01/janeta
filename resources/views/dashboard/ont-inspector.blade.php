@@ -3,6 +3,25 @@
 @endphp
 
 <x-layouts.dashboard :title="'ONT Inspector'">
+    @php
+        $vendorTotal = max(1, (int) $vendorStats->sum('c'));
+        $modelChart = $modelStats->take(6)->values();
+        $modelTotal = max(1, (int) $modelChart->sum('c'));
+        $chartColors = ['#35c98b', '#5b9cf6', '#f2b84b', '#a78bfa', '#ef7185', '#45c4d2', '#8b9aaa'];
+        $makeDonut = function ($items, $total) use ($chartColors) {
+            $offset = 0;
+            $stops = [];
+            foreach ($items as $i => $item) {
+                $value = max(0, (int) $item->c);
+                $next = $offset + ($value / $total * 100);
+                $stops[] = $chartColors[$i % count($chartColors)].' '.$offset.'% '.$next.'%';
+                $offset = $next;
+            }
+            return $stops ? 'conic-gradient('.implode(', ', $stops).')' : 'conic-gradient(#30343b 0% 100%)';
+        };
+        $vendorDonut = $makeDonut($vendorStats, $vendorTotal);
+        $modelDonut = $makeDonut($modelChart, $modelTotal);
+    @endphp
     <style>
         .oi-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
         .oi-title{margin:0;color:#f2f2f2;font-size:24px;font-weight:650}
@@ -30,6 +49,25 @@
         .oi-table a:hover{color:var(--jn-green)}
         .oi-table small{display:block;margin-top:3px;color:#858585;font-size:11px}
         .oi-optical{font-weight:600}.oi-optical.rx{color:#55d895}.oi-optical.tx{color:#7db7ff}.oi-optical-na{color:#777}
+        .oi-chart-card{padding:16px 18px;min-width:0}
+        .oi-chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+        .oi-chart-title{color:#eee;font-size:13px;font-weight:650}
+        .oi-chart-total{color:#858b96;font-size:11px}
+        .oi-chart-body{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:18px}
+        .oi-donut{width:142px;height:142px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none}
+        .oi-donut:after{content:'';position:absolute;inset:19px;border-radius:50%;background:#11151b;border:1px solid rgba(255,255,255,.06)}
+        .oi-donut-center{z-index:1;text-align:center;display:grid;gap:3px}
+        .oi-donut-center strong{font-size:22px;line-height:1;color:#f5f7fa}
+        .oi-donut-center span{font-size:10px;color:#89919d}
+        .oi-legend{display:grid;gap:9px;min-width:0}
+        .oi-legend-item{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:8px;color:#b8c0ca;font-size:11px;text-decoration:none;min-width:0}
+        .oi-legend-item:hover{color:#fff}
+        .oi-legend-dot{width:8px;height:8px;border-radius:3px}
+        .oi-legend-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .oi-legend-value{color:#eef1f5;font-weight:650;font-variant-numeric:tabular-nums}
+        .oi-model-note{color:#747d89;font-size:10px;margin-top:10px;line-height:1.5}
+        @media(max-width:760px){.oi-chart-body{grid-template-columns:1fr;justify-items:center}.oi-legend{width:100%}}
+
         .oi-state{display:inline-flex;align-items:center;gap:7px}
         .oi-state:before{content:'';width:7px;height:7px;border-radius:50%;background:#e5605c}
         .oi-state.online:before{background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.13)}
@@ -73,29 +111,44 @@
                 <a class="oi-stat" href="{{ request()->fullUrlWithQuery(['billing' => 'unmatched', 'page' => null]) }}"><span>Tanpa pasangan Billing</span><strong>Filter</strong></a>
             </div>
         </section>
-        <section class="jn-card">
-            <div class="jn-card-header"><div class="jn-card-title">Distribusi Vendor</div></div>
-            <div class="oi-pad oi-list">
-                @forelse($vendorStats as $vendor)
-                    <a href="{{ request()->fullUrlWithQuery(['vendor' => $vendor->k, 'page' => null]) }}">
-                        <span>{{ $vendor->k ?: 'Tidak diketahui' }}</span><strong>{{ number_format($vendor->c) }}</strong>
-                    </a>
-                @empty
-                    <span class="oi-muted">Belum ada data.</span>
-                @endforelse
+        <section class="jn-card oi-chart-card">
+            <div class="oi-chart-head"><span class="oi-chart-title">Distribusi Vendor</span><span class="oi-chart-total">{{ number_format($vendorStats->sum('c')) }} ONT</span></div>
+            <div class="oi-chart-body">
+                <div class="oi-donut" style="background:{{ $vendorDonut }}">
+                    <div class="oi-donut-center"><strong>{{ number_format($vendorStats->count()) }}</strong><span>VENDOR</span></div>
+                </div>
+                <div class="oi-legend">
+                    @forelse($vendorStats as $i => $vendor)
+                        <a class="oi-legend-item" href="{{ request()->fullUrlWithQuery(['vendor' => $vendor->k, 'page' => null]) }}">
+                            <span class="oi-legend-dot" style="background:{{ $chartColors[$i % count($chartColors)] }}"></span>
+                            <span class="oi-legend-name">{{ $vendor->k ?: 'Tidak diketahui' }}</span>
+                            <span class="oi-legend-value">{{ number_format($vendor->c) }}</span>
+                        </a>
+                    @empty
+                        <span class="oi-muted">Belum ada data.</span>
+                    @endforelse
+                </div>
             </div>
         </section>
-        <section class="jn-card">
-            <div class="jn-card-header"><div class="jn-card-title">Model ONT</div></div>
-            <div class="oi-pad oi-list">
-                @forelse($modelStats->take(8) as $model)
-                    <a href="{{ request()->fullUrlWithQuery(['vendor' => $model->vendor, 'model' => $model->model, 'page' => null]) }}">
-                        <span>{{ trim(($model->vendor ?? '').' '.($model->model ?: 'Tanpa model')) }}</span><strong>{{ number_format($model->c) }}</strong>
-                    </a>
-                @empty
-                    <span class="oi-muted">Belum ada data.</span>
-                @endforelse
+        <section class="jn-card oi-chart-card">
+            <div class="oi-chart-head"><span class="oi-chart-title">Distribusi Model ONT</span><span class="oi-chart-total">Top {{ $modelChart->count() }} model</span></div>
+            <div class="oi-chart-body">
+                <div class="oi-donut" style="background:{{ $modelDonut }}">
+                    <div class="oi-donut-center"><strong>{{ number_format($modelChart->sum('c')) }}</strong><span>ONT</span></div>
+                </div>
+                <div class="oi-legend">
+                    @forelse($modelChart as $i => $model)
+                        <a class="oi-legend-item" href="{{ request()->fullUrlWithQuery(['vendor' => $model->vendor, 'model' => $model->model, 'page' => null]) }}">
+                            <span class="oi-legend-dot" style="background:{{ $chartColors[$i % count($chartColors)] }}"></span>
+                            <span class="oi-legend-name" title="{{ $model->model }}">{{ $model->model ?: 'Model tidak diketahui' }}</span>
+                            <span class="oi-legend-value">{{ number_format($model->c) }}</span>
+                        </a>
+                    @empty
+                        <span class="oi-muted">Belum ada data model.</span>
+                    @endforelse
+                </div>
             </div>
+            <p class="oi-model-note">Label model mengikuti identitas/model code yang dilaporkan OLT. Nama pemasaran tidak ditebak jika belum ada mapping perangkat.</p>
         </section>
     </div>
 
