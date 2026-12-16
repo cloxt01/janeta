@@ -342,6 +342,7 @@ final class ScrapeManager
 
         foreach (array_chunk($onts, 200) as $chunk) {
             $groups = [];   // signature kolom => baris
+            $downtimeRows = [];
             $serials = array_values(array_filter(array_map(
                 fn ($row) => strtoupper(trim((string) ($row['serial_number'] ?? ''))),
                 $chunk
@@ -378,11 +379,7 @@ final class ScrapeManager
                 // History uses exactly the successful summary/detail row persisted to ont_snapshots.
                 // Checkpoint retries are safe because CustomerDowntimeRecorder deduplicates open outages.
                 if (isset($ont['run_state'])) {
-                    app(\App\Services\CustomerDowntimeRecorder::class)->record(
-                        $olt,
-                        $ont,
-                        $previousStates->get($ont['serial_number'])
-                    );
+                    $downtimeRows[] = [$ont, $previousStates->get($ont['serial_number'])];
                 }
 
                 $values = [];
@@ -413,7 +410,13 @@ final class ScrapeManager
                 }
             });
 
-            unset($groups, $chunk);
+            // Record only after the snapshot batch has been persisted successfully.
+            $downtimeRecorder = app(\App\Services\CustomerDowntimeRecorder::class);
+            foreach ($downtimeRows as [$ont, $previousState]) {
+                $downtimeRecorder->record($olt, $ont, $previousState);
+            }
+
+            unset($groups, $chunk, $downtimeRows);
         }
     }
 
