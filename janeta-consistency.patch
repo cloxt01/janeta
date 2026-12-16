@@ -1,0 +1,657 @@
+diff --git a/.env.example b/.env.example
+index d3e1d36..25a49be 100644
+--- a/.env.example
++++ b/.env.example
+@@ -70,7 +70,6 @@ SCRAPER_LOCK_TTL=7200
+ SCRAPER_CONNECT_TIMEOUT=10
+ SCRAPER_COMMAND_TIMEOUT=30
+ SCRAPER_SCHEDULE_ENABLED=true
+-SCRAPER_COLLECT_WAN=true
+ ONT_REMOTE_PORTAL_URL=http://{ip}
+ 
+ MEMCACHED_HOST=127.0.0.1
+diff --git a/README.md b/README.md
+index 6b83a91..2300e6b 100644
+--- a/README.md
++++ b/README.md
+@@ -11,10 +11,12 @@ ## Fitur
+ - **Mikrotik Activity**: mencatat dan menyimpan log Mikrotik.
+ - **Live Location**: melacak lokasi pengguna.
+ - **User Management & Access Control**: mengelola akun, role, dan hak akses.
+-- **Port Monitoring**: menampilkan status up/down port GPON OLT melalui SSH.
++- **Port Monitoring**: menampilkan status port GPON OLT (PON Port Topology di dashboard) dari snapshot hasil scraper SSH.
++- **Incident & GAMAS**: mendeteksi mass LOS per port dan per area (berdasarkan mapping Billing), lengkap dengan halaman detail dan notifikasi Telegram.
++- **Auto Provision**: registrasi ONT Huawei otomatis dari AutoFind OLT.
++- **ONT Inspector**: daftar dan filter seluruh ONT dari snapshot terakhir.
+ - **ONT Lookup (Interactive)**: menampilkan detail ONT dengan fitur interaktif.
+-- **Master Data**: mapping merek, tipe, WLAN band, serta export CSV, Excel, dan PDF.
+-- **Bot Telegram & Alarm**: notifikasi LOS / dying-gasp dari OLT.
++- **Bot Telegram & Alarm**: notifikasi mass LOS dan pemulihan incident.
+ - **Realtime Update**: OLT Activity dan Mikrotik Activity diperbarui langsung lewat WebSocket (Laravel Reverb).
+ 
+ ## Kebutuhan
+@@ -50,7 +52,7 @@ ## Instalasi
+     CREATE DATABASE janeta;
+     ```
+ 
+-4. Pastikan koneksi `billing` di `.env` mengarah ke database Billing eksternal (read-only). Tabel snapshot dibuat dan dikelola di database utama `janeta`; jika tabel snapshot lama masih ada di Billing, migration `2026_12_11_000001_copy_legacy_snapshots_from_billing` akan menyalin datanya tanpa menghapus sumber.
++4. Pastikan koneksi `billing` di `.env` mengarah ke database Billing eksternal (read-only). Tabel snapshot (`ont_snapshots`, `ont_snapshots_log`, `olt_port_snapshots`) dibuat dan dikelola di database utama `janeta`. Folder `database/migrations/billing/` hanya berisi migration lama untuk deployment yang dulu menyimpan snapshot di Billing; folder itu tidak dijalankan oleh `php artisan migrate` dan tidak ada migration otomatis yang menyalin data dari Billing.
+ 
+ 5. Jalankan:
+ 
+@@ -91,8 +93,12 @@ ### Telegram dan alarm
+ TELEGRAM_POLLING_TIMEOUT=30
+ JANETA_ALARM_INTERVAL=60
+ JANETA_ALARM_CHAT_ID=
++JANETA_ALARM_LOS_THRESHOLD=8
++JANETA_ALARM_SNAPSHOT_MAX_AGE_MINUTES=10
+ ```
+ 
++> `JANETA_ALARM_LOS_THRESHOLD` adalah jumlah ONT LOS pada satu port (atau satu area) yang dianggap gangguan massal. Default di kode `8`; `.env.example` mengisi `10`. `JANETA_ALARM_SNAPSHOT_MAX_AGE_MINUTES` membatasi umur snapshot yang dipakai monitor alarm.
++
+ ### Realtime (Laravel Reverb)
+ 
+ ```dotenv
+@@ -247,26 +253,31 @@ ## Dashboard
+ 
+ Setelah login, menu yang tersedia:
+ 
+-- **Dashboard**: ringkasan OLT, mapping, whitelist, dan user.
++- **Dashboard (Network Intelligence)**: PON Port Topology, status armada OLT, dan ONT offline terbaru (widget dapat dikustomisasi per role).
++- **Incident** (`/dashboard/incidents`): incident aktif dan selesai.
++- **Auto Provision** (`/dashboard/auto-provision`): provisioning ONT dari AutoFind.
++- **ONT Inspector** (`/dashboard/tools/ont-inspector`): daftar ONT dengan filter vendor, model, OLT, dan status.
+ - **Cari ONT** (`/dashboard/ont`): cari ID customer dan tampilkan lokasi, serial number, status, RX/TX power, suhu, voltage, serta data WAN.
+ - **OLT** (`/dashboard/olts`): tambah, edit, aktif/nonaktifkan, test koneksi, dan hapus OLT. Password lama tidak ditampilkan dan tidak berubah jika field password saat edit dikosongkan.
+-- **Port Monitor** (`/dashboard/olts/ports`): pilih OLT, frame, dan slot lalu scan 16 port GPON melalui SSH. Port ditampilkan sebagai online, LOS, offline, atau inactive.
+-- **Master Data** (`/dashboard/mappings`): mapping merek, tipe, WLAN band, serta export CSV, Excel, dan PDF.
+-- **Telegram**: kelola whitelist chat.
+-- **Pengguna**: kelola akun dan role.
+-- **Audit Log**: lihat aktivitas login dan perubahan data.
++- **Router MikroTik** (`/dashboard/router/mikrotik`): kelola router, test koneksi, dan capture data.
++- **Live Location** (`/dashboard/location/live`): lokasi dan riwayat lokasi pengguna.
++- **Telegram**: kelola whitelist chat dan tautan ke akun portal.
++- **Pengguna** dan **Access Control**: kelola akun, role, dan permission.
++- **User Activity**: lihat aktivitas login dan perubahan data.
+ - **OLT Activity** dan **Mikrotik Activity**: log aktivitas dengan pembaruan realtime.
+ 
+ ### Role
+ 
+-Role disimpan pada kolom `users.hris_role` dengan nilai:
++Hak akses memakai tabel `roles`, `permissions`, dan `role_user`, ditambah override per pengguna (grant/deny) di `user_permissions`. Setiap route dan channel realtime dijaga oleh permission (`permission:<nama>`). Role dan permission didefinisikan di `database/seeders/AccessControlSeeder.php`:
+ 
+-- `super_admin`
+-- `admin`
+-- `operator`
+-- `viewer`
++| Role | Keterangan |
++|---|---|
++| `super-admin` | Seluruh permission; tidak dapat dibatasi atau direset passwordnya oleh admin. |
++| `admin` | Operasional dan manajemen pengguna. |
++| `noc` | Operasional OLT/ONT, incident, dan Auto Provision. |
++| `customer-care` | Lookup/pencarian ONT, restart ONT, dan melihat incident. |
+ 
+-Hak akses menu admin saat ini tetap menggunakan flag `users.is_admin`.
++Seeder dijalankan ulang dengan `php artisan db:seed --class=AccessControlSeeder`. Atur akun Super Admin lewat `JANETA_SUPER_ADMIN_EMAIL` di `.env`. Kolom `users.hris_role` tidak dipakai untuk pengecekan akses.
+ 
+ ## Bot Telegram dan alarm
+ 
+@@ -301,6 +312,7 @@ ## Scheduler dan Queue
+ | `scraper:incident-ports` | Setiap menit saat ada incident aktif | Memindai status ONT saja pada port terdampak, berjalan di background bersama scrape penuh; output ditulis ke `storage/logs/incident-scraper.log`. |
+ | `scraper:scrape --all` | Setiap menit | Scrape ringkasan ONT dari OLT aktif ber-SSH saja; tidak mengambil detail per-ONT, optical, atau WAN. Run berjalan di background dan tidak overlap. Output ditulis ke `storage/logs/scraper.log`. |
+ | `janeta-mikrotik-log-collector` | Setiap 1 menit | Mengirim job `CollectMikrotikLogs` ke queue `router` untuk setiap router Mikrotik yang `is_active` dan `api_enabled`. |
++| `janeta:olt-autofind` | Setiap menit | Membaca AutoFind seluruh OLT SSH aktif dan mencocokkan permintaan Auto Provision; tidak memakai queue. |
+ 
+ ### ONT Scraper Huawei
+ 
+@@ -318,11 +330,11 @@ ### ONT Scraper Huawei
+ 
+ Saat incident aktif, `scraper:incident-ports` menginisialisasi sesi SSH OLT, lalu hanya mengambil tabel ONT Summary (`display ont info summary F/S/P`) untuk port terdampak. Setelah scan port berhasil, status ONT pada port tersebut direkonsiliasi ke incident. Incident ditandai selesai saat jumlah ONT yang masih down turun di bawah threshold yang tersimpan pada incident; ONT yang masih down tetap ditampilkan sebagai belum pulih. Pesan pemulihan menyertakan sisa ONT down dan dikirim jika `JANETA_ALARM_CHAT_ID` dikonfigurasi. Port yang gagal discan tidak direkonsiliasi. Optical dan WAN tidak dibaca oleh proses bulk maupun incident scraper.
+ 
+-Port Monitor membaca ringkasan port terbaru dari `olt_port_snapshots` di database utama (`mysql`). Tabel ini diisi oleh SSH scraper, termasuk port kosong; data per-ONT tetap tersimpan di `ont_snapshots`. Halaman tidak membuat koneksi SNMP atau SSH langsung. OLT tanpa SSH aktif tidak ditampilkan. Tabel ini dibuat melalui migration database utama.
++PON Port Topology di dashboard membaca ringkasan port terbaru dari `olt_port_snapshots` di database utama (`mysql`). Tabel ini diisi oleh SSH scraper, termasuk port kosong; data per-ONT tetap tersimpan di `ont_snapshots`. Halaman tidak membuat koneksi SNMP atau SSH langsung. OLT tanpa SSH aktif tidak ditampilkan. Tabel ini dibuat melalui migration database utama.
+ 
+-Menu Incident di `/dashboard/incidents` menampilkan incident aktif dan selesai, ringkasan port, jumlah ONT terdampak, serta waktu down dan pemulihan per ONT. Akses diberikan kepada role Admin dan Network Operation Center melalui permission `incident.view`; jalankan `php artisan db:seed --class=AccessControlSeeder` untuk memperbarui permission dan role yang sudah ada.
++Menu Incident di `/dashboard/incidents` menampilkan incident aktif dan selesai, ringkasan port, jumlah ONT terdampak, serta waktu down dan pemulihan per ONT. Akses diberikan kepada role Admin, Network Operation Center, dan Customer Care melalui permission `incident.view`; jalankan `php artisan db:seed --class=AccessControlSeeder` untuk memperbarui permission dan role yang sudah ada.
+ 
+-Optical RX/TX dan WAN hanya dibaca saat teknisi menjalankan **ONT Lookup** dan ditampilkan langsung pada hasil lookup; nilainya tidak disimpan ke snapshot maupun histori. Tombol **Remote ONT** tersedia di bagian WAN jika IP valid dan pengguna memiliki permission `ont.remote`. URL portal menggunakan `ONT_REMOTE_PORTAL_URL`, `{ip}` diganti dengan IP WAN, dan default-nya `http://{ip}`. Untuk database utama yang sudah pernah menyimpan kolom optical/WAN, jalankan migrasi pembersihan: `php artisan migrate --path=database/migrations/2026_12_10_150000_drop_unused_ont_optical_wan_columns.php`. Migrasi ini menghapus nilai historis kolom tersebut secara permanen.
++Optical RX/TX dan WAN hanya dibaca saat teknisi menjalankan **ONT Lookup** dan ditampilkan langsung pada hasil lookup; nilainya tidak disimpan ke snapshot maupun histori. Tombol **Remote ONT** tersedia di bagian WAN jika IP valid dan pengguna memiliki permission `ont.remote`. URL portal menggunakan `ONT_REMOTE_PORTAL_URL`, `{ip}` diganti dengan IP WAN, dan default di kode adalah `https://{ip}` (`.env.example` mengisi `http://{ip}`). Untuk database utama yang sudah pernah menyimpan kolom optical/WAN, jalankan migrasi pembersihan: `php artisan migrate --path=database/migrations/2026_12_10_150000_drop_unused_ont_optical_wan_columns.php`. Migrasi ini menghapus nilai historis kolom tersebut secara permanen.
+ 
+ API scraper berada di `/api/v1` dan memerlukan API key. Buat key dengan `php artisan scraper:api-client "Nama client"`; key hanya ditampilkan saat dibuat. Kirim lewat header `X-API-Key`. Endpoint konfigurasi OLT hanya-baca; endpoint scrape menjalankan perintah read-only dan menyimpan snapshot. Pengelolaan konfigurasi OLT tetap melalui aplikasi.
+ 
+@@ -348,8 +360,9 @@ ### Menjalankan queue worker
+ 
+ | Queue | Job | Keterangan |
+ |---|---|---|
+-| `olt` | `ProcessOltServices` | Memproses layanan OLT. |
+-| `router` | `CollectMikrotikLogs` | Mengumpulkan log Mikrotik (dikirim scheduler tiap 5 detik). |
++| `olt` | `ProcessOltServices` | Memproses layanan OLT (lookup, restart, aktivasi, WLAN) dari portal dan Telegram. |
++| `olt` | `ProcessAutoProvision` | Menjalankan provisioning ONT setelah SN cocok dengan AutoFind. |
++| `router` | `CollectMikrotikLogs` | Mengumpulkan log Mikrotik (dikirim scheduler tiap 1 menit). |
+ 
+ Worker harus mendengarkan semua queue tersebut:
+ 
+@@ -387,7 +400,7 @@ ### Menjalankan queue worker
+ WantedBy=multi-user.target
+ ```
+ 
+-> Task Mikrotik mencatat baris log `info` per router setiap 5 detik. Pantau ukuran `storage/logs/laravel.log`, dan gunakan driver log `daily` atau turunkan level log di production.
++> Task Mikrotik mencatat baris log `info` per router setiap menit. Pantau ukuran `storage/logs/laravel.log`, dan gunakan driver log `daily` atau turunkan level log di production.
+ 
+ ## Troubleshooting
+ 
+@@ -402,7 +415,7 @@ ## Troubleshooting
+ | Log Mikrotik tidak bertambah | Scheduler atau queue worker belum jalan, atau worker tidak mendengarkan queue `router`. |
+ | Job OLT tidak diproses | Worker tidak mendengarkan queue `olt`. |
+ | Job menumpuk di tabel `jobs` | Queue worker mati. Jalankan ulang `queue:work --queue=router,olt`. |
+-| Data SNMP tidak update | Scheduler belum jalan. Cek `storage/logs/collect-snmp.log`. |
++| Data SNMP tidak update | Jadwal `janeta:collect-snmp` nonaktif secara default (dikomentari di `routes/console.php`). Jalankan manual `php artisan janeta:collect-snmp` atau aktifkan jadwalnya. |
+ 
+ ---
+ 
+@@ -422,4 +435,4 @@ ## Auto Provision Huawei ONT
+ php artisan schedule:work
+ ```
+ 
+-Worker tidak digunakan untuk AutoFind/provision; proses memakai SSH session dan semaphore internal `OltService`. Setiap paket menyimpan `ont_lineprofile_id`, `ont_srvprofile_id`, `gemport`, dan `vlan_id` secara terpisah untuk konfigurasi ONT dan service-port.
++Scan AutoFind berjalan langsung dari scheduler (tanpa queue), sedangkan eksekusi provisioning memakai job `ProcessAutoProvision` di queue `olt`, sehingga queue worker harus berjalan. Semua akses SSH memakai semaphore sesi per OLT di `OltService`. Setiap paket menyimpan `ont_lineprofile_id`, `ont_srvprofile_id`, `gemport`, dan `vlan_id` secara terpisah untuk konfigurasi ONT dan service-port.
+diff --git a/app/Http/Controllers/PasswordController.php b/app/Http/Controllers/PasswordController.php
+index 04ebdbf..177dd15 100644
+--- a/app/Http/Controllers/PasswordController.php
++++ b/app/Http/Controllers/PasswordController.php
+@@ -72,7 +72,7 @@ public function adminReset(Request $request, User $user)
+             403
+         );
+ 
+-        if ($user->hasRole('super_admin')) {
++        if ($user->hasRole('super-admin')) {
+             return back()->with('error', 'Password Super Admin tidak dapat direset.');
+         }
+ 
+diff --git a/app/Providers/AppServiceProvider.php b/app/Providers/AppServiceProvider.php
+index 7fde5c7..edfbd09 100644
+--- a/app/Providers/AppServiceProvider.php
++++ b/app/Providers/AppServiceProvider.php
+@@ -34,8 +34,10 @@ public function boot(): void
+     {
+         OltPortSnapshot::observe(OltPortSnapshotObserver::class);
+ 
++        // Dokumentasi API hanya untuk Admin/Super Admin (di environment local tetap terbuka
++        // sesuai perilaku bawaan Scramble).
+         Gate::define('viewApiDocs', function ($user = null) {
+-            return true;
++            return $user?->isAdmin() ?? false;
+         });
+     }
+ }
+diff --git a/app/Services/IncidentRecorder.php b/app/Services/IncidentRecorder.php
+index f7d45db..b54a496 100644
+--- a/app/Services/IncidentRecorder.php
++++ b/app/Services/IncidentRecorder.php
+@@ -12,13 +12,17 @@
+ 
+ class IncidentRecorder
+ {
++    /**
++     * Buka/perbarui/tutup incident berdasarkan ONT yang sedang down per port.
++     *
++     * Method ini tidak menyaring penyebab down; pemanggil yang menentukan ONT mana
++     * yang masuk $groups (saat ini janeta:alarms hanya mengirim ONT LOS).
++     *
++     * @param  array<string, array{olt:string, frame:mixed, slot:mixed, port:mixed, onts:array}>  $groups
++     * @param  array<int, array{olt_id:int, frame:int, slot:int, port:int}>|null  $portScope  Port yang berhasil dipindai; null = semua incident aktif.
++     * @return array<int, array<string, mixed>> Incident yang baru ditutup.
++     */
+     public function syncMassOffline(array $groups, int $threshold, ?array $portScope = null): array
+-    {
+-        return $this->syncMassLos($groups, $threshold, $portScope);
+-    }
+-
+-    /** @deprecated Use syncMassOffline() for all offline causes. */
+-    public function syncMassLos(array $groups, int $threshold, ?array $portScope = null): array
+     {
+         if ($portScope === []) {
+             return [];
+diff --git a/app/Services/OltService.php b/app/Services/OltService.php
+index d4fa584..0133d6a 100644
+--- a/app/Services/OltService.php
++++ b/app/Services/OltService.php
+@@ -233,14 +233,6 @@ public function collectSnmpSnapshot(Olt $olt, string $frame = '0'): OltSnmpSnaps
+         return $snapshot;
+     }
+ 
+-    public function latestSnmpSnapshot(Olt $olt, string $frame = '0'): ?OltSnmpSnapshot
+-    {
+-        return OltSnmpSnapshot::where([
+-            'olt_id' => $olt->id,
+-            'frame' => $frame,
+-        ])->first();
+-    }
+-
+     private function activeOlt(string $oltName): ?Olt
+     {
+         return Olt::where('name', strtoupper($oltName))->where('is_active', true)->first();
+@@ -1056,7 +1048,6 @@ public function apiVersion(string $id, bool $includeVersion = true): ?array
+     }
+ 
+ 
+-
+     public function findPort(string $olt, string $frame, string $slot, string $port): ?array
+     {
+         try {
+@@ -1179,106 +1170,6 @@ public function findPort(string $olt, string $frame, string $slot, string $port)
+     }
+ 
+ 
+-
+-    public function scanGponPorts(string $olt, string $frame, string $slot, int $portCount = 16): array
+-    {
+-        $this->debug('ssh.gpon_scan.started', [
+-            'olt' => $olt,
+-            'frame' => $frame,
+-            'slot' => $slot,
+-            'port_count' => $portCount,
+-        ]);
+-        $record = Olt::where('name', strtoupper($olt))->where('is_active', true)->first();
+-        if ($record && $this->activeConnectionType($record) === 'snmp') {
+-            return $this->scanSnmpPorts($record, $frame, $slot, $portCount);
+-        }
+-
+-        set_time_limit(180);
+-        $ports = [];
+-        try {
+-            for ($port = 0; $port < $portCount; $port++) {
+-                set_time_limit(180);
+-                $raw = $this->command($olt, "display ont info {$frame} {$slot} {$port} all") ?? '';
+-                $hasData = $raw !== '' && ! str_contains($raw, 'The required port');
+-                $online = $hasData ? preg_match_all('/\bonline\b/i', $raw) : 0;
+-                $offline = $hasData ? preg_match_all('/\boffline\b/i', $raw) : 0;
+-                $los = $hasData ? preg_match_all('/\blos\b/i', $raw) : 0;
+-                $dyingGasp = $hasData ? preg_match_all('/dying[-\s]?gasp/i', $raw) : 0;
+-                $totalOnt = $online + $offline + $los + $dyingGasp;
+-                $state = $los > 0 ? 'los' : ($online > 0 ? 'online' : ($offline > 0 ? 'offline' : 'inactive'));
+-
+-                $ports[] = compact('port', 'online', 'offline', 'los', 'dyingGasp', 'totalOnt', 'state');
+-            }
+-        } finally {
+-            $this->close($olt);
+-        }
+-
+-        $summary = $this->summarizePorts($ports);
+-        $this->debug('ssh.gpon_scan.completed', [
+-            'olt' => $olt,
+-            'frame' => $frame,
+-            'slot' => $slot,
+-            'summary' => $summary,
+-        ]);
+-
+-        return [
+-            'olt' => $olt,
+-            'frame' => $frame,
+-            'slot' => $slot,
+-            'ports' => $ports,
+-            'summary' => $this->summarizePorts($ports),
+-            'scanned_at' => now(),
+-        ];
+-    }
+-
+-    public function scanAllGponPorts(string $olt, string $frame, int $slotCount = 12, int $portCount = 16): array
+-    {
+-        $this->debug('gpon_scan_all.started', [
+-            'olt' => $olt,
+-            'frame' => $frame,
+-            'slot_count' => $slotCount,
+-            'port_count' => $portCount,
+-        ]);
+-        $record = $this->activeOlt($olt);
+-        if (!$record) {
+-            throw new \RuntimeException("OLT {$olt} tidak aktif atau tidak ditemukan.");
+-        }
+-
+-        if ($this->activeConnectionType($record) === 'snmp') {
+-            return $this->scanAllSnmpPorts($record, $frame, $slotCount, $portCount);
+-        }
+-
+-        $slots = [];
+-        for ($slot = 0; $slot < $slotCount; $slot++) {
+-            try {
+-                $slots[] = $this->scanGponPorts($olt, $frame, (string) $slot, $portCount);
+-            } catch (\Throwable $exception) {
+-                Log::warning('OLT slot scan failed', [
+-                    'olt' => $olt,
+-                    'frame' => $frame,
+-                    'slot' => $slot,
+-                    'error' => $exception->getMessage(),
+-                ]);
+-            }
+-        }
+-
+-        $summary = $this->summarizeSlots($slots);
+-        $this->debug('gpon_scan_all.completed', [
+-            'olt' => $olt,
+-            'frame' => $frame,
+-            'slot_count' => count($slots),
+-            'summary' => $summary,
+-        ]);
+-
+-        return [
+-            'olt' => $olt,
+-            'frame' => $frame,
+-            'slots' => $slots,
+-            'summary' => $summary,
+-            'scanned_at' => now(),
+-        ];
+-    }
+-
+     private function scanAllSnmpPorts(Olt $olt, string $frame, int $slotCount, int $portCount): array
+     {
+         $slots = [];
+@@ -1927,7 +1818,6 @@ private function field(string $raw, string $pattern, string $default = '-'): str
+     }
+ 
+ 
+-
+     public function restart(
+         string $olt,
+         string $frame,
+@@ -2144,209 +2034,6 @@ public function restart(
+     }
+ 
+ 
+-
+-
+-
+-    public function scanActiveAlarms(?callable $progress = null): array
+-    {
+-        $this->debug('ssh.alarms_scan.started');
+-
+-        $alarms = [];
+-        $ports = [];
+-
+-        foreach (config('janeta.monitor_ports', []) as $olt => $config) {
+-            foreach (($config['slots'] ?? []) as $slot) {
+-                foreach (($config['ports'] ?? []) as $port) {
+-                    $ports[] = [
+-                        'olt' => $olt,
+-                        'frame' => $config['frame'] ?? 0,
+-                        'slot' => $slot,
+-                        'port' => $port,
+-                    ];
+-                }
+-            }
+-        }
+-
+-        $this->debug('ssh.alarms_scan.ports', ['total_ports' => count($ports)]);
+-
+-        try {
+-            foreach ($ports as $index => $portInfo) {
+-                $olt = $portInfo['olt'];
+-                $frame = (string) $portInfo['frame'];
+-                $slot = (string) $portInfo['slot'];
+-                $port = (string) $portInfo['port'];
+-                $coordinate = "{$frame}/{$slot}/{$port}";
+-
+-                // Hasil detail ONT offline dari scan sebelumnya: [ontId => ['sn' => ..., 'alarm' => array|null]]
+-                $cacheKey = "olt:alarm-offline:{$olt}:{$coordinate}";
+-                $previous = Cache::get($cacheKey, []);
+-                $current = [];
+-                $scanStartedAt = microtime(true);
+-                $alarmCountBefore = count($alarms);
+-                $portError = null;
+-                $progressContext = [
+-                    'index' => $index + 1,
+-                    'total' => count($ports),
+-                    'olt' => $olt,
+-                    'frame' => $frame,
+-                    'slot' => $slot,
+-                    'port' => $port,
+-                ];
+-
+-                if ($progress !== null) {
+-                    $progress('port.started', $progressContext);
+-                }
+-
+-                try {
+-                    $raw = $this->command($olt, "display ont info {$frame} {$slot} {$port} all") ?? '';
+-
+-                    if (trim($raw) === '') {
+-                        continue;
+-                    }
+-
+-                    $raw = str_replace(["\r\n", "\r"], "\n", $raw);
+-
+-                    foreach (explode("\n", $raw) as $line) {
+-                        if (!preg_match(
+-                            '/^\s*\d+\s*\/\s*\d+\s*\/\s*\d+\s+(\d+)\s+([A-Fa-f0-9]{12,20})\s+(active|deactive\w*)\s+(online|offline)\b/i',
+-                            $line,
+-                            $match
+-                        )) {
+-                            continue;
+-                        }
+-
+-                        $ontId = $match[1];
+-                        $sn = strtoupper($match[2]);
+-                        $controlFlag = strtolower($match[3]);
+-                        $state = strtolower($match[4]);
+-
+-                        if ($controlFlag !== 'active' || $state !== 'offline') {
+-                            continue;
+-                        }
+-
+-                        // ONT yang sama (SN sama) dan masih offline: pakai hasil lama, tanpa command.
+-                        if (isset($previous[$ontId]) && $previous[$ontId]['sn'] === $sn) {
+-                            $current[$ontId] = $previous[$ontId];
+-
+-                            if ($previous[$ontId]['alarm'] !== null) {
+-                                $alarms[] = $previous[$ontId]['alarm'];
+-                            }
+-
+-                            continue;
+-                        }
+-
+-                        $detail = $this->command(
+-                            $olt,
+-                            "display ont info {$frame} {$slot} {$port} {$ontId}"
+-                        ) ?? '';
+-
+-                        if (trim($detail) === '') {
+-                            continue;
+-                        }
+-
+-                        $detail = str_replace(["\r\n", "\r"], "\n", $detail);
+-
+-                        if (preg_match('/^\s*Control flag\s*:\s*(\S+)/mi', $detail, $controlMatch)
+-                            && strtolower(trim($controlMatch[1])) !== 'active') {
+-                            continue;
+-                        }
+-
+-                        preg_match('/^\s*Last down cause\s*:\s*([^\r\n]+)/mi', $detail, $causeMatch);
+-                        preg_match('/^\s*Last down time\s*:\s*([^\r\n]+)/mi', $detail, $timeMatch);
+-                        preg_match('/^\s*Equipment ID\s*:\s*([^\r\n]+)/mi', $detail, $equipmentMatch);
+-
+-                        $cause = trim($causeMatch[1] ?? '');
+-                        $causeLower = strtolower($cause);
+-
+-                        // Hanya LOS/LOB yang jadi alarm. Dying-gasp dan lainnya disimpan sebagai "bukan alarm".
+-                        $isLos = str_contains($causeLower, 'los') || str_contains($causeLower, 'lob');
+-
+-                        if (!$isLos) {
+-                            $current[$ontId] = ['sn' => $sn, 'alarm' => null];
+-
+-                            $this->debug('ssh.alarms_scan.ignored', [
+-                                'olt' => $olt,
+-                                'port' => $coordinate,
+-                                'ont_id' => $ontId,
+-                                'cause' => $cause,
+-                            ]);
+-
+-                            continue;
+-                        }
+-
+-                        $dateTime = trim($timeMatch[1] ?? '');
+-
+-                        $alarm = [
+-                            'olt' => $olt,
+-                            'alarmSn' => "{$coordinate}:{$ontId}:LOS",
+-                            'dateTime' => $dateTime,
+-                            'type' => 'LOS',
+-                            'frame' => $frame,
+-                            'slot' => $slot,
+-                            'port' => $port,
+-                            'ontId' => $ontId,
+-                            'controlFlag' => $controlFlag,
+-                            'runState' => $state,
+-                            'equipmentId' => trim($equipmentMatch[1] ?? '-'),
+-                            'alarmName' => $cause,
+-                            'lastDownCause' => $cause,
+-                        ];
+-
+-                        $alarms[] = $alarm;
+-                        $current[$ontId] = ['sn' => $sn, 'alarm' => $alarm];
+-
+-                        $this->debug('ssh.alarms_scan.ont_detected', [
+-                            'olt' => $olt,
+-                            'port' => $coordinate,
+-                            'ont_id' => $ontId,
+-                            'cause' => $cause,
+-                            'last_down_time' => $dateTime ?: null,
+-                        ]);
+-                    }
+-
+-                    // Simpan hanya kalau port ini berhasil dibaca sampai habis.
+-                    Cache::put($cacheKey, $current, now()->addHours(2));
+-                } catch (\Throwable $e) {
+-                    $portError = $e->getMessage();
+-                    $this->debug('ssh.alarms_scan.failed', [
+-                        'olt' => $olt,
+-                        'port' => $coordinate,
+-                        'error' => $e->getMessage(),
+-                    ]);
+-                } finally {
+-                    if ($progress !== null) {
+-                        $progress('port.finished', $progressContext + [
+-                            'duration_ms' => round((microtime(true) - $scanStartedAt) * 1000, 2),
+-                            'alarm_count' => count($alarms) - $alarmCountBefore,
+-                            'error' => $portError,
+-                        ]);
+-                    }
+-                }
+-                // Tidak ada close() per port: sesi dipakai ulang.
+-            }
+-        } finally {
+-            // Tutup sesi sekali setelah semua port selesai.
+-            foreach (array_unique(array_column($ports, 'olt')) as $oltName) {
+-                $this->close($oltName);
+-            }
+-        }
+-
+-        $unique = [];
+-        foreach ($alarms as $alarm) {
+-            $key = implode(':', [$alarm['olt'], $alarm['frame'], $alarm['slot'], $alarm['port'], $alarm['ontId']]);
+-            $unique[$key] = $alarm;
+-        }
+-        $alarms = array_values($unique);
+-
+-        $this->debug('ssh.alarms_scan.completed', [
+-            'alarm_count' => count($alarms),
+-            'alarms' => $alarms,
+-        ]);
+-
+-        return $alarms;
+-    }
+-
+-
+     /**
+      * Membaca daftar ONT yang ditemukan otomatis oleh Huawei MA5800.
+      * Koneksi/session mengikuti semaphore SSH yang sudah digunakan JANETA.
+diff --git a/config/scraper.php b/config/scraper.php
+index 534a804..8bede19 100644
+--- a/config/scraper.php
++++ b/config/scraper.php
+@@ -5,7 +5,7 @@
+ return [
+     'driver' => env('SCRAPER_DRIVER', 'huawei'),
+ 
+-    // Default: simpan snapshot ke koneksi billing. Override per-request dengan save=0|1.
++    // Default: simpan snapshot ke database utama (koneksi mysql). Override per-request dengan save=0|1.
+     'save_by_default' => (bool) env('SCRAPER_SAVE_DEFAULT', true),
+     'schedule' => [
+         'enabled' => (bool) env('SCRAPER_SCHEDULE_ENABLED', true),
+diff --git a/routes/web.php b/routes/web.php
+index 8a81087..4dc5c32 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -111,6 +111,7 @@
+             });
+ 
+             Route::get('/ont-inspector', [OntInspectorController::class, 'data'])
++                ->middleware('permission:tools.ont-inspector')
+                 ->name('ont-inspector.data');
+ 
+             Route::prefix('dashboard/router/mikrotik')
+@@ -230,6 +231,7 @@
+         ->name('tools.')
+         ->group(function () {
+             Route::get('/ont-inspector', [OntInspectorController::class, 'index'])
++                ->middleware('permission:tools.ont-inspector')
+                 ->name('ont-inspector');
+         });
+ 
+@@ -315,7 +317,7 @@
+ 
+ // ===================== B. SISI ADMIN (di dalam location.required) =====================
+ 
+-Route::prefix('dashboard/location')->name('location.')->group(function () {
++Route::prefix('dashboard/location')->name('location.')->middleware('auth')->group(function () {
+ 
+     Route::get('/live', [LocationAdminController::class, 'index'])
+         ->middleware('permission:location.view')
+diff --git a/tests/Feature/IncidentRecorderTest.php b/tests/Feature/IncidentRecorderTest.php
+index f448f93..ad74dba 100644
+--- a/tests/Feature/IncidentRecorderTest.php
++++ b/tests/Feature/IncidentRecorderTest.php
+@@ -111,7 +111,7 @@ public function test_it_records_a_mass_los_incident_and_resolves_after_ont_recov
+         ];
+         $recorder = app(IncidentRecorder::class);
+ 
+-        $recorder->syncMassLos([$group], 1);
++        $recorder->syncMassOffline([$group], 1);
+ 
+         $incident = Incident::query()->firstOrFail();
+         $customer = DB::table('incident_customers')->first();
+@@ -127,7 +127,7 @@ public function test_it_records_a_mass_los_incident_and_resolves_after_ont_recov
+                 'last_scraped_at' => $recoveredAt,
+             ]);
+ 
+-        $resolvedIncidents = $recorder->syncMassLos([], 1);
++        $resolvedIncidents = $recorder->syncMassOffline([], 1);
+ 
+         $this->assertNotNull($incident->fresh()->resolved_at);
+         $this->assertNotNull(DB::table('incident_customers')->first()->up_at);
+@@ -150,7 +150,7 @@ public function test_it_does_not_create_an_incident_below_the_alarm_threshold():
+             ],
+         ];
+ 
+-        app(IncidentRecorder::class)->syncMassLos([$group], 2);
++        app(IncidentRecorder::class)->syncMassOffline([$group], 2);
+ 
+         $this->assertSame(0, Incident::query()->count());
+         $this->assertSame(0, DB::table('incident_customers')->count());
+@@ -190,7 +190,7 @@ public function test_it_resolves_when_remaining_down_onts_fall_below_the_inciden
+             'last_scraped_at' => now(),
+         ]);
+ 
+-        $resolvedIncidents = app(IncidentRecorder::class)->syncMassLos([], 99, [[
++        $resolvedIncidents = app(IncidentRecorder::class)->syncMassOffline([], 99, [[
+             'olt_id' => $olt->id,
+             'frame' => 0,
+             'slot' => 1,
+@@ -243,7 +243,7 @@ public function test_it_only_resolves_scanned_incident_ports_when_a_port_scope_i
+             ]);
+         }
+ 
+-        $resolvedIncidents = app(IncidentRecorder::class)->syncMassLos([], 1, [[
++        $resolvedIncidents = app(IncidentRecorder::class)->syncMassOffline([], 1, [[
+             'olt_id' => $olt->id,
+             'frame' => 0,
+             'slot' => 1,

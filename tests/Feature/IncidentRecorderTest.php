@@ -111,7 +111,7 @@ class IncidentRecorderTest extends TestCase
         ];
         $recorder = app(IncidentRecorder::class);
 
-        $recorder->syncMassLos([$group], 1);
+        $recorder->syncMassOffline([$group], 1);
 
         $incident = Incident::query()->firstOrFail();
         $customer = DB::table('incident_customers')->first();
@@ -127,7 +127,7 @@ class IncidentRecorderTest extends TestCase
                 'last_scraped_at' => $recoveredAt,
             ]);
 
-        $resolvedIncidents = $recorder->syncMassLos([], 1);
+        $resolvedIncidents = $recorder->syncMassOffline([], 1);
 
         $this->assertNotNull($incident->fresh()->resolved_at);
         $this->assertNotNull(DB::table('incident_customers')->first()->up_at);
@@ -150,7 +150,7 @@ class IncidentRecorderTest extends TestCase
             ],
         ];
 
-        app(IncidentRecorder::class)->syncMassLos([$group], 2);
+        app(IncidentRecorder::class)->syncMassOffline([$group], 2);
 
         $this->assertSame(0, Incident::query()->count());
         $this->assertSame(0, DB::table('incident_customers')->count());
@@ -190,7 +190,7 @@ class IncidentRecorderTest extends TestCase
             'last_scraped_at' => now(),
         ]);
 
-        $resolvedIncidents = app(IncidentRecorder::class)->syncMassLos([], 99, [[
+        $resolvedIncidents = app(IncidentRecorder::class)->syncMassOffline([], 99, [[
             'olt_id' => $olt->id,
             'frame' => 0,
             'slot' => 1,
@@ -243,7 +243,7 @@ class IncidentRecorderTest extends TestCase
             ]);
         }
 
-        $resolvedIncidents = app(IncidentRecorder::class)->syncMassLos([], 1, [[
+        $resolvedIncidents = app(IncidentRecorder::class)->syncMassOffline([], 1, [[
             'olt_id' => $olt->id,
             'frame' => 0,
             'slot' => 1,

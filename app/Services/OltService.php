@@ -233,14 +233,6 @@ class OltService
         return $snapshot;
     }
 
-    public function latestSnmpSnapshot(Olt $olt, string $frame = '0'): ?OltSnmpSnapshot
-    {
-        return OltSnmpSnapshot::where([
-            'olt_id' => $olt->id,
-            'frame' => $frame,
-        ])->first();
-    }
-
     private function activeOlt(string $oltName): ?Olt
     {
         return Olt::where('name', strtoupper($oltName))->where('is_active', true)->first();
@@ -1056,7 +1048,6 @@ class OltService
     }
 
 
-
     public function findPort(string $olt, string $frame, string $slot, string $port): ?array
     {
         try {
@@ -1178,106 +1169,6 @@ class OltService
         }
     }
 
-
-
-    public function scanGponPorts(string $olt, string $frame, string $slot, int $portCount = 16): array
-    {
-        $this->debug('ssh.gpon_scan.started', [
-            'olt' => $olt,
-            'frame' => $frame,
-            'slot' => $slot,
-            'port_count' => $portCount,
-        ]);
-        $record = Olt::where('name', strtoupper($olt))->where('is_active', true)->first();
-        if ($record && $this->activeConnectionType($record) === 'snmp') {
-            return $this->scanSnmpPorts($record, $frame, $slot, $portCount);
-        }
-
-        set_time_limit(180);
-        $ports = [];
-        try {
-            for ($port = 0; $port < $portCount; $port++) {
-                set_time_limit(180);
-                $raw = $this->command($olt, "display ont info {$frame} {$slot} {$port} all") ?? '';
-                $hasData = $raw !== '' && ! str_contains($raw, 'The required port');
-                $online = $hasData ? preg_match_all('/\bonline\b/i', $raw) : 0;
-                $offline = $hasData ? preg_match_all('/\boffline\b/i', $raw) : 0;
-                $los = $hasData ? preg_match_all('/\blos\b/i', $raw) : 0;
-                $dyingGasp = $hasData ? preg_match_all('/dying[-\s]?gasp/i', $raw) : 0;
-                $totalOnt = $online + $offline + $los + $dyingGasp;
-                $state = $los > 0 ? 'los' : ($online > 0 ? 'online' : ($offline > 0 ? 'offline' : 'inactive'));
-
-                $ports[] = compact('port', 'online', 'offline', 'los', 'dyingGasp', 'totalOnt', 'state');
-            }
-        } finally {
-            $this->close($olt);
-        }
-
-        $summary = $this->summarizePorts($ports);
-        $this->debug('ssh.gpon_scan.completed', [
-            'olt' => $olt,
-            'frame' => $frame,
-            'slot' => $slot,
-            'summary' => $summary,
-        ]);
-
-        return [
-            'olt' => $olt,
-            'frame' => $frame,
-            'slot' => $slot,
-            'ports' => $ports,
-            'summary' => $this->summarizePorts($ports),
-            'scanned_at' => now(),
-        ];
-    }
-
-    public function scanAllGponPorts(string $olt, string $frame, int $slotCount = 12, int $portCount = 16): array
-    {
-        $this->debug('gpon_scan_all.started', [
-            'olt' => $olt,
-            'frame' => $frame,
-            'slot_count' => $slotCount,
-            'port_count' => $portCount,
-        ]);
-        $record = $this->activeOlt($olt);
-        if (!$record) {
-            throw new \RuntimeException("OLT {$olt} tidak aktif atau tidak ditemukan.");
-        }
-
-        if ($this->activeConnectionType($record) === 'snmp') {
-            return $this->scanAllSnmpPorts($record, $frame, $slotCount, $portCount);
-        }
-
-        $slots = [];
-        for ($slot = 0; $slot < $slotCount; $slot++) {
-            try {
-                $slots[] = $this->scanGponPorts($olt, $frame, (string) $slot, $portCount);
-            } catch (\Throwable $exception) {
-                Log::warning('OLT slot scan failed', [
-                    'olt' => $olt,
-                    'frame' => $frame,
-                    'slot' => $slot,
-                    'error' => $exception->getMessage(),
-                ]);
-            }
-        }
-
-        $summary = $this->summarizeSlots($slots);
-        $this->debug('gpon_scan_all.completed', [
-            'olt' => $olt,
-            'frame' => $frame,
-            'slot_count' => count($slots),
-            'summary' => $summary,
-        ]);
-
-        return [
-            'olt' => $olt,
-            'frame' => $frame,
-            'slots' => $slots,
-            'summary' => $summary,
-            'scanned_at' => now(),
-        ];
-    }
 
     private function scanAllSnmpPorts(Olt $olt, string $frame, int $slotCount, int $portCount): array
     {
@@ -1927,7 +1818,6 @@ class OltService
     }
 
 
-
     public function restart(
         string $olt,
         string $frame,
@@ -2141,209 +2031,6 @@ class OltService
         } finally {
             $this->close($olt);
         }
-    }
-
-
-
-
-
-    public function scanActiveAlarms(?callable $progress = null): array
-    {
-        $this->debug('ssh.alarms_scan.started');
-
-        $alarms = [];
-        $ports = [];
-
-        foreach (config('janeta.monitor_ports', []) as $olt => $config) {
-            foreach (($config['slots'] ?? []) as $slot) {
-                foreach (($config['ports'] ?? []) as $port) {
-                    $ports[] = [
-                        'olt' => $olt,
-                        'frame' => $config['frame'] ?? 0,
-                        'slot' => $slot,
-                        'port' => $port,
-                    ];
-                }
-            }
-        }
-
-        $this->debug('ssh.alarms_scan.ports', ['total_ports' => count($ports)]);
-
-        try {
-            foreach ($ports as $index => $portInfo) {
-                $olt = $portInfo['olt'];
-                $frame = (string) $portInfo['frame'];
-                $slot = (string) $portInfo['slot'];
-                $port = (string) $portInfo['port'];
-                $coordinate = "{$frame}/{$slot}/{$port}";
-
-                // Hasil detail ONT offline dari scan sebelumnya: [ontId => ['sn' => ..., 'alarm' => array|null]]
-                $cacheKey = "olt:alarm-offline:{$olt}:{$coordinate}";
-                $previous = Cache::get($cacheKey, []);
-                $current = [];
-                $scanStartedAt = microtime(true);
-                $alarmCountBefore = count($alarms);
-                $portError = null;
-                $progressContext = [
-                    'index' => $index + 1,
-                    'total' => count($ports),
-                    'olt' => $olt,
-                    'frame' => $frame,
-                    'slot' => $slot,
-                    'port' => $port,
-                ];
-
-                if ($progress !== null) {
-                    $progress('port.started', $progressContext);
-                }
-
-                try {
-                    $raw = $this->command($olt, "display ont info {$frame} {$slot} {$port} all") ?? '';
-
-                    if (trim($raw) === '') {
-                        continue;
-                    }
-
-                    $raw = str_replace(["\r\n", "\r"], "\n", $raw);
-
-                    foreach (explode("\n", $raw) as $line) {
-                        if (!preg_match(
-                            '/^\s*\d+\s*\/\s*\d+\s*\/\s*\d+\s+(\d+)\s+([A-Fa-f0-9]{12,20})\s+(active|deactive\w*)\s+(online|offline)\b/i',
-                            $line,
-                            $match
-                        )) {
-                            continue;
-                        }
-
-                        $ontId = $match[1];
-                        $sn = strtoupper($match[2]);
-                        $controlFlag = strtolower($match[3]);
-                        $state = strtolower($match[4]);
-
-                        if ($controlFlag !== 'active' || $state !== 'offline') {
-                            continue;
-                        }
-
-                        // ONT yang sama (SN sama) dan masih offline: pakai hasil lama, tanpa command.
-                        if (isset($previous[$ontId]) && $previous[$ontId]['sn'] === $sn) {
-                            $current[$ontId] = $previous[$ontId];
-
-                            if ($previous[$ontId]['alarm'] !== null) {
-                                $alarms[] = $previous[$ontId]['alarm'];
-                            }
-
-                            continue;
-                        }
-
-                        $detail = $this->command(
-                            $olt,
-                            "display ont info {$frame} {$slot} {$port} {$ontId}"
-                        ) ?? '';
-
-                        if (trim($detail) === '') {
-                            continue;
-                        }
-
-                        $detail = str_replace(["\r\n", "\r"], "\n", $detail);
-
-                        if (preg_match('/^\s*Control flag\s*:\s*(\S+)/mi', $detail, $controlMatch)
-                            && strtolower(trim($controlMatch[1])) !== 'active') {
-                            continue;
-                        }
-
-                        preg_match('/^\s*Last down cause\s*:\s*([^\r\n]+)/mi', $detail, $causeMatch);
-                        preg_match('/^\s*Last down time\s*:\s*([^\r\n]+)/mi', $detail, $timeMatch);
-                        preg_match('/^\s*Equipment ID\s*:\s*([^\r\n]+)/mi', $detail, $equipmentMatch);
-
-                        $cause = trim($causeMatch[1] ?? '');
-                        $causeLower = strtolower($cause);
-
-                        // Hanya LOS/LOB yang jadi alarm. Dying-gasp dan lainnya disimpan sebagai "bukan alarm".
-                        $isLos = str_contains($causeLower, 'los') || str_contains($causeLower, 'lob');
-
-                        if (!$isLos) {
-                            $current[$ontId] = ['sn' => $sn, 'alarm' => null];
-
-                            $this->debug('ssh.alarms_scan.ignored', [
-                                'olt' => $olt,
-                                'port' => $coordinate,
-                                'ont_id' => $ontId,
-                                'cause' => $cause,
-                            ]);
-
-                            continue;
-                        }
-
-                        $dateTime = trim($timeMatch[1] ?? '');
-
-                        $alarm = [
-                            'olt' => $olt,
-                            'alarmSn' => "{$coordinate}:{$ontId}:LOS",
-                            'dateTime' => $dateTime,
-                            'type' => 'LOS',
-                            'frame' => $frame,
-                            'slot' => $slot,
-                            'port' => $port,
-                            'ontId' => $ontId,
-                            'controlFlag' => $controlFlag,
-                            'runState' => $state,
-                            'equipmentId' => trim($equipmentMatch[1] ?? '-'),
-                            'alarmName' => $cause,
-                            'lastDownCause' => $cause,
-                        ];
-
-                        $alarms[] = $alarm;
-                        $current[$ontId] = ['sn' => $sn, 'alarm' => $alarm];
-
-                        $this->debug('ssh.alarms_scan.ont_detected', [
-                            'olt' => $olt,
-                            'port' => $coordinate,
-                            'ont_id' => $ontId,
-                            'cause' => $cause,
-                            'last_down_time' => $dateTime ?: null,
-                        ]);
-                    }
-
-                    // Simpan hanya kalau port ini berhasil dibaca sampai habis.
-                    Cache::put($cacheKey, $current, now()->addHours(2));
-                } catch (\Throwable $e) {
-                    $portError = $e->getMessage();
-                    $this->debug('ssh.alarms_scan.failed', [
-                        'olt' => $olt,
-                        'port' => $coordinate,
-                        'error' => $e->getMessage(),
-                    ]);
-                } finally {
-                    if ($progress !== null) {
-                        $progress('port.finished', $progressContext + [
-                            'duration_ms' => round((microtime(true) - $scanStartedAt) * 1000, 2),
-                            'alarm_count' => count($alarms) - $alarmCountBefore,
-                            'error' => $portError,
-                        ]);
-                    }
-                }
-                // Tidak ada close() per port: sesi dipakai ulang.
-            }
-        } finally {
-            // Tutup sesi sekali setelah semua port selesai.
-            foreach (array_unique(array_column($ports, 'olt')) as $oltName) {
-                $this->close($oltName);
-            }
-        }
-
-        $unique = [];
-        foreach ($alarms as $alarm) {
-            $key = implode(':', [$alarm['olt'], $alarm['frame'], $alarm['slot'], $alarm['port'], $alarm['ontId']]);
-            $unique[$key] = $alarm;
-        }
-        $alarms = array_values($unique);
-
-        $this->debug('ssh.alarms_scan.completed', [
-            'alarm_count' => count($alarms),
-            'alarms' => $alarms,
-        ]);
-
-        return $alarms;
     }
 
 

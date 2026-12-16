@@ -5,7 +5,7 @@ use App\Scraper\Huawei\HuaweiMa5800Scraper;
 return [
     'driver' => env('SCRAPER_DRIVER', 'huawei'),
 
-    // Default: simpan snapshot ke koneksi billing. Override per-request dengan save=0|1.
+    // Default: simpan snapshot ke database utama (koneksi mysql). Override per-request dengan save=0|1.
     'save_by_default' => (bool) env('SCRAPER_SAVE_DEFAULT', true),
     'schedule' => [
         'enabled' => (bool) env('SCRAPER_SCHEDULE_ENABLED', true),

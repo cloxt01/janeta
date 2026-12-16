@@ -12,13 +12,17 @@ use Illuminate\Support\Facades\Log;
 
 class IncidentRecorder
 {
+    /**
+     * Buka/perbarui/tutup incident berdasarkan ONT yang sedang down per port.
+     *
+     * Method ini tidak menyaring penyebab down; pemanggil yang menentukan ONT mana
+     * yang masuk $groups (saat ini janeta:alarms hanya mengirim ONT LOS).
+     *
+     * @param  array<string, array{olt:string, frame:mixed, slot:mixed, port:mixed, onts:array}>  $groups
+     * @param  array<int, array{olt_id:int, frame:int, slot:int, port:int}>|null  $portScope  Port yang berhasil dipindai; null = semua incident aktif.
+     * @return array<int, array<string, mixed>> Incident yang baru ditutup.
+     */
     public function syncMassOffline(array $groups, int $threshold, ?array $portScope = null): array
-    {
-        return $this->syncMassLos($groups, $threshold, $portScope);
-    }
-
-    /** @deprecated Use syncMassOffline() for all offline causes. */
-    public function syncMassLos(array $groups, int $threshold, ?array $portScope = null): array
     {
         if ($portScope === []) {
             return [];

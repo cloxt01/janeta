@@ -111,6 +111,7 @@ Route::middleware('auth')->group(function () {
             });
 
             Route::get('/ont-inspector', [OntInspectorController::class, 'data'])
+                ->middleware('permission:tools.ont-inspector')
                 ->name('ont-inspector.data');
 
             Route::prefix('dashboard/router/mikrotik')
@@ -230,6 +231,7 @@ Route::middleware('auth')->group(function () {
         ->name('tools.')
         ->group(function () {
             Route::get('/ont-inspector', [OntInspectorController::class, 'index'])
+                ->middleware('permission:tools.ont-inspector')
                 ->name('ont-inspector');
         });
 
@@ -315,7 +317,7 @@ Route::get('/location/permission', fn () => view('location.permission'))
 
 // ===================== B. SISI ADMIN (di dalam location.required) =====================
 
-Route::prefix('dashboard/location')->name('location.')->group(function () {
+Route::prefix('dashboard/location')->name('location.')->middleware('auth')->group(function () {
 
     Route::get('/live', [LocationAdminController::class, 'index'])
         ->middleware('permission:location.view')

@@ -11,10 +11,12 @@
 - **Mikrotik Activity**: mencatat dan menyimpan log Mikrotik.
 - **Live Location**: melacak lokasi pengguna.
 - **User Management & Access Control**: mengelola akun, role, dan hak akses.
-- **Port Monitoring**: menampilkan status up/down port GPON OLT melalui SSH.
+- **Port Monitoring**: menampilkan status port GPON OLT (PON Port Topology di dashboard) dari snapshot hasil scraper SSH.
+- **Incident & GAMAS**: mendeteksi mass LOS per port dan per area (berdasarkan mapping Billing), lengkap dengan halaman detail dan notifikasi Telegram.
+- **Auto Provision**: registrasi ONT Huawei otomatis dari AutoFind OLT.
+- **ONT Inspector**: daftar dan filter seluruh ONT dari snapshot terakhir.
 - **ONT Lookup (Interactive)**: menampilkan detail ONT dengan fitur interaktif.
-- **Master Data**: mapping merek, tipe, WLAN band, serta export CSV, Excel, dan PDF.
-- **Bot Telegram & Alarm**: notifikasi LOS / dying-gasp dari OLT.
+- **Bot Telegram & Alarm**: notifikasi mass LOS dan pemulihan incident.
 - **Realtime Update**: OLT Activity dan Mikrotik Activity diperbarui langsung lewat WebSocket (Laravel Reverb).
 
 ## Kebutuhan
@@ -50,7 +52,7 @@
     CREATE DATABASE janeta;
     ```
 
-4. Pastikan koneksi `billing` di `.env` mengarah ke database Billing eksternal (read-only). Tabel snapshot dibuat dan dikelola di database utama `janeta`; jika tabel snapshot lama masih ada di Billing, migration `2026_12_11_000001_copy_legacy_snapshots_from_billing` akan menyalin datanya tanpa menghapus sumber.
+4. Pastikan koneksi `billing` di `.env` mengarah ke database Billing eksternal (read-only). Tabel snapshot (`ont_snapshots`, `ont_snapshots_log`, `olt_port_snapshots`) dibuat dan dikelola di database utama `janeta`. Folder `database/migrations/billing/` hanya berisi migration lama untuk deployment yang dulu menyimpan snapshot di Billing; folder itu tidak dijalankan oleh `php artisan migrate` dan tidak ada migration otomatis yang menyalin data dari Billing.
 
 5. Jalankan:
 
@@ -91,7 +93,11 @@ TELEGRAM_API_URL=https://api.telegram.org
 TELEGRAM_POLLING_TIMEOUT=30
 JANETA_ALARM_INTERVAL=60
 JANETA_ALARM_CHAT_ID=
+JANETA_ALARM_LOS_THRESHOLD=8
+JANETA_ALARM_SNAPSHOT_MAX_AGE_MINUTES=10
 ```
+
+> `JANETA_ALARM_LOS_THRESHOLD` adalah jumlah ONT LOS pada satu port (atau satu area) yang dianggap gangguan massal. Default di kode `8`; `.env.example` mengisi `10`. `JANETA_ALARM_SNAPSHOT_MAX_AGE_MINUTES` membatasi umur snapshot yang dipakai monitor alarm.
 
 ### Realtime (Laravel Reverb)
 
@@ -247,26 +253,31 @@ Hasil yang benar: `HTTP/1.1 101 Switching Protocols` dan event `pusher:connectio
 
 Setelah login, menu yang tersedia:
 
-- **Dashboard**: ringkasan OLT, mapping, whitelist, dan user.
+- **Dashboard (Network Intelligence)**: PON Port Topology, status armada OLT, dan ONT offline terbaru (widget dapat dikustomisasi per role).
+- **Incident** (`/dashboard/incidents`): incident aktif dan selesai.
+- **Auto Provision** (`/dashboard/auto-provision`): provisioning ONT dari AutoFind.
+- **ONT Inspector** (`/dashboard/tools/ont-inspector`): daftar ONT dengan filter vendor, model, OLT, dan status.
 - **Cari ONT** (`/dashboard/ont`): cari ID customer dan tampilkan lokasi, serial number, status, RX/TX power, suhu, voltage, serta data WAN.
 - **OLT** (`/dashboard/olts`): tambah, edit, aktif/nonaktifkan, test koneksi, dan hapus OLT. Password lama tidak ditampilkan dan tidak berubah jika field password saat edit dikosongkan.
-- **Port Monitor** (`/dashboard/olts/ports`): pilih OLT, frame, dan slot lalu scan 16 port GPON melalui SSH. Port ditampilkan sebagai online, LOS, offline, atau inactive.
-- **Master Data** (`/dashboard/mappings`): mapping merek, tipe, WLAN band, serta export CSV, Excel, dan PDF.
-- **Telegram**: kelola whitelist chat.
-- **Pengguna**: kelola akun dan role.
-- **Audit Log**: lihat aktivitas login dan perubahan data.
+- **Router MikroTik** (`/dashboard/router/mikrotik`): kelola router, test koneksi, dan capture data.
+- **Live Location** (`/dashboard/location/live`): lokasi dan riwayat lokasi pengguna.
+- **Telegram**: kelola whitelist chat dan tautan ke akun portal.
+- **Pengguna** dan **Access Control**: kelola akun, role, dan permission.
+- **User Activity**: lihat aktivitas login dan perubahan data.
 - **OLT Activity** dan **Mikrotik Activity**: log aktivitas dengan pembaruan realtime.
 
 ### Role
 
-Role disimpan pada kolom `users.hris_role` dengan nilai:
+Hak akses memakai tabel `roles`, `permissions`, dan `role_user`, ditambah override per pengguna (grant/deny) di `user_permissions`. Setiap route dan channel realtime dijaga oleh permission (`permission:<nama>`). Role dan permission didefinisikan di `database/seeders/AccessControlSeeder.php`:
 
-- `super_admin`
-- `admin`
-- `operator`
-- `viewer`
+| Role | Keterangan |
+|---|---|
+| `super-admin` | Seluruh permission; tidak dapat dibatasi atau direset passwordnya oleh admin. |
+| `admin` | Operasional dan manajemen pengguna. |
+| `noc` | Operasional OLT/ONT, incident, dan Auto Provision. |
+| `customer-care` | Lookup/pencarian ONT, restart ONT, dan melihat incident. |
 
-Hak akses menu admin saat ini tetap menggunakan flag `users.is_admin`.
+Seeder dijalankan ulang dengan `php artisan db:seed --class=AccessControlSeeder`. Atur akun Super Admin lewat `JANETA_SUPER_ADMIN_EMAIL` di `.env`. Kolom `users.hris_role` tidak dipakai untuk pengecekan akses.
 
 ## Bot Telegram dan alarm
 
@@ -301,6 +312,7 @@ Task terjadwal didefinisikan di `routes/console.php`:
 | `scraper:incident-ports` | Setiap menit saat ada incident aktif | Memindai status ONT saja pada port terdampak, berjalan di background bersama scrape penuh; output ditulis ke `storage/logs/incident-scraper.log`. |
 | `scraper:scrape --all` | Setiap menit | Scrape ringkasan ONT dari OLT aktif ber-SSH saja; tidak mengambil detail per-ONT, optical, atau WAN. Run berjalan di background dan tidak overlap. Output ditulis ke `storage/logs/scraper.log`. |
 | `janeta-mikrotik-log-collector` | Setiap 1 menit | Mengirim job `CollectMikrotikLogs` ke queue `router` untuk setiap router Mikrotik yang `is_active` dan `api_enabled`. |
+| `janeta:olt-autofind` | Setiap menit | Membaca AutoFind seluruh OLT SSH aktif dan mencocokkan permintaan Auto Provision; tidak memakai queue. |
 
 ### ONT Scraper Huawei
 
@@ -318,11 +330,11 @@ Jadwal otomatis berjalan tiap menit dan dapat dinonaktifkan dengan `SCRAPER_SCHE
 
 Saat incident aktif, `scraper:incident-ports` menginisialisasi sesi SSH OLT, lalu hanya mengambil tabel ONT Summary (`display ont info summary F/S/P`) untuk port terdampak. Setelah scan port berhasil, status ONT pada port tersebut direkonsiliasi ke incident. Incident ditandai selesai saat jumlah ONT yang masih down turun di bawah threshold yang tersimpan pada incident; ONT yang masih down tetap ditampilkan sebagai belum pulih. Pesan pemulihan menyertakan sisa ONT down dan dikirim jika `JANETA_ALARM_CHAT_ID` dikonfigurasi. Port yang gagal discan tidak direkonsiliasi. Optical dan WAN tidak dibaca oleh proses bulk maupun incident scraper.
 
-Port Monitor membaca ringkasan port terbaru dari `olt_port_snapshots` di database utama (`mysql`). Tabel ini diisi oleh SSH scraper, termasuk port kosong; data per-ONT tetap tersimpan di `ont_snapshots`. Halaman tidak membuat koneksi SNMP atau SSH langsung. OLT tanpa SSH aktif tidak ditampilkan. Tabel ini dibuat melalui migration database utama.
+PON Port Topology di dashboard membaca ringkasan port terbaru dari `olt_port_snapshots` di database utama (`mysql`). Tabel ini diisi oleh SSH scraper, termasuk port kosong; data per-ONT tetap tersimpan di `ont_snapshots`. Halaman tidak membuat koneksi SNMP atau SSH langsung. OLT tanpa SSH aktif tidak ditampilkan. Tabel ini dibuat melalui migration database utama.
 
-Menu Incident di `/dashboard/incidents` menampilkan incident aktif dan selesai, ringkasan port, jumlah ONT terdampak, serta waktu down dan pemulihan per ONT. Akses diberikan kepada role Admin dan Network Operation Center melalui permission `incident.view`; jalankan `php artisan db:seed --class=AccessControlSeeder` untuk memperbarui permission dan role yang sudah ada.
+Menu Incident di `/dashboard/incidents` menampilkan incident aktif dan selesai, ringkasan port, jumlah ONT terdampak, serta waktu down dan pemulihan per ONT. Akses diberikan kepada role Admin, Network Operation Center, dan Customer Care melalui permission `incident.view`; jalankan `php artisan db:seed --class=AccessControlSeeder` untuk memperbarui permission dan role yang sudah ada.
 
-Optical RX/TX dan WAN hanya dibaca saat teknisi menjalankan **ONT Lookup** dan ditampilkan langsung pada hasil lookup; nilainya tidak disimpan ke snapshot maupun histori. Tombol **Remote ONT** tersedia di bagian WAN jika IP valid dan pengguna memiliki permission `ont.remote`. URL portal menggunakan `ONT_REMOTE_PORTAL_URL`, `{ip}` diganti dengan IP WAN, dan default-nya `http://{ip}`. Untuk database utama yang sudah pernah menyimpan kolom optical/WAN, jalankan migrasi pembersihan: `php artisan migrate --path=database/migrations/2026_12_10_150000_drop_unused_ont_optical_wan_columns.php`. Migrasi ini menghapus nilai historis kolom tersebut secara permanen.
+Optical RX/TX dan WAN hanya dibaca saat teknisi menjalankan **ONT Lookup** dan ditampilkan langsung pada hasil lookup; nilainya tidak disimpan ke snapshot maupun histori. Tombol **Remote ONT** tersedia di bagian WAN jika IP valid dan pengguna memiliki permission `ont.remote`. URL portal menggunakan `ONT_REMOTE_PORTAL_URL`, `{ip}` diganti dengan IP WAN, dan default di kode adalah `https://{ip}` (`.env.example` mengisi `http://{ip}`). Untuk database utama yang sudah pernah menyimpan kolom optical/WAN, jalankan migrasi pembersihan: `php artisan migrate --path=database/migrations/2026_12_10_150000_drop_unused_ont_optical_wan_columns.php`. Migrasi ini menghapus nilai historis kolom tersebut secara permanen.
 
 API scraper berada di `/api/v1` dan memerlukan API key. Buat key dengan `php artisan scraper:api-client "Nama client"`; key hanya ditampilkan saat dibuat. Kirim lewat header `X-API-Key`. Endpoint konfigurasi OLT hanya-baca; endpoint scrape menjalankan perintah read-only dan menyimpan snapshot. Pengelolaan konfigurasi OLT tetap melalui aplikasi.
 
@@ -348,8 +360,9 @@ Aplikasi memakai queue bernama berikut:
 
 | Queue | Job | Keterangan |
 |---|---|---|
-| `olt` | `ProcessOltServices` | Memproses layanan OLT. |
-| `router` | `CollectMikrotikLogs` | Mengumpulkan log Mikrotik (dikirim scheduler tiap 5 detik). |
+| `olt` | `ProcessOltServices` | Memproses layanan OLT (lookup, restart, aktivasi, WLAN) dari portal dan Telegram. |
+| `olt` | `ProcessAutoProvision` | Menjalankan provisioning ONT setelah SN cocok dengan AutoFind. |
+| `router` | `CollectMikrotikLogs` | Mengumpulkan log Mikrotik (dikirim scheduler tiap 1 menit). |
 
 Worker harus mendengarkan semua queue tersebut:
 
@@ -387,7 +400,7 @@ RestartSec=3
 WantedBy=multi-user.target
 ```
 
-> Task Mikrotik mencatat baris log `info` per router setiap 5 detik. Pantau ukuran `storage/logs/laravel.log`, dan gunakan driver log `daily` atau turunkan level log di production.
+> Task Mikrotik mencatat baris log `info` per router setiap menit. Pantau ukuran `storage/logs/laravel.log`, dan gunakan driver log `daily` atau turunkan level log di production.
 
 ## Troubleshooting
 
@@ -402,7 +415,7 @@ WantedBy=multi-user.target
 | Log Mikrotik tidak bertambah | Scheduler atau queue worker belum jalan, atau worker tidak mendengarkan queue `router`. |
 | Job OLT tidak diproses | Worker tidak mendengarkan queue `olt`. |
 | Job menumpuk di tabel `jobs` | Queue worker mati. Jalankan ulang `queue:work --queue=router,olt`. |
-| Data SNMP tidak update | Scheduler belum jalan. Cek `storage/logs/collect-snmp.log`. |
+| Data SNMP tidak update | Jadwal `janeta:collect-snmp` nonaktif secara default (dikomentari di `routes/console.php`). Jalankan manual `php artisan janeta:collect-snmp` atau aktifkan jadwalnya. |
 
 ---
 
@@ -422,4 +435,4 @@ php artisan db:seed --class=AccessControlSeeder
 php artisan schedule:work
 ```
 
-Worker tidak digunakan untuk AutoFind/provision; proses memakai SSH session dan semaphore internal `OltService`. Setiap paket menyimpan `ont_lineprofile_id`, `ont_srvprofile_id`, `gemport`, dan `vlan_id` secara terpisah untuk konfigurasi ONT dan service-port.
+Scan AutoFind berjalan langsung dari scheduler (tanpa queue), sedangkan eksekusi provisioning memakai job `ProcessAutoProvision` di queue `olt`, sehingga queue worker harus berjalan. Semua akses SSH memakai semaphore sesi per OLT di `OltService`. Setiap paket menyimpan `ont_lineprofile_id`, `ont_srvprofile_id`, `gemport`, dan `vlan_id` secara terpisah untuk konfigurasi ONT dan service-port.
