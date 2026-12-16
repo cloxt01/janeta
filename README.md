@@ -316,7 +316,7 @@ Task terjadwal didefinisikan di `routes/console.php`:
 
 ### ONT Scraper Huawei
 
-Scraper terjadwal memakai tabel `olts` di database aplikasi dan menjalankan `display ont info summary F/S/P`. Hanya status, identitas, waktu up/down, penyebab down, jarak, dan deskripsi yang diproses ke snapshot `ont_snapshots` pada database utama (`mysql`). Optical RX/TX dan WAN tidak dikumpulkan oleh bulk scraper. API client dan riwayat scrape disimpan di database aplikasi. Tidak ada koneksi atau variabel `JANETA_DB_*` terpisah; gunakan koneksi `mysql` untuk seluruh data JANETA.
+Scraper terjadwal memakai tabel `olts` di database aplikasi dan menjalankan `display ont info summary F/S/P`. Status, identitas, waktu up/down, penyebab down, jarak, deskripsi, serta optical RX/TX dari tabel summary diproses ke snapshot `ont_snapshots` pada database utama (`mysql`). WAN tidak dikumpulkan oleh bulk scraper. API client dan riwayat scrape disimpan di database aplikasi. Tidak ada koneksi atau variabel `JANETA_DB_*` terpisah; gunakan koneksi `mysql` untuk seluruh data JANETA.
 
 Jalankan satu OLT atau seluruh OLT aktif dengan SSH:
 
