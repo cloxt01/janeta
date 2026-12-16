@@ -72,6 +72,10 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:ont.remote')
         ->name('dashboard.ont.lookup.remote');
 
+    Route::get('/dashboard/customer-downtime', [CustomerDowntimeController::class, 'index'])
+        ->middleware('permission:incident.view')
+        ->name('customer-downtime.index');
+
     Route::prefix('dashboard/incidents')
         ->name('incidents.')
         ->middleware('permission:incident.view')
