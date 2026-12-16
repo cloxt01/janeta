@@ -342,6 +342,13 @@ final class ScrapeManager
 
         foreach (array_chunk($onts, 200) as $chunk) {
             $groups = [];   // signature kolom => baris
+            $serials = array_values(array_filter(array_map(
+                fn ($row) => strtoupper(trim((string) ($row['serial_number'] ?? ''))),
+                $chunk
+            )));
+            $previousStates = OntSnapshot::query()
+                ->whereIn('serial_number', $serials)
+                ->pluck('run_state', 'serial_number');
 
             foreach ($chunk as $ont) {
                 foreach (['frame', 'slot', 'port', 'ont_id', 'serial_number'] as $field) {
@@ -366,6 +373,16 @@ final class ScrapeManager
                 // customer_id / customer_name diturunkan dari description ("1JN202212000120-KASTOR").
                 if (array_key_exists('description', $ont)) {
                     [$ont['customer_id'], $ont['customer_name']] = $this->splitDescription($ont['description']);
+                }
+
+                // History uses exactly the successful summary/detail row persisted to ont_snapshots.
+                // Checkpoint retries are safe because CustomerDowntimeRecorder deduplicates open outages.
+                if (isset($ont['run_state'])) {
+                    app(\\App\\Services\\CustomerDowntimeRecorder::class)->record(
+                        $olt,
+                        $ont,
+                        $previousStates->get($ont['serial_number'])
+                    );
                 }
 
                 $values = [];
