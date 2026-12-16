@@ -43,7 +43,11 @@ document.addEventListener('submit', async (event) => {
     if (!message) {
         message = document.createElement('div');
         message.dataset.apiFormError = '';
-        message.className = 'mb-4 rounded border border-rose-900/50 bg-rose-950/40 px-3 py-2.5 text-xs text-rose-300';
+        message.className = 'mb-2 rounded-xl border border-rose-900/60 bg-rose-950/40 px-4 py-3 text-xs leading-relaxed text-rose-200 whitespace-pre-line break-words';
+        message.style.gridColumn = '1 / -1';
+        message.style.width = '100%';
+        message.style.minWidth = '0';
+        message.style.boxSizing = 'border-box';
         message.setAttribute('role', 'alert');
         message.setAttribute('aria-live', 'polite');
         form.prepend(message);
@@ -66,8 +70,36 @@ document.addEventListener('submit', async (event) => {
         const payload = await response.json();
 
         if (!response.ok) {
-            const errors = Object.values(payload.errors || {}).flat();
-            throw new Error(errors.join('\n') || payload.message || `Request gagal (HTTP ${response.status}).`);
+            const details = payload.error?.details || payload.errors || {};
+            const fieldLabels = {
+                name: 'Nama perangkat',
+                host: 'IP / Hostname',
+                port: 'Port',
+                username: 'Username',
+                password: 'Password',
+                api_port: 'API port',
+                ssh_port: 'SSH port',
+                snmp_port: 'SNMP port',
+            };
+
+            const errors = Object.entries(details).flatMap(([field, messages]) => {
+                const items = Array.isArray(messages) ? messages : [messages];
+                return items.filter(Boolean).map((item) => {
+                    if (field === 'name' && /already been taken|already taken/i.test(String(item))) {
+                        const submittedName = String(formData.get('name') || '').trim();
+                        return `Nama perangkat "${submittedName}" sudah digunakan. Silakan gunakan nama lain.`;
+                    }
+
+                    return `${fieldLabels[field] || field}: ${item}`;
+                });
+            });
+
+            const errorMessage = errors.join('\\n')
+                || payload.error?.message
+                || payload.message
+                || `Request gagal (HTTP ${response.status}).`;
+
+            throw new Error(errorMessage);
         }
 
         if (payload.redirect) {
