@@ -184,7 +184,15 @@ class ProcessOltServices implements ShouldQueue
                 'run_ms' => $duration,   // lama eksekusi di OLT
             ]);
 
-            $this->notify($task, 'completed', 'Proses OLT berhasil.', $result);
+            $completionMessage = (
+                $task->operation === 'ont.restart'
+                && is_array($result)
+                && ($result['status'] ?? null) === 'verification_timeout'
+            )
+                ? 'Perintah restart diterima OLT, tetapi ONT belum terkonfirmasi online.'
+                : 'Proses OLT berhasil.';
+
+            $this->notify($task, 'completed', $completionMessage, $result);
             $this->audit($task->operation, $params, $result);
         } catch (Throwable $e) {
             $duration = (int) round((microtime(true) - $startedAt) * 1000);
