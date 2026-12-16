@@ -362,33 +362,40 @@ class JanetaAlarmCommand extends Command
                         ]);
                     }
 
-                    // Susun pesan Telegram.
+                    // Susun template notifikasi GAMAS khusus LOS.
                     $message =
-                        "🚨 *GANGGUAN MASSAL (GAMAS)*\n\n"
-                        ."-----------------------------\n"
-                        . ($incident ? "• Incident: `#{$incident->id}`\n" : '')
-                        . ($incidentUrl ? "• Detail: {$incidentUrl}\n" : '')
-                        . "• OLT: `{$group['olt']}`\n"
-                        . "• Port GPON: `{$portCoordinate}`\n"
-                        . (filled($portDescription) ? "• Deskripsi port: `{$portDescription}`\n" : '')
-                        . "• Total ONT Offline: *{$offlineCount}*\n"
-                        . "• Threshold: {$threshold} ONT\n"
-                        . "• Interval scan: {$interval} detik\n\n";
-
-                    $message .= "*🔴 DAFTAR ONT OFFLINE*\n";
+                        "🚨 *GANGGUAN MASSAL (GAMAS)*\n"
+                        . "🔴 *MASS LOS TERDETEKSI*\n\n"
+                        . ($incident ? "🆔 Incident: \`#{$incident->id}\`\n" : '')
+                        . ($incidentUrl ? "🔎 Detail: {$incidentUrl}\n" : '')
+                        . "━━━━━━━━━━━━━━━━━━\n"
+                        . "🏢 *INFORMASI GANGGUAN*\n"
+                        . "• OLT: \`{$group['olt']}\`\n"
+                        . "• Port GPON: \`{$portCoordinate}\`\n"
+                        . (filled($portDescription) ? "• Deskripsi: {$portDescription}\n" : '')
+                        . "• Waktu notifikasi: " . now()->format('d-m-Y H:i:s') . "\n"
+                        . "━━━━━━━━━━━━━━━━━━\n"
+                        . "📊 *DAMPAK*\n"
+                        . "• Total ONT LOS: *{$offlineCount}*\n"
+                        . "• Batas GAMAS: {$threshold} ONT\n"
+                        . "• Interval monitoring: {$interval} detik\n\n"
+                        . "🔴 *DAFTAR ONT LOS*\n";
 
                     foreach ($offlineOnts as $ont) {
                         $ontId = $ont['ontId'];
-                        $cause = $ont['lastDownCause'] ?? '-';
+                        $cause = trim((string) ($ont['lastDownCause'] ?? '-'));
+                        $downAt = $ont['dateTime'] ?? null;
+                        $downAtText = filled($downAt) ? (string) $downAt : '-';
 
                         $message .=
-                            "• ONT ID: `{$ontId}`"
-                            . " — {$cause}\n";
+                            "• ONT \`{$ontId}\`"
+                            . " — {$cause}"
+                            . " | Down: {$downAtText}\n";
                     }
 
                     $message .=
-                        "\n⚠️ *Gangguan mass offline terdeteksi "
-                        . "pada port GPON.*";
+                        "\n⚠️ *Indikasi gangguan massal LOS pada port GPON.*\n"
+                        . "Mohon dilakukan pengecekan jalur fiber, konektor, splitter, dan perangkat terkait.";
 
                     // Kirim notifikasi Telegram.
                     $telegram->sendMessage($chatId, $message);
