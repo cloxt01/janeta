@@ -94,7 +94,7 @@ document.addEventListener('submit', async (event) => {
                 });
             });
 
-            const errorMessage = errors.join('\\n')
+            const errorMessage = errors.join('\n')
                 || payload.error?.message
                 || payload.message
                 || `Request gagal (HTTP ${response.status}).`;
