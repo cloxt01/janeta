@@ -459,7 +459,27 @@ class ProcessOltServices implements ShouldQueue
                 default => 'DEAKTIVASI',
             };
 
-            return ($ok ? '✅' : '❌') . " <b>{$label} ONT</b>\n"
+            $status = strtolower((string) ($result['status'] ?? ''));
+
+            if ($operation === 'ont.restart') {
+                $icon = $status === 'online' ? '✅' : ($ok ? '⚠️' : '❌');
+                $detail = $this->telegramEscape($result['message'] ?? 'Status restart tidak tersedia.');
+                $detail .= "\\nVerifikasi: " . $this->telegramEscape(
+                    $status === 'online'
+                        ? 'ONT sudah ONLINE'
+                        : ($status === 'verification_timeout'
+                            ? 'Belum terkonfirmasi ONLINE'
+                            : 'Perintah belum terkonfirmasi')
+                );
+
+                if (!empty($result['verification_attempts'])) {
+                    $detail .= "\\nPercobaan cek: " . (int) $result['verification_attempts'] . "/6";
+                }
+
+                return $icon . " <b>{$label} ONT</b>\\n" . $detail;
+            }
+
+            return ($ok ? '✅' : '❌') . " <b>{$label} ONT</b>\\n"
                 . $this->telegramEscape($result['message'] ?? ($ok ? 'Berhasil.' : 'Gagal.'));
         }
 
