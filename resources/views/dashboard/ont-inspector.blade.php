@@ -113,18 +113,18 @@
             ['items' => $modelChart, 'total' => $modelTotal, 'label' => 'ONT', 'filter' => 'model'],
         ];
     @endphp
+    <section class="jn-card" style="margin-bottom:14px">
+        <div class="jn-card-header"><div class="jn-card-title">Status Pelanggan Billing</div></div>
+        <div class="oi-pad" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:0 18px">
+            @foreach($billingStatuses as $status)
+                <a class="oi-stat" href="{{ request()->fullUrlWithQuery(['billing' => $status, 'page' => null]) }}">
+                    <span>{{ $status }}</span><strong>{{ number_format((int) ($billingStats[$status] ?? 0)) }}</strong>
+                </a>
+            @endforeach
+            <a class="oi-stat" href="{{ request()->fullUrlWithQuery(['billing' => 'unmatched', 'page' => null]) }}"><span>Tanpa pasangan Billing</span><strong>Filter</strong></a>
+        </div>
+    </section>
     <div class="oi-grid">
-        <section class="jn-card">
-            <div class="jn-card-header"><div class="jn-card-title">Status Pelanggan Billing</div></div>
-            <div class="oi-pad">
-                @foreach($billingStatuses as $status)
-                    <a class="oi-stat" href="{{ request()->fullUrlWithQuery(['billing' => $status, 'page' => null]) }}">
-                        <span>{{ $status }}</span><strong>{{ number_format((int) ($billingStats[$status] ?? 0)) }}</strong>
-                    </a>
-                @endforeach
-                <a class="oi-stat" href="{{ request()->fullUrlWithQuery(['billing' => 'unmatched', 'page' => null]) }}"><span>Tanpa pasangan Billing</span><strong>Filter</strong></a>
-            </div>
-        </section>
         @foreach($chartSets as $chartIndex => $chart)
             @php
                 $items = $chart['items'];
@@ -167,7 +167,7 @@
                         </svg>
                         <div class="oi-donut-center">
                             <strong>{{ number_format($items->sum('c')) }}</strong>
-                            <span>Total ONT</span>
+                            <span>{{ $chartIndex === 2 ? "TOP 6 MODEL" : "TOTAL ONT" }}</span>
                         </div>
                     </div>
                     <div class="oi-legend">
