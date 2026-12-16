@@ -2687,6 +2687,13 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
                     'match' => ['incidents.*'],
                     'can' => $can('incident.view'),
                 ],
+                [
+                    'label' => 'Customer Downtime',
+                    'icon' => 'history',
+                    'route' => 'customer-downtime.index',
+                    'match' => ['customer-downtime.*'],
+                    'can' => $can('incident.view'),
+                ],
             ],
         ],
         [
