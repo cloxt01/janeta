@@ -45,7 +45,7 @@
                 @forelse($histories as $item)
                     @php $seconds = $item->duration_seconds ?? now()->diffInSeconds($item->down_at); @endphp
                     <tr>
-                        <td><div class="cd-primary">{{ $item->customer_id ?: 'Belum terpetakan' }}</div></td>
+                        <td><div class="cd-primary">{{ $item->customer_name ?: ($item->customer_id ?: 'Belum terpetakan') }}</div><div class="cd-muted">{{ $item->customer_id ?: '—' }}</div></td>
                         <td class="cd-muted">{{ $item->serial_number }}</td>
                         <td><div class="cd-primary">{{ $item->olt?->name ?? 'OLT #'.$item->olt_id }}</div><div class="cd-muted">{{ $item->frame }}/{{ $item->slot }}/{{ $item->port }} · ONT {{ $item->ont_id }}</div></td>
                         <td class="cd-muted">{{ $item->down_at?->format('d M Y H:i:s') }}</td>
