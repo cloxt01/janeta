@@ -59,10 +59,17 @@ class CustomerIntelligenceController extends Controller
         $customersQuery = DB::connection('billing')->table('tbl_customers as c')
             ->leftJoin('tbl_media_subscription as subscription', 'subscription.id', '=', 'c.subcription_id')
             ->leftJoin('tbl_area as area', 'area.id', '=', 'c.area_id')
+            ->leftJoin('hris_branch as branch', DB::raw('branch.id'), '=', DB::raw('COALESCE(NULLIF(c.branch_id, 0), NULLIF(area.id_branch, 0))'))
+            ->leftJoin('tbl_area_sub as sub_area', 'sub_area.id', '=', 'c.sub_area_id')
+            ->leftJoin('tbl_city as city', 'city.id', '=', 'area.id_city')
+            ->leftJoin('tbl_kelurahan as kelurahan', DB::raw('kelurahan.id'), '=', DB::raw('COALESCE(NULLIF(c.kelurahan_id, 0), NULLIF(area.id_kelurahan, 0))'))
             ->select([
                 'c.customer_id', 'c.fullname', 'c.status_customer', 'c.phonenumber',
-                'c.address', 'c.username', 'c.area_id', 'c.subcription_id',
-                'area.area_name', 'subscription.subcription_name as subscription_name',
+                'c.address', 'c.username', 'c.area_id', 'c.sub_area_id', 'c.branch_id',
+                'c.kelurahan_id', 'c.subcription_id',
+                'area.area_name', 'branch.branch_name', 'sub_area.sub_area_name',
+                'city.city_name', 'kelurahan.kelurahan_name',
+                'subscription.subcription_name as subscription_name',
             ])
             ->when($search !== '', function ($query) use ($search, $customerIds): void {
                 $term = '%'.$search.'%';
@@ -100,6 +107,10 @@ class CustomerIntelligenceController extends Controller
         $customer = DB::connection('billing')->table('tbl_customers as c')
             ->leftJoin('tbl_media_subscription as subscription', 'subscription.id', '=', 'c.subcription_id')
             ->leftJoin('tbl_area as area', 'area.id', '=', 'c.area_id')
+            ->leftJoin('hris_branch as branch', DB::raw('branch.id'), '=', DB::raw('COALESCE(NULLIF(c.branch_id, 0), NULLIF(area.id_branch, 0))'))
+            ->leftJoin('tbl_area_sub as sub_area', 'sub_area.id', '=', 'c.sub_area_id')
+            ->leftJoin('tbl_city as city', 'city.id', '=', 'area.id_city')
+            ->leftJoin('tbl_kelurahan as kelurahan', DB::raw('kelurahan.id'), '=', DB::raw('COALESCE(NULLIF(c.kelurahan_id, 0), NULLIF(area.id_kelurahan, 0))'))
             ->where('c.customer_id', $customerId)
             ->first([
                 'c.customer_id', 'c.fullname', 'c.status_customer', 'c.address',
@@ -107,7 +118,8 @@ class CustomerIntelligenceController extends Controller
                 'c.sub_area_id', 'c.branch_id', 'c.subcription_id',
                 'c.grouping_id', 'c.addon_id', 'c.created_at',
                 'subscription.subcription_name as subscription_name',
-                'area.area_name',
+                'area.area_name', 'branch.branch_name', 'sub_area.sub_area_name',
+                'city.city_name', 'kelurahan.kelurahan_name',
             ]);
 
         abort_unless($customer, 404);
