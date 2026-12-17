@@ -130,11 +130,133 @@ class IncidentController extends Controller
                 return (object) ['area_name' => $first->billing_area_name ?: 'Area belum terpetakan', 'sub_area_name' => $first->billing_sub_area_name ?: 'Sub-area belum terpetakan', 'branch_id' => $first->billing_branch_id, 'total' => $items->count(), 'down' => $items->whereNull('up_at')->count(), 'recovered' => $items->whereNotNull('up_at')->count()];
             })->sortByDesc('total')->values();
 
+        $comments = DB::table('incident_comments as c')
+            ->leftJoin('users as u', 'u.id', '=', 'c.user_id')
+            ->where('c.incident_id', $incident->id)->whereNull('c.deleted_at')
+            ->orderBy('c.created_at')
+            ->get(['c.id', 'c.user_id', 'c.body', 'c.is_internal', 'c.edited_at', 'c.created_at', 'u.name as user_name']);
+        $activityLogs = DB::table('incident_activity_logs as l')
+            ->leftJoin('users as u', 'u.id', '=', 'l.user_id')
+            ->where('l.incident_id', $incident->id)->orderByDesc('l.created_at')->limit(50)
+            ->get(['l.action', 'l.description', 'l.created_at', 'u.name as user_name']);
+        $assignees = DB::table('users')->orderBy('name')->get(['id', 'name']);
+
         return view('dashboard.incidents.show', [
             'incident' => $incident, 'ports' => $ports, 'customers' => $customers,
             'areaImpacts' => $areaImpacts, 'recoveredCount' => $recoveredCount,
             'downCount' => $customers->count() - $recoveredCount,
             'durationLabel' => $incident->started_at?->diffForHumans($incident->resolved_at ?? now(), true) ?? '—',
+            'comments' => $comments, 'activityLogs' => $activityLogs, 'assignees' => $assignees,
         ]);
     }
+
+    public function updateWorkflow(Request $request, Incident $incident)
+    {
+        $data = $request->validate([
+            'title' => ['nullable', 'string', 'max:180'],
+            'comment' => ['nullable', 'string', 'max:5000'],
+            'workflow_status' => ['required', 'in:open,investigating,monitoring,closed'],
+            'mark' => ['nullable', 'in:major,minor,maintenance,false_positive'],
+            'root_cause' => ['nullable', 'string', 'max:5000'],
+            'resolution_notes' => ['nullable', 'string', 'max:5000'],
+        ]);
+        $old = $incident->only(array_keys($data));
+        $incident->fill($data)->save();
+        $changed = [];
+        foreach ($data as $key => $value) {
+            if (($old[$key] ?? null) != ($incident->{$key} ?? null)) {
+                $changed[$key] = ['old' => $old[$key] ?? null, 'new' => $incident->{$key} ?? null];
+            }
+        }
+        if ($changed) {
+            $this->recordActivity($incident, 'workflow_updated', 'Informasi dan status penanganan incident diperbarui.', $changed);
+        }
+
+        return back()->with('success', 'Informasi incident berhasil diperbarui.');
+    }
+
+    public function assign(Request $request, Incident $incident)
+    {
+        $data = $request->validate(['assigned_to' => ['nullable', 'integer', 'exists:users,id']]);
+        $old = $incident->assigned_to;
+        $incident->assigned_to = $data['assigned_to'] ?? null;
+        $incident->save();
+        $new = $incident->assigned_to;
+        if ((string) $old !== (string) $new) {
+            $names = DB::table('users')->whereIn('id', array_filter([$old, $new]))->pluck('name', 'id');
+            $this->recordActivity($incident, 'assigned', 'PIC incident diperbarui.', [
+                'assigned_to' => ['old' => $old ? ($names[$old] ?? $old) : null, 'new' => $new ? ($names[$new] ?? $new) : null],
+            ]);
+        }
+
+        return back()->with('success', 'PIC incident berhasil diperbarui.');
+    }
+
+    public function review(Incident $incident)
+    {
+        $incident->forceFill(['reviewed_at' => now(), 'reviewed_by' => auth()->id()])->save();
+        $this->recordActivity($incident, 'reviewed', 'Incident ditandai sudah direview.');
+
+        return back()->with('success', 'Incident berhasil ditandai sudah direview.');
+    }
+
+    public function storeComment(Request $request, Incident $incident)
+    {
+        $data = $request->validate([
+            'body' => ['required', 'string', 'min:2', 'max:5000'],
+            'is_internal' => ['nullable', 'boolean'],
+        ]);
+        $internal = (bool) ($data['is_internal'] ?? false);
+        abort_if($internal && ! $request->user()->hasPermission('incident.comment.manage'), 403);
+
+        $commentId = DB::table('incident_comments')->insertGetId([
+            'incident_id' => $incident->id, 'user_id' => $request->user()->id,
+            'body' => trim($data['body']), 'is_internal' => $internal,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->recordActivity($incident, 'comment_added', 'Catatan incident ditambahkan.', ['comment_id' => $commentId]);
+
+        return back()->with('success', 'Catatan incident berhasil ditambahkan.');
+    }
+
+    public function updateComment(Request $request, Incident $incident, int $comment)
+    {
+        $item = DB::table('incident_comments')->where('incident_id', $incident->id)->where('id', $comment)->whereNull('deleted_at')->first();
+        abort_unless($item, 404);
+        abort_unless((int) $item->user_id === (int) $request->user()->id || $request->user()->hasPermission('incident.comment.manage'), 403);
+        $data = $request->validate(['body' => ['required', 'string', 'min:2', 'max:5000']]);
+        DB::table('incident_comments')->where('id', $comment)->update([
+            'body' => trim($data['body']), 'edited_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->recordActivity($incident, 'comment_edited', 'Catatan incident diedit.', ['comment_id' => $comment]);
+
+        return back()->with('success', 'Catatan incident berhasil diedit.');
+    }
+
+    public function deleteComment(Request $request, Incident $incident, int $comment)
+    {
+        abort_unless($request->user()->hasPermission('incident.comment.manage'), 403);
+        $deleted = DB::table('incident_comments')->where('incident_id', $incident->id)->where('id', $comment)
+            ->whereNull('deleted_at')->update(['deleted_at' => now(), 'updated_at' => now()]);
+        abort_unless($deleted, 404);
+        $this->recordActivity($incident, 'comment_deleted', 'Catatan incident dihapus.', ['comment_id' => $comment]);
+
+        return back()->with('success', 'Catatan incident berhasil dihapus.');
+    }
+
+    private function recordActivity(Incident $incident, string $action, string $description, array $values = []): void
+    {
+        $old = $new = [];
+        foreach ($values as $key => $value) {
+            $old[$key] = is_array($value) ? ($value['old'] ?? null) : null;
+            $new[$key] = is_array($value) ? ($value['new'] ?? null) : $value;
+        }
+        DB::table('incident_activity_logs')->insert([
+            'incident_id' => $incident->id, 'user_id' => auth()->id(), 'action' => $action,
+            'old_values' => $values ? json_encode($old) : null,
+            'new_values' => $values ? json_encode($new) : null,
+            'description' => $description, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
 }
