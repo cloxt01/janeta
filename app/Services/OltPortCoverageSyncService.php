@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Olt;
 use App\Models\OltPortCoverageSnapshot;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 final class OltPortCoverageSyncService
 {
