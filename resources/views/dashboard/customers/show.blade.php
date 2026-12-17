@@ -63,6 +63,7 @@
             <div class="cs-card-head"><div><div class="cs-card-title">Informasi pelanggan</div><div class="cs-card-sub">Data langsung dari Billing · password dan kredensial tidak ditampilkan</div></div></div>
             <div class="cs-body cs-info">
                 <div class="cs-field"><div class="cs-label">Nomor telepon</div><div class="cs-value">{{ $customer->phonenumber ?: '—' }}</div></div>
+                <div class="cs-field"><div class="cs-label">Customer Category</div><div class="cs-value">{{ $customer->customer_category_name ?: '—' }}</div></div>
                 <div class="cs-field"><div class="cs-label">Username RADIUS</div><div class="cs-value">{{ $customer->username ?: '—' }}</div></div>
                 <div class="cs-field"><div class="cs-label">Paket langganan</div><div class="cs-value">{{ $customer->subscription_name ?: 'Belum terpetakan' }}</div></div>
                 <div class="cs-field"><div class="cs-label">Branch</div><div class="cs-value">{{ $customer->branch_name ?: ($customer->branch_id ?: '—') }}</div></div>
