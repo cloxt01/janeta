@@ -112,7 +112,7 @@ final class OltPortCoverageSyncService
 
                     $regions = $regions->concat($rows);
                 }
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 // Billing enrichment must never prevent the primary JANETA coverage
                 // snapshot from being written. Counts are still useful while the
                 // optional geographic joins are being recovered.
