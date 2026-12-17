@@ -252,6 +252,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('dashboard/auto-provision')->name('auto-provision.')->controller(AutoProvisionController::class)->group(function () {
         Route::get('/', 'index')->middleware('permission:tools.auto-provision')->name('index');
         Route::post('/', 'store')->middleware(['permission:tools.auto-provision.execute', 'throttle:10,1'])->name('store');
+        Route::post('/remote-settings/{olt}', 'updateRemoteSettings')->middleware('permission:tools.auto-provision.execute')->name('remote-settings');
         Route::post('/{provisionRequest}/retry', 'retry')->middleware('permission:tools.auto-provision.execute')->name('retry');
         Route::post('/{provisionRequest}/cancel', 'cancel')->middleware('permission:tools.auto-provision.execute')->name('cancel');
     });

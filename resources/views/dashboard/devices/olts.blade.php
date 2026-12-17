@@ -439,27 +439,6 @@
                                     <input type="checkbox" name="is_active" value="1" @checked($olt->is_active) class="dv-switch">
                                     Aktifkan perangkat
                                 </label>
-
-                                @if($remotePackages->has($olt->id))
-                                    @php($remotePackage = $remotePackages->get($olt->id))
-                                    <div class="mt-3 rounded-xl border border-[#343434] bg-[#171717] p-3">
-                                        <div class="mb-2 text-xs font-semibold text-[#e5e7eb]">Remote / WAN provisioning</div>
-                                        <p class="mb-3 text-[11px] text-[#929292]">Pengaturan ini hanya memengaruhi konfigurasi remote tambahan. Service-port utama dari paket tetap dibuat.</p>
-                                        <input form="update-olt-{{ $olt->id }}" type="hidden" name="remote_ip_config_enabled" value="0">
-                                        <label class="dv-toggle mb-2">
-                                            <input form="update-olt-{{ $olt->id }}" type="checkbox" name="remote_ip_config_enabled" value="1"
-                                                   @checked($remotePackage->ip_config_enabled) class="dv-switch">
-                                            Aktifkan Remote IP Config (ont ipconfig)
-                                        </label>
-                                        <input form="update-olt-{{ $olt->id }}" type="hidden" name="remote_service_port_enabled" value="0">
-                                        <label class="dv-toggle">
-                                            <input form="update-olt-{{ $olt->id }}" type="checkbox" name="remote_service_port_enabled" value="1"
-                                                   @checked($remotePackage->service_port_enabled) class="dv-switch">
-                                            Aktifkan Remote Service-Port tambahan
-                                        </label>
-                                        <div class="mt-2 text-[10px] text-[#777]">VLAN {{ $remotePackage->vlan_id }} · GEM Port {{ $remotePackage->gemport }}</div>
-                                    </div>
-                                @endif
                             </div>
                         </form>
 

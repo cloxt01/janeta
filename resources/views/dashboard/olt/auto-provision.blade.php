@@ -224,6 +224,65 @@
             </div>
         </form>
 
+
+        <section class="provision-card">
+            <div class="provision-list-head">
+                <div>
+                    <h2 class="provision-list-title">Konfigurasi Remote Provisioning</h2>
+                    <p class="provision-list-description">Atur fitur tambahan per OLT. Service-port utama dari service package tetap dibuat dan tidak terpengaruh toggle di bawah.</p>
+                </div>
+            </div>
+            <div class="grid gap-3 p-4">
+                @forelse($remotePackages as $remotePackage)
+                    <form method="POST" action="{{ route('auto-provision.remote-settings', $remotePackage->olt_id) }}"
+                          class="rounded-xl border border-[var(--jn-border)] bg-[var(--jn-surface-2)] p-4">
+                        @csrf
+                        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-semibold text-[var(--jn-text-strong)]">{{ $remotePackage->olt?->name ?? 'OLT #'.$remotePackage->olt_id }}</h3>
+                                <p class="mt-1 text-[10px] text-[var(--jn-text-muted)]">Remote VLAN {{ $remotePackage->vlan_id }} · GEM Port {{ $remotePackage->gemport }}</p>
+                            </div>
+                            <button type="submit" class="provision-submit">Simpan Konfigurasi</button>
+                        </div>
+                        <div class="grid gap-3 md:grid-cols-3">
+                            <label class="provision-field">
+                                <span>VLAN Remote</span>
+                                <input type="number" name="vlan_id" min="1" max="4094" required value="{{ old('vlan_id', $remotePackage->vlan_id) }}">
+                            </label>
+                            <label class="provision-field">
+                                <span>GEM Port Remote</span>
+                                <input type="number" name="gemport" min="1" required value="{{ old('gemport', $remotePackage->gemport) }}">
+                            </label>
+                            <label class="provision-field">
+                                <span>Priority</span>
+                                <input type="number" name="priority" min="0" max="7" required value="{{ old('priority', $remotePackage->priority) }}">
+                            </label>
+                        </div>
+                        <input type="hidden" name="ip_mode" value="dhcp">
+                        <div class="mt-4 flex flex-wrap gap-x-7 gap-y-3">
+                            <label class="inline-flex items-center gap-2 text-xs text-[var(--jn-text)]">
+                                <input type="hidden" name="ip_config_enabled" value="0">
+                                <input type="checkbox" name="ip_config_enabled" value="1" @checked($remotePackage->ip_config_enabled) class="h-4 w-4 accent-[#164194]">
+                                Aktifkan Remote IP Config (ont ipconfig)
+                            </label>
+                            <label class="inline-flex items-center gap-2 text-xs text-[var(--jn-text)]">
+                                <input type="hidden" name="service_port_enabled" value="0">
+                                <input type="checkbox" name="service_port_enabled" value="1" @checked($remotePackage->service_port_enabled) class="h-4 w-4 accent-[#164194]">
+                                Aktifkan Remote Service-Port tambahan
+                            </label>
+                            <label class="inline-flex items-center gap-2 text-xs text-[var(--jn-text)]">
+                                <input type="hidden" name="is_active" value="0">
+                                <input type="checkbox" name="is_active" value="1" @checked($remotePackage->is_active) class="h-4 w-4 accent-[#164194]">
+                                Aktifkan konfigurasi remote OLT ini
+                            </label>
+                        </div>
+                    </form>
+                @empty
+                    <p class="p-5 text-center text-xs text-[var(--jn-text-muted)]">Belum ada konfigurasi remote OLT. Jalankan seeder OltRemotePackageSeeder untuk membuat konfigurasi awal.</p>
+                @endforelse
+            </div>
+        </section>
+
         <section class="provision-card">
             <div class="provision-list-head">
                 <div>
