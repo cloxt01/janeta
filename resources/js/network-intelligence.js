@@ -40,7 +40,7 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
         if (detail) detail.hidden = false;
         const position = root.querySelector('[data-detail-position]');
         const status = root.querySelector('[data-detail-status]');
-        if (position) position.textContent = '0/' + node.dataset.slot + '/' + node.dataset.port;
+        if (position) position.textContent = frame + '/' + node.dataset.slot + '/' + node.dataset.port;
         if (status) {
             const state = node.dataset.state || 'inactive';
             status.textContent = state.toUpperCase();
