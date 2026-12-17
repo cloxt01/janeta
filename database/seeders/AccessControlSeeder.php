@@ -26,6 +26,10 @@ class AccessControlSeeder extends Seeder
                     'dashboard.view' => 'Melihat Dashboard',
                 ],
 
+                'Customer Intelligence' => [
+                    'customer.intelligence.view' => 'Melihat Customer Intelligence 360°',
+                ],
+
                 'ONT' => [
                     'ont.lookup'     => 'Mengecek ONT (Live)',
                     'ont.processing' => 'Melihat Proses ONT',
@@ -186,6 +190,7 @@ class AccessControlSeeder extends Seeder
                 // Administrasi sistem
                 'admin' => [
                     'dashboard.view',
+                    'customer.intelligence.view',
 
                     // ONT
                     'ont.lookup',
@@ -247,6 +252,7 @@ class AccessControlSeeder extends Seeder
                 // Operasional jaringan
                 'noc' => [
                     'dashboard.view',
+                    'customer.intelligence.view',
 
                     // ONT
                     'ont.lookup',
@@ -279,6 +285,7 @@ class AccessControlSeeder extends Seeder
                 // Customer Care
                 'customer-care' => [
                     'dashboard.view',
+                    'customer.intelligence.view',
                     'ont.lookup',
                     'ont.search',
                     'ont.processing',

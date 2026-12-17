@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DashboardConfigurationController;
 use App\Http\Controllers\ErrorReportController;
 use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\CustomerIntelligenceController;
 use App\Http\Controllers\LocationAdminController;
 use App\Http\Controllers\Olt\OltActivityLogController;
 use App\Http\Controllers\Olt\AutoProvisionController;
@@ -57,6 +58,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/v1/network/ports', [DashboardController::class, 'networkPorts'])
         ->middleware(['permission:dashboard.view', 'throttle:120,1'])
         ->name('api.v1.network.ports');
+
+    // Customer Intelligence
+    Route::get('/dashboard/customers', [CustomerIntelligenceController::class, 'index'])
+        ->middleware('permission:customer.intelligence.view')
+        ->name('customers.index');
+    Route::get('/dashboard/customers/{customerId}', [CustomerIntelligenceController::class, 'show'])
+        ->where('customerId', '[A-Za-z0-9_-]+')
+        ->middleware('permission:customer.intelligence.view')
+        ->name('customers.show');
 
     // ONT Lookup Page
     Route::get('/dashboard/ont', [DashboardController::class, 'ontLookup'])

@@ -2629,6 +2629,13 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
                     'can' => $can('dashboard.view'),
                 ],
                 [
+                    'label' => 'Customer Intelligence',
+                    'icon' => 'users-round',
+                    'route' => 'customers.index',
+                    'match' => ['customers.*'],
+                    'can' => $can('customer.intelligence.view'),
+                ],
+                [
                     'label' => 'Cari ONT',
                     'icon' => 'search',
                     'route' => 'dashboard.ont',
