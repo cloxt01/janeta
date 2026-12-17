@@ -64,8 +64,6 @@
             <div class="cs-body cs-info">
                 <div class="cs-field"><div class="cs-label">Nomor telepon</div><div class="cs-value">{{ $customer->phonenumber ?: '—' }}</div></div>
                 <div class="cs-field"><div class="cs-label">Customer Category</div><div class="cs-value">{{ $customer->customer_category_name ?: '—' }}</div></div>
-                <div class="cs-field"><div class="cs-label">Username RADIUS</div><div class="cs-value">{{ $customer->username ?: '—' }}</div></div>
-                <div class="cs-field"><div class="cs-label">Paket langganan</div><div class="cs-value">{{ $customer->subscription_name ?: 'Belum terpetakan' }}</div></div>
                 <div class="cs-field"><div class="cs-label">Branch</div><div class="cs-value">{{ $customer->branch_name ?: ($customer->branch_id ?: '—') }}</div></div>
                 <div class="cs-field"><div class="cs-label">Area</div><div class="cs-value">{{ $customer->area_name ?: ($customer->area_id ?: '—') }}</div></div>
                 <div class="cs-field"><div class="cs-label">Sub Area</div><div class="cs-value">{{ $customer->sub_area_name ?: ($customer->sub_area_id ?: '—') }}</div></div>
@@ -76,22 +74,18 @@
             </div>
         </section>
 
+        @if($canViewPppoeCredentials)
         <section class="cs-card">
             <div class="cs-card-head">
                 <div>
                     <div class="cs-card-title">Akun PPPoE</div>
                     <div class="cs-card-sub">Kredensial dari Billing · hanya dapat dibuka oleh user dengan permission khusus</div>
                 </div>
-                @if($canViewPppoeCredentials)
-                    <button type="button" class="ci-button" id="pppoe-reveal-button" style="height:34px;padding:0 12px;font-size:11px" data-url="{{ route('customers.pppoe-credentials', $customer->customer_id) }}">
+                <button type="button" class="ci-button" id="pppoe-reveal-button" style="height:34px;padding:0 12px;font-size:11px" data-url="{{ route('customers.pppoe-credentials', $customer->customer_id) }}">
                         <i data-lucide="eye" class="inline-block w-3.5 h-3.5 mr-1"></i> Lihat Username &amp; Password
-                    </button>
-                @else
-                    <span class="cs-pill">Akses terbatas</span>
-                @endif
+                </button>
             </div>
             <div class="cs-body">
-                @if($canViewPppoeCredentials)
                     <div id="pppoe-credentials-result" class="cs-info" aria-live="polite">
                         <div class="cs-field"><div class="cs-label">Username</div><div class="cs-value" id="pppoe-username">Belum ditampilkan</div></div>
                         <div class="cs-field"><div class="cs-label">Password</div><div class="cs-value" id="pppoe-password">Belum ditampilkan</div></div>
@@ -101,12 +95,8 @@
                         <div class="cs-field"><div class="cs-label">Expiration</div><div class="cs-value" id="pppoe-expiration">—</div></div>
                     </div>
                     <p id="pppoe-error" class="cs-muted" role="alert"></p>
-                @else
-                    <p class="cs-muted" style="margin:0">Anda tidak memiliki permission <code>customer-360.pppoe-credentials.view</code>. Hubungi administrator untuk meminta akses.</p>
-                @endif
             </div>
         </section>
-        @if($canViewPppoeCredentials)
             <script>
                 (() => {
                     const button = document.getElementById('pppoe-reveal-button');
