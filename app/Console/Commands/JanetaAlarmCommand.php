@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Incident;
+use App\Models\IncidentPort;
 use App\Models\Olt;
 use App\Models\OltPortDescription;
 use App\Models\OntSnapshot;
