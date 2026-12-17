@@ -15,7 +15,7 @@
     [data-scrape-progress-status][data-state="failed"] .scrape-dot{background:var(--jn-red);box-shadow:0 0 0 3px var(--jn-red-soft)}
     [data-scrape-progress][data-state="failed"] [data-scrape-progress-bar]{background:var(--jn-red)}
 </style>
-<div class="space-y-4">
+<div id="port-topology" class="space-y-4">
     @include('dashboard.partials.port-topology-toolbar')
     <div @class([
         'grid grid-cols-1 gap-4 items-start',
