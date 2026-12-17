@@ -178,6 +178,26 @@ final class ScrapeManager
                 $opts['checkpoint'] = function (array $onts, string $position) use ($olt, $runUuid): void {
                     $this->persist($olt, $onts);
                     $this->portSnapshots->recordPort($olt, $runUuid, $position, $onts);
+
+                    // Refresh geographic coverage as soon as this port has been
+                    // successfully persisted. A later OLT/SSH failure must not leave
+                    // already completed ports without their coverage snapshot.
+                    if (preg_match('#^(\\d+)/(\\d+)/(\\d+)$#', $position, $matches)) {
+                        try {
+                            $this->portCoverage->syncScannedPorts($olt, [[
+                                (int) $matches[1],
+                                (int) $matches[2],
+                                (int) $matches[3],
+                            ]]);
+                        } catch (Throwable $coverageException) {
+                            Log::warning('[JANETA] Per-port coverage checkpoint failed', [
+                                'olt_id' => $olt->id,
+                                'run_id' => $runUuid,
+                                'port' => $position,
+                                'error' => Str::limit($coverageException->getMessage(), 500),
+                            ]);
+                        }
+                    }
                 };
             }
 
@@ -396,12 +416,29 @@ final class ScrapeManager
                 // Metadata ini ikut upsert agar snapshot existing selalu mendapat nilai terbaru.
                 $this->enrichOntMetadata($ont);
 
-                // description hanya ada pada hasil detail (tabel port tidak memuatnya). Jika baris ini tidak
-                // membawa description, jangan sentuh description/customer_* yang sudah tersimpan.
-                // customer_id / customer_name diturunkan dari description ("1JN202212000120-KASTOR").
-                if (array_key_exists('description', $ont)) {
-                    [$ont['customer_id'], $ont['customer_name']] = $this->splitDescription($ont['description']);
+                // Normalize customer fields from both snake_case and camelCase scraper payloads.
+                // Summary/detail drivers may expose customerId/customerName; dropping those aliases
+                // here would leave customer_id NULL and make port coverage impossible to enrich.
+                if (! array_key_exists('customer_id', $ont) && array_key_exists('customerId', $ont)) {
+                    $ont['customer_id'] = $ont['customerId'];
                 }
+                if (! array_key_exists('customer_name', $ont) && array_key_exists('customerName', $ont)) {
+                    $ont['customer_name'] = $ont['customerName'];
+                }
+
+                // Description remains a fallback only. Never overwrite a known customer ID/name
+                // with NULL just because a summary row has an empty or non-standard description.
+                if (array_key_exists('description', $ont)) {
+                    [$descriptionCustomerId, $descriptionCustomerName] = $this->splitDescription($ont['description']);
+                    if (! filled($ont['customer_id'] ?? null) && $descriptionCustomerId !== null) {
+                        $ont['customer_id'] = $descriptionCustomerId;
+                    }
+                    if (! filled($ont['customer_name'] ?? null) && $descriptionCustomerName !== null) {
+                        $ont['customer_name'] = $descriptionCustomerName;
+                    }
+                }
+
+                unset($ont['customerId'], $ont['customerName']);
 
                 $values = [];
                 foreach ($ont as $col => $val) {
