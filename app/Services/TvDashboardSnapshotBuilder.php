@@ -87,9 +87,16 @@ final class TvDashboardSnapshotBuilder
             $share = $areaNames === [] ? 0 : $total / count($areaNames);
 
             foreach ($areaNames as $name) {
-                $areas[$name] ??= ['name' => $name, 'severity' => self::SEVERITY_OK, 'ont' => 0.0, 'ports' => 0, 'ports_issue' => 0];
+                $areas[$name] ??= ['name' => $name, 'severity' => self::SEVERITY_OK, 'ont' => 0.0, 'ports' => [], 'ports_issue' => 0, 'sub_areas' => [], 'olts' => []];
                 $areas[$name]['ont'] += $share;
-                $areas[$name]['ports']++;
+                $areas[$name]['ports'][$key] = [
+                    'olt' => (string) ($olts[$port->olt_id] ?? 'OLT '.$port->olt_id),
+                    'position' => $port->frame.'/'.$port->slot.'/'.$port->port,
+                ];
+                foreach ($subAreaNames as $subAreaName) {
+                    $areas[$name]['sub_areas'][$subAreaName] = true;
+                }
+                $areas[$name]['olts'][(string) ($olts[$port->olt_id] ?? 'OLT '.$port->olt_id)] = true;
 
                 if ($severity > self::SEVERITY_OK) {
                     $areas[$name]['ports_issue']++;
@@ -132,7 +139,10 @@ final class TvDashboardSnapshotBuilder
             'severity' => $a['severity'],
             'ont' => (int) round($a['ont']),
             'ports_issue' => $a['ports_issue'],
-        ], array_slice($areaList, 0, $keep));
+            'ports' => count($a['ports']),
+            'sub_areas' => array_keys($a['sub_areas']),
+            'olts' => array_keys($a['olts']),
+        ], $areaList);
 
         return [
             'generated_at' => now()->toIso8601String(),
@@ -143,7 +153,7 @@ final class TvDashboardSnapshotBuilder
                 'ports_critical' => count(array_filter($issues, fn (array $i): bool => $i['severity'] === self::SEVERITY_CRITICAL)),
                 'areas_total' => $areaTotal,
                 'areas_issue' => $areaIssue,
-                'areas_hidden' => max(0, $areaTotal - count($visibleAreas)),
+                'areas_hidden' => 0,
                 'incidents_active' => Incident::query()->whereNull('resolved_at')->count(),
                 'last_scan_at' => $latestScan?->toIso8601String(),
                 'stale' => $this->isStale($latestScan),
