@@ -227,11 +227,21 @@ class JanetaAlarmCommand extends Command
                     'name',
                     collect($grouped)->pluck('olt')->unique()
                 )->pluck('id', 'name');
-                $activeIncidents = Incident::query()
-                    ->whereNull('resolved_at')
-                    ->whereIn('olt_id', $oltIds->values())
-                    ->get(['id', 'olt_id', 'frame', 'slot', 'port'])
-                    ->keyBy(fn (Incident $incident): string => OltPortDescription::positionKey(
+                // Incident header no longer owns the OLT/port coordinates.
+                // The coordinates live in incident_ports; join the active header
+                // so the dashboard/alarm loop can resolve each affected port.
+                $activeIncidents = DB::table('incident_ports as ip')
+                    ->join('incidents as i', 'i.id', '=', 'ip.incident_id')
+                    ->whereNull('i.resolved_at')
+                    ->whereIn('ip.olt_id', $oltIds->values())
+                    ->get([
+                        'i.id',
+                        'ip.olt_id',
+                        'ip.frame',
+                        'ip.slot',
+                        'ip.port',
+                    ])
+                    ->keyBy(fn (object $incident): string => OltPortDescription::positionKey(
                         $incident->olt_id,
                         $incident->frame,
                         $incident->slot,
@@ -341,13 +351,20 @@ class JanetaAlarmCommand extends Command
                         ? null
                         : $activeIncidents->get($positionKey);
                     if ($incident === null && $oltId !== null) {
-                        $incident = Incident::query()
-                            ->where('olt_id', $oltId)
-                            ->where('frame', $group['frame'])
-                            ->where('slot', $group['slot'])
-                            ->where('port', $group['port'])
-                            ->orderByDesc('id')
-                            ->first(['id', 'olt_id', 'frame', 'slot', 'port']);
+                        $incident = DB::table('incident_ports as ip')
+                            ->join('incidents as i', 'i.id', '=', 'ip.incident_id')
+                            ->where('ip.olt_id', $oltId)
+                            ->where('ip.frame', $group['frame'])
+                            ->where('ip.slot', $group['slot'])
+                            ->where('ip.port', $group['port'])
+                            ->orderByDesc('i.id')
+                            ->first([
+                                'i.id',
+                                'ip.olt_id',
+                                'ip.frame',
+                                'ip.slot',
+                                'ip.port',
+                            ]);
                     }
                     $incidentUrl = $incident ? route('incidents.show', $incident->id) : null;
 
