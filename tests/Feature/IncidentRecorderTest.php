@@ -24,6 +24,7 @@ class IncidentRecorderTest extends TestCase
         $sqlite['database'] = ':memory:';
         config(['database.default' => 'mysql', 'database.connections.mysql' => $sqlite]);
         DB::purge('mysql');
+        config(['database.connections.billing.host' => null]);
 
         Schema::create('olts', function (Blueprint $table): void { $table->id(); $table->string('name')->unique(); $table->timestamps(); });
         Schema::create('incidents', function (Blueprint $table): void {
