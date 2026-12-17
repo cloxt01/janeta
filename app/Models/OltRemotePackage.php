@@ -18,6 +18,8 @@ class OltRemotePackage extends Model
             'gemport' => 'integer',
             'priority' => 'integer',
             'is_active' => 'boolean',
+            'ip_config_enabled' => 'boolean',
+            'service_port_enabled' => 'boolean',
         ];
     }
 
