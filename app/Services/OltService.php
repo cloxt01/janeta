@@ -2272,7 +2272,7 @@ class OltService
                 $ontId = (int) $id[1];
 
                 // Apply remote DHCP configuration immediately after ont add.
-                $remotePackage = OltRemotePackage::where('olt_id', $olt->id)->where('is_active', true)->first();
+                $remotePackage = OltRemotePackage::where('olt_id', $olt->id)->where('is_active', true)->where('ip_config_enabled', true)->first();
                 if ($remotePackage) {
                     $ipConfigCommand = "ont ipconfig {$port} {$ontId} {$remotePackage->ip_mode} vlan {$remotePackage->vlan_id} priority {$remotePackage->priority}";
                     $ipConfigOutput = $this->command($oltName, $ipConfigCommand) ?? '';
@@ -2299,7 +2299,7 @@ class OltService
                         'Gagal masuk configuration mode: '.trim($configOut)
                     );
                 }
-                $remotePackage = OltRemotePackage::where('olt_id', $olt->id)->where('is_active', true)->first();
+                $remotePackage = OltRemotePackage::where('olt_id', $olt->id)->where('is_active', true)->where('ip_config_enabled', true)->first();
                 if ($remotePackage) {
                     $interfaceCommand = "interface gpon {$frame}/{$slot}";
                     $interfaceOutput = $this->command($oltName, $interfaceCommand) ?? '';
@@ -2437,7 +2437,7 @@ class OltService
             }
 
             // Add the dedicated remote/WAN service-port after the normal package service-port.
-            $remotePackage = OltRemotePackage::where('olt_id', $olt->id)->where('is_active', true)->first();
+            $remotePackage = OltRemotePackage::where('olt_id', $olt->id)->where('is_active', true)->where('service_port_enabled', true)->first();
             if ($remotePackage) {
                 $remoteVlan = (int) $remotePackage->vlan_id;
                 $remoteGemport = (int) $remotePackage->gemport;
