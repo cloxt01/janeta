@@ -87,27 +87,44 @@ final class OltPortCoverageSyncService
 
         $regions = collect();
 
-        foreach (array_chunk($customerIds, 500) as $chunk) {
-            $rows = DB::connection('billing')
-                ->table('tbl_customers as c')
-                ->leftJoin('hris_branch as b', 'b.id', '=', 'c.branch_id')
-                ->leftJoin('tbl_area as a', 'a.id', '=', 'c.area_id')
-                ->leftJoin('tbl_area_sub as sa', function ($join): void {
-                    $join->on('sa.id', '=', 'c.sub_area_id')
-                        ->on('sa.area_id', '=', 'a.id');
-                })
-                ->leftJoin('tbl_city as ci', 'ci.id', '=', 'a.id_city')
-                ->leftJoin('tbl_kelurahan as k', 'k.id', '=', 'c.kelurahan_id')
-                ->whereIn('c.customer_id', $chunk)
-                ->get([
-                    'b.branch_name',
-                    'ci.city_name',
-                    'k.kelurahan_name',
-                    'a.area_name',
-                    'sa.sub_area_name',
-                ]);
+        if ($customerIds !== []) {
+            try {
+                foreach (array_chunk($customerIds, 500) as $chunk) {
+                    $rows = DB::connection('billing')
+                        ->table('tbl_customers as c')
+                        ->leftJoin('hris_branch as b', 'b.id', '=', 'c.branch_id')
+                        ->leftJoin('tbl_area as a', DB::raw('CAST(c.area_id AS UNSIGNED)'), '=', 'a.id')
+                        ->leftJoin('tbl_area_sub as sa', function ($join): void {
+                            $join->on(DB::raw('CAST(c.sub_area_id AS UNSIGNED)'), '=', 'sa.id')
+                                ->on('sa.area_id', '=', 'a.id');
+                        })
+                        ->leftJoin('tbl_city as ci', 'ci.id', '=', 'a.id_city')
+                        ->leftJoin('tbl_kelurahan as k', 'k.id', '=', 'c.kelurahan_id')
+                        ->whereIn('c.customer_id', $chunk)
+                        ->get([
+                            'b.branch_name',
+                            'ci.city_name',
+                            'k.kelurahan_name',
+                            'a.area_name',
+                            'sa.sub_area_name',
+                        ]);
 
-            $regions = $regions->concat($rows);
+                    $regions = $regions->concat($rows);
+                }
+            } catch (\\Throwable $exception) {
+                // Billing enrichment must never prevent the primary JANETA coverage
+                // snapshot from being written. Counts are still useful while the
+                // optional geographic joins are being recovered.
+                Log::warning('[JANETA] Billing region lookup failed during OLT coverage sync', [
+                    'olt_id' => $oltId,
+                    'frame' => $frame,
+                    'slot' => $slot,
+                    'port' => $port,
+                    'customer_count' => count($customerIds),
+                    'error' => $exception->getMessage(),
+                ]);
+                $regions = collect();
+            }
         }
 
         $values = [
