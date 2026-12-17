@@ -28,6 +28,7 @@ class AccessControlSeeder extends Seeder
 
                 'Customer Intelligence' => [
                     'customer.intelligence.view' => 'Melihat Customer Intelligence 360°',
+                    'customer-360.pppoe-credentials.view' => 'Melihat Username dan Password PPPoE pelanggan',
                 ],
 
                 'ONT' => [
@@ -191,6 +192,7 @@ class AccessControlSeeder extends Seeder
                 'admin' => [
                     'dashboard.view',
                     'customer.intelligence.view',
+                    'customer-360.pppoe-credentials.view',
 
                     // ONT
                     'ont.lookup',
