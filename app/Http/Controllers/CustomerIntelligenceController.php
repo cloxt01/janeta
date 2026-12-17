@@ -173,6 +173,20 @@ class CustomerIntelligenceController extends Controller
         $totalDowntimeSeconds = (int) $downtimes->sum(fn ($row) => (int) ($row->duration_seconds ?? 0));
         $ongoingDowntimes = $downtimes->where('status', 'ONGOING')->count();
 
+        $hasOnlineOnt = $currentOnts->contains(
+            fn (OntSnapshot $ont): bool => strtolower((string) $ont->run_state) === 'online'
+        );
+        $operationalInsight = null;
+        if (strcasecmp((string) $customer->status_customer, 'Dismantle') === 0 && $hasOnlineOnt) {
+            $operationalInsight = 'Status Billing Dismantle, tetapi ONT masih online. Verifikasi apakah modem sudah benar-benar ditarik.';
+        } elseif (strcasecmp((string) $customer->status_customer, 'Dismantle') === 0 && $currentOnts->isEmpty() && $ontHistories->isNotEmpty()) {
+            $operationalInsight = 'Pelanggan Dismantle dan ONT sudah tidak ditemukan pada snapshot aktif. Verifikasi proses penarikan perangkat dan pembaruan data OLT.';
+        } elseif (strcasecmp((string) $customer->status_customer, 'Active') === 0 && $currentOnts->isEmpty() && $ontHistories->isNotEmpty()) {
+            $operationalInsight = 'Status Billing masih Active, tetapi ONT tidak ditemukan pada snapshot aktif. Periksa kondisi OLT, port, dan status layanan.';
+        } elseif ($ongoingDowntimes > 0) {
+            $operationalInsight = 'Masih terdapat downtime yang berstatus ONGOING dan belum tercatat pulih.';
+        }
+
         $lifecycle = collect();
         foreach ($ontHistories as $history) {
             $data = $history->snapshot_data ?? [];
@@ -227,6 +241,7 @@ class CustomerIntelligenceController extends Controller
             'lifecycle' => $lifecycle,
             'totalDowntimeSeconds' => $totalDowntimeSeconds,
             'ongoingDowntimes' => $ongoingDowntimes,
+            'operationalInsight' => $operationalInsight,
         ]);
     }
 }
