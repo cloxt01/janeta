@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Incident;
+use App\Models\IncidentPort;
 use App\Models\Olt;
 use App\Services\IncidentRecorder;
 use App\Services\IncidentRecoveryNotifier;
@@ -21,7 +21,7 @@ class ScrapeIncidentPortsCommand extends Command
         IncidentRecorder $incidentRecorder,
         IncidentRecoveryNotifier $incidentNotifier
     ): int {
-        $incidents = Incident::query()
+        $incidents = IncidentPort::query()
             ->whereNull('resolved_at')
             ->get(['olt_id', 'frame', 'slot', 'port']);
 
@@ -34,7 +34,7 @@ class ScrapeIncidentPortsCommand extends Command
         $portsByOlt = $incidents
             ->groupBy('olt_id')
             ->map(fn ($items) => $items
-                ->map(fn (Incident $incident) => "{$incident->frame}/{$incident->slot}/{$incident->port}")
+                ->map(fn (IncidentPort $incident) => "{$incident->frame}/{$incident->slot}/{$incident->port}")
                 ->unique()
                 ->values()
                 ->all());
