@@ -32,7 +32,8 @@ final class ScrapeManager
     public function __construct(
         private CliSessionFactory $sessions,
         private PortSnapshotRecorder $portSnapshots,
-        private NetworkPortChangePublisher $networkPortPublisher
+        private NetworkPortChangePublisher $networkPortPublisher,
+        private OltPortCoverageSyncService $portCoverage
     ) {}
 
     public function findBySerial(Olt $olt, string $serial, array $opts = [], ?bool $save = null, ?ApiClient $client = null): array
@@ -192,6 +193,9 @@ final class ScrapeManager
             $res = $work($scraper, $cli, $opts) + ['errors' => [], 'scanned_ports' => [], 'info' => []];
 
             $archivedSnapshots = 0;
+            $coveragePortsSynced = 0;
+            $coverageSyncError = null;
+
             if ($save && $type === 'bulk') {
                 if ($res['onts']) {
                     $this->persist($olt, $res['onts']);
@@ -214,6 +218,31 @@ final class ScrapeManager
                 );
             }
 
+            // Refresh geographic coverage only after successful ports have been reconciled,
+            // so ONTs removed from a scanned port are not counted in its new coverage.
+            // RADIUS is a read-only enrichment source; its outage must not fail OLT scraping.
+            if (
+                $save
+                && $type === 'bulk'
+                && $res['scanned_ports']
+                && ! ($opts['defer_reconcile'] ?? false)
+            ) {
+                try {
+                    $coveragePortsSynced = $this->portCoverage->syncScannedPorts(
+                        $olt,
+                        $res['scanned_ports'],
+                        $target === 'auto' && $res['errors'] === []
+                    );
+                } catch (Throwable $coverageException) {
+                    $coverageSyncError = Str::limit($coverageException->getMessage(), 500);
+                    Log::warning('[JANETA] OLT port coverage sync failed', [
+                        'olt_id' => $olt->id,
+                        'run_id' => $run->uuid,
+                        'error' => $coverageSyncError,
+                    ]);
+                }
+            }
+
             // Flush the remaining changed-port batch at the end of this scrape run.
             $this->networkPortPublisher->flush($run->uuid);
 
@@ -226,6 +255,8 @@ final class ScrapeManager
                     'errors' => $res['errors'],
                     'ports_scanned' => count($res['scanned_ports']),
                     'archived_snapshots' => $archivedSnapshots,
+                    'coverage_ports_synced' => $coveragePortsSynced,
+                    'coverage_sync_error' => $coverageSyncError,
                     'scanned_ports' => $res['scanned_ports'],
                     'started_at' => $run->started_at?->toDateTimeString(),
                 ],
@@ -239,6 +270,8 @@ final class ScrapeManager
                 'saved' => $run->saved, 'total' => count($res['onts']),
                 'error_count' => count($res['errors']), 'duration_ms' => $ms,
                 'archived_snapshots' => $archivedSnapshots,
+                'coverage_ports_synced' => $coveragePortsSynced,
+                'coverage_sync_error' => $coverageSyncError,
                 'scanned_ports' => $res['scanned_ports'],
                 'started_at' => $run->started_at?->toDateTimeString(),
             ]];
