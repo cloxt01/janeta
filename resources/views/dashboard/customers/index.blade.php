@@ -55,14 +55,14 @@
             </form>
             <div class="ci-table-wrap">
                 <table class="ci-table">
-                    <thead><tr><th>Pelanggan</th><th>Status Billing</th><th>Telepon</th><th>Area</th><th>Paket</th><th></th></tr></thead>
+                    <thead><tr><th>Pelanggan</th><th>Status Billing</th><th>Telepon</th><th>Wilayah</th><th>Paket</th><th></th></tr></thead>
                     <tbody>
                     @forelse($customers as $item)
                         <tr>
                             <td><a class="ci-name" href="{{ route('customers.show', $item->customer_id) }}">{{ $item->fullname ?: 'Tanpa nama' }}</a><span class="ci-muted">{{ $item->customer_id }} · {{ $item->username ?: 'Username belum tersedia' }}</span></td>
                             <td><span class="ci-status {{ strtolower($item->status_customer ?? '') }}">{{ $item->status_customer ?: 'Unknown' }}</span></td>
                             <td>{{ $item->phonenumber ?: '—' }}</td>
-                            <td>{{ $item->area_name ?: ($item->area_id ?: '—') }}</td>
+                            <td>{{ $item->branch_name ?: '—' }}<span class="ci-muted">{{ $item->area_name ?: 'Area —' }} · {{ $item->sub_area_name ?: 'Sub Area —' }}</span><span class="ci-muted">{{ $item->city_name ?: 'Kota —' }} · {{ $item->kelurahan_name ?: 'Kelurahan —' }}</span></td>
                             <td>{{ $item->subscription_name ?: ($item->subcription_id ?: '—') }}</td>
                             <td><a class="ci-open" href="{{ route('customers.show', $item->customer_id) }}">Buka detail →</a></td>
                         </tr>
