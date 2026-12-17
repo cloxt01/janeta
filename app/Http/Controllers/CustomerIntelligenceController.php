@@ -256,26 +256,6 @@ class CustomerIntelligenceController extends Controller
             ]);
         }
 
-        foreach ($currentOnts as $ont) {
-            $lifecycle->push((object) [
-                'type' => 'current',
-                'serial_number' => $ont->serial_number,
-                'model' => $ont->ont_model,
-                'vendor' => $ont->ont_vendor,
-                'run_state' => $ont->run_state,
-                'olt_name' => $ont->olt?->name,
-                'frame' => $ont->frame,
-                'slot' => $ont->slot,
-                'port' => $ont->port,
-                'ont_id' => $ont->ont_id,
-                'event_at' => $ont->last_scraped_at,
-                'reason' => 'Snapshot aktif',
-                'rx_power' => $ont->ont_rx_power_dbm,
-                'tx_power' => $ont->ont_tx_power_dbm,
-            ]);
-        }
-
-        $lifecycle = $lifecycle->sortByDesc('event_at')->values();
 
         return view('dashboard.customers.show', [
             'customer' => $customer,
