@@ -4,10 +4,16 @@ namespace App\Models;
 
 use App\Events\IncidentUpdated;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Incident extends Model
 {
     protected $guarded = [];
+
+    public function ports(): HasMany
+    {
+        return $this->hasMany(IncidentPort::class);
+    }
 
     protected static function booted(): void
     {
@@ -16,9 +22,9 @@ class Incident extends Model
         });
 
         static::updated(function (Incident $incident): void {
-            if ($incident->wasChanged('resolved_at')) {
+            if ($incident->wasChanged(['resolved_at', 'comment', 'title'])) {
                 IncidentUpdated::dispatch($incident->realtimePayload(
-                    $incident->resolved_at ? 'recovered' : 'reopened'
+                    $incident->resolved_at ? 'recovered' : 'updated'
                 ));
             }
         });
@@ -28,10 +34,10 @@ class Incident extends Model
     {
         return [
             'id' => $this->id,
-            'olt_id' => $this->olt_id,
-            'frame' => $this->frame,
-            'slot' => $this->slot,
-            'port' => $this->port,
+            'title' => $this->title,
+            'event_type' => $this->event_type,
+            'comment' => $this->comment,
+            'ports_count' => $this->ports()->count(),
             'started_at' => $this->started_at?->toIso8601String(),
             'resolved_at' => $this->resolved_at?->toIso8601String(),
             'status' => $this->resolved_at ? 'recovered' : 'ongoing',
@@ -41,9 +47,6 @@ class Incident extends Model
 
     protected function casts(): array
     {
-        return [
-            'started_at' => 'datetime',
-            'resolved_at' => 'datetime',
-        ];
+        return ['started_at' => 'datetime', 'resolved_at' => 'datetime'];
     }
 }
