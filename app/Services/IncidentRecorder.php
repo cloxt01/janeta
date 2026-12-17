@@ -137,10 +137,16 @@ class IncidentRecorder
             }
 
             $incidentIds = $activePorts->pluck('incident_id')->unique()->values();
+            $scannedPortKeys = $activePorts->map(fn (IncidentPort $port) => $this->portKey(
+                $port->olt_id, $port->frame, $port->slot, $port->port
+            ))->flip();
             $unresolvedCustomers = DB::table('incident_customers')
                 ->whereIn('incident_id', $incidentIds)
                 ->whereNull('up_at')
-                ->get();
+                ->get()
+                ->filter(fn (object $customer) => $scannedPortKeys->has($this->portKey(
+                    $customer->olt_id, $customer->frame, $customer->slot, $customer->port
+                )));
             $liveSnapshots = $this->snapshotsByPosition($unresolvedCustomers);
             $currentlyDown = $this->currentlyDownPositions($ports);
 
