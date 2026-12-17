@@ -2639,6 +2639,7 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
                     'label' => 'Dashboard',
                     'icon' => 'layout-dashboard',
                     'route' => 'dashboard',
+                    'url' => route('dashboard') . '#port-topology',
                     'match' => ['dashboard'],
                     'can' => $can('dashboard.view'),
                 ],
@@ -2701,6 +2702,13 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
         [
             'label' => 'Monitoring',
             'items' => [
+                [
+                    'label' => 'Topology Zodiac',
+                    'icon' => 'network',
+                    'route' => 'dashboard',
+                    'match' => ['dashboard'],
+                    'can' => $can('dashboard.view'),
+                ],
                 [
                     'label' => 'Incident',
                     'icon' => 'triangle-alert',

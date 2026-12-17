@@ -35,7 +35,7 @@
             </div>
         </details>
     @else
-        <a href="{{ route($item['route']) }}"
+        <a href="{{ $item['url'] ?? route($item['route']) }}"
            @class([
                'jn-nav-item',
                'active' => $active,

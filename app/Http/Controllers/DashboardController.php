@@ -8,6 +8,7 @@ use App\Models\Olt;
 use App\Models\OntSnapshot;
 use App\Models\Incident;
 use App\Models\OltPortSnapshot;
+use App\Models\OltPortCoverageSnapshot;
 use App\Models\OltPortDescription;
 use App\Services\PortMonitorSnapshotBuilder;
 use Illuminate\Http\RedirectResponse;
@@ -264,6 +265,8 @@ class DashboardController extends Controller
                     unset($port);
                 }
                 unset($slotScan);
+
+                $monitorScan = $this->attachPortCoverage($monitorScan, $selectedMonitorOlt->id, $monitorFrame);
             }
         }
 
@@ -389,7 +392,39 @@ class DashboardController extends Controller
         }
         unset($slotScan);
 
+        $scan = $this->attachPortCoverage($scan, $olt->id, $frame);
+
         return [$scan, null];
+    }
+
+    /**
+     * Attach the persisted unique geographic coverage to each port in a topology scan.
+     */
+    private function attachPortCoverage(array $scan, int $oltId, int $frame): array
+    {
+        $coverage = OltPortCoverageSnapshot::query()
+            ->where('olt_id', $oltId)
+            ->where('frame', $frame)
+            ->get()
+            ->keyBy(fn (OltPortCoverageSnapshot $item): string => $item->slot.':'.$item->port);
+
+        foreach ($scan['slots'] as &$slotScan) {
+            foreach ($slotScan['ports'] as &$port) {
+                $item = $coverage->get($slotScan['slot'].':'.$port['port']);
+                $port['coverage'] = [
+                    'totalCustomer' => (int) ($item?->total_customer ?? 0),
+                    'branches' => $item?->branches,
+                    'cities' => $item?->cities,
+                    'kelurahans' => $item?->kelurahans,
+                    'areas' => $item?->areas,
+                    'subAreas' => $item?->sub_areas,
+                ];
+            }
+            unset($port);
+        }
+        unset($slotScan);
+
+        return $scan;
     }
 
     /**
@@ -421,12 +456,18 @@ class DashboardController extends Controller
             'olt_id' => $oltId, 'frame' => $frame, 'slot' => $port->slot, 'port' => $port->port,
         ]);
         $descriptions = OltPortDescription::forPositions($positions);
+        $coverage = OltPortCoverageSnapshot::query()
+            ->where('olt_id', $oltId)
+            ->where('frame', $frame)
+            ->get()
+            ->keyBy(fn (OltPortCoverageSnapshot $item): string => $item->slot.':'.$item->port);
         $health = OntSnapshot::query()
             ->where('olt_id', $oltId)->where('frame', $frame)
             ->get(['slot', 'port', 'ont_id', 'run_state', 'last_down_time', 'last_down_cause'])
             ->groupBy(fn ($ont) => $ont->slot.':'.$ont->port);
 
-        $data = $snapshots->map(function (OltPortSnapshot $port) use ($oltId, $frame, $descriptions, $health): array {
+        $data = $snapshots->map(function (OltPortSnapshot $port) use ($oltId, $frame, $descriptions, $health, $coverage): array {
+            $coverageRow = $coverage->get($port->slot.':'.$port->port);
             $latestDown = $health->get($port->slot.':'.$port->port, collect())
                 ->filter(fn ($ont) => strtolower((string) $ont->run_state) === 'offline')
                 ->sortByDesc(function ($ont): int {
@@ -446,6 +487,12 @@ class DashboardController extends Controller
                 'state' => (int) $port->online > 0 ? 'online' : ((int) $port->total_ont > 0 ? 'offline' : 'inactive'),
                 'scanned_at' => $port->scanned_at?->toIso8601String(),
                 'description' => $descriptions->get(OltPortDescription::positionKey($oltId, $frame, $port->slot, $port->port)),
+                'total_customer' => (int) ($coverageRow?->total_customer ?? 0),
+                'branches' => $coverageRow?->branches,
+                'cities' => $coverageRow?->cities,
+                'kelurahans' => $coverageRow?->kelurahans,
+                'areas' => $coverageRow?->areas,
+                'sub_areas' => $coverageRow?->sub_areas,
                 'last_down_ont' => $latestDown?->ont_id,
                 'last_down_time' => $latestDown?->last_down_time,
                 'last_down_cause' => $latestDown?->last_down_cause,

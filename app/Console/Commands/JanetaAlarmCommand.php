@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Models\Incident;
-use App\Models\IncidentPort;
 use App\Models\Olt;
 use App\Models\OltPortDescription;
 use App\Models\OntSnapshot;
@@ -228,16 +227,25 @@ class JanetaAlarmCommand extends Command
                     'name',
                     collect($grouped)->pluck('olt')->unique()
                 )->pluck('id', 'name');
-                $activeIncidents = IncidentPort::query()
-                    ->whereNull('resolved_at')
-                    ->whereIn('olt_id', $oltIds->values())
-                    ->with('incident')
-                    ->get()
-                    ->keyBy(fn (IncidentPort $port): string => OltPortDescription::positionKey(
-                        $port->olt_id,
-                        $port->frame,
-                        $port->slot,
-                        $port->port
+                // Incident header no longer owns the OLT/port coordinates.
+                // The coordinates live in incident_ports; join the active header
+                // so the dashboard/alarm loop can resolve each affected port.
+                $activeIncidents = DB::table('incident_ports as ip')
+                    ->join('incidents as i', 'i.id', '=', 'ip.incident_id')
+                    ->whereNull('i.resolved_at')
+                    ->whereIn('ip.olt_id', $oltIds->values())
+                    ->get([
+                        'i.id',
+                        'ip.olt_id',
+                        'ip.frame',
+                        'ip.slot',
+                        'ip.port',
+                    ])
+                    ->keyBy(fn (object $incident): string => OltPortDescription::positionKey(
+                        $incident->olt_id,
+                        $incident->frame,
+                        $incident->slot,
+                        $incident->port
                     ));
                 $alarmLog->info('Active incident records loaded', [
                     'active_count' => $activeIncidents->count(),
@@ -339,19 +347,24 @@ class JanetaAlarmCommand extends Command
                             $group['slot'],
                             $group['port']
                         );
-                    $portIncident = $positionKey === null ? null : $activeIncidents->get($positionKey);
-                    $incident = $portIncident?->incident;
+                    $incident = $positionKey === null
+                        ? null
+                        : $activeIncidents->get($positionKey);
                     if ($incident === null && $oltId !== null) {
-                        $portIncident = IncidentPort::query()
-                            ->whereNull('resolved_at')
-                            ->where('olt_id', $oltId)
-                            ->where('frame', $group['frame'])
-                            ->where('slot', $group['slot'])
-                            ->where('port', $group['port'])
-                            ->orderByDesc('id')
-                            ->with('incident')
-                            ->first();
-                        $incident = $portIncident?->incident;
+                        $incident = DB::table('incident_ports as ip')
+                            ->join('incidents as i', 'i.id', '=', 'ip.incident_id')
+                            ->where('ip.olt_id', $oltId)
+                            ->where('ip.frame', $group['frame'])
+                            ->where('ip.slot', $group['slot'])
+                            ->where('ip.port', $group['port'])
+                            ->orderByDesc('i.id')
+                            ->first([
+                                'i.id',
+                                'ip.olt_id',
+                                'ip.frame',
+                                'ip.slot',
+                                'ip.port',
+                            ]);
                     }
                     $incidentUrl = $incident ? route('incidents.show', $incident->id) : null;
 

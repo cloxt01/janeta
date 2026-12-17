@@ -12,6 +12,151 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
     const key = (slot, port) => Number(slot) + ':' + Number(port);
     const rows = new Map([...root.querySelectorAll('[data-port-row]')].map(row => [key(row.dataset.slot, row.dataset.port), row]));
 
+    const topologyNodes = new Map([...root.querySelectorAll('[data-topology-node]')].map(node => [key(node.dataset.slot, node.dataset.port), node]));
+    const detail = root.querySelector('[data-topology-content]');
+    const emptyDetail = root.querySelector('[data-topology-empty]');
+
+    function updateTopologyNode(node, data) {
+        if (!node) return;
+        const values = {
+            totalOnt: data.total_ont ?? data.totalOnt ?? node.dataset.totalOnt,
+            online: data.online ?? node.dataset.online,
+            offline: data.offline ?? node.dataset.offline,
+            los: data.los ?? node.dataset.los,
+            dyingGasp: data.dyingGasp ?? data.dying_gasp ?? node.dataset.dyingGasp,
+        };
+        Object.entries(values).forEach(([name, value]) => { node.dataset[name] = Number(value || 0); });
+        const coverageFields = {
+            coverageBranches: data.branches,
+            coverageCities: data.cities,
+            coverageKelurahans: data.kelurahans,
+            coverageAreas: data.areas,
+            coverageSubAreas: data.sub_areas,
+            totalCustomer: data.total_customer,
+        };
+        Object.entries(coverageFields).forEach(([name, value]) => {
+            if (value !== undefined) node.dataset[name] = value ?? '';
+        });
+        const state = Number(values.online) > 0 ? 'online' : Number(values.los) > 0 ? 'los' : Number(values.totalOnt) > 0 ? 'offline' : 'inactive';
+        node.dataset.state = state;
+        node.classList.remove('online', 'offline', 'los', 'inactive');
+        node.classList.add(state);
+        node.setAttribute('aria-label', 'Slot ' + node.dataset.slot + ' Port ' + node.dataset.port + ' ' + state);
+    }
+
+    function selectTopologyNode(node) {
+        if (!node) return;
+        areaNodes.forEach(item => item.classList.remove('selected'));
+        topologyNodes.forEach(item => item.classList.toggle('selected', item === node));
+        if (emptyDetail) emptyDetail.hidden = true;
+        if (detail) detail.hidden = false;
+        const position = root.querySelector('[data-detail-position]');
+        const status = root.querySelector('[data-detail-status]');
+        if (position) position.textContent = frame + '/' + node.dataset.slot + '/' + node.dataset.port;
+        if (status) {
+            const state = node.dataset.state || 'inactive';
+            status.textContent = state.toUpperCase();
+            status.className = 'jn-constellation-status ' + state;
+        }
+        const stats = { totalOnt: 'totalOnt', online: 'online', offline: 'offline', los: 'los', dyingGasp: 'dyingGasp' };
+        Object.entries(stats).forEach(([field, dataset]) => {
+            const target = root.querySelector('[data-detail-stat="' + field + '"]');
+            if (target) target.textContent = Number(node.dataset[dataset] || 0).toLocaleString('id-ID');
+        });
+        // The directory row is the server-rendered source of truth for coverage.
+        // Read it first so the inspector still works if SVG data attributes are stale.
+        const directoryRow = rows.get(key(node.dataset.slot, node.dataset.port));
+        const coverageSource = directoryRow || node;
+        const coverage = {
+            branches: coverageSource.dataset.coverageBranches,
+            cities: coverageSource.dataset.coverageCities,
+            kelurahans: coverageSource.dataset.coverageKelurahans,
+            areas: coverageSource.dataset.coverageAreas,
+            'sub-areas': coverageSource.dataset.coverageSubAreas,
+        };
+        let visibleCoverage = 0;
+        Object.entries(coverage).forEach(([field, value]) => {
+            const row = root.querySelector('[data-detail-coverage-row="' + field + '"]');
+            const target = root.querySelector('[data-detail-coverage="' + field + '"]');
+            const text = String(value || '').trim();
+            if (row) row.hidden = text === '';
+            if (target) target.textContent = text;
+            if (text !== '') visibleCoverage++;
+        });
+        const coverageEmpty = root.querySelector('[data-detail-coverage-empty]');
+        if (coverageEmpty) coverageEmpty.hidden = visibleCoverage > 0;
+        const customerCount = root.querySelector('[data-detail-customer-count]');
+        if (customerCount) customerCount.textContent = Number(coverageSource.dataset.totalCustomer || 0).toLocaleString('id-ID') + ' pelanggan';
+        const row = directoryRow;
+        if (row) {
+            const link = root.querySelector('.jn-constellation-open-directory');
+            if (link) {
+                link.href = '#port-directory';
+                link.innerHTML = 'Lihat di Port Directory <span>→</span>';
+                link.onclick = event => {
+                event.preventDefault();
+                row.hidden = false;
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                row.classList.add('is-topology-focused');
+                window.setTimeout(() => row.classList.remove('is-topology-focused'), 1800);
+                };
+            }
+        }
+    }
+
+    topologyNodes.forEach(node => {
+        node.addEventListener('click', () => selectTopologyNode(node));
+        node.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectTopologyNode(node); }
+        });
+    });
+
+    const areaNodes = [...root.querySelectorAll('[data-area-node]')];
+    function selectTopologyArea(node) {
+        if (!node) return;
+        topologyNodes.forEach(item => item.classList.remove('selected'));
+        areaNodes.forEach(item => item.classList.toggle('selected', item === node));
+        if (emptyDetail) emptyDetail.hidden = true;
+        if (detail) detail.hidden = false;
+        const position = root.querySelector('[data-detail-position]');
+        const status = root.querySelector('[data-detail-status]');
+        if (position) position.textContent = 'AREA · ' + node.dataset.areaName;
+        if (status) {
+            status.textContent = 'CAKUPAN WILAYAH';
+            status.className = 'jn-constellation-status online';
+        }
+        const stats = { totalOnt: '0', online: '0', offline: '0', los: '0', dyingGasp: '0' };
+        Object.keys(stats).forEach(field => {
+            const target = root.querySelector('[data-detail-stat="' + field + '"]');
+            if (target) target.textContent = '—';
+        });
+        const coverage = {
+            branches: '—', cities: '—', kelurahans: '—',
+            areas: node.dataset.areaName || '—', 'sub-areas': 'Klik area untuk melihat relasi port.',
+        };
+        Object.entries(coverage).forEach(([field, value]) => {
+            const row = root.querySelector('[data-detail-coverage-row="' + field + '"]');
+            const target = root.querySelector('[data-detail-coverage="' + field + '"]');
+            if (row) row.hidden = false;
+            if (target) target.textContent = value;
+        });
+        const customerCount = root.querySelector('[data-detail-customer-count]');
+        if (customerCount) customerCount.textContent = '';
+        const coverageEmpty = root.querySelector('[data-detail-coverage-empty]');
+        if (coverageEmpty) coverageEmpty.hidden = true;
+        const link = root.querySelector('.jn-constellation-open-directory');
+        if (link) {
+            link.removeAttribute('href');
+            link.textContent = 'Port terhubung: ' + (node.dataset.areaPorts || '—');
+        }
+    }
+    areaNodes.forEach(node => {
+        node.addEventListener('click', () => selectTopologyArea(node));
+        node.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectTopologyArea(node); }
+        });
+    });
+
     // Filter directory by port number while keeping every row in the DOM for Reverb updates.
     const slotFilter = root.querySelector('[data-slot-filter]');
     const slotFilterInfo = root.querySelector('[data-slot-filter-info]');
@@ -55,7 +200,19 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
         }
         const dyingGasp = data.dyingGasp ?? data.dying_gasp;
         if (dyingGasp !== undefined) row.dataset.dyingGasp = dyingGasp;
+        const coverageFields = {
+            coverageBranches: data.branches,
+            coverageCities: data.cities,
+            coverageKelurahans: data.kelurahans,
+            coverageAreas: data.areas,
+            coverageSubAreas: data.sub_areas,
+            totalCustomer: data.total_customer,
+        };
+        Object.entries(coverageFields).forEach(([name, value]) => {
+            if (value !== undefined) row.dataset[name] = value ?? '';
+        });
         setStatus(row, state, false);
+        updateTopologyNode(topologyNodes.get(key(row.dataset.slot, row.dataset.port)), data);
     }
 
     function refreshMetrics() {

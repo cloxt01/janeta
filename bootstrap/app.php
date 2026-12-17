@@ -25,6 +25,11 @@ return Application::configure(basePath: dirname(__DIR__))
         channels: __DIR__.'/../routes/channels.php',
         health: '/up',
     )
+    // Explicitly discover Artisan commands, including the long-running JANETA alarm monitor.
+    ->withCommands([
+        __DIR__.'/../app/Console/Commands',
+        \App\Console\Commands\JanetaAlarmCommand::class,
+    ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(RequestCorrelationId::class);
         $middleware->alias([

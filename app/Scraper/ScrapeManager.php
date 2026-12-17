@@ -15,11 +15,13 @@ use App\Scraper\Exceptions\OltInactiveException;
 use App\Scraper\Exceptions\ScraperException;
 use App\Services\NetworkPortChangePublisher;
 use App\Services\PortSnapshotRecorder;
+use App\Services\OltPortCoverageSyncService;
 use Closure;
 use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -32,7 +34,8 @@ final class ScrapeManager
     public function __construct(
         private CliSessionFactory $sessions,
         private PortSnapshotRecorder $portSnapshots,
-        private NetworkPortChangePublisher $networkPortPublisher
+        private NetworkPortChangePublisher $networkPortPublisher,
+        private OltPortCoverageSyncService $portCoverage
     ) {}
 
     public function findBySerial(Olt $olt, string $serial, array $opts = [], ?bool $save = null, ?ApiClient $client = null): array
@@ -175,6 +178,26 @@ final class ScrapeManager
                 $opts['checkpoint'] = function (array $onts, string $position) use ($olt, $runUuid): void {
                     $this->persist($olt, $onts);
                     $this->portSnapshots->recordPort($olt, $runUuid, $position, $onts);
+
+                    // Refresh geographic coverage as soon as this port has been
+                    // successfully persisted. A later OLT/SSH failure must not leave
+                    // already completed ports without their coverage snapshot.
+                    if (preg_match('#^(\\d+)/(\\d+)/(\\d+)$#', $position, $matches)) {
+                        try {
+                            $this->portCoverage->syncScannedPorts($olt, [[
+                                (int) $matches[1],
+                                (int) $matches[2],
+                                (int) $matches[3],
+                            ]]);
+                        } catch (Throwable $coverageException) {
+                            Log::warning('[JANETA] Per-port coverage checkpoint failed', [
+                                'olt_id' => $olt->id,
+                                'run_id' => $runUuid,
+                                'port' => $position,
+                                'error' => Str::limit($coverageException->getMessage(), 500),
+                            ]);
+                        }
+                    }
                 };
             }
 
@@ -192,6 +215,9 @@ final class ScrapeManager
             $res = $work($scraper, $cli, $opts) + ['errors' => [], 'scanned_ports' => [], 'info' => []];
 
             $archivedSnapshots = 0;
+            $coveragePortsSynced = 0;
+            $coverageSyncError = null;
+
             if ($save && $type === 'bulk') {
                 if ($res['onts']) {
                     $this->persist($olt, $res['onts']);
@@ -214,6 +240,31 @@ final class ScrapeManager
                 );
             }
 
+            // Refresh geographic coverage only after successful ports have been reconciled,
+            // so ONTs removed from a scanned port are not counted in its new coverage.
+            // RADIUS is a read-only enrichment source; its outage must not fail OLT scraping.
+            if (
+                $save
+                && $type === 'bulk'
+                && $res['scanned_ports']
+                && ! ($opts['defer_reconcile'] ?? false)
+            ) {
+                try {
+                    $coveragePortsSynced = $this->portCoverage->syncScannedPorts(
+                        $olt,
+                        $res['scanned_ports'],
+                        $target === 'auto' && $res['errors'] === []
+                    );
+                } catch (Throwable $coverageException) {
+                    $coverageSyncError = Str::limit($coverageException->getMessage(), 500);
+                    Log::warning('[JANETA] OLT port coverage sync failed', [
+                        'olt_id' => $olt->id,
+                        'run_id' => $run->uuid,
+                        'error' => $coverageSyncError,
+                    ]);
+                }
+            }
+
             // Flush the remaining changed-port batch at the end of this scrape run.
             $this->networkPortPublisher->flush($run->uuid);
 
@@ -226,6 +277,8 @@ final class ScrapeManager
                     'errors' => $res['errors'],
                     'ports_scanned' => count($res['scanned_ports']),
                     'archived_snapshots' => $archivedSnapshots,
+                    'coverage_ports_synced' => $coveragePortsSynced,
+                    'coverage_sync_error' => $coverageSyncError,
                     'scanned_ports' => $res['scanned_ports'],
                     'started_at' => $run->started_at?->toDateTimeString(),
                 ],
@@ -239,6 +292,8 @@ final class ScrapeManager
                 'saved' => $run->saved, 'total' => count($res['onts']),
                 'error_count' => count($res['errors']), 'duration_ms' => $ms,
                 'archived_snapshots' => $archivedSnapshots,
+                'coverage_ports_synced' => $coveragePortsSynced,
+                'coverage_sync_error' => $coverageSyncError,
                 'scanned_ports' => $res['scanned_ports'],
                 'started_at' => $run->started_at?->toDateTimeString(),
             ]];
@@ -369,12 +424,29 @@ final class ScrapeManager
                 // Metadata ini ikut upsert agar snapshot existing selalu mendapat nilai terbaru.
                 $this->enrichOntMetadata($ont);
 
-                // description hanya ada pada hasil detail (tabel port tidak memuatnya). Jika baris ini tidak
-                // membawa description, jangan sentuh description/customer_* yang sudah tersimpan.
-                // customer_id / customer_name diturunkan dari description ("1JN202212000120-KASTOR").
-                if (array_key_exists('description', $ont)) {
-                    [$ont['customer_id'], $ont['customer_name']] = $this->splitDescription($ont['description']);
+                // Normalize customer fields from both snake_case and camelCase scraper payloads.
+                // Summary/detail drivers may expose customerId/customerName; dropping those aliases
+                // here would leave customer_id NULL and make port coverage impossible to enrich.
+                if (! array_key_exists('customer_id', $ont) && array_key_exists('customerId', $ont)) {
+                    $ont['customer_id'] = $ont['customerId'];
                 }
+                if (! array_key_exists('customer_name', $ont) && array_key_exists('customerName', $ont)) {
+                    $ont['customer_name'] = $ont['customerName'];
+                }
+
+                // Description remains a fallback only. Never overwrite a known customer ID/name
+                // with NULL just because a summary row has an empty or non-standard description.
+                if (array_key_exists('description', $ont)) {
+                    [$descriptionCustomerId, $descriptionCustomerName] = $this->splitDescription($ont['description']);
+                    if (! filled($ont['customer_id'] ?? null) && $descriptionCustomerId !== null) {
+                        $ont['customer_id'] = $descriptionCustomerId;
+                    }
+                    if (! filled($ont['customer_name'] ?? null) && $descriptionCustomerName !== null) {
+                        $ont['customer_name'] = $descriptionCustomerName;
+                    }
+                }
+
+                unset($ont['customerId'], $ont['customerName']);
 
                 // History uses exactly the successful summary/detail row persisted to ont_snapshots.
                 // Checkpoint retries are safe because CustomerDowntimeRecorder deduplicates open outages.

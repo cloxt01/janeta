@@ -1,5 +1,5 @@
 {{-- Port-level directory and pagination --}}
-<div class="mt-4 border-t border-slate-500/20 pt-4">
+<div id="port-directory" class="mt-4 border-t border-slate-500/20 pt-4">
             <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h3 class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Port directory</h3>
@@ -32,7 +32,7 @@
                     <tbody class="divide-y divide-slate-500/15" data-port-directory-body>
                     @foreach($activeSlots as $slotScan)
                         @foreach($slotScan['ports'] as $port)
-                            <tr class="transition-colors hover:bg-slate-500/[0.06]" data-port-row data-frame="{{ $monitorFrame }}" data-slot="{{ $slotScan['slot'] }}" data-port="{{ $port['port'] }}" data-state="{{ $port['state'] }}" data-total-ont="{{ $port['totalOnt'] ?? 0 }}" data-online="{{ $port['online'] }}" data-offline="{{ $port['offline'] }}" data-los="{{ $port['los'] }}" data-dying-gasp="{{ $port['dyingGasp'] }}">
+                            <tr class="transition-colors hover:bg-slate-500/[0.06]" data-port-row data-frame="{{ $monitorFrame }}" data-slot="{{ $slotScan['slot'] }}" data-port="{{ $port['port'] }}" data-state="{{ $port['state'] }}" data-total-ont="{{ $port['totalOnt'] ?? 0 }}" data-online="{{ $port['online'] }}" data-offline="{{ $port['offline'] }}" data-los="{{ $port['los'] }}" data-dying-gasp="{{ $port['dyingGasp'] }}" data-coverage-branches="{{ $port['coverage']['branches'] ?? '' }}" data-coverage-cities="{{ $port['coverage']['cities'] ?? '' }}" data-coverage-kelurahans="{{ $port['coverage']['kelurahans'] ?? '' }}" data-coverage-areas="{{ $port['coverage']['areas'] ?? '' }}" data-coverage-sub-areas="{{ $port['coverage']['subAreas'] ?? '' }}" data-total-customer="{{ $port['coverage']['totalCustomer'] ?? 0 }}">
                                 <td class="whitespace-nowrap py-2 pr-4 font-mono font-medium">{{ $monitorFrame }}/{{ $slotScan['slot'] }}/{{ $port['port'] }}</td>
                                 <td class="px-4 py-2">{{ $port['description'] ?: 'Belum ada nama port' }}</td>
                                 <td class="px-4 py-2">
