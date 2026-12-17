@@ -51,6 +51,8 @@
 .jn-zodiac-kelurahan{margin-top:7px;padding-left:10px;border-left:2px solid var(--jn-accent);font-size:9px;color:var(--jn-text-muted);line-height:1.55;overflow-wrap:anywhere}
 .jn-zodiac-empty{padding:22px;text-align:center;color:var(--jn-text-muted);font-size:11px}
 .jn-panel:fullscreen{width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;padding:18px!important;overflow:auto!important;border-radius:0!important;background:var(--jn-bg)!important}
+.jn-constellation:fullscreen{width:100vw!important;height:100vh!important;margin:0!important;padding:22px!important;overflow:auto!important;border:0!important;border-radius:0!important;background:var(--jn-bg)!important}
+.jn-constellation:fullscreen .jn-constellation-canvas svg{max-height:none;height:calc(100vh - 170px);min-height:520px}
 .jn-panel:fullscreen .jn-constellation{margin-top:0}
 @media(max-width:700px){.jn-zodiac-area-grid{grid-template-columns:1fr}}
 
