@@ -99,9 +99,13 @@ final class OltPortCoverageSyncService
                             $join->on(DB::raw('CAST(c.sub_area_id AS UNSIGNED)'), '=', 'sa.id')
                                 ->on('sa.area_id', '=', 'a.id');
                         })
+                        ->leftJoin('tbl_city as ci', 'ci.id', '=', 'a.id_city')
+                        ->leftJoin('tbl_kelurahan as k', DB::raw('CAST(c.kelurahan_id AS UNSIGNED)'), '=', 'k.id')
                         ->whereIn('c.customer_id', $chunk)
                         ->get([
                             'b.branch_name',
+                            'ci.city_name',
+                            'k.kelurahan_name',
                             'a.area_name',
                             'sa.sub_area_name',
                         ]);
