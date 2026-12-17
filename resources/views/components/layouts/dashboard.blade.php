@@ -2710,6 +2710,13 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
                     'can' => $can('dashboard.view'),
                 ],
                 [
+                    'label' => 'Dashboard TV',
+                    'icon' => 'tv',
+                    'route' => 'tv',
+                    'match' => ['tv'],
+                    'can' => $can('dashboard.view'),
+                ],
+                [
                     'label' => 'Incident',
                     'icon' => 'triangle-alert',
                     'route' => 'incidents.index',
