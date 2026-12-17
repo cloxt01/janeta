@@ -93,6 +93,12 @@ Route::middleware('auth')->group(function () {
         ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/{incident}', 'show')->whereNumber('incident')->name('show');
+            Route::put('/{incident}/workflow', 'updateWorkflow')->whereNumber('incident')->middleware('permission:incident.workflow.manage')->name('workflow.update');
+            Route::put('/{incident}/assignment', 'assign')->whereNumber('incident')->middleware('permission:incident.assign')->name('assign');
+            Route::post('/{incident}/review', 'review')->whereNumber('incident')->middleware('permission:incident.review')->name('review');
+            Route::post('/{incident}/comments', 'storeComment')->whereNumber('incident')->middleware('permission:incident.comment')->name('comments.store');
+            Route::put('/{incident}/comments/{comment}', 'updateComment')->whereNumber('incident')->whereNumber('comment')->middleware('permission:incident.comment')->name('comments.update');
+            Route::delete('/{incident}/comments/{comment}', 'deleteComment')->whereNumber('incident')->whereNumber('comment')->middleware('permission:incident.comment.manage')->name('comments.destroy');
         });
 
     /*
