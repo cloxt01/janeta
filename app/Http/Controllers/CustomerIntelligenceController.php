@@ -56,10 +56,13 @@ class CustomerIntelligenceController extends Controller
             $customerIds = $customerIds->filter()->map(fn ($id) => (string) $id)->unique()->values();
         }
 
-        $customersQuery = DB::connection('billing')->table('tbl_customers')
+        $customersQuery = DB::connection('billing')->table('tbl_customers as c')
+            ->leftJoin('tbl_media_subscription as subscription', 'subscription.id', '=', 'c.subcription_id')
+            ->leftJoin('tbl_area as area', 'area.id', '=', 'c.area_id')
             ->select([
-                'customer_id', 'fullname', 'status_customer', 'phonenumber',
-                'address', 'username', 'area_id', 'subcription_id',
+                'c.customer_id', 'c.fullname', 'c.status_customer', 'c.phonenumber',
+                'c.address', 'c.username', 'c.area_id', 'c.subcription_id',
+                'area.area_name', 'subscription.subcription_name as subscription_name',
             ])
             ->when($search !== '', function ($query) use ($search, $customerIds): void {
                 $term = '%'.$search.'%';
@@ -186,6 +189,8 @@ class CustomerIntelligenceController extends Controller
                 'ont_id' => $history->ont_id,
                 'event_at' => $history->removed_at,
                 'reason' => $history->reason,
+                'rx_power' => $data['ont_rx_power_dbm'] ?? null,
+                'tx_power' => $data['ont_tx_power_dbm'] ?? null,
             ]);
         }
 
@@ -203,6 +208,8 @@ class CustomerIntelligenceController extends Controller
                 'ont_id' => $ont->ont_id,
                 'event_at' => $ont->last_scraped_at,
                 'reason' => 'Snapshot aktif',
+                'rx_power' => $ont->ont_rx_power_dbm,
+                'tx_power' => $ont->ont_tx_power_dbm,
             ]);
         }
 
