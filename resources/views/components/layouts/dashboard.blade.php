@@ -2681,6 +2681,13 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
             'label' => 'Monitoring',
             'items' => [
                 [
+                    [
+                        'label' => 'Monitoring Wall',
+                        'icon' => 'monitor',
+                        'route' => 'monitoring-wall',
+                        'match' => ['monitoring-wall'],
+                        'can' => $can('dashboard.view'),
+                    ],
                     'label' => 'Incident',
                     'icon' => 'triangle-alert',
                     'route' => 'incidents.index',
