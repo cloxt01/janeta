@@ -114,7 +114,7 @@ class CustomerIntelligenceController extends Controller
             ->where('customer_id', $customerId)
             ->whereRaw('UPPER(type) = ?', ['PPPOE'])
             ->orderByDesc('id')
-            ->first(['username', 'password', 'plan_name', 'status', 'registration_date', 'expiration']);
+            ->first(['username', 'password', 'status', 'registration_date', 'expiration']);
 
         abort_unless($account, 404, 'Akun PPPoE tidak ditemukan.');
 
@@ -127,7 +127,6 @@ class CustomerIntelligenceController extends Controller
         return response()->json([
             'username' => $account->username,
             'password' => $account->password,
-            'plan' => $account->plan_name,
             'status' => $account->status,
             'registration_date' => $account->registration_date,
             'expiration' => $account->expiration,
