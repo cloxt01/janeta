@@ -59,6 +59,7 @@ class CustomerIntelligenceController extends Controller
 
         $customersQuery = DB::connection('billing')->table('tbl_customers as c')
             ->leftJoin('tbl_media_subscription as subscription', 'subscription.id', '=', 'c.subcription_id')
+            ->leftJoin('tbl_customer_category as category', 'category.id', '=', 'c.customer_category_id')
             ->leftJoin('tbl_area as area', 'area.id', '=', 'c.area_id')
             ->leftJoin('hris_branch as branch', DB::raw('branch.id'), '=', DB::raw('COALESCE(NULLIF(c.branch_id, 0), NULLIF(area.id_branch, 0))'))
             ->leftJoin('tbl_area_sub as sub_area', 'sub_area.id', '=', 'c.sub_area_id')
@@ -150,6 +151,7 @@ class CustomerIntelligenceController extends Controller
                 'c.username', 'c.phonenumber', 'c.area_id', 'c.kelurahan_id',
                 'c.sub_area_id', 'c.branch_id', 'c.subcription_id',
                 'c.grouping_id', 'c.addon_id', 'c.created_at',
+                'category.category_name as customer_category_name',
                 'subscription.subcription_name as subscription_name',
                 'area.area_name', 'branch.branch_name', 'sub_area.sub_area_name',
                 'city.city_name', 'kelurahan.kelurahan_name',
