@@ -85,7 +85,7 @@
             <div>
                 <p class="ia-kicker">Network Intelligence · Monitoring</p>
                 <h1 class="ia-title">Incident Availability</h1>
-                <p class="ia-subtitle">Timeline gangguan port berdasarkan status ONT Summary · {{ $periodLabel }} terakhir.</p>
+                <p class="ia-subtitle">Timeline insiden terkorelasi berdasarkan status ONT Summary · {{ $periodLabel }} terakhir.</p>
             </div>
             <div class="ia-legend" style="align-self:center">
                 <span><i style="background:#e35d68"></i> Impacting</span>
@@ -104,7 +104,7 @@
             <div class="ia-metric">
                 <div class="ia-metric-label"><i class="ia-dot red"></i> Impacting duration</div>
                 <div class="ia-metric-value">{{ $impactHours }}<span style="font-size:13px">h</span> {{ $impactMinutes }}<span style="font-size:13px">m</span></div>
-                <div class="ia-metric-foot">Akumulasi durasi incident port dalam {{ $periodLabel }}</div>
+                <div class="ia-metric-foot">Akumulasi durasi insiden dalam {{ $periodLabel }}</div>
             </div>
             <div class="ia-metric">
                 <div class="ia-metric-label"><i class="ia-dot yellow"></i> Ongoing</div>
@@ -119,7 +119,7 @@
             <div class="ia-metric">
                 <div class="ia-metric-label"><i class="ia-dot blue"></i> Total events</div>
                 <div class="ia-metric-value">{{ number_format($timelineIncidents->count()) }}</div>
-                <div class="ia-metric-foot">Port yang melewati threshold</div>
+                <div class="ia-metric-foot">Insiden terkorelasi</div>
             </div>
         </section>
 
@@ -150,8 +150,8 @@
                         @foreach($timelineIncidents as $event)
                             <div class="ia-lane">
                                 <div class="ia-lane-label">
-                                    <div class="ia-lane-name">{{ $event->olt_name ?? 'OLT #'.$event->olt_id }}</div>
-                                    <div class="ia-lane-port">{{ $event->frame }}/{{ $event->slot }}/{{ $event->port }}</div>
+                                    <div class="ia-lane-name">{{ $event->title ?: 'Incident #'.$event->id }}</div>
+                                    <div class="ia-lane-port">Incident #{{ $event->id }}</div>
                                 </div>
                                 <div class="ia-track" title="Incident #{{ $event->id }} · {{ $event->timeline_duration }}">
                                     <a href="{{ route('incidents.show', $event->id) }}"
@@ -204,13 +204,17 @@
                     <tbody>
                         @forelse($incidents as $incident)
                             <tr>
-                                <td><span class="ia-status active">⚠ Impacting</span></td>
+                                <td><span class="ia-status active">⚠ {{ $incident->ports->count() }} port</span></td>
                                 <td class="ia-muted whitespace-nowrap">{{ $incident->started_at?->format('H:i | d M Y') ?? '—' }}</td>
                                 <td>
-                                    <div class="ia-primary">{{ $incident->olt_name ?? "OLT #{$incident->olt_id}" }}</div>
-                                    <div class="ia-muted" style="margin-top:3px">Port {{ $incident->frame }}/{{ $incident->slot }}/{{ $incident->port }} · Incident #{{ $incident->id }}</div>
+                                    <div class="ia-primary">{{ $incident->title ?: 'Incident #'.$incident->id }}</div>
+                                    <div class="ia-muted" style="margin-top:3px">
+                                        @foreach($incident->ports as $port)
+                                            <span>{{ $port->olt_name }} {{ $port->frame }}/{{ $port->slot }}/{{ $port->port }}</span>@if(!$loop->last), @endif
+                                        @endforeach
+                                    </div>
                                 </td>
-                                <td class="ia-muted">Mass offline threshold reached ({{ $incident->threshold }} ONT)</td>
+                                <td class="ia-muted">{{ $incident->comment ?: '—' }}</td>
                                 <td class="ia-muted whitespace-nowrap">{{ $incident->duration_label }}</td>
                                 <td>
                                     <span class="ia-status {{ $incident->resolved_at ? 'resolved' : 'active' }}">
