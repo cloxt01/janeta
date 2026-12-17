@@ -1,146 +1,149 @@
 @php
-    // Rebuild the flattened port list locally. The previous constellation partial
-    // defined this variable, but the geographic explorer no longer includes it.
+    // The explorer owns its data preparation so it does not depend on the old constellation partial.
     $topologyPorts = collect($activeSlots ?? [])
         ->flatMap(fn ($slotScan) => collect($slotScan['ports'] ?? [])->map(fn ($port) => [
             ...$port,
             'slot' => $slotScan['slot'] ?? null,
-        ]))
-        ->values();
-@endphp
+        ]))->values();
 
-@php
+    $zodiacSplit = fn ($value, $fallback) => collect(explode(',', (string) ($value ?? '')))
+        ->map(fn ($item) => trim($item))->filter()->values()->all() ?: [$fallback];
+
     $zodiacAreaHierarchy = $topologyPorts
-        ->filter(fn ($port) => filled($port['coverage']['areas'] ?? null))
-        ->groupBy(fn ($port) => trim((string) $port['coverage']['areas']))
-        ->map(function ($areaPorts, $areaName) {
-            return [
-                'name' => $areaName,
-                'ports' => $areaPorts->values(),
-                'kelurahans' => $areaPorts
-                    ->groupBy(fn ($port) => trim((string) ($port['coverage']['kelurahans'] ?? 'Tanpa Kelurahan')))
-                    ->map(function ($kelurahanPorts, $kelurahanName) {
-                        return [
-                            'name' => $kelurahanName,
-                            'ports' => $kelurahanPorts->values(),
-                            'subAreas' => $kelurahanPorts
-                                ->groupBy(fn ($port) => trim((string) ($port['coverage']['subAreas'] ?? 'Tanpa Sub-area')))
-                                ->map(fn ($subAreaPorts, $subAreaName) => [
-                                    'name' => $subAreaName,
-                                    'ports' => $subAreaPorts->values(),
-                                ])->values(),
-                        ];
-                    })->values(),
-            ];
+        ->flatMap(function ($port) use ($zodiacSplit) {
+            return collect($zodiacSplit($port['coverage']['areas'] ?? null, 'Tanpa Area'))
+                ->map(fn ($name) => ['name' => $name, 'port' => $port]);
+        })
+        ->groupBy('name')
+        ->map(function ($areaItems, $areaName) use ($zodiacSplit) {
+            $areaPorts = $areaItems->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''));
+            $kelurahans = $areaPorts->flatMap(function ($port) use ($zodiacSplit) {
+                return collect($zodiacSplit($port['coverage']['kelurahans'] ?? null, 'Tanpa Kelurahan'))
+                    ->map(fn ($name) => ['name' => $name, 'port' => $port]);
+            })->groupBy('name')->map(function ($kelurahanItems, $kelurahanName) use ($zodiacSplit) {
+                $kelurahanPorts = $kelurahanItems->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''));
+                $subAreas = $kelurahanPorts->flatMap(function ($port) use ($zodiacSplit) {
+                    return collect($zodiacSplit($port['coverage']['subAreas'] ?? null, 'Tanpa Sub-area'))
+                        ->map(fn ($name) => ['name' => $name, 'port' => $port]);
+                })->groupBy('name')->map(fn ($items, $name) => [
+                    'name' => $name,
+                    'ports' => $items->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''))->values(),
+                ])->values();
+
+                return ['name' => $kelurahanName, 'ports' => $kelurahanPorts->values(), 'subAreas' => $subAreas];
+            })->values();
+
+            return ['name' => $areaName, 'ports' => $areaPorts->values(), 'kelurahans' => $kelurahans];
         })->values();
 @endphp
 <section class="jn-zodiac-explorer" data-zodiac-explorer>
     <header class="jn-zodiac-explorer-head">
         <div>
-            <div class="jn-constellation-kicker">GEOGRAPHIC NETWORK INTELLIGENCE · {{ $selectedOlt?->name ?? $monitorScan['olt'] }}</div>
-            <h3 class="jn-zodiac-explorer-title">Topology Zodiac <span>· Peta Cakupan Wilayah</span></h3>
-            <p class="jn-zodiac-explorer-subtitle">Jelajahi jaringan berdasarkan area, kelurahan, dan sub-area.</p>
+            <div class="jn-zodiac-kicker">GEOGRAPHIC NETWORK TOPOLOGY · {{ $selectedOlt?->name ?? $monitorScan['olt'] }}</div>
+            <h3 class="jn-zodiac-title">Topology Zodiac <span>· Geographic constellation</span></h3>
+            <p class="jn-zodiac-subtitle">Peta hubungan OLT dengan area, kelurahan, dan sub-area. Pilih node untuk memperdalam wilayah.</p>
         </div>
-        <div class="jn-zodiac-head-actions">
-            <div class="jn-zodiac-explorer-total"><strong>{{ $zodiacAreaHierarchy->count() }}</strong><span>AREA</span></div>
+        <div class="jn-zodiac-actions">
+            <div class="jn-zodiac-total"><strong>{{ $zodiacAreaHierarchy->count() }}</strong><span>AREA TERPETAKAN</span></div>
             <button type="button" class="jn-zodiac-fullscreen" data-zodiac-fullscreen>⛶ <span>Fullscreen</span></button>
         </div>
     </header>
     <nav class="jn-zodiac-breadcrumb" data-zodiac-breadcrumb aria-label="Navigasi wilayah"></nav>
-    <div class="jn-zodiac-stage" data-zodiac-stage aria-live="polite"></div>
+    <div class="jn-zodiac-map-shell">
+        <div class="jn-zodiac-map" data-zodiac-map>
+            <svg data-zodiac-svg viewBox="0 0 1100 560" role="img" aria-label="Topologi geografis OLT"></svg>
+        </div>
+        <aside class="jn-zodiac-inspector" data-zodiac-inspector>
+            <div class="jn-zodiac-inspector-kicker">NETWORK INSPECTOR</div>
+            <strong class="jn-zodiac-inspector-name" data-zodiac-inspector-name>{{ $selectedOlt?->name ?? $monitorScan['olt'] }}</strong>
+            <p class="jn-zodiac-inspector-hint" data-zodiac-inspector-hint>Pilih node pada peta untuk melihat ringkasan wilayah.</p>
+            <div class="jn-zodiac-inspector-stats" data-zodiac-inspector-stats></div>
+        </aside>
+    </div>
     <script type="application/json" data-zodiac-data>@json($zodiacAreaHierarchy)</script>
 </section>
 <style>
-.jn-zodiac-explorer{position:relative;margin:18px 0 22px;padding:20px;border:1px solid var(--jn-border);border-radius:15px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(22,65,148,.14),transparent 58%),var(--jn-panel)}
-.jn-zodiac-explorer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
-.jn-zodiac-explorer-title{margin-top:5px;font-size:18px;font-weight:800;color:var(--jn-text-strong)}.jn-zodiac-explorer-title span{font-size:12px;font-weight:500;color:var(--jn-text-muted)}.jn-zodiac-explorer-subtitle{margin-top:5px;font-size:11px;color:var(--jn-text-muted)}
-.jn-zodiac-head-actions{display:flex;align-items:center;gap:14px}.jn-zodiac-explorer-total{display:flex;flex-direction:column;align-items:flex-end}.jn-zodiac-explorer-total strong{font:800 24px ui-monospace,monospace;color:var(--jn-text-strong)}.jn-zodiac-explorer-total span{font-size:9px;letter-spacing:.13em;color:var(--jn-text-muted)}
-.jn-zodiac-fullscreen{border:1px solid var(--jn-border);border-radius:8px;padding:8px 11px;background:var(--jn-surface);color:var(--jn-text);font-size:10px;font-weight:700}.jn-zodiac-fullscreen:hover{border-color:var(--jn-accent);color:var(--jn-accent)}
-.jn-zodiac-explorer:fullscreen{width:100vw;height:100vh;margin:0;padding:24px;overflow:auto;border:0;border-radius:0;background:var(--jn-bg)}.jn-zodiac-explorer:fullscreen .jn-zodiac-stage{min-height:calc(100vh - 170px)}
-.jn-zodiac-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-height:34px;margin-bottom:14px}.jn-zodiac-crumb{border:0;background:transparent;padding:5px 8px;border-radius:6px;color:var(--jn-text-muted);font-size:10px;font-weight:700;cursor:pointer}.jn-zodiac-crumb:hover,.jn-zodiac-crumb[aria-current=page]{background:var(--jn-active);color:var(--jn-text-strong)}.jn-zodiac-crumb-sep{font-size:10px;color:var(--jn-text-muted)}
-.jn-zodiac-stage{min-height:230px;transform-origin:center center}.jn-zodiac-stage.is-entering{animation:jnZodiacZoomIn .48s cubic-bezier(.2,.8,.2,1) both}.jn-zodiac-stage.is-leaving{animation:jnZodiacZoomOut .22s ease both}
-@keyframes jnZodiacZoomIn{from{opacity:0;transform:scale(.78);filter:blur(5px)}to{opacity:1;transform:scale(1);filter:blur(0)}}@keyframes jnZodiacZoomOut{to{opacity:0;transform:scale(1.08);filter:blur(3px)}}
-.jn-zodiac-node-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}.jn-zodiac-node{position:relative;min-height:142px;text-align:left;padding:16px;border:1px solid var(--jn-border);border-radius:12px;background:linear-gradient(145deg,rgba(22,65,148,.09),transparent 70%),var(--jn-surface);color:var(--jn-text);cursor:pointer;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}.jn-zodiac-node:hover{transform:translateY(-3px);border-color:var(--jn-accent);box-shadow:0 12px 28px rgba(22,65,148,.13)}.jn-zodiac-node:focus-visible{outline:2px solid var(--jn-accent);outline-offset:3px}.jn-zodiac-node::after{content:"";position:absolute;width:110px;height:110px;right:-38px;bottom:-48px;border:1px solid rgba(59,130,246,.2);border-radius:50%;box-shadow:0 0 0 12px rgba(59,130,246,.035),0 0 0 25px rgba(59,130,246,.025)}
-.jn-zodiac-node-kicker{font-size:9px;letter-spacing:.12em;font-weight:800;color:var(--jn-accent)}.jn-zodiac-node-name{display:block;margin-top:9px;font-size:14px;font-weight:800;line-height:1.35;color:var(--jn-text-strong);overflow-wrap:anywhere}.jn-zodiac-node-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:10px;color:var(--jn-text-muted)}.jn-zodiac-node-meta strong{color:var(--jn-text-strong);font-weight:800}.jn-zodiac-node-action{display:block;margin-top:12px;font-size:10px;font-weight:700;color:var(--jn-accent)}
-.jn-zodiac-detail{padding:17px;border:1px solid var(--jn-border);border-radius:12px;background:var(--jn-surface)}.jn-zodiac-detail-title{font-size:15px;font-weight:800;color:var(--jn-text-strong)}.jn-zodiac-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-top:15px}.jn-zodiac-detail-stat{padding:12px;border:1px solid var(--jn-border);border-radius:9px;background:var(--jn-panel)}.jn-zodiac-detail-stat strong{display:block;font:800 20px ui-monospace,monospace;color:var(--jn-text-strong)}.jn-zodiac-detail-stat span{display:block;margin-top:4px;font-size:9px;color:var(--jn-text-muted)}.jn-zodiac-empty{padding:32px 14px;text-align:center;border:1px dashed var(--jn-border);border-radius:10px;color:var(--jn-text-muted);font-size:11px}
-@media(max-width:700px){.jn-zodiac-explorer{padding:13px}.jn-zodiac-node-grid{grid-template-columns:1fr}.jn-zodiac-explorer-title span{display:block;margin-top:3px}.jn-zodiac-head-actions{gap:8px}}@media(prefers-reduced-motion:reduce){.jn-zodiac-stage.is-entering,.jn-zodiac-stage.is-leaving{animation:none}.jn-zodiac-node{transition:none}}
+.jn-zodiac-explorer{position:relative;margin:18px 0 22px;padding:20px;border:1px solid var(--jn-border);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(22,65,148,.18),transparent 62%),var(--jn-panel)}
+.jn-zodiac-explorer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}.jn-zodiac-kicker,.jn-zodiac-inspector-kicker{font-size:9px;letter-spacing:.16em;font-weight:800;color:var(--jn-text-muted)}.jn-zodiac-title{margin-top:5px;font-size:18px;font-weight:850;color:var(--jn-text-strong)}.jn-zodiac-title span{font-size:12px;font-weight:500;color:var(--jn-text-muted)}.jn-zodiac-subtitle{margin-top:5px;font-size:11px;color:var(--jn-text-muted)}
+.jn-zodiac-actions{display:flex;align-items:center;gap:14px}.jn-zodiac-total{display:flex;flex-direction:column;align-items:flex-end}.jn-zodiac-total strong{font:800 23px ui-monospace,monospace;color:var(--jn-text-strong)}.jn-zodiac-total span{font-size:8px;letter-spacing:.12em;color:var(--jn-text-muted)}.jn-zodiac-fullscreen{border:1px solid var(--jn-border);border-radius:8px;padding:8px 11px;background:var(--jn-surface);color:var(--jn-text);font-size:10px;font-weight:750}
+.jn-zodiac-explorer:fullscreen{width:100vw;height:100vh;margin:0;padding:24px;border:0;border-radius:0;overflow:auto;background:var(--jn-bg)}.jn-zodiac-explorer:fullscreen .jn-zodiac-map{min-height:calc(100vh - 210px)}.jn-zodiac-explorer:fullscreen .jn-zodiac-map svg{min-height:calc(100vh - 220px)}
+.jn-zodiac-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:32px;margin:4px 0 12px}.jn-zodiac-crumb{border:0;border-radius:6px;padding:6px 9px;background:transparent;color:var(--jn-text-muted);font-size:10px;font-weight:750;cursor:pointer}.jn-zodiac-crumb[aria-current=page],.jn-zodiac-crumb:hover{background:var(--jn-active);color:var(--jn-text-strong)}.jn-zodiac-crumb-sep{color:var(--jn-text-muted);font-size:10px}
+.jn-zodiac-map-shell{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:14px;align-items:stretch}.jn-zodiac-map{position:relative;min-width:0;min-height:490px;border:1px solid var(--jn-border);border-radius:13px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(37,99,235,.10),transparent 60%),linear-gradient(rgba(100,140,200,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(100,140,200,.045) 1px,transparent 1px),var(--jn-surface);background-size:auto,28px 28px,28px 28px,auto}.jn-zodiac-map:before,.jn-zodiac-map:after{content:"";position:absolute;left:50%;top:47%;border:1px solid rgba(59,130,246,.12);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}.jn-zodiac-map:before{width:340px;height:340px}.jn-zodiac-map:after{width:500px;height:500px;border-style:dashed}.jn-zodiac-map svg{position:relative;z-index:1;display:block;width:100%;height:100%;min-height:490px;overflow:visible}.jn-zodiac-map .map-links path{fill:none;stroke:#4388e8;stroke-width:1.6;stroke-opacity:.42;stroke-dasharray:5 6;animation:jnZodiacFlow 16s linear infinite}.jn-zodiac-map .map-links path.active{stroke:#60a5fa;stroke-opacity:.9;stroke-width:2.5}.jn-zodiac-map .map-node{cursor:pointer;outline:none}.jn-zodiac-map .map-node rect{fill:var(--jn-panel);stroke:rgba(75,139,230,.55);stroke-width:1.4;filter:drop-shadow(0 7px 12px rgba(0,0,0,.16));transition:stroke .2s,filter .2s,fill .2s}.jn-zodiac-map .map-node:hover rect,.jn-zodiac-map .map-node:focus rect{stroke:#60a5fa;stroke-width:2.5;filter:drop-shadow(0 0 10px rgba(59,130,246,.38))}.jn-zodiac-map .map-node .node-title{fill:var(--jn-text-strong);font-size:14px;font-weight:800}.jn-zodiac-map .map-node .node-meta{fill:var(--jn-text-muted);font-size:10px}.jn-zodiac-map .map-node .node-kicker{fill:#60a5fa;font-size:8px;font-weight:800;letter-spacing:1.5px}.jn-zodiac-map .node-dot{fill:#22c55e;stroke:var(--jn-panel);stroke-width:3}.jn-zodiac-map .node-dot.warn{fill:#eab308}.jn-zodiac-map .node-dot.bad{fill:#ef4444}.jn-zodiac-map .olt-core{fill:#164194;stroke:#75aaff;stroke-width:2;filter:drop-shadow(0 0 18px rgba(37,99,235,.5))}.jn-zodiac-map .olt-ring{fill:none;stroke:#3b82f6;stroke-opacity:.55;stroke-dasharray:4 7;animation:jnZodiacOrbit 22s linear infinite;transform-origin:550px 68px}.jn-zodiac-map .olt-label{fill:white;font-size:15px;font-weight:900}.jn-zodiac-map .olt-name{fill:#dbeafe;font-size:10px;font-weight:700}.jn-zodiac-map .map-node.enter{transform-box:fill-box;transform-origin:center;animation:jnZodiacNodeIn .48s cubic-bezier(.2,.8,.2,1) both}.jn-zodiac-map .map-links.enter{animation:jnZodiacLinkIn .5s ease both}
+.jn-zodiac-inspector{padding:15px;border:1px solid var(--jn-border);border-radius:13px;background:var(--jn-surface);min-width:0}.jn-zodiac-inspector-name{display:block;margin-top:8px;font-size:15px;font-weight:850;color:var(--jn-text-strong);overflow-wrap:anywhere}.jn-zodiac-inspector-hint{margin-top:6px;font-size:10px;line-height:1.5;color:var(--jn-text-muted)}.jn-zodiac-inspector-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.jn-zodiac-stat{padding:10px;border:1px solid var(--jn-border);border-radius:9px;background:var(--jn-panel)}.jn-zodiac-stat strong{display:block;font:800 19px ui-monospace,monospace;color:var(--jn-text-strong)}.jn-zodiac-stat span{display:block;margin-top:3px;font-size:9px;color:var(--jn-text-muted)}
+@keyframes jnZodiacFlow{to{stroke-dashoffset:-220}}@keyframes jnZodiacOrbit{to{transform:rotate(360deg)}}@keyframes jnZodiacNodeIn{from{opacity:0;scale:.5}to{opacity:1;scale:1}}@keyframes jnZodiacLinkIn{from{opacity:0;stroke-dashoffset:70}to{opacity:1;stroke-dashoffset:0}}
+@media(max-width:850px){.jn-zodiac-map-shell{grid-template-columns:1fr}.jn-zodiac-inspector-stats{grid-template-columns:repeat(3,1fr)}.jn-zodiac-map{min-height:390px}.jn-zodiac-map svg{min-height:390px}}@media(max-width:600px){.jn-zodiac-explorer{padding:12px}.jn-zodiac-title span{display:block;margin-top:3px}.jn-zodiac-actions{gap:8px}.jn-zodiac-map{overflow-x:auto}.jn-zodiac-map svg{min-width:760px}.jn-zodiac-inspector-stats{grid-template-columns:repeat(2,1fr)}}@media(prefers-reduced-motion:reduce){.jn-zodiac-map *{animation:none!important;transition:none!important}}
 </style>
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-zodiac-explorer]').forEach(root => {
-        if (root.dataset.initialized) return;
-        root.dataset.initialized = '1';
-        const stage = root.querySelector('[data-zodiac-stage]');
-        const breadcrumb = root.querySelector('[data-zodiac-breadcrumb]');
-        const data = JSON.parse(root.querySelector('[data-zodiac-data]').textContent || '[]');
-        const path = [];
-        const number = value => new Intl.NumberFormat('id-ID').format(value || 0);
-        const portsOf = node => node?.ports || [];
-        const statsOf = ports => ports.reduce((sum, port) => {
-            sum.ont += Number(port.totalOnt || 0); sum.online += Number(port.online || 0);
-            sum.offline += Number(port.offline || 0); sum.los += Number(port.los || 0);
-            sum.customers += Number(port.coverage?.totalCustomer || 0); return sum;
-        }, {ont:0,online:0,offline:0,los:0,customers:0});
-        const uniquePorts = ports => [...new Map(ports.map(p => [String(p.slot)+'/'+String(p.port),p])).values()];
-        const allPorts = nodes => uniquePorts(nodes.flatMap(portsOf));
-        const make = (tag, cls, value) => { const el=document.createElement(tag); if(cls)el.className=cls; if(value!==undefined)el.textContent=value; return el; };
-        const animateTo = render => {
-            stage.classList.remove('is-entering'); stage.classList.add('is-leaving');
-            window.setTimeout(() => { render(); stage.classList.remove('is-leaving'); stage.classList.add('is-entering'); },170);
-        };
-        root.querySelector('[data-zodiac-fullscreen]')?.addEventListener('click', async () => {
-            try { if(document.fullscreenElement===root) await document.exitFullscreen(); else await root.requestFullscreen(); }
-            catch(error) { console.error('Zodiac fullscreen failed:',error); }
-        });
-        document.addEventListener('fullscreenchange', () => {
-            const button=root.querySelector('[data-zodiac-fullscreen]'); if(!button)return;
-            button.querySelector('span').textContent=document.fullscreenElement===root?'Keluar Fullscreen':'Fullscreen';
-        });
-        const renderCrumbs = () => {
-            breadcrumb.replaceChildren();
-            [{name:'Semua Area',index:-1},...path.map((node,index)=>({name:node.name,index}))].forEach((item,index,levels) => {
-                if(index)breadcrumb.append(make('span','jn-zodiac-crumb-sep','/'));
-                const button=make('button','jn-zodiac-crumb',item.name); button.type='button';
-                if(index===levels.length-1)button.setAttribute('aria-current','page');
-                button.addEventListener('click',()=>{if(item.index===-1)path.splice(0);else path.splice(item.index+1);animateTo(render);});
-                breadcrumb.append(button);
-            });
-        };
-        const card = (node,level,portCount,stats,onClick) => {
-            const button=make('button','jn-zodiac-node');button.type='button';
-            button.append(make('span','jn-zodiac-node-kicker',level),make('span','jn-zodiac-node-name',node.name));
-            const meta=make('span','jn-zodiac-node-meta');
-            [[number(stats.customers),'Pelanggan'],[number(stats.ont),'ONT'],[number(portCount),'Port']].forEach(([v,label])=>{
-                const item=make('span');item.append(make('strong','',v),document.createTextNode(' '+label));meta.append(item);
-            });
-            button.append(meta,make('span','jn-zodiac-node-action','Perdalam wilayah  →'));button.addEventListener('click',onClick);return button;
-        };
-        const detail = (node,ports) => {
-            const stats=statsOf(ports),box=make('div','jn-zodiac-detail');
-            box.append(make('div','jn-zodiac-node-kicker','RINGKASAN SUB-AREA'),make('div','jn-zodiac-detail-title',node.name));
-            const grid=make('div','jn-zodiac-detail-grid');
-            [['Pelanggan',stats.customers],['Total ONT',stats.ont],['Online',stats.online],['Offline',stats.offline],['LOS',stats.los],['Port terhubung',ports.length]].forEach(([label,value])=>{
-                const item=make('div','jn-zodiac-detail-stat');item.append(make('strong','',number(value)),make('span','',label));grid.append(item);
-            });
-            box.append(grid);return box;
-        };
-        function render(){
-            renderCrumbs();stage.replaceChildren();
-            const depth=path.length;
-            let nodes=data;if(depth===1)nodes=path[0].kelurahans||[];if(depth===2)nodes=path[1].subAreas||[];
-            if(depth>=3){stage.append(detail(path[2],uniquePorts(portsOf(path[2]))));return;}
-            if(!nodes.length){stage.append(make('div','jn-zodiac-empty','Belum ada data cakupan pada tingkat wilayah ini.'));return;}
-            const grid=make('div','jn-zodiac-node-grid');
-            nodes.forEach(node=>{
-                const ports=uniquePorts(portsOf(node));
-                const children=depth===0?(node.kelurahans||[]):depth===1?(node.subAreas||[]):[];
-                const childPorts=depth<2?allPorts(children):ports;
-                const stats=statsOf(depth===2?ports:childPorts);
-                grid.append(card(node,depth===0?'AREA':depth===1?'KELURAHAN':'SUB-AREA',ports.length,stats,()=>{path.push(node);animateTo(render);}));
-            });
-            stage.append(grid);
+        if(root.dataset.initialized)return;root.dataset.initialized='1';
+        const svg=root.querySelector('[data-zodiac-svg]'),crumbs=root.querySelector('[data-zodiac-breadcrumb]');
+        const inspectorName=root.querySelector('[data-zodiac-inspector-name]'),inspectorHint=root.querySelector('[data-zodiac-inspector-hint]'),inspectorStats=root.querySelector('[data-zodiac-inspector-stats]');
+        const data=JSON.parse(root.querySelector('[data-zodiac-data]')?.textContent||'[]'),path=[];
+        const NS='http://www.w3.org/2000/svg',fmt=n=>new Intl.NumberFormat('id-ID').format(n||0);
+        const portsOf=n=>n?.ports||[];
+        const uniq=ports=>[...new Map(ports.map(p=>[String(p.slot)+'/'+String(p.port),p])).values()];
+        const descendants=nodes=>uniq(nodes.flatMap(n=>portsOf(n)));
+        const stats=ports=>ports.reduce((s,p)=>{s.ont+=Number(p.totalOnt||0);s.online+=Number(p.online||0);s.offline+=Number(p.offline||0);s.los+=Number(p.los||0);s.customers+=Number(p.coverage?.totalCustomer||0);return s;},{ont:0,online:0,offline:0,los:0,customers:0});
+        const el=(tag,attrs={},txt)=>{const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(txt!==undefined)n.textContent=txt;return n;};
+        const html=(tag,cls,txt)=>{const n=document.createElement(tag);n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
+        const statBox=(label,value)=>{const n=html('div','jn-zodiac-stat');n.append(html('strong','',fmt(value)),html('span','',label));return n;};
+        function updateInspector(node,label,ports){
+            const s=stats(ports);inspectorName.textContent=node?.name||'{{ addslashes($selectedOlt?->name ?? $monitorScan['olt']) }}';
+            inspectorHint.textContent=node?'Ringkasan cakupan '+label.toLowerCase()+'. Klik node berikutnya untuk memperdalam topologi.':'Pilih node pada peta untuk melihat ringkasan wilayah.';
+            inspectorStats.replaceChildren(statBox('Pelanggan',s.customers),statBox('Total ONT',s.ont),statBox('Online',s.online),statBox('Offline',s.offline),statBox('LOS',s.los),statBox('Port',ports.length));
         }
+        function renderCrumbs(){
+            crumbs.replaceChildren();
+            [{name:'Semua Area',index:-1},...path.map((n,i)=>({name:n.name,index:i}))].forEach((item,i,arr)=>{
+                if(i)crumbs.append(html('span','jn-zodiac-crumb-sep','/'));
+                const b=html('button','jn-zodiac-crumb',item.name);b.type='button';if(i===arr.length-1)b.setAttribute('aria-current','page');
+                b.addEventListener('click',()=>{if(item.index<0)path.splice(0);else path.splice(item.index+1);render(true);});crumbs.append(b);
+            });
+        }
+        function render(animate=false){
+            renderCrumbs();svg.replaceChildren();
+            const depth=path.length,oltName='{{ addslashes($selectedOlt?->name ?? $monitorScan['olt']) }}';
+            const bg=el('g',{'class':'map-links'+(animate?' enter':'')});svg.append(bg);
+            const core=el('g');core.append(el('circle',{cx:550,cy:68,r:43,'class':'olt-ring'}),el('circle',{cx:550,cy:68,r:30,'class':'olt-core'}),el('text',{x:550,y:64,'text-anchor':'middle','class':'olt-label'},'OLT'),el('text',{x:550,y:82,'text-anchor':'middle','class':'olt-name'},oltName));svg.append(core);
+            let nodes=data,label='AREA',parentName=oltName;
+            if(depth===1){nodes=path[0].kelurahans||[];label='KELURAHAN';parentName=path[0].name;}
+            if(depth===2){nodes=path[1].subAreas||[];label='SUB-AREA';parentName=path[1].name;}
+            const parentX=550,parentY=depth===0?112:92;
+            if(depth>0){
+                const parent=path[depth-1],parentPorts=uniq(portsOf(parent));
+                const group=el('g');group.append(el('rect',{x:410,y:parentY-35,width:280,height:70,rx:13,'class':'map-node-parent',fill:'var(--jn-panel)',stroke:'#4388e8','stroke-width':1.7}),el('text',{x:550,y:parentY-5,'text-anchor':'middle',fill:'var(--jn-text-strong)','font-size':14,'font-weight':800},parent.name),el('text',{x:550,y:parentY+16,'text-anchor':'middle',fill:'var(--jn-text-muted)','font-size':10},label+' TERPILIH · '+fmt(parentPorts.length)+' PORT'));svg.append(group);
+            }
+            if(depth>=3){updateInspector(path[2],'Sub-area',uniq(portsOf(path[2])));return;}
+            if(!nodes.length){
+                svg.append(el('text',{x:550,y:280,'text-anchor':'middle',fill:'var(--jn-text-muted)','font-size':14},'Belum ada data wilayah pada tingkat ini.'));
+                updateInspector(path[depth-1],label,uniq(portsOf(path[depth-1])));return;
+            }
+            const cols=Math.min(4,Math.max(1,nodes.length)),cardW=220,cardH=104,gap=28,totalW=cols*cardW+(cols-1)*gap,startX=(1100-totalW)/2;
+            const rows=Math.ceil(nodes.length/cols),mapHeight=Math.max(560,350+rows*145);
+            svg.setAttribute('viewBox','0 0 1100 '+mapHeight);svg.style.height=mapHeight+'px';
+            nodes.forEach((node,index)=>{
+                const row=Math.floor(index/cols),col=index%cols,x=startX+col*(cardW+gap),y=(depth===0?220:205)+row*145;
+                const nodePorts=uniq(portsOf(node)),s=stats(depth<2?descendants(depth===0?(node.kelurahans||[]):(node.subAreas||[])):nodePorts);
+                const cx=x+cardW/2,cy=y;
+                const fromY=depth===0?110:parentY+35;
+                bg.append(el('path',{d:'M 550 '+fromY+' C 550 '+(fromY+55)+', '+cx+' '+(y-55)+', '+cx+' '+y}));
+                const g=el('g',{'class':'map-node'+(animate?' enter':''),tabindex:0,role:'button','aria-label':label+' '+node.name});
+                g.append(el('rect',{x,y:y+10,width:cardW,height:cardH,rx:13}));
+                g.append(el('circle',{cx:x+cardW-18,cy:y+29,r:5,'class':'node-dot'+(s.los?' bad':s.offline?' warn':'')}));
+                g.append(el('text',{x:x+17,y:y+32,'class':'node-kicker'},label+' · '+String(index+1).padStart(2,'0')));
+                g.append(el('text',{x:x+17,y:y+59,'class':'node-title'},node.name.length>23?node.name.slice(0,21)+'…':node.name));
+                g.append(el('text',{x:x+17,y:y+84,'class':'node-meta'},fmt(s.customers)+' pelanggan  ·  '+fmt(s.ont)+' ONT'));
+                g.append(el('text',{x:x+17,y:y+101,'class':'node-meta'},fmt(nodePorts.length)+' port  ·  '+fmt(s.online)+' online'));
+                const go=()=>{path.push(node);render(true);updateInspector(node,label,nodePorts);};
+                g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+                svg.append(g);
+            });
+            const current=depth?path[depth-1]:null;updateInspector(current,depth===0?'Area':depth===1?'Kelurahan':'Sub-area',depth===0?descendants(data):uniq(portsOf(current)));
+        }
+        root.querySelector('[data-zodiac-fullscreen]')?.addEventListener('click',async()=>{try{if(document.fullscreenElement===root)await document.exitFullscreen();else await root.requestFullscreen();}catch(e){console.error('Zodiac fullscreen failed',e);}});
+        document.addEventListener('fullscreenchange',()=>{const span=root.querySelector('[data-zodiac-fullscreen] span');if(span)span.textContent=document.fullscreenElement===root?'Keluar Fullscreen':'Fullscreen';});
         render();
     });
 });
