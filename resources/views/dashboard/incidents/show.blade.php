@@ -50,6 +50,155 @@
             @endif
         </section>
 
+        @if(session('success'))
+            <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-600">{{ session('success') }}</div>
+        @endif
+        @if($errors->any())
+            <div class="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500">{{ $errors->first() }}</div>
+        @endif
+
+        <section class="incident-card p-5 sm:p-6">
+            <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-sm font-semibold text-[var(--jn-text-strong)]">Incident Workspace</h2>
+                    <p class="mt-1 text-xs text-[var(--jn-text-muted)]">Status penanganan internal terpisah dari status pemulihan jaringan otomatis.</p>
+                </div>
+                <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $incident->workflow_status === 'closed' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500' }}">
+                    {{ ucfirst(str_replace('_', ' ', $incident->workflow_status ?? 'open')) }}
+                </span>
+            </div>
+
+            @if(auth()->user()->hasPermission('incident.workflow.manage'))
+                <form method="POST" action="{{ route('incidents.workflow.update', $incident) }}" class="grid gap-4">
+                    @csrf @method('PUT')
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <label class="grid gap-1 text-xs text-[var(--jn-text-muted)]">Judul incident
+                            <input name="title" maxlength="180" value="{{ old('title', $incident->title) }}" class="rounded-lg border border-[var(--jn-border)] bg-[var(--jn-bg)] px-3 py-2 text-sm text-[var(--jn-text)]">
+                        </label>
+                        <label class="grid gap-1 text-xs text-[var(--jn-text-muted)]">Status penanganan
+                            <select name="workflow_status" class="rounded-lg border border-[var(--jn-border)] bg-[var(--jn-bg)] px-3 py-2 text-sm text-[var(--jn-text)]">
+                                @foreach(['open' => 'Open', 'investigating' => 'Investigating', 'monitoring' => 'Monitoring', 'closed' => 'Closed'] as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('workflow_status', $incident->workflow_status ?? 'open') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label class="grid gap-1 text-xs text-[var(--jn-text-muted)]">Klasifikasi
+                            <select name="mark" class="rounded-lg border border-[var(--jn-border)] bg-[var(--jn-bg)] px-3 py-2 text-sm text-[var(--jn-text)]">
+                                <option value="">Belum ditandai</option>
+                                @foreach(['major' => 'Major', 'minor' => 'Minor', 'maintenance' => 'Maintenance', 'false_positive' => 'False positive'] as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('mark', $incident->mark) === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label class="grid gap-1 text-xs text-[var(--jn-text-muted)] md:col-span-2">Komentar / ringkasan incident
+                            <textarea name="comment" rows="2" maxlength="5000" class="rounded-lg border border-[var(--jn-border)] bg-[var(--jn-bg)] px-3 py-2 text-sm text-[var(--jn-text)]">{{ old('comment', $incident->comment) }}</textarea>
+                        </label>
+                        <label class="grid gap-1 text-xs text-[var(--jn-text-muted)] md:col-span-2">Root cause
+                            <textarea name="root_cause" rows="2" maxlength="5000" class="rounded-lg border border-[var(--jn-border)] bg-[var(--jn-bg)] px-3 py-2 text-sm text-[var(--jn-text)]">{{ old('root_cause', $incident->root_cause) }}</textarea>
+                        </label>
+                        <label class="grid gap-1 text-xs text-[var(--jn-text-muted)] md:col-span-2">Resolution notes
+                            <textarea name="resolution_notes" rows="2" maxlength="5000" class="rounded-lg border border-[var(--jn-border)] bg-[var(--jn-bg)] px-3 py-2 text-sm text-[var(--jn-text)]">{{ old('resolution_notes', $incident->resolution_notes) }}</textarea>
+                        </label>
+                    </div>
+                    <div class="flex justify-end"><button class="rounded-lg bg-[#164194] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D50AD]">Simpan perubahan</button></div>
+                </form>
+            @endif
+
+            @if(auth()->user()->hasPermission('incident.assign'))
+                <form method="POST" action="{{ route('incidents.assign', $incident) }}" class="mt-5 flex flex-wrap items-end gap-3 border-t border-[var(--jn-border)] pt-4">
+                    @csrf @method('PUT')
+                    <label class="grid min-w-[220px] flex-1 gap-1 text-xs text-[var(--jn-text-muted)]">PIC / penanggung jawab
+                        <select name="assigned_to" class="rounded-lg border border-[var(--jn-border)] bg-[var(--jn-bg)] px-3 py-2 text-sm text-[var(--jn-text)]">
+                            <option value="">Belum ditetapkan</option>
+                            @foreach($assignees as $assignee)
+                                <option value="{{ $assignee->id }}" @selected((string) $incident->assigned_to === (string) $assignee->id)>{{ $assignee->name }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <button class="rounded-lg border border-[var(--jn-border)] px-4 py-2 text-xs font-semibold text-[var(--jn-text-strong)]">Simpan PIC</button>
+                </form>
+            @endif
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--jn-border)] pt-4">
+                <div class="text-xs text-[var(--jn-text-muted)]">
+                    @if($incident->reviewed_at)
+                        Direview {{ $incident->reviewed_at->format('d M Y H:i') }}
+                    @else
+                        Belum direview
+                    @endif
+                </div>
+                @if(auth()->user()->hasPermission('incident.review'))
+                    <form method="POST" action="{{ route('incidents.review', $incident) }}">@csrf
+                        <button class="rounded-lg border border-[var(--jn-border)] px-4 py-2 text-xs font-semibold text-[var(--jn-text-strong)]">Tandai reviewed</button>
+                    </form>
+                @endif
+            </div>
+        </section>
+
+        <section class="incident-card p-5 sm:p-6">
+            <div class="mb-4">
+                <h2 class="text-sm font-semibold text-[var(--jn-text-strong)]">Catatan & komentar</h2>
+                <p class="mt-1 text-xs text-[var(--jn-text-muted)]">Diskusi penanganan incident. Komentar dapat diedit oleh penulis atau Admin yang memiliki izin kelola.</p>
+            </div>
+            @if(auth()->user()->hasPermission('incident.comment'))
+                <form method="POST" action="{{ route('incidents.comments.store', $incident) }}" class="mb-5 grid gap-2">
+                    @csrf
+                    <textarea name="body" rows="3" required maxlength="5000" placeholder="Tulis update penanganan, hasil pengecekan, atau informasi lapangan..." class="w-full rounded-lg border border-[var(--jn-border)] bg-[var(--jn-bg)] px-3 py-2 text-sm text-[var(--jn-text)]"></textarea>
+                    @if(auth()->user()->hasPermission('incident.comment.manage'))
+                        <label class="flex items-center gap-2 text-xs text-[var(--jn-text-muted)]"><input type="checkbox" name="is_internal" value="1"> Catatan internal</label>
+                    @endif
+                    <div class="flex justify-end"><button class="rounded-lg bg-[#164194] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D50AD]">Tambah komentar</button></div>
+                </form>
+            @endif
+            <div class="grid gap-3">
+                @forelse($comments as $item)
+                    <article class="rounded-lg border border-[var(--jn-border)] p-3">
+                        <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="font-semibold text-[var(--jn-text-strong)]">{{ $item->user_name ?: 'User dihapus' }}
+                                <span class="ml-2 font-normal text-[var(--jn-text-muted)]">{{ \Illuminate\Support\Carbon::parse($item->created_at)->format('d M Y H:i') }}{{ $item->edited_at ? ' · diedit' : '' }}</span>
+                                @if($item->is_internal)<span class="ml-2 rounded bg-amber-500/10 px-2 py-1 text-amber-500">Internal</span>@endif
+                            </div>
+                        </div>
+                        @if(auth()->id() === $item->user_id || auth()->user()->hasPermission('incident.comment.manage'))
+                            <form method="POST" action="{{ route('incidents.comments.update', [$incident, $item->id]) }}" class="grid gap-2">
+                                @csrf @method('PUT')
+                                <textarea name="body" rows="2" required maxlength="5000" class="w-full rounded-lg border border-[var(--jn-border)] bg-[var(--jn-bg)] px-3 py-2 text-sm text-[var(--jn-text)]">{{ $item->body }}</textarea>
+                                <div class="flex justify-end gap-2">
+                                    @if(auth()->user()->hasPermission('incident.comment.manage'))
+                                        <button form="delete-comment-{{ $item->id }}" class="rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-500" onclick="return confirm('Hapus komentar ini?')">Hapus</button>
+                                    @endif
+                                    <button class="rounded-lg border border-[var(--jn-border)] px-3 py-1.5 text-xs text-[var(--jn-text-strong)]">Simpan edit</button>
+                                </div>
+                            </form>
+                            @if(auth()->user()->hasPermission('incident.comment.manage'))
+                                <form id="delete-comment-{{ $item->id }}" method="POST" action="{{ route('incidents.comments.destroy', [$incident, $item->id]) }}" class="hidden">@csrf @method('DELETE')</form>
+                            @endif
+                        @else
+                            <p class="whitespace-pre-line text-sm text-[var(--jn-text)]">{{ $item->body }}</p>
+                        @endif
+                    </article>
+                @empty
+                    <p class="rounded-lg border border-dashed border-[var(--jn-border)] p-5 text-center text-xs text-[var(--jn-text-muted)]">Belum ada komentar pada incident ini.</p>
+                @endforelse
+            </div>
+        </section>
+
+        <section class="incident-card p-5 sm:p-6">
+            <h2 class="mb-3 text-sm font-semibold text-[var(--jn-text-strong)]">Activity log</h2>
+            <div class="grid gap-3">
+                @forelse($activityLogs as $log)
+                    <div class="flex gap-3 border-l-2 border-[var(--jn-border)] pl-3">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs text-[var(--jn-text)]">{{ $log->description }}</p>
+                            <p class="mt-1 text-[10px] text-[var(--jn-text-muted)]">{{ $log->user_name ?: 'System' }} · {{ \Illuminate\Support\Carbon::parse($log->created_at)->format('d M Y H:i:s') }}</p>
+                        </div>
+                    </div>
+                @empty
+                    <p class="text-xs text-[var(--jn-text-muted)]">Belum ada aktivitas manual.</p>
+                @endforelse
+            </div>
+        </section>
+
         <section class="incident-card">
             <div class="incident-section-head">
                 <div>
