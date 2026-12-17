@@ -98,6 +98,11 @@ class IncidentRecorder
                         ->where('event_type', 'LOS')
                         ->where('olt_id', $group['olt_id'])
                         ->where('started_at', '>=', $now->copy()->subMinutes(self::CORRELATION_MINUTES))
+                        ->whereDoesntHave('ports', fn ($query) => $query
+                            ->where('olt_id', $group['olt_id'])
+                            ->where('frame', $group['frame'])
+                            ->where('slot', $group['slot'])
+                            ->where('port', $group['port']))
                         ->orderBy('started_at')
                         ->lockForUpdate()
                         ->first();
