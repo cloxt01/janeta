@@ -6,7 +6,6 @@ use App\Http\Controllers\DashboardConfigurationController;
 use App\Http\Controllers\ErrorReportController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\LocationAdminController;
-use App\Http\Controllers\MonitoringWallController;
 use App\Http\Controllers\Olt\OltActivityLogController;
 use App\Http\Controllers\Olt\AutoProvisionController;
 use App\Http\Controllers\OltController;
@@ -48,14 +47,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/dashboard/customize', [DashboardConfigurationController::class, 'savePreference'])->name('dashboard.customize.save');
     Route::get('/dashboard/management/dashboards', [DashboardConfigurationController::class, 'index'])->middleware('permission:access.manage')->name('dashboard-management.index');
     Route::put('/dashboard/management/dashboards/roles/{role}', [DashboardConfigurationController::class, 'updateRole'])->middleware('permission:access.manage')->name('dashboard-management.roles.update');
-
-    // Dedicated fullscreen NOC monitoring wall.
-    Route::get('/dashboard/monitoring-wall', [MonitoringWallController::class, 'index'])
-        ->middleware('permission:dashboard.view')
-        ->name('monitoring-wall');
-    Route::get('/api/v1/monitoring-wall', [MonitoringWallController::class, 'data'])
-        ->middleware(['permission:dashboard.view', 'throttle:60,1'])
-        ->name('api.v1.monitoring-wall');
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])
