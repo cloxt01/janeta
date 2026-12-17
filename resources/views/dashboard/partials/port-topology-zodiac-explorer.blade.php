@@ -27,7 +27,7 @@
                         ->map(fn ($name) => ['name' => $name, 'port' => $port]);
                 })->groupBy('name')->map(fn ($items, $name) => [
                     'name' => $name,
-                    'ports' => $items->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? '')->values(),
+                    'ports' => $items->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''))->values(),
                 ])->values();
 
                 return ['name' => $kelurahanName, 'ports' => $kelurahanPorts->values(), 'subAreas' => $subAreas];
