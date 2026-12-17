@@ -40,6 +40,21 @@ return [
                 PDO::ATTR_TIMEOUT => 10,
             ]) : [],
         ],
+        // External RADIUS database: customer and geographic reference data (read-only).
+        'radius' => [
+            'driver' => 'mysql',
+            'host' => env('RADIUS_DB_HOST'),
+            'port' => env('RADIUS_DB_PORT', '3306'),
+            'database' => env('RADIUS_DB_DATABASE', 'radius'),
+            'username' => env('RADIUS_DB_USERNAME'),
+            'password' => env('RADIUS_DB_PASSWORD', ''),
+            'charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '', 'strict' => true,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                PDO::MYSQL_ATTR_SSL_CA => env('RADIUS_DB_SSL_CA'),
+                PDO::ATTR_TIMEOUT => 10,
+            ]) : [],
+        ],
         'mariadb' => [
             'driver' => 'mariadb', 'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'), 'port' => env('DB_PORT', '3306'),
