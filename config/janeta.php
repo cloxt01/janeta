@@ -25,6 +25,7 @@ return [
     'alarm_interval' => (int) env('JANETA_ALARM_INTERVAL', 60),
     'alarm_snapshot_max_age_minutes' => (int) env('JANETA_ALARM_SNAPSHOT_MAX_AGE_MINUTES', 10),
     'alarm_threshold' => (int) env('JANETA_ALARM_LOS_THRESHOLD', 8),
+    'alarm_correlation_minutes' => (int) env('JANETA_ALARM_CORRELATION_MINUTES', 5),
     'alarm_chat_id' => env('JANETA_ALARM_CHAT_ID'),
 
     'ssh_timeout' => (int) env('OLT_SSH_TIMEOUT', 10),

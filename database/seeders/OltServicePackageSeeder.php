@@ -1,9 +1,9 @@
 <?php
 
-namespace Database\\Seeders;
+namespace Database\Seeders;
 
-use Illuminate\\Database\\Seeder;
-use Illuminate\\Support\\Facades\\DB;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class OltServicePackageSeeder extends Seeder
 {
@@ -35,16 +35,30 @@ class OltServicePackageSeeder extends Seeder
             $oltId = $package['olt_id'];
             $name = $package['name'];
 
+            // VLAN is required by the table. Do not insert an incomplete package
+            // or overwrite an existing VLAN with null until its OLT mapping is defined.
+            if ($package['vlan_id'] === null) {
+                continue;
+            }
+
+            $values = [
+                'ont_lineprofile_id' => $package['ont_lineprofile_id'],
+                'ont_srvprofile_id' => $package['ont_srvprofile_id'],
+                'gemport' => $package['gemport'],
+                'vlan_id' => $package['vlan_id'],
+                'is_active' => true,
+            ];
+
+            // Preserve existing optional profile values when the mapping is unknown.
+            $values = array_filter(
+                $values,
+                fn ($value, $key) => $key === 'is_active' || $value !== null,
+                ARRAY_FILTER_USE_BOTH
+            );
+
             DB::table('olt_service_packages')->updateOrInsert(
                 ['olt_id' => $oltId, 'name' => $name],
-                [
-                    'ont_lineprofile_id' => $package['ont_lineprofile_id'],
-                    'ont_srvprofile_id' => $package['ont_srvprofile_id'],
-                    'gemport' => $package['gemport'],
-                    'vlan_id' => $package['vlan_id'],
-                    'is_active' => true,
-                    'updated_at' => now(),
-                ]
+                $values
             );
         }
     }

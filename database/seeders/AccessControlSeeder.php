@@ -26,6 +26,11 @@ class AccessControlSeeder extends Seeder
                     'dashboard.view' => 'Melihat Dashboard',
                 ],
 
+                'Customer Intelligence' => [
+                    'customer.intelligence.view' => 'Melihat Customer Intelligence 360°',
+                    'customer-360.pppoe-credentials.view' => 'Melihat Username dan Password PPPoE pelanggan',
+                ],
+
                 'ONT' => [
                     'ont.lookup'     => 'Mengecek ONT (Live)',
                     'ont.processing' => 'Melihat Proses ONT',
@@ -93,6 +98,11 @@ class AccessControlSeeder extends Seeder
                     'tools.auto-provision' => 'Melihat Auto Provision ONT',
                     'tools.auto-provision.execute' => 'Menjalankan Auto Provision ONT',
                     'incident.view' => 'Melihat daftar dan detail incident',
+                    'incident.comment' => 'Menambahkan dan mengubah komentar incident sendiri',
+                    'incident.comment.manage' => 'Mengelola komentar seluruh pengguna pada incident',
+                    'incident.workflow.manage' => 'Mengubah status penanganan incident',
+                    'incident.assign' => 'Menetapkan PIC incident',
+                    'incident.review' => 'Meninjau dan memberi mark pada incident',
                 ]
             ];
 
@@ -186,6 +196,8 @@ class AccessControlSeeder extends Seeder
                 // Administrasi sistem
                 'admin' => [
                     'dashboard.view',
+                    'customer.intelligence.view',
+                    'customer-360.pppoe-credentials.view',
 
                     // ONT
                     'ont.lookup',
@@ -200,6 +212,11 @@ class AccessControlSeeder extends Seeder
                     //Tools
                     'tools.ont-inspector',
                     'incident.view',
+                    'incident.comment',
+                    'incident.comment.manage',
+                    'incident.workflow.manage',
+                    'incident.assign',
+                    'incident.review',
 
                     // Activity
                     'activity.olt.view',
@@ -247,6 +264,7 @@ class AccessControlSeeder extends Seeder
                 // Operasional jaringan
                 'noc' => [
                     'dashboard.view',
+                    'customer.intelligence.view',
 
                     // ONT
                     'ont.lookup',
@@ -262,6 +280,8 @@ class AccessControlSeeder extends Seeder
                     // Tools
                     'tools.ont-inspector',
                     'incident.view',
+                    'incident.comment',
+                    'incident.workflow.manage',
 
                     // OLT port operations and Auto Provision
                     'olt.port.scan',
@@ -279,6 +299,7 @@ class AccessControlSeeder extends Seeder
                 // Customer Care
                 'customer-care' => [
                     'dashboard.view',
+                    'customer.intelligence.view',
                     'ont.lookup',
                     'ont.search',
                     'ont.processing',

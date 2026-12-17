@@ -546,6 +546,7 @@ final class ScrapeManager
 
                             return [
                                 'serial_number' => $snapshot->serial_number,
+                                'customer_id' => $snapshot->customer_id,
                                 'olt_id' => $snapshot->olt_id,
                                 'frame' => $snapshot->frame,
                                 'slot' => $snapshot->slot,

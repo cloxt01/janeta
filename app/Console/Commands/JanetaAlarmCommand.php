@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Incident;
+use App\Models\IncidentPort;
 use App\Models\Olt;
 use App\Models\OltPortDescription;
 use App\Models\OntSnapshot;
@@ -227,15 +228,16 @@ class JanetaAlarmCommand extends Command
                     'name',
                     collect($grouped)->pluck('olt')->unique()
                 )->pluck('id', 'name');
-                $activeIncidents = Incident::query()
+                $activeIncidents = IncidentPort::query()
                     ->whereNull('resolved_at')
                     ->whereIn('olt_id', $oltIds->values())
-                    ->get(['id', 'olt_id', 'frame', 'slot', 'port'])
-                    ->keyBy(fn (Incident $incident): string => OltPortDescription::positionKey(
-                        $incident->olt_id,
-                        $incident->frame,
-                        $incident->slot,
-                        $incident->port
+                    ->with('incident')
+                    ->get()
+                    ->keyBy(fn (IncidentPort $port): string => OltPortDescription::positionKey(
+                        $port->olt_id,
+                        $port->frame,
+                        $port->slot,
+                        $port->port
                     ));
                 $alarmLog->info('Active incident records loaded', [
                     'active_count' => $activeIncidents->count(),
@@ -337,17 +339,19 @@ class JanetaAlarmCommand extends Command
                             $group['slot'],
                             $group['port']
                         );
-                    $incident = $positionKey === null
-                        ? null
-                        : $activeIncidents->get($positionKey);
+                    $portIncident = $positionKey === null ? null : $activeIncidents->get($positionKey);
+                    $incident = $portIncident?->incident;
                     if ($incident === null && $oltId !== null) {
-                        $incident = Incident::query()
+                        $portIncident = IncidentPort::query()
+                            ->whereNull('resolved_at')
                             ->where('olt_id', $oltId)
                             ->where('frame', $group['frame'])
                             ->where('slot', $group['slot'])
                             ->where('port', $group['port'])
                             ->orderByDesc('id')
-                            ->first(['id', 'olt_id', 'frame', 'slot', 'port']);
+                            ->with('incident')
+                            ->first();
+                        $incident = $portIncident?->incident;
                     }
                     $incidentUrl = $incident ? route('incidents.show', $incident->id) : null;
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\CustomerDowntimeController;
 use App\Http\Controllers\DashboardConfigurationController;
 use App\Http\Controllers\ErrorReportController;
 use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\CustomerIntelligenceController;
 use App\Http\Controllers\LocationAdminController;
 use App\Http\Controllers\Olt\OltActivityLogController;
 use App\Http\Controllers\Olt\AutoProvisionController;
@@ -59,6 +60,19 @@ Route::middleware('auth')->group(function () {
         ->middleware(['permission:dashboard.view', 'throttle:120,1'])
         ->name('api.v1.network.ports');
 
+    // Customer Intelligence
+    Route::get('/dashboard/customers', [CustomerIntelligenceController::class, 'index'])
+        ->middleware('permission:customer.intelligence.view')
+        ->name('customers.index');
+    Route::get('/dashboard/customers/{customerId}', [CustomerIntelligenceController::class, 'show'])
+        ->where('customerId', '[A-Za-z0-9_-]+')
+        ->middleware('permission:customer.intelligence.view')
+        ->name('customers.show');
+    Route::post('/dashboard/customers/{customerId}/pppoe-credentials', [CustomerIntelligenceController::class, 'revealPppoeCredentials'])
+        ->where('customerId', '[A-Za-z0-9_-]+')
+        ->middleware(['permission:customer-360.pppoe-credentials.view', 'throttle:10,1'])
+        ->name('customers.pppoe-credentials');
+
     // ONT Lookup Page
     Route::get('/dashboard/ont', [DashboardController::class, 'ontLookup'])
         ->middleware('permission:ont.lookup')
@@ -84,6 +98,12 @@ Route::middleware('auth')->group(function () {
         ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/{incident}', 'show')->whereNumber('incident')->name('show');
+            Route::put('/{incident}/workflow', 'updateWorkflow')->whereNumber('incident')->middleware('permission:incident.workflow.manage')->name('workflow.update');
+            Route::put('/{incident}/assignment', 'assign')->whereNumber('incident')->middleware('permission:incident.assign')->name('assign');
+            Route::post('/{incident}/review', 'review')->whereNumber('incident')->middleware('permission:incident.review')->name('review');
+            Route::post('/{incident}/comments', 'storeComment')->whereNumber('incident')->middleware('permission:incident.comment')->name('comments.store');
+            Route::put('/{incident}/comments/{comment}', 'updateComment')->whereNumber('incident')->whereNumber('comment')->middleware('permission:incident.comment')->name('comments.update');
+            Route::delete('/{incident}/comments/{comment}', 'deleteComment')->whereNumber('incident')->whereNumber('comment')->middleware('permission:incident.comment.manage')->name('comments.destroy');
         });
 
     /*

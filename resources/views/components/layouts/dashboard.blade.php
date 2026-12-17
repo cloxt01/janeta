@@ -1983,8 +1983,22 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
   border:1px solid var(--jn-border); border-radius:var(--jn-radius);
   box-shadow:0 8px 24px rgba(2,12,27,.035);
 }
-.jn-main .jn-link { color:var(--jn-primary)!important; font-weight:600; }
-.jn-main .jn-link:hover { color:var(--jn-primary-hover)!important; }
+/* Action links: high contrast in dark/light themes, styled as clear secondary actions. */
+.jn-main a.jn-link {
+  display:inline-flex; align-items:center; justify-content:center; gap:.4rem;
+  min-height:34px; padding:7px 11px;
+  color:var(--jn-text-strong)!important;
+  background:var(--jn-surface-2);
+  border:1px solid var(--jn-border); border-radius:9px;
+  font-weight:650; text-decoration:none;
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.jn-main a.jn-link:hover {
+  color:var(--jn-text-strong)!important;
+  background:var(--jn-panel-hover); border-color:var(--jn-primary);
+  box-shadow:0 0 0 2px var(--jn-primary-soft);
+}
+.jn-main a.jn-link:active { transform:translateY(1px); }
 
 /* A few older pages use Tailwind Slate utilities instead of arbitrary colors. */
 .jn-main [class~="text-slate-900"],.jn-main [class~="text-slate-800"],
@@ -2627,6 +2641,13 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
                     'route' => 'dashboard',
                     'match' => ['dashboard'],
                     'can' => $can('dashboard.view'),
+                ],
+                [
+                    'label' => 'Customer Intelligence',
+                    'icon' => 'users-round',
+                    'route' => 'customers.index',
+                    'match' => ['customers.*'],
+                    'can' => $can('customer.intelligence.view'),
                 ],
                 [
                     'label' => 'Cari ONT',
