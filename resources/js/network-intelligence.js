@@ -46,6 +46,7 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
 
     function selectTopologyNode(node) {
         if (!node) return;
+        areaNodes.forEach(item => item.classList.remove('selected'));
         topologyNodes.forEach(item => item.classList.toggle('selected', item === node));
         if (emptyDetail) emptyDetail.hidden = true;
         if (detail) detail.hidden = false;
@@ -89,13 +90,17 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
         const row = directoryRow;
         if (row) {
             const link = root.querySelector('.jn-constellation-open-directory');
-            if (link) link.onclick = event => {
+            if (link) {
+                link.href = '#port-directory';
+                link.innerHTML = 'Lihat di Port Directory <span>→</span>';
+                link.onclick = event => {
                 event.preventDefault();
                 row.hidden = false;
                 row.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 row.classList.add('is-topology-focused');
                 window.setTimeout(() => row.classList.remove('is-topology-focused'), 1800);
-            };
+                };
+            }
         }
     }
 
