@@ -15,11 +15,13 @@ use App\Scraper\Exceptions\OltInactiveException;
 use App\Scraper\Exceptions\ScraperException;
 use App\Services\NetworkPortChangePublisher;
 use App\Services\PortSnapshotRecorder;
+use App\Services\OltPortCoverageSyncService;
 use Closure;
 use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
 
