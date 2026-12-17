@@ -108,10 +108,10 @@ class IncidentController extends Controller
         $descriptions = OltPortDescription::forPositions($ports->map(fn ($port) => [
             'olt_id' => $port->olt_id, 'frame' => $port->frame, 'slot' => $port->slot, 'port' => $port->port,
         ]));
-        $ports->transform(function ($port) use ($descriptions) {
+        $ports->transform(function ($port) use ($descriptions, $incident) {
             $key = OltPortDescription::positionKey($port->olt_id, $port->frame, $port->slot, $port->port);
             $port->description = $descriptions->get($key);
-            $port->down_count = DB::table('incident_customers')->where('incident_id', $this->incidentId ?? 0)->count();
+            $port->down_count = DB::table('incident_customers')->where('incident_id', $incident->id)->where('olt_id', $port->olt_id)->where('frame', $port->frame)->where('slot', $port->slot)->where('port', $port->port)->whereNull('up_at')->count();
             return $port;
         });
 
