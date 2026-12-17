@@ -98,6 +98,11 @@ class AccessControlSeeder extends Seeder
                     'tools.auto-provision' => 'Melihat Auto Provision ONT',
                     'tools.auto-provision.execute' => 'Menjalankan Auto Provision ONT',
                     'incident.view' => 'Melihat daftar dan detail incident',
+                    'incident.comment' => 'Menambahkan dan mengubah komentar incident sendiri',
+                    'incident.comment.manage' => 'Mengelola komentar seluruh pengguna pada incident',
+                    'incident.workflow.manage' => 'Mengubah status penanganan incident',
+                    'incident.assign' => 'Menetapkan PIC incident',
+                    'incident.review' => 'Meninjau dan memberi mark pada incident',
                 ]
             ];
 
@@ -207,6 +212,11 @@ class AccessControlSeeder extends Seeder
                     //Tools
                     'tools.ont-inspector',
                     'incident.view',
+                    'incident.comment',
+                    'incident.comment.manage',
+                    'incident.workflow.manage',
+                    'incident.assign',
+                    'incident.review',
 
                     // Activity
                     'activity.olt.view',
@@ -270,6 +280,8 @@ class AccessControlSeeder extends Seeder
                     // Tools
                     'tools.ont-inspector',
                     'incident.view',
+                    'incident.comment',
+                    'incident.workflow.manage',
 
                     // OLT port operations and Auto Provision
                     'olt.port.scan',
