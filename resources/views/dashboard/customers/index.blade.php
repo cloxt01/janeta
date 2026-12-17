@@ -55,7 +55,7 @@
             </form>
             <div class="ci-table-wrap">
                 <table class="ci-table">
-                    <thead><tr><th>Pelanggan</th><th>Status Billing</th><th>Telepon</th><th>Wilayah</th><th>Paket</th><th></th></tr></thead>
+                    <thead><tr><th>Pelanggan</th><th>Status Billing</th><th>Telepon</th><th>Wilayah</th><th></th></tr></thead>
                     <tbody>
                     @forelse($customers as $item)
                         <tr>
@@ -63,11 +63,10 @@
                             <td><span class="ci-status {{ strtolower($item->status_customer ?? '') }}">{{ $item->status_customer ?: 'Unknown' }}</span></td>
                             <td>{{ $item->phonenumber ?: '—' }}</td>
                             <td>{{ $item->branch_name ?: '—' }}<span class="ci-muted">{{ $item->area_name ?: 'Area —' }} · {{ $item->sub_area_name ?: 'Sub Area —' }}</span><span class="ci-muted">{{ $item->city_name ?: 'Kota —' }} · {{ $item->kelurahan_name ?: 'Kelurahan —' }}</span></td>
-                            <td>{{ $item->subscription_name ?: ($item->subcription_id ?: '—') }}</td>
                             <td><a class="ci-open" href="{{ route('customers.show', $item->customer_id) }}">Buka detail →</a></td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="ci-empty">{{ $search !== '' ? 'Tidak ada pelanggan yang cocok dengan pencarian.' : 'Belum ada data pelanggan.' }}</td></tr>
+                        <tr><td colspan="5" class="ci-empty">{{ $search !== '' ? 'Tidak ada pelanggan yang cocok dengan pencarian.' : 'Belum ada data pelanggan.' }}</td></tr>
                     @endforelse
                     </tbody>
                 </table>
