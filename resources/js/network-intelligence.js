@@ -106,6 +106,52 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
         });
     });
 
+    const areaNodes = [...root.querySelectorAll('[data-area-node]')];
+    function selectTopologyArea(node) {
+        if (!node) return;
+        topologyNodes.forEach(item => item.classList.remove('selected'));
+        areaNodes.forEach(item => item.classList.toggle('selected', item === node));
+        if (emptyDetail) emptyDetail.hidden = true;
+        if (detail) detail.hidden = false;
+        const position = root.querySelector('[data-detail-position]');
+        const status = root.querySelector('[data-detail-status]');
+        if (position) position.textContent = 'AREA · ' + node.dataset.areaName;
+        if (status) {
+            status.textContent = 'CAKUPAN WILAYAH';
+            status.className = 'jn-constellation-status online';
+        }
+        const stats = { totalOnt: '0', online: '0', offline: '0', los: '0', dyingGasp: '0' };
+        Object.keys(stats).forEach(field => {
+            const target = root.querySelector('[data-detail-stat="' + field + '"]');
+            if (target) target.textContent = '—';
+        });
+        const coverage = {
+            branches: '—', cities: '—', kelurahans: '—',
+            areas: node.dataset.areaName || '—', 'sub-areas': 'Klik area untuk melihat relasi port.',
+        };
+        Object.entries(coverage).forEach(([field, value]) => {
+            const row = root.querySelector('[data-detail-coverage-row="' + field + '"]');
+            const target = root.querySelector('[data-detail-coverage="' + field + '"]');
+            if (row) row.hidden = false;
+            if (target) target.textContent = value;
+        });
+        const customerCount = root.querySelector('[data-detail-customer-count]');
+        if (customerCount) customerCount.textContent = '';
+        const coverageEmpty = root.querySelector('[data-detail-coverage-empty]');
+        if (coverageEmpty) coverageEmpty.hidden = true;
+        const link = root.querySelector('.jn-constellation-open-directory');
+        if (link) {
+            link.removeAttribute('href');
+            link.textContent = 'Port terhubung: ' + (node.dataset.areaPorts || '—');
+        }
+    }
+    areaNodes.forEach(node => {
+        node.addEventListener('click', () => selectTopologyArea(node));
+        node.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectTopologyArea(node); }
+        });
+    });
+
     // Filter directory by port number while keeping every row in the DOM for Reverb updates.
     const slotFilter = root.querySelector('[data-slot-filter]');
     const slotFilterInfo = root.querySelector('[data-slot-filter-info]');
