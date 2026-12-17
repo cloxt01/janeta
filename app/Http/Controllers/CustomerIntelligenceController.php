@@ -235,11 +235,19 @@ class CustomerIntelligenceController extends Controller
             $operationalInsight = 'Masih terdapat downtime yang berstatus ONGOING dan belum tercatat pulih.';
         }
 
-        $lifecycle = collect();
-        foreach ($ontHistories as $history) {
+        // Satu baris per serial number: snapshot aktif selalu menang atas arsip lama.
+        $lifecycleBySerial = collect();
+
+        foreach ($ontHistories->sortByDesc('removed_at') as $history) {
+            $serial = strtoupper(trim((string) $history->serial_number));
+            if ($serial === '' || $lifecycleBySerial->has($serial)) {
+                continue;
+            }
+
             $data = $history->snapshot_data ?? [];
-            $lifecycle->push((object) [
+            $lifecycleBySerial->put($serial, (object) [
                 'type' => 'archived',
+                'status_label' => 'Diarsipkan',
                 'serial_number' => $history->serial_number,
                 'model' => $data['ont_model'] ?? null,
                 'vendor' => $data['ont_vendor'] ?? null,
@@ -249,13 +257,41 @@ class CustomerIntelligenceController extends Controller
                 'slot' => $history->slot,
                 'port' => $history->port,
                 'ont_id' => $history->ont_id,
-                'event_at' => $history->removed_at,
+                'last_seen_at' => $history->last_seen_at ?? ($data['last_scraped_at'] ?? $history->removed_at),
+                'archived_at' => $history->removed_at,
                 'reason' => $history->reason,
                 'rx_power' => $data['ont_rx_power_dbm'] ?? null,
                 'tx_power' => $data['ont_tx_power_dbm'] ?? null,
             ]);
         }
 
+        foreach ($currentOnts as $ont) {
+            $serial = strtoupper(trim((string) $ont->serial_number));
+            if ($serial === '') {
+                continue;
+            }
+
+            $lifecycleBySerial->put($serial, (object) [
+                'type' => 'current',
+                'status_label' => 'Aktif di OLT',
+                'serial_number' => $ont->serial_number,
+                'model' => $ont->ont_model,
+                'vendor' => $ont->ont_vendor,
+                'run_state' => $ont->run_state,
+                'olt_name' => $ont->olt?->name,
+                'frame' => $ont->frame,
+                'slot' => $ont->slot,
+                'port' => $ont->port,
+                'ont_id' => $ont->ont_id,
+                'last_seen_at' => $ont->last_scraped_at,
+                'archived_at' => null,
+                'reason' => null,
+                'rx_power' => $ont->ont_rx_power_dbm,
+                'tx_power' => $ont->ont_tx_power_dbm,
+            ]);
+        }
+
+        $lifecycle = $lifecycleBySerial->values()->sortByDesc('last_seen_at')->values();
 
         return view('dashboard.customers.show', [
             'customer' => $customer,
