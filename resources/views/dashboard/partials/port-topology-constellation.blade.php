@@ -5,14 +5,38 @@
         'slot' => $slotScan['slot'],
     ]))->values();
     $topologyCount = max(1, $topologyPorts->count());
-    $topologyCx = 360;
-    $topologyCy = 238;
-    $topologyRadius = 184;
+
+    // Build real Port -> Area relationships from the persisted coverage snapshot.
+    // A port may link to multiple areas, and an area may be linked by multiple ports.
+    $topologyAreaNodes = $topologyPorts
+        ->flatMap(function ($port) {
+            return collect(explode(',', (string) ($port['coverage']['areas'] ?? '')))
+                ->map(fn ($area) => trim($area))
+                ->filter()
+                ->map(fn ($area) => ['name' => $area, 'port_key' => $port['slot'].'/'.$port['port']]);
+        })
+        ->groupBy('name')
+        ->map(fn ($items, $name) => [
+            'name' => $name,
+            'ports' => $items->pluck('port_key')->unique()->values(),
+        ])
+        ->values();
+    $topologySvgHeight = max(476, 100 + ($topologyAreaNodes->count() * 76));
+    $topologyCx = 245;
+    $topologyCy = $topologySvgHeight / 2;
+    $topologyRadius = 142;
+    $topologyAreaX = 625;
 @endphp
 <style>
 .jn-constellation{margin:18px 0 22px;padding:18px;border:1px solid var(--jn-border);border-radius:14px;background:radial-gradient(ellipse at 50% 45%,rgba(22,65,148,.10),transparent 65%),var(--jn-panel)}
 .jn-constellation-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:10px}.jn-constellation-kicker,.jn-constellation-detail-kicker{font-size:9px;letter-spacing:.16em;font-weight:700;color:var(--jn-text-muted)}.jn-constellation-title{margin-top:4px;font-size:17px;font-weight:700;color:var(--jn-text-strong)}.jn-constellation-title span{font-weight:400;color:var(--jn-text-muted)}.jn-constellation-subtitle{margin-top:4px;font-size:11px;color:var(--jn-text-muted)}.jn-constellation-count{display:flex;flex-direction:column;align-items:flex-end}.jn-constellation-count strong{font:700 22px ui-monospace,monospace}.jn-constellation-count span{font-size:8px;letter-spacing:.12em;color:var(--jn-text-muted)}
-.jn-constellation-layout{display:grid;grid-template-columns:minmax(0,1fr) 205px;gap:18px;align-items:center}.jn-constellation-canvas{min-width:0}.jn-constellation-canvas svg{display:block;width:100%;max-height:460px;overflow:visible}.jn-constellation-link{stroke:var(--jn-text-muted);stroke-opacity:.18;stroke-width:1}.jn-constellation-node{cursor:pointer;outline:none}.jn-constellation-hit{fill:transparent;stroke:transparent;stroke-width:2}.jn-constellation-dot{stroke:var(--jn-panel);stroke-width:2;transition:r .15s,filter .15s}.jn-constellation-node.online .jn-constellation-dot{fill:#22c55e}.jn-constellation-node.offline .jn-constellation-dot{fill:#eab308}.jn-constellation-node.los .jn-constellation-dot{fill:#ef4444}.jn-constellation-node.inactive .jn-constellation-dot{fill:#89919d}.jn-constellation-node.selected .jn-constellation-hit,.jn-constellation-node:focus .jn-constellation-hit{stroke:var(--jn-accent);stroke-opacity:.9}.jn-constellation-node.selected .jn-constellation-dot{r:7;filter:drop-shadow(0 0 5px currentColor)}.jn-constellation-label{fill:var(--jn-text-muted);font-size:8px;pointer-events:none}.jn-constellation-core{fill:#164194;stroke:#6ea4ff;stroke-width:1.5}.jn-constellation-core-ring{fill:none;stroke:#3b82f6;stroke-opacity:.35;stroke-dasharray:3 5}.jn-constellation-core-title{fill:white;font-size:14px;font-weight:800}.jn-constellation-core-name{fill:#dbeafe;font-size:10px}.jn-constellation-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;font-size:10px;color:var(--jn-text-muted)}.jn-constellation-legend span{display:inline-flex;align-items:center;gap:6px}.jn-constellation-legend i{width:7px;height:7px;border-radius:50%;background:#89919d}.jn-constellation-legend i.online{background:#22c55e}.jn-constellation-legend i.offline{background:#eab308}.jn-constellation-legend i.los{background:#ef4444}
+.jn-constellation-layout{display:grid;grid-template-columns:minmax(0,1fr) 205px;gap:18px;align-items:center}.jn-constellation-canvas{min-width:0}.jn-constellation-canvas svg{display:block;width:100%;max-height:460px;overflow:visible}.jn-constellation-link{stroke:var(--jn-text-muted);stroke-opacity:.25;stroke-width:1.4}
+.jn-constellation-area-link{fill:none;stroke:#3978d4;stroke-opacity:.55;stroke-width:1.8;stroke-dasharray:5 4}
+.jn-constellation-area-box{fill:var(--jn-surface);stroke:#3978d4;stroke-opacity:.75;stroke-width:1.2}
+.jn-constellation-area-node{cursor:pointer;outline:none}
+.jn-constellation-area-node:focus .jn-constellation-area-box,.jn-constellation-area-node.selected .jn-constellation-area-box{stroke:var(--jn-accent);stroke-width:2.5}
+.jn-constellation-area-title{fill:var(--jn-text-strong);font-size:9px;font-weight:700;pointer-events:none}
+.jn-constellation-area-meta{fill:var(--jn-text-muted);font-size:7px;pointer-events:none}.jn-constellation-node{cursor:pointer;outline:none}.jn-constellation-hit{fill:transparent;stroke:transparent;stroke-width:2}.jn-constellation-dot{stroke:var(--jn-panel);stroke-width:2;transition:r .15s,filter .15s}.jn-constellation-node.online .jn-constellation-dot{fill:#22c55e}.jn-constellation-node.offline .jn-constellation-dot{fill:#eab308}.jn-constellation-node.los .jn-constellation-dot{fill:#ef4444}.jn-constellation-node.inactive .jn-constellation-dot{fill:#89919d}.jn-constellation-node.selected .jn-constellation-hit,.jn-constellation-node:focus .jn-constellation-hit{stroke:var(--jn-accent);stroke-opacity:.9}.jn-constellation-node.selected .jn-constellation-dot{r:7;filter:drop-shadow(0 0 5px currentColor)}.jn-constellation-label{fill:var(--jn-text-muted);font-size:8px;pointer-events:none}.jn-constellation-core{fill:#164194;stroke:#6ea4ff;stroke-width:1.5}.jn-constellation-core-ring{fill:none;stroke:#3b82f6;stroke-opacity:.35;stroke-dasharray:3 5}.jn-constellation-core-title{fill:white;font-size:14px;font-weight:800}.jn-constellation-core-name{fill:#dbeafe;font-size:10px}.jn-constellation-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;font-size:10px;color:var(--jn-text-muted)}.jn-constellation-legend span{display:inline-flex;align-items:center;gap:6px}.jn-constellation-legend i{width:7px;height:7px;border-radius:50%;background:#89919d}.jn-constellation-legend i.online{background:#22c55e}.jn-constellation-legend i.offline{background:#eab308}.jn-constellation-legend i.los{background:#ef4444}
 .jn-constellation-detail{min-height:190px;padding:14px;border:1px solid var(--jn-border);border-radius:11px;background:var(--jn-surface)}.jn-constellation-empty{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;color:var(--jn-text-muted)}.jn-constellation-empty>span{font-size:30px;color:var(--jn-accent)}.jn-constellation-empty strong{font-size:12px;color:var(--jn-text)}.jn-constellation-empty small{font-size:10px}.jn-constellation-port-title{margin-top:12px;font-size:11px;color:var(--jn-text-muted)}.jn-constellation-port-title strong{font:700 17px ui-monospace,monospace;color:var(--jn-text-strong)}.jn-constellation-status{display:inline-flex;margin-top:7px;padding:4px 8px;border-radius:5px;background:var(--jn-active);font-size:9px;font-weight:800;letter-spacing:.08em}.jn-constellation-status.online{color:#22c55e}.jn-constellation-status.offline{color:#eab308}.jn-constellation-status.los{color:#ef4444}.jn-constellation-status.inactive{color:var(--jn-text-muted)}.jn-constellation-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.jn-constellation-stats div{display:flex;flex-direction:column;gap:2px}.jn-constellation-stats strong{font:700 16px ui-monospace,monospace;color:var(--jn-text)}.jn-constellation-stats span{font-size:9px;color:var(--jn-text-muted)}.jn-constellation-open-directory{display:flex;justify-content:space-between;align-items:center;margin-top:15px;padding-top:10px;border-top:1px solid var(--jn-border);font-size:10px;color:var(--jn-text);text-decoration:none}.jn-constellation-open-directory:hover{color:var(--jn-accent-hover)}.jn-constellation-coverage{margin-top:14px;padding-top:11px;border-top:1px solid var(--jn-border)}.jn-constellation-coverage-list{display:grid;gap:8px;margin-top:9px}.jn-constellation-coverage-list>div{display:grid;grid-template-columns:68px minmax(0,1fr);gap:8px;align-items:start}.jn-constellation-coverage-list span{font-size:9px;color:var(--jn-text-muted)}.jn-constellation-coverage-list strong{font-size:10px;line-height:1.5;font-weight:600;color:var(--jn-text);overflow-wrap:anywhere}.jn-constellation-coverage-empty{display:block;margin-top:8px;font-size:9px;color:var(--jn-text-muted)}[data-port-row].is-topology-focused{outline:2px solid var(--jn-accent);outline-offset:-2px;background:var(--jn-accent-soft)}
 @media(max-width:760px){.jn-constellation{padding:12px}.jn-constellation-layout{grid-template-columns:1fr}.jn-constellation-detail{min-height:0}.jn-constellation-canvas svg{max-height:360px}.jn-constellation-label{font-size:7px}}
 
@@ -47,7 +71,7 @@
     </div>
     <div class="jn-constellation-layout">
         <div class="jn-constellation-canvas">
-            <svg viewBox="0 0 720 476" role="img" aria-label="Peta topologi port OLT {{ $selectedOlt?->name }}">
+            <svg viewBox="0 0 760 {{ $topologySvgHeight }}" role="img" aria-label="Topologi OLT, port, dan area cakupan {{ $selectedOlt?->name }}">
                 <defs>
                     <radialGradient id="jn-olt-halo-{{ $selectedOlt?->id }}">
                         <stop offset="0%" stop-color="#164194" stop-opacity=".3"/>
@@ -70,6 +94,32 @@
                         <circle cx="{{ round($x, 2) }}" cy="{{ round($y, 2) }}" r="10" class="jn-constellation-hit"/>
                         <circle cx="{{ round($x, 2) }}" cy="{{ round($y, 2) }}" r="5" class="jn-constellation-dot"/>
                         <text x="{{ round($x, 2) }}" y="{{ round($y + 19, 2) }}" text-anchor="middle" class="jn-constellation-label">{{ $port['slot'] }}/{{ $port['port'] }}</text>
+                    </g>
+                @endforeach
+
+                {{-- Port -> Area links. These are drawn only from persisted snapshot relationships. --}}
+                @foreach($topologyAreaNodes as $areaIndex => $areaNode)
+                    @php $areaY = 50 + ($areaIndex * 76); @endphp
+                    @foreach($topologyPorts as $portIndex => $port)
+                        @if($areaNode['ports']->contains($port['slot'].'/'.$port['port']))
+                            @php
+                                $portAngle = (-90 + (360 * $portIndex / $topologyCount)) * pi() / 180;
+                                $portX = $topologyCx + $topologyRadius * cos($portAngle);
+                                $portY = $topologyCy + $topologyRadius * sin($portAngle);
+                            @endphp
+                            <path d="M {{ round($portX, 2) }} {{ round($portY, 2) }} C {{ round($portX + 70, 2) }} {{ round($portY, 2) }}, {{ $topologyAreaX - 90 }} {{ $areaY + 18 }}, {{ $topologyAreaX - 52 }} {{ $areaY + 18 }}"
+                                class="jn-constellation-area-link"/>
+                        @endif
+                    @endforeach
+                @endforeach
+                @foreach($topologyAreaNodes as $areaIndex => $areaNode)
+                    @php $areaY = 50 + ($areaIndex * 76); @endphp
+                    <g class="jn-constellation-area-node" data-area-node data-area-name="{{ $areaNode['name'] }}"
+                       data-area-ports="{{ $areaNode['ports']->implode(', ') }}" tabindex="0" role="button"
+                       aria-label="Area {{ $areaNode['name'] }}, {{ $areaNode['ports']->count() }} port terhubung">
+                        <rect x="{{ $topologyAreaX - 52 }}" y="{{ $areaY }}" width="120" height="38" rx="9" class="jn-constellation-area-box"/>
+                        <text x="{{ $topologyAreaX + 8 }}" y="{{ $areaY + 16 }}" text-anchor="middle" class="jn-constellation-area-title">{{ \Illuminate\Support\Str::limit($areaNode['name'], 18) }}</text>
+                        <text x="{{ $topologyAreaX + 8 }}" y="{{ $areaY + 29 }}" text-anchor="middle" class="jn-constellation-area-meta">{{ $areaNode['ports']->count() }} PORT LINK</text>
                     </g>
                 @endforeach
                 <circle cx="{{ $topologyCx }}" cy="{{ $topologyCy }}" r="47" class="jn-constellation-core"/>
@@ -169,7 +219,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-topology-fullscreen]').forEach(button => {
-        const panel = button.closest('[data-network-intelligence]');
+        const panel = button.closest('[data-constellation]');
         if (!panel) return;
         const update = () => {
             const active = document.fullscreenElement === panel;
