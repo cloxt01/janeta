@@ -26,6 +26,17 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
             dyingGasp: data.dyingGasp ?? data.dying_gasp ?? node.dataset.dyingGasp,
         };
         Object.entries(values).forEach(([name, value]) => { node.dataset[name] = Number(value || 0); });
+        const coverageFields = {
+            coverageBranches: data.branches,
+            coverageCities: data.cities,
+            coverageKelurahans: data.kelurahans,
+            coverageAreas: data.areas,
+            coverageSubAreas: data.sub_areas,
+            totalCustomer: data.total_customer,
+        };
+        Object.entries(coverageFields).forEach(([name, value]) => {
+            if (value !== undefined) node.dataset[name] = value ?? '';
+        });
         const state = Number(values.online) > 0 ? 'online' : Number(values.los) > 0 ? 'los' : Number(values.totalOnt) > 0 ? 'offline' : 'inactive';
         node.dataset.state = state;
         node.classList.remove('online', 'offline', 'los', 'inactive');
@@ -51,6 +62,26 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
             const target = root.querySelector('[data-detail-stat="' + field + '"]');
             if (target) target.textContent = Number(node.dataset[dataset] || 0).toLocaleString('id-ID');
         });
+        const coverage = {
+            branches: node.dataset.coverageBranches,
+            cities: node.dataset.coverageCities,
+            kelurahans: node.dataset.coverageKelurahans,
+            areas: node.dataset.coverageAreas,
+            'sub-areas': node.dataset.coverageSubAreas,
+        };
+        let visibleCoverage = 0;
+        Object.entries(coverage).forEach(([field, value]) => {
+            const row = root.querySelector('[data-detail-coverage-row="' + field + '"]');
+            const target = root.querySelector('[data-detail-coverage="' + field + '"]');
+            const text = String(value || '').trim();
+            if (row) row.hidden = text === '';
+            if (target) target.textContent = text;
+            if (text !== '') visibleCoverage++;
+        });
+        const coverageEmpty = root.querySelector('[data-detail-coverage-empty]');
+        if (coverageEmpty) coverageEmpty.hidden = visibleCoverage > 0;
+        const customerCount = root.querySelector('[data-detail-customer-count]');
+        if (customerCount) customerCount.textContent = Number(node.dataset.totalCustomer || 0).toLocaleString('id-ID') + ' pelanggan';
         const row = rows.get(key(node.dataset.slot, node.dataset.port));
         if (row) {
             const link = root.querySelector('.jn-constellation-open-directory');
