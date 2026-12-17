@@ -65,10 +65,11 @@
                 <div class="cs-field"><div class="cs-label">Nomor telepon</div><div class="cs-value">{{ $customer->phonenumber ?: '—' }}</div></div>
                 <div class="cs-field"><div class="cs-label">Username RADIUS</div><div class="cs-value">{{ $customer->username ?: '—' }}</div></div>
                 <div class="cs-field"><div class="cs-label">Paket langganan</div><div class="cs-value">{{ $customer->subscription_name ?: 'Belum terpetakan' }}</div></div>
+                <div class="cs-field"><div class="cs-label">Branch</div><div class="cs-value">{{ $customer->branch_name ?: ($customer->branch_id ?: '—') }}</div></div>
                 <div class="cs-field"><div class="cs-label">Area</div><div class="cs-value">{{ $customer->area_name ?: ($customer->area_id ?: '—') }}</div></div>
-                <div class="cs-field"><div class="cs-label">Kelurahan ID</div><div class="cs-value">{{ $customer->kelurahan_id ?: '—' }}</div></div>
-                <div class="cs-field"><div class="cs-label">Sub-area ID</div><div class="cs-value">{{ $customer->sub_area_id ?: '—' }}</div></div>
-                <div class="cs-field"><div class="cs-label">Branch ID</div><div class="cs-value">{{ $customer->branch_id ?: '—' }}</div></div>
+                <div class="cs-field"><div class="cs-label">Sub Area</div><div class="cs-value">{{ $customer->sub_area_name ?: ($customer->sub_area_id ?: '—') }}</div></div>
+                <div class="cs-field"><div class="cs-label">Kota</div><div class="cs-value">{{ $customer->city_name ?: '—' }}</div></div>
+                <div class="cs-field"><div class="cs-label">Kelurahan</div><div class="cs-value">{{ $customer->kelurahan_name ?: ($customer->kelurahan_id ?: '—') }}</div></div>
                 <div class="cs-field"><div class="cs-label">Alamat</div><div class="cs-value">{{ $customer->address ?: '—' }}</div></div>
                 <div class="cs-field"><div class="cs-label">Terdaftar sejak</div><div class="cs-value">{{ $customer->created_at ?: '—' }}</div></div>
             </div>
