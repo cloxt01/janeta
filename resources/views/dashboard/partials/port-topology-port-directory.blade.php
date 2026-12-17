@@ -1,5 +1,5 @@
 {{-- Port-level directory and pagination --}}
-<div class="mt-4 border-t border-slate-500/20 pt-4">
+<div id="port-directory" class="mt-4 border-t border-slate-500/20 pt-4">
             <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h3 class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Port directory</h3>
