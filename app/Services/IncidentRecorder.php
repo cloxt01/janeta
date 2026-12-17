@@ -231,6 +231,13 @@ class IncidentRecorder
                 ];
             }
 
+            foreach ($incidentIds as $incidentId) {
+                $parent = Incident::query()->find($incidentId);
+                if ($parent) {
+                    IncidentUpdated::dispatch($parent->realtimePayload($parent->resolved_at ? 'recovered' : 'ports_updated'));
+                }
+            }
+
             return $resolvedParents;
         });
     }
