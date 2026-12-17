@@ -22,7 +22,7 @@ class Incident extends Model
         });
 
         static::updated(function (Incident $incident): void {
-            if ($incident->wasChanged(['resolved_at', 'comment', 'title'])) {
+            if ($incident->wasChanged(['resolved_at', 'comment', 'title', 'workflow_status', 'mark', 'assigned_to', 'reviewed_at'])) {
                 IncidentUpdated::dispatch($incident->realtimePayload(
                     $incident->resolved_at ? 'recovered' : 'updated'
                 ));
@@ -41,12 +41,14 @@ class Incident extends Model
             'started_at' => $this->started_at?->toIso8601String(),
             'resolved_at' => $this->resolved_at?->toIso8601String(),
             'status' => $this->resolved_at ? 'recovered' : 'ongoing',
+            'workflow_status' => $this->workflow_status ?? 'open',
+            'mark' => $this->mark,
             'action' => $action,
         ];
     }
 
     protected function casts(): array
     {
-        return ['started_at' => 'datetime', 'resolved_at' => 'datetime'];
+        return ['started_at' => 'datetime', 'resolved_at' => 'datetime', 'reviewed_at' => 'datetime'];
     }
 }
