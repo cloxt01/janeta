@@ -1,4 +1,15 @@
 @php
+    // Rebuild the flattened port list locally. The previous constellation partial
+    // defined this variable, but the geographic explorer no longer includes it.
+    $topologyPorts = collect($activeSlots ?? [])
+        ->flatMap(fn ($slotScan) => collect($slotScan['ports'] ?? [])->map(fn ($port) => [
+            ...$port,
+            'slot' => $slotScan['slot'] ?? null,
+        ]))
+        ->values();
+@endphp
+
+@php
     $zodiacAreaHierarchy = $topologyPorts
         ->filter(fn ($port) => filled($port['coverage']['areas'] ?? null))
         ->groupBy(fn ($port) => trim((string) $port['coverage']['areas']))
