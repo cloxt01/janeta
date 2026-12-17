@@ -15,15 +15,35 @@
 .jn-constellation-layout{display:grid;grid-template-columns:minmax(0,1fr) 205px;gap:18px;align-items:center}.jn-constellation-canvas{min-width:0}.jn-constellation-canvas svg{display:block;width:100%;max-height:460px;overflow:visible}.jn-constellation-link{stroke:var(--jn-text-muted);stroke-opacity:.18;stroke-width:1}.jn-constellation-node{cursor:pointer;outline:none}.jn-constellation-hit{fill:transparent;stroke:transparent;stroke-width:2}.jn-constellation-dot{stroke:var(--jn-panel);stroke-width:2;transition:r .15s,filter .15s}.jn-constellation-node.online .jn-constellation-dot{fill:#22c55e}.jn-constellation-node.offline .jn-constellation-dot{fill:#eab308}.jn-constellation-node.los .jn-constellation-dot{fill:#ef4444}.jn-constellation-node.inactive .jn-constellation-dot{fill:#89919d}.jn-constellation-node.selected .jn-constellation-hit,.jn-constellation-node:focus .jn-constellation-hit{stroke:var(--jn-accent);stroke-opacity:.9}.jn-constellation-node.selected .jn-constellation-dot{r:7;filter:drop-shadow(0 0 5px currentColor)}.jn-constellation-label{fill:var(--jn-text-muted);font-size:8px;pointer-events:none}.jn-constellation-core{fill:#164194;stroke:#6ea4ff;stroke-width:1.5}.jn-constellation-core-ring{fill:none;stroke:#3b82f6;stroke-opacity:.35;stroke-dasharray:3 5}.jn-constellation-core-title{fill:white;font-size:14px;font-weight:800}.jn-constellation-core-name{fill:#dbeafe;font-size:10px}.jn-constellation-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;font-size:10px;color:var(--jn-text-muted)}.jn-constellation-legend span{display:inline-flex;align-items:center;gap:6px}.jn-constellation-legend i{width:7px;height:7px;border-radius:50%;background:#89919d}.jn-constellation-legend i.online{background:#22c55e}.jn-constellation-legend i.offline{background:#eab308}.jn-constellation-legend i.los{background:#ef4444}
 .jn-constellation-detail{min-height:190px;padding:14px;border:1px solid var(--jn-border);border-radius:11px;background:var(--jn-surface)}.jn-constellation-empty{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;color:var(--jn-text-muted)}.jn-constellation-empty>span{font-size:30px;color:var(--jn-accent)}.jn-constellation-empty strong{font-size:12px;color:var(--jn-text)}.jn-constellation-empty small{font-size:10px}.jn-constellation-port-title{margin-top:12px;font-size:11px;color:var(--jn-text-muted)}.jn-constellation-port-title strong{font:700 17px ui-monospace,monospace;color:var(--jn-text-strong)}.jn-constellation-status{display:inline-flex;margin-top:7px;padding:4px 8px;border-radius:5px;background:var(--jn-active);font-size:9px;font-weight:800;letter-spacing:.08em}.jn-constellation-status.online{color:#22c55e}.jn-constellation-status.offline{color:#eab308}.jn-constellation-status.los{color:#ef4444}.jn-constellation-status.inactive{color:var(--jn-text-muted)}.jn-constellation-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.jn-constellation-stats div{display:flex;flex-direction:column;gap:2px}.jn-constellation-stats strong{font:700 16px ui-monospace,monospace;color:var(--jn-text)}.jn-constellation-stats span{font-size:9px;color:var(--jn-text-muted)}.jn-constellation-open-directory{display:flex;justify-content:space-between;align-items:center;margin-top:15px;padding-top:10px;border-top:1px solid var(--jn-border);font-size:10px;color:var(--jn-text);text-decoration:none}.jn-constellation-open-directory:hover{color:var(--jn-accent-hover)}.jn-constellation-coverage{margin-top:14px;padding-top:11px;border-top:1px solid var(--jn-border)}.jn-constellation-coverage-list{display:grid;gap:8px;margin-top:9px}.jn-constellation-coverage-list>div{display:grid;grid-template-columns:68px minmax(0,1fr);gap:8px;align-items:start}.jn-constellation-coverage-list span{font-size:9px;color:var(--jn-text-muted)}.jn-constellation-coverage-list strong{font-size:10px;line-height:1.5;font-weight:600;color:var(--jn-text);overflow-wrap:anywhere}.jn-constellation-coverage-empty{display:block;margin-top:8px;font-size:9px;color:var(--jn-text-muted)}[data-port-row].is-topology-focused{outline:2px solid var(--jn-accent);outline-offset:-2px;background:var(--jn-accent-soft)}
 @media(max-width:760px){.jn-constellation{padding:12px}.jn-constellation-layout{grid-template-columns:1fr}.jn-constellation-detail{min-height:0}.jn-constellation-canvas svg{max-height:360px}.jn-constellation-label{font-size:7px}}
+
+.jn-zodiac-coverage{margin:18px 0 6px;padding:16px;border:1px solid var(--jn-border);border-radius:13px;background:var(--jn-surface)}
+.jn-zodiac-coverage-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:13px}.jn-zodiac-coverage-title{font-size:13px;font-weight:750;color:var(--jn-text-strong)}.jn-zodiac-coverage-sub{margin-top:4px;font-size:10px;color:var(--jn-text-muted)}
+.jn-zodiac-area-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:11px}
+.jn-zodiac-area{border:1px solid var(--jn-border);border-radius:11px;padding:13px;background:var(--jn-panel);min-width:0}
+.jn-zodiac-area-name{font-size:12px;font-weight:750;color:var(--jn-text-strong);overflow-wrap:anywhere}
+.jn-zodiac-area-meta{margin-top:4px;font-size:9px;color:var(--jn-text-muted)}
+.jn-zodiac-subarea{margin-top:10px;padding:9px;border-radius:8px;background:var(--jn-surface);border:1px solid var(--jn-border)}
+.jn-zodiac-subarea-name{font-size:10px;font-weight:700;color:var(--jn-text)}
+.jn-zodiac-kelurahan{margin-top:7px;padding-left:10px;border-left:2px solid var(--jn-accent);font-size:9px;color:var(--jn-text-muted);line-height:1.55;overflow-wrap:anywhere}
+.jn-zodiac-empty{padding:22px;text-align:center;color:var(--jn-text-muted);font-size:11px}
+.jn-panel:fullscreen{width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;padding:18px!important;overflow:auto!important;border-radius:0!important;background:var(--jn-bg)!important}
+.jn-panel:fullscreen .jn-constellation{margin-top:0}
+@media(max-width:700px){.jn-zodiac-area-grid{grid-template-columns:1fr}}
+
 </style>
 <div class="jn-constellation" data-constellation data-frame="{{ $monitorFrame }}">
     <div class="jn-constellation-head">
         <div>
             <div class="jn-constellation-kicker">LIVE NETWORK MAP · FRAME {{ $monitorFrame }}</div>
             <h3 class="jn-constellation-title">{{ $selectedOlt?->name ?? $monitorScan['olt'] }} <span>Constellation</span></h3>
-            <p class="jn-constellation-subtitle">Pilih titik port untuk melihat kondisi ONT pada jalur tersebut.</p>
+            <p class="jn-constellation-subtitle">Pilih titik port untuk melihat kondisi ONT dan cakupan wilayah.</p>
         </div>
-        <div class="jn-constellation-count"><strong>{{ $topologyPorts->count() }}</strong><span>PORTS MAPPED</span></div>
+        <div class="flex items-center gap-3">
+            <div class="jn-constellation-count"><strong>{{ $topologyPorts->count() }}</strong><span>PORTS MAPPED</span></div>
+            <button type="button" data-topology-fullscreen class="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-500/25 px-3 text-xs font-semibold text-slate-300 transition hover:border-blue-400/50 hover:bg-blue-500/10 hover:text-white">
+                <i data-lucide="maximize" class="h-4 w-4"></i><span>Fullscreen</span>
+            </button>
+        </div>
     </div>
     <div class="jn-constellation-layout">
         <div class="jn-constellation-canvas">
@@ -90,3 +110,85 @@
         </aside>
     </div>
 </div>
+
+
+@php
+    $zodiacCoverageBlocks = $topologyPorts
+        ->filter(fn ($port) => filled($port['coverage']['areas'] ?? null)
+            || filled($port['coverage']['subAreas'] ?? null)
+            || filled($port['coverage']['kelurahans'] ?? null))
+        ->groupBy(fn ($port) => trim((string) ($port['coverage']['areas'] ?? 'Tanpa Area')))
+        ->map(function ($areaPorts) {
+            return $areaPorts->groupBy(fn ($port) => trim((string) ($port['coverage']['subAreas'] ?? 'Tanpa Sub-area')))
+                ->map(function ($subAreaPorts) {
+                    return $subAreaPorts->groupBy(fn ($port) => trim((string) ($port['coverage']['kelurahans'] ?? 'Tanpa Kelurahan')));
+                });
+        });
+@endphp
+<section class="jn-zodiac-coverage" data-zodiac-coverage>
+    <div class="jn-zodiac-coverage-head">
+        <div>
+            <div class="jn-constellation-kicker">GEOGRAPHIC COVERAGE · PORT SNAPSHOT</div>
+            <h3 class="jn-zodiac-coverage-title">Blok Cakupan Wilayah</h3>
+            <p class="jn-zodiac-coverage-sub">Hierarki wilayah berdasarkan data tersimpan di olt_port_coverage_snapshots.</p>
+        </div>
+        <div class="jn-constellation-count"><strong>{{ $zodiacCoverageBlocks->count() }}</strong><span>AREA BLOCKS</span></div>
+    </div>
+    @if($zodiacCoverageBlocks->isEmpty())
+        <div class="jn-zodiac-empty">Belum ada data Area, Sub-area, atau Kelurahan untuk port pada OLT dan frame ini.</div>
+    @else
+        <div class="jn-zodiac-area-grid">
+            @foreach($zodiacCoverageBlocks as $areaName => $subAreas)
+                @php
+                    $areaPorts = $subAreas->flatten(2);
+                    $areaCustomers = $areaPorts->sum(fn ($port) => (int) ($port['coverage']['totalCustomer'] ?? 0));
+                @endphp
+                <article class="jn-zodiac-area">
+                    <div class="jn-zodiac-area-name">{{ $areaName }}</div>
+                    <div class="jn-zodiac-area-meta">{{ $areaPorts->count() }} port · {{ number_format($areaCustomers, 0, ',', '.') }} customer tercakup</div>
+                    @foreach($subAreas as $subAreaName => $kelurahans)
+                        @php $subAreaPorts = $kelurahans->flatten(1); @endphp
+                        <div class="jn-zodiac-subarea">
+                            <div class="jn-zodiac-subarea-name">{{ $subAreaName }}</div>
+                            @foreach($kelurahans as $kelurahanName => $portsInKelurahan)
+                                <div class="jn-zodiac-kelurahan">
+                                    <strong>{{ $kelurahanName }}</strong>
+                                    <span> · {{ $portsInKelurahan->count() }} port / {{ number_format($portsInKelurahan->sum(fn ($port) => (int) ($port['coverage']['totalCustomer'] ?? 0)), 0, ',', '.') }} customer</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </article>
+            @endforeach
+        </div>
+    @endif
+</section>
+
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-topology-fullscreen]').forEach(button => {
+        const panel = button.closest('[data-network-intelligence]');
+        if (!panel) return;
+        const update = () => {
+            const active = document.fullscreenElement === panel;
+            button.innerHTML = active
+                ? '<i data-lucide="minimize" class="h-4 w-4"></i><span>Keluar Fullscreen</span>'
+                : '<i data-lucide="maximize" class="h-4 w-4"></i><span>Fullscreen</span>';
+            window.lucide?.createIcons();
+        };
+        button.addEventListener('click', async () => {
+            try {
+                if (document.fullscreenElement === panel) await document.exitFullscreen();
+                else await panel.requestFullscreen();
+            } catch (error) {
+                console.error('Topology fullscreen failed:', error);
+            }
+        });
+        document.addEventListener('fullscreenchange', update);
+        update();
+    });
+});
+</script>
+@endpush
