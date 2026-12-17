@@ -45,7 +45,7 @@
 
             @if($incident->resolved_at && $downCount > 0)
                 <p class="border-t border-[var(--jn-border)] px-5 py-3 text-[11px] leading-relaxed text-[var(--jn-text-muted)] sm:px-6">
-                    Incident selesai dengan {{ number_format($downCount) }} ONT down, di bawah threshold {{ number_format($incident->threshold) }}. ONT tersebut belum dihitung pulih.
+                    Incident selesai karena seluruh port sudah berada di bawah threshold masing-masing. Sebagian ONT masih tercatat down dan tidak otomatis dianggap pulih.
                 </p>
             @endif
         </section>
