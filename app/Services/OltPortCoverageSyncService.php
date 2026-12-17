@@ -10,7 +10,7 @@ final class OltPortCoverageSyncService
 {
     /**
      * Refresh only ports confirmed by the scraper as successfully scanned.
-     * Customer and geographic data are read from the separate radius connection.
+     * Customer and geographic data are read from the existing billing connection.
      */
     public function syncScannedPorts(Olt $olt, array $scannedPorts, bool $replaceInventory = false): int
     {
@@ -88,7 +88,7 @@ final class OltPortCoverageSyncService
         $regions = collect();
 
         foreach (array_chunk($customerIds, 500) as $chunk) {
-            $rows = DB::connection('radius')
+            $rows = DB::connection('billing')
                 ->table('tbl_customers as c')
                 ->leftJoin('hris_branch as b', 'b.id', '=', 'c.branch_id')
                 ->leftJoin('tbl_area as a', 'a.id', '=', 'c.area_id')
