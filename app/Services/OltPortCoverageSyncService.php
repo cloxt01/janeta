@@ -141,7 +141,7 @@ final class OltPortCoverageSyncService
             ->map(fn ($name) => trim((string) $name))
             ->filter(fn (string $name) => $name !== '')
             ->unique()
-            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+            ->sortBy(fn (string $name) => $name, SORT_NATURAL | SORT_FLAG_CASE)
             ->values();
 
         return $unique->isEmpty() ? null : $unique->implode(', ');
