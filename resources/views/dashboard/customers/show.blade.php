@@ -53,8 +53,8 @@
         @endif
 
         <section class="cs-grid">
-            <div class="cs-metric"><div class="cs-metric-label">ONT aktif di JANETA</div><div class="cs-metric-value">{{ number_format($currentOnts->count()) }}</div></div>
-            <div class="cs-metric"><div class="cs-metric-label">ONT diarsipkan</div><div class="cs-metric-value">{{ number_format($ontHistories->count()) }}</div></div>
+            <div class="cs-metric"><div class="cs-metric-label">Total ONT unik</div><div class="cs-metric-value">{{ number_format($lifecycle->count()) }}</div></div>
+            <div class="cs-metric"><div class="cs-metric-label">ONT aktif</div><div class="cs-metric-value">{{ number_format($currentOnts->count()) }}</div></div>
             <div class="cs-metric"><div class="cs-metric-label">Downtime tercatat</div><div class="cs-metric-value">{{ number_format($downtimes->count()) }}</div></div>
             <div class="cs-metric"><div class="cs-metric-label">Downtime total tercatat</div><div class="cs-metric-value">{{ intdiv($totalDowntimeSeconds, 86400) }}d {{ gmdate('H:i:s', $totalDowntimeSeconds) }}</div></div>
         </section>
@@ -146,20 +146,23 @@
         @endif
 
         <section class="cs-card">
-            <div class="cs-card-head"><div><div class="cs-card-title">ONT saat ini</div><div class="cs-card-sub">Snapshot perangkat yang masih ditemukan pada hasil scraping OLT</div></div></div>
-            <div class="cs-table-wrap"><table class="cs-table"><thead><tr><th>Serial Number</th><th>Vendor / Model</th><th>Lokasi OLT</th><th>Status</th><th>RX / TX (dBm)</th><th>Last Scraped</th></tr></thead><tbody>
-            @forelse($currentOnts as $ont)
-                <tr><td class="cs-primary">{{ $ont->serial_number }}</td><td>{{ $ont->ont_vendor ?: '—' }} / {{ $ont->ont_model ?: '—' }}</td><td>{{ $ont->olt?->name ?: 'OLT #'.$ont->olt_id }}<span class="cs-muted">F{{ $ont->frame }}/S{{ $ont->slot }}/P{{ $ont->port }} · ONT {{ $ont->ont_id }}</span></td><td><span class="cs-pill {{ strtolower($ont->run_state ?? '') }}">{{ $ont->run_state ?: 'Unknown' }}</span>@if(strtolower((string) $ont->run_state) === 'offline')<span class="cs-muted">{{ $ont->last_down_cause ?: 'Penyebab belum diketahui' }}</span>@endif</td><td>{{ $ont->ont_rx_power_dbm ?? '—' }} / {{ $ont->ont_tx_power_dbm ?? '—' }}</td><td>{{ $ont->last_scraped_at ?: '—' }}</td></tr>
-            @empty<tr><td colspan="6" class="cs-empty">Tidak ada ONT aktif pada snapshot JANETA.</td></tr>@endforelse
-            </tbody></table></div>
-        </section>
-
-        <section class="cs-card">
-            <div class="cs-card-head"><div><div class="cs-card-title">Arsip ONT</div><div class="cs-card-sub">Hanya perangkat yang sudah tidak ditemukan pada hasil scraping OLT yang berhasil</div></div><span class="cs-pill">{{ $lifecycle->count() }} record</span></div>
-            <div class="cs-table-wrap"><table class="cs-table"><thead><tr><th>Waktu diarsipkan</th><th>Serial Number</th><th>Vendor / Model</th><th>Lokasi terakhir</th><th>Status terakhir</th><th>RX / TX (dBm)</th><th>Keterangan</th></tr></thead><tbody>
+            <div class="cs-card-head">
+                <div><div class="cs-card-title">Riwayat ONT</div><div class="cs-card-sub">Satu baris per serial number · status perangkat saat ini atau arsip terakhir · waktu terakhir terlihat di OLT</div></div>
+                <span class="cs-pill">{{ $lifecycle->count() }} ONT unik</span>
+            </div>
+            <div class="cs-table-wrap"><table class="cs-table"><thead><tr><th>Serial Number</th><th>Vendor / Model</th><th>Lokasi terakhir</th><th>Status perangkat</th><th>Status OLT terakhir</th><th>RX / TX (dBm)</th><th>Terakhir terlihat</th><th>Diarsipkan</th></tr></thead><tbody>
             @forelse($lifecycle as $item)
-                <tr><td>{{ $item->event_at ?: '—' }}</td><td class="cs-primary">{{ $item->serial_number }}</td><td>{{ $item->vendor ?: '—' }} / {{ $item->model ?: '—' }}</td><td>{{ $item->olt_name ?: '—' }}<span class="cs-muted">F{{ $item->frame }}/S{{ $item->slot }}/P{{ $item->port }} · ONT {{ $item->ont_id }}</span></td><td><span class="cs-pill {{ strtolower($item->run_state ?? '') }}">{{ $item->run_state ?: 'Unknown' }}</span></td><td>{{ $item->rx_power ?? '—' }} / {{ $item->tx_power ?? '—' }}</td><td>{{ $item->reason ?: 'Tidak tercatat' }}<span class="cs-muted">Snapshot diarsipkan</span></td></tr>
-            @empty<tr><td colspan="7" class="cs-empty">Belum ada riwayat ONT.</td></tr>@endforelse
+                <tr>
+                    <td class="cs-primary">{{ $item->serial_number }}</td>
+                    <td>{{ $item->vendor ?: '—' }} / {{ $item->model ?: '—' }}</td>
+                    <td>{{ $item->olt_name ?: '—' }}<span class="cs-muted">F{{ $item->frame ?? '—' }}/S{{ $item->slot ?? '—' }}/P{{ $item->port ?? '—' }} · ONT {{ $item->ont_id ?? '—' }}</span></td>
+                    <td><span class="cs-pill {{ $item->type === 'current' ? 'online' : '' }}">{{ $item->status_label }}</span></td>
+                    <td>{{ $item->run_state ?: '—' }}@if($item->type === 'archived' && $item->reason)<span class="cs-muted">{{ $item->reason }}</span>@endif</td>
+                    <td>{{ $item->rx_power ?? '—' }} / {{ $item->tx_power ?? '—' }}</td>
+                    <td>{{ $item->last_seen_at ?: '—' }}</td>
+                    <td>{{ $item->archived_at ?: '—' }}</td>
+                </tr>
+            @empty<tr><td colspan="8" class="cs-empty">Belum ada data ONT dari snapshot aktif maupun arsip.</td></tr>@endforelse
             </tbody></table></div>
         </section>
 
