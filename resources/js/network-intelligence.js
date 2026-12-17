@@ -12,6 +12,65 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
     const key = (slot, port) => Number(slot) + ':' + Number(port);
     const rows = new Map([...root.querySelectorAll('[data-port-row]')].map(row => [key(row.dataset.slot, row.dataset.port), row]));
 
+    const topologyNodes = new Map([...root.querySelectorAll('[data-topology-node]')].map(node => [key(node.dataset.slot, node.dataset.port), node]));
+    const detail = root.querySelector('[data-topology-content]');
+    const emptyDetail = root.querySelector('[data-topology-empty]');
+
+    function updateTopologyNode(node, data) {
+        if (!node) return;
+        const values = {
+            totalOnt: data.total_ont ?? data.totalOnt ?? node.dataset.totalOnt,
+            online: data.online ?? node.dataset.online,
+            offline: data.offline ?? node.dataset.offline,
+            los: data.los ?? node.dataset.los,
+            dyingGasp: data.dyingGasp ?? data.dying_gasp ?? node.dataset.dyingGasp,
+        };
+        Object.entries(values).forEach(([name, value]) => { node.dataset[name] = Number(value || 0); });
+        const state = Number(values.online) > 0 ? 'online' : Number(values.los) > 0 ? 'los' : Number(values.totalOnt) > 0 ? 'offline' : 'inactive';
+        node.dataset.state = state;
+        node.classList.remove('online', 'offline', 'los', 'inactive');
+        node.classList.add(state);
+        node.setAttribute('aria-label', 'Slot ' + node.dataset.slot + ' Port ' + node.dataset.port + ' ' + state);
+    }
+
+    function selectTopologyNode(node) {
+        if (!node) return;
+        topologyNodes.forEach(item => item.classList.toggle('selected', item === node));
+        if (emptyDetail) emptyDetail.hidden = true;
+        if (detail) detail.hidden = false;
+        const position = root.querySelector('[data-detail-position]');
+        const status = root.querySelector('[data-detail-status]');
+        if (position) position.textContent = '0/' + node.dataset.slot + '/' + node.dataset.port;
+        if (status) {
+            const state = node.dataset.state || 'inactive';
+            status.textContent = state.toUpperCase();
+            status.className = 'jn-constellation-status ' + state;
+        }
+        const stats = { totalOnt: 'totalOnt', online: 'online', offline: 'offline', los: 'los', dyingGasp: 'dyingGasp' };
+        Object.entries(stats).forEach(([field, dataset]) => {
+            const target = root.querySelector('[data-detail-stat="' + field + '"]');
+            if (target) target.textContent = Number(node.dataset[dataset] || 0).toLocaleString('id-ID');
+        });
+        const row = rows.get(key(node.dataset.slot, node.dataset.port));
+        if (row) {
+            const link = root.querySelector('.jn-constellation-open-directory');
+            if (link) link.onclick = event => {
+                event.preventDefault();
+                row.hidden = false;
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                row.classList.add('is-topology-focused');
+                window.setTimeout(() => row.classList.remove('is-topology-focused'), 1800);
+            };
+        }
+    }
+
+    topologyNodes.forEach(node => {
+        node.addEventListener('click', () => selectTopologyNode(node));
+        node.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectTopologyNode(node); }
+        });
+    });
+
     // Filter directory by port number while keeping every row in the DOM for Reverb updates.
     const slotFilter = root.querySelector('[data-slot-filter]');
     const slotFilterInfo = root.querySelector('[data-slot-filter-info]');
@@ -55,7 +114,7 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
         }
         const dyingGasp = data.dyingGasp ?? data.dying_gasp;
         if (dyingGasp !== undefined) row.dataset.dyingGasp = dyingGasp;
-        setStatus(row, state, false);
+        setStatus(row, state, false);\n        updateTopologyNode(topologyNodes.get(key(row.dataset.slot, row.dataset.port)), data);
     }
 
     function refreshMetrics() {
