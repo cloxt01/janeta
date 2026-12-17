@@ -114,7 +114,8 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
         }
         const dyingGasp = data.dyingGasp ?? data.dying_gasp;
         if (dyingGasp !== undefined) row.dataset.dyingGasp = dyingGasp;
-        setStatus(row, state, false);\n        updateTopologyNode(topologyNodes.get(key(row.dataset.slot, row.dataset.port)), data);
+        setStatus(row, state, false);
+        updateTopologyNode(topologyNodes.get(key(row.dataset.slot, row.dataset.port)), data);
     }
 
     function refreshMetrics() {
