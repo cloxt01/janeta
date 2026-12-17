@@ -136,7 +136,6 @@ class CustomerIntelligenceController extends Controller
     public function show(string $customerId): View
     {
         $customer = DB::connection('billing')->table('tbl_customers as c')
-            ->leftJoin('tbl_media_subscription as subscription', 'subscription.id', '=', 'c.subcription_id')
             ->leftJoin('tbl_customer_category as category', 'category.id', '=', 'c.customer_category_id')
             ->leftJoin('tbl_area as area', 'area.id', '=', 'c.area_id')
             ->leftJoin('hris_branch as branch', DB::raw('branch.id'), '=', DB::raw('COALESCE(NULLIF(c.branch_id, 0), NULLIF(area.id_branch, 0))'))
