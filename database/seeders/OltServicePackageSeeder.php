@@ -43,7 +43,6 @@ class OltServicePackageSeeder extends Seeder
                     'gemport' => $package['gemport'],
                     'vlan_id' => $package['vlan_id'],
                     'is_active' => true,
-                    'updated_at' => now(),
                 ]
             );
         }
