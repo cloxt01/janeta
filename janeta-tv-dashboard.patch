@@ -1,0 +1,748 @@
+From 689ac95aba640662cd3a08db903b6f0f111c68f2 Mon Sep 17 00:00:00 2001
+From: claude <claude@example.com>
+Date: Thu, 17 Dec 2026 09:51:47 +0000
+Subject: [PATCH] feat: dashboard TV layar penuh (/tv) berbasis area, bukan
+ port
+
+---
+ .../Controllers/TvDashboardController.php     |  25 ++
+ app/Services/TvDashboardSnapshotBuilder.php   | 213 ++++++++++
+ config/janeta.php                             |  11 +
+ resources/views/tv/index.blade.php            | 367 ++++++++++++++++++
+ routes/web.php                                |   9 +
+ tests/Feature/TvDashboardTest.php             |  48 +++
+ 6 files changed, 673 insertions(+)
+ create mode 100644 app/Http/Controllers/TvDashboardController.php
+ create mode 100644 app/Services/TvDashboardSnapshotBuilder.php
+ create mode 100644 resources/views/tv/index.blade.php
+ create mode 100644 tests/Feature/TvDashboardTest.php
+
+diff --git a/app/Http/Controllers/TvDashboardController.php b/app/Http/Controllers/TvDashboardController.php
+new file mode 100644
+index 0000000..112ba7e
+--- /dev/null
++++ b/app/Http/Controllers/TvDashboardController.php
+@@ -0,0 +1,25 @@
++<?php
++
++namespace App\Http\Controllers;
++
++use App\Services\TvDashboardSnapshotBuilder;
++use Illuminate\Http\JsonResponse;
++use Illuminate\View\View;
++
++class TvDashboardController extends Controller
++{
++    public function index(TvDashboardSnapshotBuilder $builder): View
++    {
++        return view('tv.index', [
++            'snapshot' => $builder->cached(),
++            'summaryUrl' => route('api.v1.tv.summary'),
++            'refreshSeconds' => (int) config('janeta.tv.refresh_seconds', 10),
++            'spotlightSeconds' => (int) config('janeta.tv.spotlight_seconds', 14),
++        ]);
++    }
++
++    public function summary(TvDashboardSnapshotBuilder $builder): JsonResponse
++    {
++        return response()->json($builder->cached());
++    }
++}
+diff --git a/app/Services/TvDashboardSnapshotBuilder.php b/app/Services/TvDashboardSnapshotBuilder.php
+new file mode 100644
+index 0000000..1d30c90
+--- /dev/null
++++ b/app/Services/TvDashboardSnapshotBuilder.php
+@@ -0,0 +1,213 @@
++<?php
++
++namespace App\Services;
++
++use App\Models\Incident;
++use App\Models\IncidentPort;
++use App\Models\Olt;
++use App\Models\OltPortCoverageSnapshot;
++use App\Models\OltPortSnapshot;
++use Carbon\CarbonInterface;
++use Illuminate\Support\Facades\Cache;
++
++/**
++ * Ringkasan satu layar untuk dashboard TV (/tv).
++ *
++ * Dashboard TV tidak menggambar port. Port diagregasi menjadi area (bintang),
++ * dan hanya port bermasalah yang dikirim sebagai daftar alarm.
++ */
++final class TvDashboardSnapshotBuilder
++{
++    public const SEVERITY_OK = 0;
++    public const SEVERITY_WARNING = 1;
++    public const SEVERITY_CRITICAL = 2;
++
++    private const CACHE_KEY = 'tv-dashboard.snapshot';
++
++    /**
++     * Snapshot di-cache singkat agar beberapa TV yang terbuka bersamaan
++     * tidak menggandakan query ke database.
++     */
++    public function cached(): array
++    {
++        return Cache::remember(
++            self::CACHE_KEY,
++            (int) config('janeta.tv.cache_seconds', 10),
++            fn (): array => $this->build()
++        );
++    }
++
++    public function build(): array
++    {
++        $olts = Olt::query()
++            ->where('is_active', true)
++            ->where('ssh_enabled', true)
++            ->pluck('name', 'id');
++
++        $ports = OltPortSnapshot::query()
++            ->whereIn('olt_id', $olts->keys())
++            ->get(['olt_id', 'frame', 'slot', 'port', 'total_ont', 'online', 'los', 'dying_gasp', 'scanned_at']);
++
++        $coverage = OltPortCoverageSnapshot::query()
++            ->whereIn('olt_id', $olts->keys())
++            ->get()
++            ->keyBy(fn (OltPortCoverageSnapshot $row): string => $this->key($row->olt_id, $row->frame, $row->slot, $row->port));
++
++        $incidentPorts = IncidentPort::query()
++            ->whereNull('resolved_at')
++            ->get(['incident_id', 'olt_id', 'frame', 'slot', 'port', 'started_at'])
++            ->keyBy(fn (IncidentPort $row): string => $this->key($row->olt_id, $row->frame, $row->slot, $row->port));
++
++        $areas = [];
++        $issues = [];
++        $ontTotal = 0;
++        $ontOnline = 0;
++        $latestScan = null;
++
++        foreach ($ports as $port) {
++            $key = $this->key($port->olt_id, $port->frame, $port->slot, $port->port);
++            $total = (int) $port->total_ont;
++            $online = min($total, (int) $port->online);
++            $los = (int) $port->los;
++            $incident = $incidentPorts->get($key);
++            $severity = $this->severity($total, $online, $los, $incident !== null);
++
++            $ontTotal += $total;
++            $ontOnline += $online;
++
++            if ($port->scanned_at && (! $latestScan || $port->scanned_at->greaterThan($latestScan))) {
++                $latestScan = $port->scanned_at;
++            }
++
++            $areaNames = $this->names($coverage->get($key)?->areas);
++            $subAreaNames = $this->names($coverage->get($key)?->sub_areas);
++
++            // Satu port bisa melayani beberapa area. Bobot dibagi rata supaya
++            // total ONT tetap sama dengan jumlah port, bukan terhitung ganda.
++            $share = $areaNames === [] ? 0 : $total / count($areaNames);
++
++            foreach ($areaNames as $name) {
++                $areas[$name] ??= ['name' => $name, 'severity' => self::SEVERITY_OK, 'ont' => 0.0, 'ports' => 0, 'ports_issue' => 0];
++                $areas[$name]['ont'] += $share;
++                $areas[$name]['ports']++;
++
++                if ($severity > self::SEVERITY_OK) {
++                    $areas[$name]['ports_issue']++;
++                    $areas[$name]['severity'] = max($areas[$name]['severity'], $severity);
++                }
++            }
++
++            if ($severity === self::SEVERITY_OK) {
++                continue;
++            }
++
++            $issues[] = [
++                'olt' => (string) ($olts[$port->olt_id] ?? 'OLT '.$port->olt_id),
++                'position' => $port->frame.'/'.$port->slot.'/'.$port->port,
++                'severity' => $severity,
++                'label' => $this->label($total, $online, $los, $incident !== null),
++                'total_ont' => $total,
++                'offline' => max(0, $total - $online),
++                'los' => $los,
++                'areas' => array_slice($areaNames, 0, 3),
++                'areas_more' => max(0, count($areaNames) - 3),
++                'sub_areas_count' => count($subAreaNames),
++                'since' => $incident?->started_at?->toIso8601String(),
++                'incident_id' => $incident?->incident_id,
++            ];
++        }
++
++        usort($issues, fn (array $a, array $b): int => [$b['severity'], $b['offline']] <=> [$a['severity'], $a['offline']]);
++
++        $areaList = array_values($areas);
++        usort($areaList, fn (array $a, array $b): int => [$b['severity'], $b['ont']] <=> [$a['severity'], $a['ont']]);
++
++        $areaTotal = count($areaList);
++        $areaIssue = count(array_filter($areaList, fn (array $a): bool => $a['severity'] > self::SEVERITY_OK));
++        $maxAreas = max(1, (int) config('janeta.tv.max_areas', 24));
++        // Semua area bermasalah selalu tampil; sisa slot diisi area sehat terbesar.
++        $keep = max($maxAreas, $areaIssue);
++        $visibleAreas = array_map(fn (array $a): array => [
++            'name' => $a['name'],
++            'severity' => $a['severity'],
++            'ont' => (int) round($a['ont']),
++            'ports_issue' => $a['ports_issue'],
++        ], array_slice($areaList, 0, $keep));
++
++        return [
++            'generated_at' => now()->toIso8601String(),
++            'summary' => [
++                'ont_total' => $ontTotal,
++                'ont_online' => $ontOnline,
++                'ports_issue' => count($issues),
++                'ports_critical' => count(array_filter($issues, fn (array $i): bool => $i['severity'] === self::SEVERITY_CRITICAL)),
++                'areas_total' => $areaTotal,
++                'areas_issue' => $areaIssue,
++                'areas_hidden' => max(0, $areaTotal - count($visibleAreas)),
++                'incidents_active' => Incident::query()->whereNull('resolved_at')->count(),
++                'last_scan_at' => $latestScan?->toIso8601String(),
++                'stale' => $this->isStale($latestScan),
++            ],
++            'areas' => $visibleAreas,
++            'issues' => array_slice($issues, 0, (int) config('janeta.tv.max_issues', 6)),
++            'issues_total' => count($issues),
++        ];
++    }
++
++    /**
++     * Kritis: port masuk incident aktif, atau seluruh ONT-nya offline.
++     * Waspada: LOS massal (bukan satu-dua ONT yang memang sering mati).
++     */
++    public function severity(int $total, int $online, int $los, bool $inIncident): int
++    {
++        if ($inIncident || ($total > 0 && $online === 0)) {
++            return self::SEVERITY_CRITICAL;
++        }
++
++        $minOnt = (int) config('janeta.tv.warn_min_los', 3);
++        $ratio = (float) config('janeta.tv.warn_los_ratio', 0.25);
++
++        if ($total > 0 && $los >= $minOnt && ($los / $total) >= $ratio) {
++            return self::SEVERITY_WARNING;
++        }
++
++        return self::SEVERITY_OK;
++    }
++
++    private function label(int $total, int $online, int $los, bool $inIncident): string
++    {
++        if ($total > 0 && $online === 0) {
++            return 'DOWN';
++        }
++
++        if ($inIncident || $los > 0) {
++            return 'LOS';
++        }
++
++        return 'GANGGUAN';
++    }
++
++    private function isStale(?CarbonInterface $latestScan): bool
++    {
++        if (! $latestScan) {
++            return true;
++        }
++
++        return $latestScan->lt(now()->subMinutes((int) config('janeta.tv.stale_after_minutes', 5)));
++    }
++
++    /** @return list<string> */
++    private function names(?string $list): array
++    {
++        if ($list === null || trim($list) === '') {
++            return [];
++        }
++
++        return array_values(array_filter(array_map('trim', explode(',', $list)), fn (string $n): bool => $n !== ''));
++    }
++
++    private function key(int|string $olt, int|string $frame, int|string $slot, int|string $port): string
++    {
++        return implode(':', [(int) $olt, (int) $frame, (int) $slot, (int) $port]);
++    }
++}
+diff --git a/config/janeta.php b/config/janeta.php
+index 583a341..0ed4fbc 100644
+--- a/config/janeta.php
++++ b/config/janeta.php
+@@ -22,6 +22,17 @@
+         //     'ports' => range(0, 7),
+         // ],
+     ],
++    'tv' => [
++        'refresh_seconds' => (int) env('JANETA_TV_REFRESH_SECONDS', 10),
++        'spotlight_seconds' => (int) env('JANETA_TV_SPOTLIGHT_SECONDS', 14),
++        'cache_seconds' => (int) env('JANETA_TV_CACHE_SECONDS', 10),
++        'max_areas' => (int) env('JANETA_TV_MAX_AREAS', 24),
++        'max_issues' => (int) env('JANETA_TV_MAX_ISSUES', 6),
++        // LOS dianggap massal jika >= warn_min_los ONT dan >= warn_los_ratio dari total ONT port.
++        'warn_min_los' => (int) env('JANETA_TV_WARN_MIN_LOS', 3),
++        'warn_los_ratio' => (float) env('JANETA_TV_WARN_LOS_RATIO', 0.25),
++        'stale_after_minutes' => (int) env('JANETA_TV_STALE_AFTER_MINUTES', 5),
++    ],
+     'alarm_interval' => (int) env('JANETA_ALARM_INTERVAL', 60),
+     'alarm_snapshot_max_age_minutes' => (int) env('JANETA_ALARM_SNAPSHOT_MAX_AGE_MINUTES', 10),
+     'alarm_threshold' => (int) env('JANETA_ALARM_LOS_THRESHOLD', 8),
+diff --git a/resources/views/tv/index.blade.php b/resources/views/tv/index.blade.php
+new file mode 100644
+index 0000000..43a8bef
+--- /dev/null
++++ b/resources/views/tv/index.blade.php
+@@ -0,0 +1,367 @@
++<!DOCTYPE html>
++<html lang="id">
++<head>
++    <meta charset="utf-8">
++    <meta name="viewport" content="width=device-width, initial-scale=1">
++    <meta name="csrf-token" content="{{ csrf_token() }}">
++    <title>JANETA TV</title>
++    <style>
++        /* Skala mengikuti lebar layar: 1920px = 16px, 3840px = 32px. */
++        :root {
++            --ink: #0a1224;
++            --ink-raised: #111b36;
++            --line: #263558;
++            --text: #eef2ff;
++            --text-dim: #9db0d4;
++            --calm: #a9bde3;
++            --warn: #f4b942;
++            --crit: #ff5a4f;
++            --ok: #4fd1a1;
++        }
++        * { box-sizing: border-box; margin: 0; }
++        html { font-size: calc(100vw / 120); background: var(--ink); }
++        body {
++            width: 100vw; height: 100vh; overflow: hidden; color: var(--text);
++            font-family: "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
++            font-variant-numeric: tabular-nums;
++            cursor: none;
++            background:
++                radial-gradient(60rem 40rem at 30% 55%, #142349 0%, transparent 70%),
++                var(--ink);
++        }
++        body.show-cursor { cursor: default; }
++        .shell {
++            height: 100vh; display: grid; grid-template-rows: auto 1fr; gap: 1.5rem;
++            padding: 1.75rem 2.25rem 2rem; transition: transform 2s ease;
++        }
++
++        .bar { display: flex; align-items: flex-end; gap: 4rem; }
++        .stat { display: grid; gap: .15rem; }
++        .stat-value { font-size: 3.4rem; line-height: 1; font-weight: 650; letter-spacing: -.02em; }
++        .stat-label { font-size: 1.3rem; color: var(--text-dim); }
++        .stat.crit .stat-value { color: var(--crit); }
++        .stat.warn .stat-value { color: var(--warn); }
++        .stat.ok .stat-value { color: var(--ok); }
++        .bar-end { margin-left: auto; text-align: right; display: grid; gap: .15rem; }
++        .clock { font-size: 3.4rem; line-height: 1; font-weight: 300; }
++        .link { font-size: 1.3rem; color: var(--text-dim); display: inline-flex; align-items: center; gap: .6rem; justify-content: flex-end; }
++        .link i { width: .9rem; height: .9rem; border-radius: 50%; background: var(--ok); display: inline-block; }
++        .link.stale { color: var(--warn); }
++        .link.stale i { background: var(--warn); border-radius: 0; transform: rotate(45deg) scale(.85); }
++        .link.lost { color: var(--crit); }
++        .link.lost i { background: var(--crit); border-radius: 0; }
++
++        .stage { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 34rem; gap: 2rem; }
++        .sky { min-width: 0; min-height: 0; position: relative; }
++        .sky svg { width: 100%; height: 100%; display: block; }
++        .sky-note { position: absolute; left: .5rem; bottom: .25rem; font-size: 1.3rem; color: var(--text-dim); }
++
++        .line { stroke: var(--line); stroke-width: 1.4; opacity: .7; transition: stroke .6s, opacity .6s; }
++        .line.lit { stroke: var(--text-dim); opacity: 1; stroke-width: 2.4; }
++        .star .shape { transition: opacity .6s; }
++        .star.calm { color: var(--calm); }
++        .star.warn { color: var(--warn); }
++        .star.crit { color: var(--crit); }
++        .star .shape { fill: currentColor; }
++        .star.dim { opacity: .28; }
++        .star .halo { fill: none; stroke-width: 3; transform-box: fill-box; transform-origin: center; }
++        .star.warn .halo { stroke: var(--warn); }
++        .star.crit .halo { stroke: var(--crit); animation: pulse 2.4s ease-out infinite; }
++        .star .tag {
++            font-size: 32px; font-weight: 600; fill: var(--text);
++            paint-order: stroke; stroke: var(--ink); stroke-width: 7px; stroke-linejoin: round;
++        }
++        .star .tag-n { font-size: 26px; font-weight: 500; fill: var(--text-dim); }
++        .star.spot .shape { filter: drop-shadow(0 0 14px currentColor); }
++        @keyframes pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.6); opacity: 0; } }
++
++        .panel { display: grid; grid-template-rows: auto 1fr; gap: 1rem; min-height: 0; }
++        .panel-title { font-size: 1.6rem; font-weight: 600; color: var(--text-dim); }
++        .rows { display: grid; gap: .9rem; align-content: start; min-height: 0; }
++        .row {
++            display: grid; grid-template-columns: auto 1fr; gap: .4rem 1.1rem; align-items: center;
++            padding: 1.05rem 1.3rem; background: var(--ink-raised); border-left: .55rem solid var(--warn);
++            border-radius: .5rem; transition: opacity .6s, background .6s;
++        }
++        .row.crit { border-left-color: var(--crit); }
++        .row.dim { opacity: .45; }
++        .row.spot { background: #1a2850; }
++        .row-pos { font-size: 2.1rem; font-weight: 650; }
++        .row-badge { justify-self: end; font-size: 1.4rem; font-weight: 700; color: var(--ink); background: var(--warn); padding: .1rem .7rem; border-radius: .3rem; }
++        .row.crit .row-badge { background: var(--crit); }
++        .row-olt, .row-detail { grid-column: 1 / -1; }
++        .row-olt { font-size: 1.4rem; color: var(--text-dim); }
++        .row-detail { font-size: 1.5rem; line-height: 1.3; }
++        .row-detail b { font-weight: 650; }
++        .more { font-size: 1.5rem; color: var(--text-dim); padding: .2rem 1.3rem; }
++        .calm { align-self: center; padding: 1.5rem 0; display: grid; gap: .6rem; }
++        .calm strong { font-size: 2.6rem; font-weight: 600; color: var(--ok); }
++        .calm span { font-size: 1.5rem; color: var(--text-dim); }
++
++        @media (prefers-reduced-motion: reduce) {
++            .star.crit .halo { animation: none; opacity: .8; transform: scale(1.7); }
++            .shell { transition: none; }
++        }
++    </style>
++</head>
++<body>
++<div class="shell" id="shell">
++    <header class="bar">
++        <div class="stat" id="stat-online"><span class="stat-value">–</span><span class="stat-label">ONT online</span></div>
++        <div class="stat" id="stat-issue"><span class="stat-value">–</span><span class="stat-label">port bermasalah</span></div>
++        <div class="stat" id="stat-incident"><span class="stat-value">–</span><span class="stat-label">incident aktif</span></div>
++        <div class="bar-end">
++            <span class="clock" id="clock">--:--</span>
++            <span class="link" id="link"><i></i><span id="link-text">Menghubungkan</span></span>
++        </div>
++    </header>
++    <main class="stage">
++        <section class="sky"><svg id="sky" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Peta area"></svg><div class="sky-note" id="sky-note"></div></section>
++        <aside class="panel">
++            <h1 class="panel-title" id="panel-title">Port bermasalah</h1>
++            <div class="rows" id="rows"></div>
++        </aside>
++    </main>
++</div>
++
++<script>
++    window.TV = {
++        url: @json($summaryUrl),
++        refresh: @json($refreshSeconds),
++        spotlight: @json($spotlightSeconds),
++        initial: @json($snapshot),
++    };
++</script>
++@verbatim
++<script>
++(() => {
++    const NS = 'http://www.w3.org/2000/svg';
++    const sky = document.getElementById('sky');
++    const rowsEl = document.getElementById('rows');
++    const W = 1200, H = 760, PAD_X = 90, PAD_Y = 70;
++    let data = null, stars = [], spotIndex = 0, lastOk = 0, failures = 0;
++
++    const n = (v) => Number(v || 0).toLocaleString('id-ID');
++    const el = (tag, attrs = {}, parent) => {
++        const node = document.createElementNS(NS, tag);
++        Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
++        if (parent) parent.appendChild(node);
++        return node;
++    };
++    const h = (tag, cls, text) => {
++        const node = document.createElement(tag);
++        if (cls) node.className = cls;
++        if (text !== undefined) node.textContent = text;
++        return node;
++    };
++
++    /* Posisi bintang ditentukan nama area (bukan urutan severity) supaya tidak melompat saat status berubah. */
++    function layout(areas) {
++        const sorted = [...areas].sort((a, b) => a.name.localeCompare(b.name, 'id'));
++        const total = sorted.length;
++        const golden = 2.399963;
++        const rx = (W - PAD_X * 2) / 2, ry = (H - PAD_Y * 2) / 2;
++        return sorted.map((area, i) => {
++            const r = Math.sqrt((i + 0.5) / total);
++            const t = i * golden;
++            return { ...area, x: W / 2 + Math.cos(t) * r * rx, y: H / 2 + Math.sin(t) * r * ry };
++        });
++    }
++
++    function edges(points) {
++        const seen = new Set(), out = [];
++        points.forEach((p, i) => {
++            points
++                .map((q, j) => ({ j, d: i === j ? Infinity : (p.x - q.x) ** 2 + (p.y - q.y) ** 2 }))
++                .sort((a, b) => a.d - b.d).slice(0, 2)
++                .forEach(({ j }) => {
++                    const key = i < j ? i + '-' + j : j + '-' + i;
++                    if (!seen.has(key)) { seen.add(key); out.push([i, j]); }
++                });
++        });
++        return out;
++    }
++
++    const radius = (ont, max) => 9 + 15 * Math.sqrt(Math.max(0, ont) / Math.max(1, max));
++
++    /* Bentuk membawa status selain warna: lingkaran = normal, belah ketupat = waspada, bintang runcing = kritis. */
++    function shapeFor(sev, r) {
++        if (sev === 2) {
++            const pts = [];
++            for (let k = 0; k < 16; k++) {
++                const a = (Math.PI * 2 * k) / 16 - Math.PI / 2, rr = k % 2 ? r * 0.55 : r * 1.35;
++                pts.push((Math.cos(a) * rr).toFixed(1) + ',' + (Math.sin(a) * rr).toFixed(1));
++            }
++            return ['polygon', { points: pts.join(' ') }];
++        }
++        if (sev === 1) {
++            const q = r * 1.2;
++            return ['polygon', { points: `0,${-q} ${q},0 0,${q} ${-q},0` }];
++        }
++        return ['circle', { r: r * 0.7 }];
++    }
++
++    function drawSky() {
++        sky.replaceChildren();
++        const note = document.getElementById('sky-note');
++        const areas = data.areas || [];
++        if (!areas.length) { stars = []; note.textContent = 'Belum ada area terpetakan'; return; }
++
++        const pts = layout(areas);
++        const max = Math.max(...pts.map(p => p.ont), 1);
++        const lines = el('g', {}, sky);
++        edges(pts).forEach(([a, b]) => {
++            const line = el('line', { x1: pts[a].x, y1: pts[a].y, x2: pts[b].x, y2: pts[b].y, class: 'line' }, lines);
++            pts[a].lines = (pts[a].lines || []).concat(line);
++            pts[b].lines = (pts[b].lines || []).concat(line);
++        });
++
++        stars = pts.map((p) => {
++            const cls = p.severity === 2 ? 'crit' : p.severity === 1 ? 'warn' : 'calm';
++            const g = el('g', { class: 'star ' + cls, transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})` }, sky);
++            const r = radius(p.ont, max);
++            if (p.severity > 0) el('circle', { r: r * 1.3, class: 'halo' }, g);
++            const [tag, attrs] = shapeFor(p.severity, r);
++            el(tag, { ...attrs, class: 'shape' }, g);
++            if (p.severity > 0) {
++                const right = p.x < W * 0.65;
++                const label = el('text', { x: right ? r * 1.9 : -r * 1.9, y: 11, 'text-anchor': right ? 'start' : 'end', class: 'tag' }, g);
++                label.textContent = p.name;
++                const sub = el('tspan', { class: 'tag-n', dx: 12 });
++                sub.textContent = p.ports_issue + ' port';
++                label.appendChild(sub);
++            }
++            return { ...p, g };
++        });
++
++        const hidden = data.summary.areas_hidden;
++        note.textContent = hidden > 0 ? `+${n(hidden)} area sehat tidak ditampilkan` : '';
++    }
++
++    function drawRows() {
++        rowsEl.replaceChildren();
++        const issues = data.issues || [];
++        const title = document.getElementById('panel-title');
++        if (!issues.length) {
++            title.textContent = 'Status jaringan';
++            const calm = h('div', 'calm');
++            calm.append(h('strong', '', 'Semua port normal'), h('span', '', 'Tidak ada LOS massal atau port mati'));
++            rowsEl.appendChild(calm);
++            return;
++        }
++        title.textContent = 'Port bermasalah';
++        issues.forEach((issue) => {
++            const row = h('div', 'row ' + (issue.severity === 2 ? 'crit' : 'warn'));
++            row.append(h('span', 'row-pos', issue.position), h('span', 'row-badge', issue.label), h('span', 'row-olt', issue.olt));
++            const detail = h('div', 'row-detail');
++            const b = h('b', '', n(issue.offline) + ' dari ' + n(issue.total_ont) + ' ONT offline');
++            detail.appendChild(b);
++            const where = (issue.areas || []).join(', ');
++            if (where) detail.appendChild(document.createTextNode(' di ' + where + (issue.areas_more ? ' +' + issue.areas_more : '')));
++            row.appendChild(detail);
++            rowsEl.appendChild(row);
++        });
++        const rest = data.issues_total - issues.length;
++        if (rest > 0) rowsEl.appendChild(h('div', 'more', '+' + n(rest) + ' port lainnya'));
++    }
++
++    function drawStats() {
++        const s = data.summary;
++        const set = (id, value, cls) => {
++            const box = document.getElementById(id);
++            box.querySelector('.stat-value').textContent = value;
++            box.className = 'stat ' + cls;
++        };
++        const pct = s.ont_total ? (s.ont_online / s.ont_total * 100) : 0;
++        set('stat-online', n(s.ont_online) + ' / ' + n(s.ont_total), pct >= 90 ? 'ok' : pct >= 75 ? 'warn' : 'crit');
++        set('stat-issue', n(s.ports_issue), s.ports_critical > 0 ? 'crit' : s.ports_issue > 0 ? 'warn' : 'ok');
++        set('stat-incident', n(s.incidents_active), s.incidents_active > 0 ? 'crit' : 'ok');
++    }
++
++    /* Spotlight: sorot satu masalah bergantian; area lain meredup. Tidak perlu klik. */
++    function spotlight() {
++        const issues = data ? (data.issues || []) : [];
++        const rows = [...rowsEl.querySelectorAll('.row')];
++        stars.forEach(s => { s.g.classList.remove('dim', 'spot'); (s.lines || []).forEach(l => l.classList.remove('lit')); });
++        rows.forEach(r => r.classList.remove('dim', 'spot'));
++        if (!issues.length) return;
++
++        spotIndex = spotIndex % issues.length;
++        const names = new Set(issues[spotIndex].areas || []);
++        rows.forEach((r, i) => r.classList.add(i === spotIndex ? 'spot' : 'dim'));
++        if (!names.size) return; /* port belum terpetakan ke area: jangan redupkan seluruh peta */
++        stars.forEach((s) => {
++            const hit = names.has(s.name);
++            s.g.classList.add(hit ? 'spot' : 'dim');
++            if (hit) (s.lines || []).forEach(l => l.classList.add('lit'));
++        });
++    }
++
++    function render(next) {
++        data = next;
++        drawStats(); drawSky(); drawRows(); spotlight();
++        updateLink();
++    }
++
++    function updateLink() {
++        const link = document.getElementById('link'), text = document.getElementById('link-text');
++        const age = (Date.now() - lastOk) / 1000;
++        let state = 'ok', label = 'Data langsung';
++        if (failures >= 3 || age > window.TV.refresh * 6) { state = 'lost'; label = 'Koneksi terputus'; }
++        else if (data && data.summary.stale) { state = 'stale'; label = 'Data scraper tertunda'; }
++        link.className = 'link ' + (state === 'ok' ? '' : state);
++        text.textContent = label;
++    }
++
++    async function poll() {
++        try {
++            const res = await fetch(window.TV.url, { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' });
++            if (res.status === 401 || res.status === 419) { location.reload(); return; }
++            if (!res.ok) throw new Error('HTTP ' + res.status);
++            const next = await res.json();
++            failures = 0; lastOk = Date.now();
++            render(next);
++        } catch (e) {
++            failures++;
++            updateLink(); /* tampilan terakhir tetap dipertahankan */
++        }
++    }
++
++    function tickClock() {
++        const d = new Date();
++        document.getElementById('clock').textContent = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':');
++    }
++
++    /* Perangkat TV: kursor sembunyi, layar tetap nyala, posisi digeser sedikit agar aman dari burn-in. */
++    let cursorTimer;
++    window.addEventListener('mousemove', () => {
++        document.body.classList.add('show-cursor');
++        clearTimeout(cursorTimer);
++        cursorTimer = setTimeout(() => document.body.classList.remove('show-cursor'), 2500);
++    });
++    window.addEventListener('keydown', (e) => {
++        if (e.key.toLowerCase() === 'f') {
++            if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.();
++        }
++    });
++    async function keepAwake() {
++        try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) { /* TV tanpa dukungan: abaikan */ }
++    }
++    document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake(); });
++    const shell = document.getElementById('shell');
++    setInterval(() => {
++        const dx = Math.round((Math.random() - .5) * 16), dy = Math.round((Math.random() - .5) * 16);
++        shell.style.transform = `translate(${dx}px, ${dy}px)`;
++    }, 60000);
++
++    lastOk = Date.now(); render(window.TV.initial);
++    tickClock(); keepAwake();
++    setInterval(tickClock, 1000);
++    setInterval(poll, window.TV.refresh * 1000);
++    setInterval(() => { spotIndex++; spotlight(); }, window.TV.spotlight * 1000);
++    setInterval(updateLink, 5000);
++})();
++</script>
++@endverbatim
++</body>
++</html>
+diff --git a/routes/web.php b/routes/web.php
+index 6489eab..e499cf9 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -15,6 +15,7 @@
+ use App\Http\Controllers\Ont\OntInspectorController;
+ use App\Http\Controllers\Ont\OntSearchController;
+ use App\Http\Controllers\PasswordController;
++use App\Http\Controllers\TvDashboardController;
+ use App\Http\Controllers\Router\Mikrotik\MikrotikActivityLogController;
+ use App\Http\Controllers\Router\Mikrotik\MikrotikController;
+ use App\Http\Controllers\User\UserActivityLogController;
+@@ -60,6 +61,14 @@
+         ->middleware(['permission:dashboard.view', 'throttle:120,1'])
+         ->name('api.v1.network.ports');
+ 
++    // Dashboard TV (layar penuh, tanpa interaksi)
++    Route::get('/tv', [TvDashboardController::class, 'index'])
++        ->middleware('permission:dashboard.view')
++        ->name('tv');
++    Route::get('/api/v1/tv/summary', [TvDashboardController::class, 'summary'])
++        ->middleware(['permission:dashboard.view', 'throttle:60,1'])
++        ->name('api.v1.tv.summary');
++
+     // Customer Intelligence
+     Route::get('/dashboard/customers', [CustomerIntelligenceController::class, 'index'])
+         ->middleware('permission:customer.intelligence.view')
+diff --git a/tests/Feature/TvDashboardTest.php b/tests/Feature/TvDashboardTest.php
+new file mode 100644
+index 0000000..f1b686a
+--- /dev/null
++++ b/tests/Feature/TvDashboardTest.php
+@@ -0,0 +1,48 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Services\TvDashboardSnapshotBuilder;
++use Illuminate\Support\Facades\Route;
++use Tests\TestCase;
++
++class TvDashboardTest extends TestCase
++{
++    public function test_tv_routes_require_the_dashboard_view_permission(): void
++    {
++        foreach (['tv', 'api.v1.tv.summary'] as $name) {
++            $route = Route::getRoutes()->getByName($name);
++
++            $this->assertNotNull($route, "Route {$name} should be registered.");
++            $this->assertContains('permission:dashboard.view', $route->gatherMiddleware());
++        }
++    }
++
++    public function test_tv_summary_rejects_unauthenticated_requests(): void
++    {
++        $this->getJson(route('api.v1.tv.summary'))->assertUnauthorized();
++    }
++
++    public function test_port_with_an_active_incident_or_no_online_ont_is_critical(): void
++    {
++        $builder = new TvDashboardSnapshotBuilder();
++
++        $this->assertSame(TvDashboardSnapshotBuilder::SEVERITY_CRITICAL, $builder->severity(16, 12, 0, true));
++        $this->assertSame(TvDashboardSnapshotBuilder::SEVERITY_CRITICAL, $builder->severity(16, 0, 0, false));
++    }
++
++    public function test_only_mass_los_is_a_warning_and_a_few_los_onts_stay_quiet(): void
++    {
++        config(['janeta.tv.warn_min_los' => 3, 'janeta.tv.warn_los_ratio' => 0.25]);
++        $builder = new TvDashboardSnapshotBuilder();
++
++        $this->assertSame(TvDashboardSnapshotBuilder::SEVERITY_WARNING, $builder->severity(20, 12, 8, false));
++        $this->assertSame(TvDashboardSnapshotBuilder::SEVERITY_OK, $builder->severity(60, 55, 2, false));
++        $this->assertSame(TvDashboardSnapshotBuilder::SEVERITY_OK, $builder->severity(60, 40, 10, false));
++    }
++
++    public function test_empty_port_is_healthy(): void
++    {
++        $this->assertSame(TvDashboardSnapshotBuilder::SEVERITY_OK, (new TvDashboardSnapshotBuilder())->severity(0, 0, 0, false));
++    }
++}
+-- 
+2.43.0
+
