@@ -15,6 +15,7 @@ use App\Http\Controllers\Ont\OntController;
 use App\Http\Controllers\Ont\OntInspectorController;
 use App\Http\Controllers\Ont\OntSearchController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\TvDashboardController;
 use App\Http\Controllers\Router\Mikrotik\MikrotikActivityLogController;
 use App\Http\Controllers\Router\Mikrotik\MikrotikController;
 use App\Http\Controllers\User\UserActivityLogController;
@@ -59,6 +60,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/v1/network/ports', [DashboardController::class, 'networkPorts'])
         ->middleware(['permission:dashboard.view', 'throttle:120,1'])
         ->name('api.v1.network.ports');
+
+    // Dashboard TV (layar penuh, tanpa interaksi)
+    Route::get('/tv', [TvDashboardController::class, 'index'])
+        ->middleware('permission:dashboard.view')
+        ->name('tv');
+    Route::get('/api/v1/tv/summary', [TvDashboardController::class, 'summary'])
+        ->middleware(['permission:dashboard.view', 'throttle:60,1'])
+        ->name('api.v1.tv.summary');
 
     // Customer Intelligence
     Route::get('/dashboard/customers', [CustomerIntelligenceController::class, 'index'])

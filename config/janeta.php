@@ -22,6 +22,17 @@ return [
         //     'ports' => range(0, 7),
         // ],
     ],
+    'tv' => [
+        'refresh_seconds' => (int) env('JANETA_TV_REFRESH_SECONDS', 10),
+        'spotlight_seconds' => (int) env('JANETA_TV_SPOTLIGHT_SECONDS', 14),
+        'cache_seconds' => (int) env('JANETA_TV_CACHE_SECONDS', 10),
+        'max_areas' => (int) env('JANETA_TV_MAX_AREAS', 24),
+        'max_issues' => (int) env('JANETA_TV_MAX_ISSUES', 6),
+        // LOS dianggap massal jika >= warn_min_los ONT dan >= warn_los_ratio dari total ONT port.
+        'warn_min_los' => (int) env('JANETA_TV_WARN_MIN_LOS', 3),
+        'warn_los_ratio' => (float) env('JANETA_TV_WARN_LOS_RATIO', 0.25),
+        'stale_after_minutes' => (int) env('JANETA_TV_STALE_AFTER_MINUTES', 5),
+    ],
     'alarm_interval' => (int) env('JANETA_ALARM_INTERVAL', 60),
     'alarm_snapshot_max_age_minutes' => (int) env('JANETA_ALARM_SNAPSHOT_MAX_AGE_MINUTES', 10),
     'alarm_threshold' => (int) env('JANETA_ALARM_LOS_THRESHOLD', 8),
