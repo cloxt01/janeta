@@ -343,6 +343,7 @@ class JanetaAlarmCommand extends Command
                     $incident = $portIncident?->incident;
                     if ($incident === null && $oltId !== null) {
                         $portIncident = IncidentPort::query()
+                            ->whereNull('resolved_at')
                             ->where('olt_id', $oltId)
                             ->where('frame', $group['frame'])
                             ->where('slot', $group['slot'])
