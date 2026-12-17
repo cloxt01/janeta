@@ -26,7 +26,9 @@
         .ci-status{display:inline-flex;padding:4px 8px;border-radius:999px;background:var(--jn-surface-2);border:1px solid var(--jn-border);font-size:10px;font-weight:650}
         .ci-status.active{color:var(--jn-ok)}
         .ci-status.dismantle{color:var(--jn-warn)}
-        .ci-open{color:var(--jn-primary);font-weight:650}
+        .ci-open{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:7px 11px;border:1px solid var(--jn-border);border-radius:9px;background:var(--jn-surface-2);color:var(--jn-text-strong);font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease}
+        .ci-open:hover{background:var(--jn-panel-hover);border-color:var(--jn-primary);color:var(--jn-text-strong);box-shadow:0 0 0 2px var(--jn-primary-soft)}
+        .ci-open:focus-visible{outline:3px solid var(--jn-focus);outline-offset:2px}
         .ci-empty{padding:38px 18px;text-align:center;color:var(--jn-text-muted);font-size:12px}
         .ci-pagination{padding:14px;border-top:1px solid var(--jn-border)}
         @media(max-width:800px){.ci-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
