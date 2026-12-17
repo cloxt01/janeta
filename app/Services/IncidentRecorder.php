@@ -14,8 +14,6 @@ use Illuminate\Support\Facades\Log;
 
 class IncidentRecorder
 {
-    private const CORRELATION_MINUTES = 5;
-
     /**
      * Keep the LOS threshold per physical GPON port, while correlating qualifying
      * ports on the same OLT into one parent incident.
@@ -97,7 +95,7 @@ class IncidentRecorder
                         ->whereNull('resolved_at')
                         ->where('event_type', 'LOS')
                         ->where('olt_id', $group['olt_id'])
-                        ->where('started_at', '>=', $now->copy()->subMinutes(self::CORRELATION_MINUTES))
+                        ->where('started_at', '>=', $now->copy()->subMinutes(max(1, (int) config('janeta.alarm_correlation_minutes', 5))))
                         ->whereDoesntHave('ports', fn ($query) => $query
                             ->where('olt_id', $group['olt_id'])
                             ->where('frame', $group['frame'])
