@@ -67,6 +67,10 @@ Route::middleware('auth')->group(function () {
         ->where('customerId', '[A-Za-z0-9_-]+')
         ->middleware('permission:customer.intelligence.view')
         ->name('customers.show');
+    Route::post('/dashboard/customers/{customerId}/pppoe-credentials', [CustomerIntelligenceController::class, 'revealPppoeCredentials'])
+        ->where('customerId', '[A-Za-z0-9_-]+')
+        ->middleware(['permission:customer-360.pppoe-credentials.view', 'throttle:10,1'])
+        ->name('customers.pppoe-credentials');
 
     // ONT Lookup Page
     Route::get('/dashboard/ont', [DashboardController::class, 'ontLookup'])
