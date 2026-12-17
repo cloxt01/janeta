@@ -130,10 +130,13 @@ class IncidentController extends Controller
                 return (object) ['area_name' => $first->billing_area_name ?: 'Area belum terpetakan', 'sub_area_name' => $first->billing_sub_area_name ?: 'Sub-area belum terpetakan', 'branch_id' => $first->billing_branch_id, 'total' => $items->count(), 'down' => $items->whereNull('up_at')->count(), 'recovered' => $items->whereNotNull('up_at')->count()];
             })->sortByDesc('total')->values();
 
-        $comments = DB::table('incident_comments as c')
+        $commentsQuery = DB::table('incident_comments as c')
             ->leftJoin('users as u', 'u.id', '=', 'c.user_id')
-            ->where('c.incident_id', $incident->id)->whereNull('c.deleted_at')
-            ->orderBy('c.created_at')
+            ->where('c.incident_id', $incident->id)->whereNull('c.deleted_at');
+        if (!auth()->user()->hasPermission('incident.comment.manage')) {
+            $commentsQuery->where('c.is_internal', false);
+        }
+        $comments = $commentsQuery->orderBy('c.created_at')
             ->get(['c.id', 'c.user_id', 'c.body', 'c.is_internal', 'c.edited_at', 'c.created_at', 'u.name as user_name']);
         $activityLogs = DB::table('incident_activity_logs as l')
             ->leftJoin('users as u', 'u.id', '=', 'l.user_id')
