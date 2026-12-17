@@ -32,6 +32,7 @@ class OltController extends Controller
     {
         return view('dashboard.devices.olts', [
             'olts' => Olt::latest()->paginate(15),
+            'remotePackages' => OltRemotePackage::whereIn('olt_id', Olt::select('id'))->get()->keyBy('olt_id'),
         ]);
     }
 
@@ -112,10 +113,20 @@ class OltController extends Controller
     {
         $rules = $this->oltRules($request, $olt);
         $rules['is_active'] = ['boolean'];
+        $rules['remote_ip_config_enabled'] = ['nullable', 'boolean'];
+        $rules['remote_service_port_enabled'] = ['nullable', 'boolean'];
 
         $data = $request->validate($rules);
 
         $data['is_active'] = $request->boolean('is_active');
+
+        $remotePackage = OltRemotePackage::where('olt_id', $olt->id)->first();
+        if ($remotePackage) {
+            $remotePackage->update([
+                'ip_config_enabled' => $request->boolean('remote_ip_config_enabled'),
+                'service_port_enabled' => $request->boolean('remote_service_port_enabled'),
+            ]);
+        }
 
         $result = $this->oltManagementService->update($olt, $data);
 
