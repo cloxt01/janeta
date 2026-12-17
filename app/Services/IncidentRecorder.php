@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\IncidentUpdated;
 use App\Models\Incident;
 use App\Models\IncidentPort;
 use App\Models\Olt;
