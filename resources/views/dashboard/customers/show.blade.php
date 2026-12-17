@@ -89,7 +89,6 @@
                     <div id="pppoe-credentials-result" class="cs-info" aria-live="polite">
                         <div class="cs-field"><div class="cs-label">Username</div><div class="cs-value" id="pppoe-username">Belum ditampilkan</div></div>
                         <div class="cs-field"><div class="cs-label">Password</div><div class="cs-value" id="pppoe-password">Belum ditampilkan</div></div>
-                        <div class="cs-field"><div class="cs-label">Plan</div><div class="cs-value" id="pppoe-plan">—</div></div>
                         <div class="cs-field"><div class="cs-label">Status</div><div class="cs-value" id="pppoe-status">—</div></div>
                         <div class="cs-field"><div class="cs-label">Registration Date</div><div class="cs-value" id="pppoe-registration">—</div></div>
                         <div class="cs-field"><div class="cs-label">Expiration</div><div class="cs-value" id="pppoe-expiration">—</div></div>
@@ -119,7 +118,6 @@
                             if (!response.ok) throw new Error(payload.message || 'Gagal mengambil kredensial PPPoE.');
                             document.getElementById('pppoe-username').textContent = payload.username || '—';
                             document.getElementById('pppoe-password').textContent = payload.password || '—';
-                            document.getElementById('pppoe-plan').textContent = payload.plan || '—';
                             document.getElementById('pppoe-status').textContent = payload.status || '—';
                             document.getElementById('pppoe-registration').textContent = payload.registration_date || '—';
                             document.getElementById('pppoe-expiration').textContent = payload.expiration || '—';
