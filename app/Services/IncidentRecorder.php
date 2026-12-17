@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Incident;
+use App\Models\IncidentPort;
 use App\Models\Olt;
 use App\Models\OntSnapshot;
 use Carbon\Carbon;
@@ -12,15 +13,14 @@ use Illuminate\Support\Facades\Log;
 
 class IncidentRecorder
 {
+    private const CORRELATION_MINUTES = 5;
+
     /**
-     * Buka/perbarui/tutup incident berdasarkan ONT yang sedang down per port.
+     * Keep the LOS threshold per physical GPON port, while correlating qualifying
+     * ports on the same OLT into one parent incident.
      *
-     * Method ini tidak menyaring penyebab down; pemanggil yang menentukan ONT mana
-     * yang masuk $groups (saat ini janeta:alarms hanya mengirim ONT LOS).
-     *
-     * @param  array<string, array{olt:string, frame:mixed, slot:mixed, port:mixed, onts:array}>  $groups
-     * @param  array<int, array{olt_id:int, frame:int, slot:int, port:int}>|null  $portScope  Port yang berhasil dipindai; null = semua incident aktif.
-     * @return array<int, array<string, mixed>> Incident yang baru ditutup.
+     * A supplied portScope contains only successfully scanned ports. Ports outside
+     * that scope are never treated as recovered.
      */
     public function syncMassOffline(array $groups, int $threshold, ?array $portScope = null): array
     {
@@ -36,75 +36,81 @@ class IncidentRecorder
         foreach ($groups as $group) {
             $oltId = $oltIds->get($group['olt']);
             if ($oltId === null) {
-                Log::warning('Incident dilewati karena OLT tidak ditemukan.', [
-                    'olt' => $group['olt'],
-                ]);
-
+                Log::warning('Incident skipped because OLT was not found.', ['olt' => $group['olt']]);
                 continue;
             }
 
             $key = $this->portKey($oltId, $group['frame'], $group['slot'], $group['port']);
             $ports[$key] = [
                 'olt_id' => $oltId,
-                'frame' => $group['frame'],
-                'slot' => $group['slot'],
-                'port' => $group['port'],
+                'frame' => (int) $group['frame'],
+                'slot' => (int) $group['slot'],
+                'port' => (int) $group['port'],
                 'onts' => collect($group['onts'] ?? [])->values()->all(),
             ];
         }
 
-        $alarmPositions = collect($ports)->flatMap(
-            fn (array $group) => collect($group['onts'])->map(
-                fn (array $ont) => [
-                    'olt_id' => $group['olt_id'],
-                    'frame' => $group['frame'],
-                    'slot' => $group['slot'],
-                    'port' => $group['port'],
-                    'ont_id' => $ont['ontId'],
-                ]
-            )
-        );
+        $alarmPositions = collect($ports)->flatMap(fn (array $group) => collect($group['onts'])->map(
+            fn (array $ont) => [
+                'olt_id' => $group['olt_id'], 'frame' => $group['frame'],
+                'slot' => $group['slot'], 'port' => $group['port'],
+                'ont_id' => $ont['ontId'],
+            ]
+        ));
         $alarmSnapshots = $this->snapshotsByPosition($alarmPositions);
         $billingCustomers = $this->billingCustomersById(
             $alarmSnapshots->pluck('customer_id')->filter()->unique()->values()->all()
         );
 
         return DB::transaction(function () use ($ports, $alarmSnapshots, $billingCustomers, $threshold, $portScope): array {
-            $activeIncidents = Incident::query()
+            $now = now();
+            $scopeKeys = $portScope === null ? null : collect($portScope)->map(
+                fn (array $position) => $this->portKey(
+                    $position['olt_id'], $position['frame'], $position['slot'], $position['port']
+                )
+            )->flip();
+
+            $activePorts = IncidentPort::query()
                 ->whereNull('resolved_at')
+                ->with('incident')
                 ->orderBy('id')
                 ->lockForUpdate()
                 ->get()
-                ->keyBy(fn (Incident $incident) => $this->portKey(
-                    $incident->olt_id,
-                    $incident->frame,
-                    $incident->slot,
-                    $incident->port
+                ->filter(fn (IncidentPort $port) => $scopeKeys === null || $scopeKeys->has(
+                    $this->portKey($port->olt_id, $port->frame, $port->slot, $port->port)
                 ));
 
-            if ($portScope !== null) {
-                $scopedPortKeys = collect($portScope)
-                    ->map(fn (array $position) => $this->portKey(
-                        $position['olt_id'],
-                        $position['frame'],
-                        $position['slot'],
-                        $position['port']
-                    ))
-                    ->flip();
-                $activeIncidents = $activeIncidents
-                    ->filter(fn (Incident $incident, string $key) => $scopedPortKeys->has($key));
-            }
-
-            $now = now();
+            $activeByPosition = $activePorts->keyBy(fn (IncidentPort $port) => $this->portKey(
+                $port->olt_id, $port->frame, $port->slot, $port->port
+            ));
 
             foreach ($ports as $key => $group) {
-                $incident = $activeIncidents->get($key);
-                if (! $incident && count($group['onts']) < max(1, $threshold)) {
+                $portIncident = $activeByPosition->get($key);
+
+                if (! $portIncident && count($group['onts']) < max(1, $threshold)) {
                     continue;
                 }
 
-                if (! $incident) {
-                    $incident = Incident::query()->create([
+                if (! $portIncident) {
+                    $parent = Incident::query()
+                        ->whereNull('resolved_at')
+                        ->where('event_type', 'LOS')
+                        ->where('olt_id', $group['olt_id'])
+                        ->where('started_at', '>=', $now->copy()->subMinutes(self::CORRELATION_MINUTES))
+                        ->orderBy('started_at')
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (! $parent) {
+                        $parent = Incident::query()->create([
+                            'title' => 'Gangguan mass LOS - ' . (Olt::query()->whereKey($group['olt_id'])->value('name') ?? 'OLT'),
+                            'event_type' => 'LOS',
+                            'started_at' => $now,
+                        ]);
+                    }
+
+                    $portIncident = IncidentPort::query()->create([
+                        'incident_id' => $parent->id,
                         'olt_id' => $group['olt_id'],
                         'frame' => $group['frame'],
                         'slot' => $group['slot'],
@@ -112,34 +118,38 @@ class IncidentRecorder
                         'threshold' => max(1, $threshold),
                         'started_at' => $now,
                     ]);
-                    $activeIncidents->put($key, $incident);
+                    $activePorts->push($portIncident->load('incident'));
+                    $activeByPosition->put($key, $portIncident);
                 }
 
-                $this->syncIncidentCustomers($incident, $group, $alarmSnapshots, $billingCustomers, $now);
+                $this->syncIncidentCustomers(
+                    $portIncident->incident,
+                    $group,
+                    $alarmSnapshots,
+                    $billingCustomers,
+                    $now
+                );
             }
 
-            $activeIds = $activeIncidents->pluck('id');
-            if ($activeIds->isEmpty()) {
+            if ($activePorts->isEmpty()) {
                 return [];
             }
 
+            $incidentIds = $activePorts->pluck('incident_id')->unique()->values();
             $unresolvedCustomers = DB::table('incident_customers')
-                ->whereIn('incident_id', $activeIds)
+                ->whereIn('incident_id', $incidentIds)
                 ->whereNull('up_at')
                 ->get();
             $liveSnapshots = $this->snapshotsByPosition($unresolvedCustomers);
             $currentlyDown = $this->currentlyDownPositions($ports);
 
             foreach ($unresolvedCustomers as $customer) {
-                $key = $this->customerKey($customer);
-                if (isset($currentlyDown[$key])) {
+                if (isset($currentlyDown[$this->customerKey($customer)])) {
                     continue;
                 }
 
-                $snapshot = $liveSnapshots->get($key);
-                if (! $snapshot
-                    || strtolower((string) $snapshot->run_state) !== 'online'
-                    || ! $snapshot->last_scraped_at) {
+                $snapshot = $liveSnapshots->get($this->customerKey($customer));
+                if (! $snapshot || strtolower((string) $snapshot->run_state) !== 'online' || ! $snapshot->last_scraped_at) {
                     continue;
                 }
 
@@ -158,62 +168,89 @@ class IncidentRecorder
                     ->update(['up_at' => $lastScrapedAt]);
             }
 
-            $stillDownCounts = DB::table('incident_customers')
-                ->whereIn('incident_id', $activeIds)
-                ->whereNull('up_at')
-                ->select('incident_id', DB::raw('COUNT(*) as down_count'))
-                ->groupBy('incident_id')
-                ->pluck('down_count', 'incident_id');
+            $resolved = [];
+            foreach ($activePorts as $portIncident) {
+                $portKey = $this->portKey($portIncident->olt_id, $portIncident->frame, $portIncident->slot, $portIncident->port);
+                $downCount = DB::table('incident_customers')
+                    ->where('incident_id', $portIncident->incident_id)
+                    ->where('olt_id', $portIncident->olt_id)
+                    ->where('frame', $portIncident->frame)
+                    ->where('slot', $portIncident->slot)
+                    ->where('port', $portIncident->port)
+                    ->whereNull('up_at')
+                    ->count();
 
-            $resolvedIncidents = [];
-            foreach ($activeIncidents as $incident) {
-                $downCount = (int) ($stillDownCounts->get($incident->id) ?? 0);
-                $incidentThreshold = max(1, (int) $incident->threshold);
-                if ($downCount >= $incidentThreshold) {
+                if ($downCount >= max(1, (int) $portIncident->threshold)) {
                     continue;
                 }
 
-                $incident->update(['resolved_at' => $now]);
-                $resolvedIncidents[] = [
-                    'id' => $incident->id,
-                    'olt_id' => $incident->olt_id,
-                    'frame' => $incident->frame,
-                    'slot' => $incident->slot,
-                    'port' => $incident->port,
-                    'started_at' => $incident->started_at->toDateTimeString(),
-                    'resolved_at' => $now->toDateTimeString(),
+                $portIncident->update(['resolved_at' => $now]);
+                $resolved[] = [
+                    'incident_id' => $portIncident->incident_id,
+                    'olt_id' => $portIncident->olt_id,
+                    'frame' => $portIncident->frame,
+                    'slot' => $portIncident->slot,
+                    'port' => $portIncident->port,
                     'affected_onts' => DB::table('incident_customers')
-                        ->where('incident_id', $incident->id)
+                        ->where('incident_id', $portIncident->incident_id)
+                        ->where('olt_id', $portIncident->olt_id)
+                        ->where('frame', $portIncident->frame)
+                        ->where('slot', $portIncident->slot)
+                        ->where('port', $portIncident->port)
                         ->count(),
                     'down_onts' => $downCount,
-                    'threshold' => $incidentThreshold,
+                    'threshold' => (int) $portIncident->threshold,
                 ];
             }
 
-            return $resolvedIncidents;
+            $resolvedParents = [];
+            foreach ($incidentIds as $incidentId) {
+                $hasActivePorts = IncidentPort::query()
+                    ->where('incident_id', $incidentId)
+                    ->whereNull('resolved_at')
+                    ->exists();
+
+                if ($hasActivePorts) {
+                    continue;
+                }
+
+                $parent = Incident::query()->whereKey($incidentId)->whereNull('resolved_at')->first();
+                if (! $parent) {
+                    continue;
+                }
+
+                $parent->update(['resolved_at' => $now]);
+                $portResults = collect($resolved)->where('incident_id', $incidentId);
+                $resolvedParents[] = [
+                    'id' => $parent->id,
+                    'started_at' => $parent->started_at->toDateTimeString(),
+                    'resolved_at' => $now->toDateTimeString(),
+                    'ports' => $portResults->values()->all(),
+                    'affected_onts' => DB::table('incident_customers')->where('incident_id', $incidentId)->count(),
+                    'down_onts' => DB::table('incident_customers')->where('incident_id', $incidentId)->whereNull('up_at')->count(),
+                ];
+            }
+
+            return $resolvedParents;
         });
     }
 
-    private function syncIncidentCustomers(
-        Incident $incident,
-        array $group,
-        Collection $alarmSnapshots,
-        Collection $billingCustomers,
-        mixed $now
-    ): void {
+    private function syncIncidentCustomers(Incident $incident, array $group, Collection $alarmSnapshots, Collection $billingCustomers, mixed $now): void
+    {
         $existing = DB::table('incident_customers')
             ->where('incident_id', $incident->id)
+            ->where('olt_id', $group['olt_id'])
+            ->where('frame', $group['frame'])
+            ->where('slot', $group['slot'])
+            ->where('port', $group['port'])
             ->get()
             ->keyBy(fn (object $customer) => $this->customerKey($customer));
 
         foreach ($group['onts'] as $ont) {
             $ontId = (int) $ont['ontId'];
             $position = [
-                'olt_id' => $group['olt_id'],
-                'frame' => $group['frame'],
-                'slot' => $group['slot'],
-                'port' => $group['port'],
-                'ont_id' => $ontId,
+                'olt_id' => $group['olt_id'], 'frame' => $group['frame'],
+                'slot' => $group['slot'], 'port' => $group['port'], 'ont_id' => $ontId,
             ];
             $key = $this->customerKey($position);
             $customerId = $alarmSnapshots->get($key)?->customer_id;
@@ -228,17 +265,12 @@ class IncidentRecorder
                     ...$this->billingSnapshotAttributes($billing),
                     'down_at' => $now,
                 ]);
-
                 continue;
             }
 
             $changes = [];
             if ($customer->up_at !== null) {
-                $changes = [
-                    'down_at' => $now,
-                    'up_at' => null,
-                    'up_email_sent_at' => null,
-                ];
+                $changes = ['down_at' => $now, 'up_at' => null, 'up_email_sent_at' => null];
             }
             if ($customerId !== null && $customer->customer_id !== $customerId) {
                 $changes['customer_id'] = $customerId;
@@ -246,7 +278,6 @@ class IncidentRecorder
             if ($billing !== null) {
                 $changes = array_merge($changes, $this->billingSnapshotAttributes($billing));
             }
-
             if ($changes !== []) {
                 DB::table('incident_customers')
                     ->where('incident_id', $incident->id)
@@ -260,47 +291,30 @@ class IncidentRecorder
         }
     }
 
-    /**
-     * Resolve customer and area metadata from the read-only Billing database.
-     * Snapshot tables remain exclusively on the primary JANETA connection.
-     */
     private function billingCustomersById(array $customerIds): Collection
     {
-        $customerIds = collect($customerIds)
-            ->filter(fn ($id) => is_scalar($id) && trim((string) $id) !== '')
-            ->map(fn ($id) => trim((string) $id))
-            ->unique()
-            ->values();
+        $customerIds = collect($customerIds)->filter(fn ($id) => is_scalar($id) && trim((string) $id) !== '')
+            ->map(fn ($id) => trim((string) $id))->unique()->values();
 
         if ($customerIds->isEmpty() || ! config('database.connections.billing.host')) {
             return collect();
         }
 
         try {
-            return DB::connection('billing')
-                ->table('tbl_customers as c')
+            return DB::connection('billing')->table('tbl_customers as c')
                 ->leftJoin('tbl_area as a', DB::raw('CAST(c.area_id AS UNSIGNED)'), '=', 'a.id')
                 ->leftJoin('tbl_area_sub as s', function ($join): void {
-                    $join->on(DB::raw('CAST(c.sub_area_id AS UNSIGNED)'), '=', 's.id')
-                        ->on('s.area_id', '=', 'a.id');
+                    $join->on(DB::raw('CAST(c.sub_area_id AS UNSIGNED)'), '=', 's.id')->on('s.area_id', '=', 'a.id');
                 })
                 ->whereIn('c.customer_id', $customerIds->all())
                 ->get([
-                    'c.customer_id',
-                    'c.fullname',
-                    'c.branch_id',
-                    'c.area_id',
-                    'c.sub_area_id',
-                    'a.area_name as billing_area_name',
-                    's.sub_area_name as billing_sub_area_name',
-                ])
-                ->keyBy(fn (object $row): string => (string) $row->customer_id);
+                    'c.customer_id', 'c.fullname', 'c.branch_id', 'c.area_id', 'c.sub_area_id',
+                    'a.area_name as billing_area_name', 's.sub_area_name as billing_sub_area_name',
+                ])->keyBy(fn (object $row): string => (string) $row->customer_id);
         } catch (\Throwable $exception) {
-            Log::warning('Incident: metadata pelanggan Billing tidak dapat dimuat; pencatatan incident tetap dilanjutkan.', [
-                'customer_count' => $customerIds->count(),
-                'message' => $exception->getMessage(),
+            Log::warning('Incident: billing metadata unavailable; incident recording continues.', [
+                'customer_count' => $customerIds->count(), 'message' => $exception->getMessage(),
             ]);
-
             return collect();
         }
     }
@@ -328,21 +342,17 @@ class IncidentRecorder
     {
         $positions = collect($positions);
         $oltIds = $positions->pluck('olt_id')->filter()->unique()->values();
-        $frames = $positions->pluck('frame')->filter(fn ($value) => $value !== null && $value !== '')->unique()->values();
-        $slots = $positions->pluck('slot')->filter(fn ($value) => $value !== null && $value !== '')->unique()->values();
-        $ports = $positions->pluck('port')->filter(fn ($value) => $value !== null && $value !== '')->unique()->values();
-        $ontIds = $positions->pluck('ont_id')->filter(fn ($value) => $value !== null && $value !== '')->unique()->values();
+        $frames = $positions->pluck('frame')->filter(fn ($v) => $v !== null && $v !== '')->unique()->values();
+        $slots = $positions->pluck('slot')->filter(fn ($v) => $v !== null && $v !== '')->unique()->values();
+        $ports = $positions->pluck('port')->filter(fn ($v) => $v !== null && $v !== '')->unique()->values();
+        $ontIds = $positions->pluck('ont_id')->filter(fn ($v) => $v !== null && $v !== '')->unique()->values();
 
         if ($oltIds->isEmpty() || $frames->isEmpty() || $slots->isEmpty() || $ports->isEmpty() || $ontIds->isEmpty()) {
             return collect();
         }
 
-        return OntSnapshot::query()
-            ->whereIn('olt_id', $oltIds)
-            ->whereIn('frame', $frames)
-            ->whereIn('slot', $slots)
-            ->whereIn('port', $ports)
-            ->whereIn('ont_id', $ontIds)
+        return OntSnapshot::query()->whereIn('olt_id', $oltIds)->whereIn('frame', $frames)
+            ->whereIn('slot', $slots)->whereIn('port', $ports)->whereIn('ont_id', $ontIds)
             ->get(['olt_id', 'frame', 'slot', 'port', 'ont_id', 'customer_id', 'run_state', 'last_scraped_at'])
             ->keyBy(fn (OntSnapshot $snapshot) => $this->customerKey($snapshot));
     }
@@ -353,15 +363,11 @@ class IncidentRecorder
         foreach ($groups as $group) {
             foreach ($group['onts'] as $ont) {
                 $positions[$this->customerKey([
-                    'olt_id' => $group['olt_id'],
-                    'frame' => $group['frame'],
-                    'slot' => $group['slot'],
-                    'port' => $group['port'],
-                    'ont_id' => $ont['ontId'],
+                    'olt_id' => $group['olt_id'], 'frame' => $group['frame'],
+                    'slot' => $group['slot'], 'port' => $group['port'], 'ont_id' => $ont['ontId'],
                 ])] = true;
             }
         }
-
         return $positions;
     }
 
@@ -373,11 +379,8 @@ class IncidentRecorder
     private function customerKey(object|array $position): string
     {
         return implode(':', [
-            data_get($position, 'olt_id'),
-            data_get($position, 'frame'),
-            data_get($position, 'slot'),
-            data_get($position, 'port'),
-            data_get($position, 'ont_id'),
+            data_get($position, 'olt_id'), data_get($position, 'frame'),
+            data_get($position, 'slot'), data_get($position, 'port'), data_get($position, 'ont_id'),
         ]);
     }
 }
