@@ -58,7 +58,11 @@
 
         .line { stroke: var(--line); stroke-width: 1.4; opacity: .7; transition: stroke .6s, opacity .6s; }
         .line.lit { stroke: var(--text-dim); opacity: 1; stroke-width: 2.4; }
+        .star { cursor: pointer; outline: none; }
         .star .shape { transition: opacity .6s; }
+        .star:focus .shape, .star.selected .shape { stroke: #ffffff; stroke-width: 4; }
+        .star .tag { font-size: 21px; font-weight: 650; fill: var(--text); paint-order: stroke; stroke: var(--ink); stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
+        .star .tag-n { font-size: 16px; font-weight: 500; fill: var(--text-dim); }
         .star.calm { color: var(--calm); }
         .star.warn { color: var(--warn); }
         .star.crit { color: var(--crit); }
@@ -218,24 +222,43 @@
 
         stars = pts.map((p) => {
             const cls = p.severity === 2 ? 'crit' : p.severity === 1 ? 'warn' : 'calm';
-            const g = el('g', { class: 'star ' + cls, transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})` }, sky);
+            const g = el('g', { class: 'star ' + cls, transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`, role: 'button', tabindex: '0', 'aria-label': `Detail area ${p.name}` }, sky);
+            g.addEventListener('click', () => showArea(p));
+            g.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); showArea(p); } });
             const r = radius(p.ont, max);
             if (p.severity > 0) el('circle', { r: r * 1.3, class: 'halo' }, g);
             const [tag, attrs] = shapeFor(p.severity, r);
             el(tag, { ...attrs, class: 'shape' }, g);
-            if (p.severity > 0) {
-                const right = p.x < W * 0.65;
-                const label = el('text', { x: right ? r * 1.9 : -r * 1.9, y: 11, 'text-anchor': right ? 'start' : 'end', class: 'tag' }, g);
-                label.textContent = p.name;
-                const sub = el('tspan', { class: 'tag-n', dx: 12 });
-                sub.textContent = p.ports_issue + ' port';
-                label.appendChild(sub);
-            }
+            const right = p.x < W * 0.62;
+            const label = el('text', { x: right ? r * 1.55 : -r * 1.55, y: 7, 'text-anchor': right ? 'start' : 'end', class: 'tag' }, g);
+            label.textContent = p.name;
+            const sub = el('tspan', { x: right ? r * 1.55 : -r * 1.55, dy: 20, class: 'tag-n' });
+            sub.textContent = `${n(p.ont)} ONT · ${n(p.ports || 0)} port`;
+            label.appendChild(sub);
             return { ...p, g };
         });
 
         const hidden = data.summary.areas_hidden;
         note.textContent = hidden > 0 ? `+${n(hidden)} area sehat tidak ditampilkan` : '';
+    }
+
+    function showArea(area) {
+        stars.forEach((star) => star.g.classList.toggle('selected', star.name === area.name));
+        const title = document.getElementById('panel-title');
+        title.textContent = area.name;
+        rowsEl.replaceChildren();
+        const card = h('div', 'calm');
+        const status = area.severity === 2 ? 'KRITIS' : area.severity === 1 ? 'WASPADA' : 'NORMAL';
+        const statusColor = area.severity === 2 ? 'var(--crit)' : area.severity === 1 ? 'var(--warn)' : 'var(--ok)';
+        const heading = h('strong', '', status);
+        heading.style.color = statusColor;
+        card.append(heading, h('span', '', n(area.ont) + ' ONT terpetakan'), h('span', '', n(area.ports || 0) + ' port melayani area ini'), h('span', '', n(area.ports_issue || 0) + ' port bermasalah'));
+        const subAreas = area.sub_areas || [];
+        card.append(h('span', '', subAreas.length ? 'Sub-area: ' + subAreas.join(', ') : 'Belum ada sub-area tercatat'));
+        const olts = area.olts || [];
+        card.append(h('span', '', olts.length ? 'OLT: ' + olts.join(', ') : 'OLT tidak tersedia'));
+        rowsEl.appendChild(card);
+        document.getElementById('panel-title').textContent = 'Detail Area · ' + area.name;
     }
 
     function drawRows() {
