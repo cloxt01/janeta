@@ -76,6 +76,75 @@
         </section>
 
         <section class="cs-card">
+            <div class="cs-card-head">
+                <div>
+                    <div class="cs-card-title">Akun PPPoE</div>
+                    <div class="cs-card-sub">Kredensial dari Billing · hanya dapat dibuka oleh user dengan permission khusus</div>
+                </div>
+                @if($canViewPppoeCredentials)
+                    <button type="button" class="ci-button" id="pppoe-reveal-button" style="height:34px;padding:0 12px;font-size:11px" data-url="{{ route('customers.pppoe-credentials', $customer->customer_id) }}">
+                        <i data-lucide="eye" class="inline-block w-3.5 h-3.5 mr-1"></i> Lihat Username &amp; Password
+                    </button>
+                @else
+                    <span class="cs-pill">Akses terbatas</span>
+                @endif
+            </div>
+            <div class="cs-body">
+                @if($canViewPppoeCredentials)
+                    <div id="pppoe-credentials-result" class="cs-info" aria-live="polite">
+                        <div class="cs-field"><div class="cs-label">Username</div><div class="cs-value" id="pppoe-username">Belum ditampilkan</div></div>
+                        <div class="cs-field"><div class="cs-label">Password</div><div class="cs-value" id="pppoe-password">Belum ditampilkan</div></div>
+                        <div class="cs-field"><div class="cs-label">Plan</div><div class="cs-value" id="pppoe-plan">—</div></div>
+                        <div class="cs-field"><div class="cs-label">Status</div><div class="cs-value" id="pppoe-status">—</div></div>
+                        <div class="cs-field"><div class="cs-label">Registration Date</div><div class="cs-value" id="pppoe-registration">—</div></div>
+                        <div class="cs-field"><div class="cs-label">Expiration</div><div class="cs-value" id="pppoe-expiration">—</div></div>
+                    </div>
+                    <p id="pppoe-error" class="cs-muted" role="alert"></p>
+                @else
+                    <p class="cs-muted" style="margin:0">Anda tidak memiliki permission <code>customer-360.pppoe-credentials.view</code>. Hubungi administrator untuk meminta akses.</p>
+                @endif
+            </div>
+        </section>
+        @if($canViewPppoeCredentials)
+            <script>
+                (() => {
+                    const button = document.getElementById('pppoe-reveal-button');
+                    if (!button) return;
+                    button.addEventListener('click', async () => {
+                        const error = document.getElementById('pppoe-error');
+                        error.textContent = '';
+                        button.disabled = true;
+                        button.textContent = 'Memuat kredensial...';
+                        try {
+                            const response = await fetch(button.dataset.url, {
+                                method: 'POST',
+                                headers: {
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                },
+                                credentials: 'same-origin',
+                            });
+                            const payload = await response.json();
+                            if (!response.ok) throw new Error(payload.message || 'Gagal mengambil kredensial PPPoE.');
+                            document.getElementById('pppoe-username').textContent = payload.username || '—';
+                            document.getElementById('pppoe-password').textContent = payload.password || '—';
+                            document.getElementById('pppoe-plan').textContent = payload.plan || '—';
+                            document.getElementById('pppoe-status').textContent = payload.status || '—';
+                            document.getElementById('pppoe-registration').textContent = payload.registration_date || '—';
+                            document.getElementById('pppoe-expiration').textContent = payload.expiration || '—';
+                            button.textContent = 'Muat ulang kredensial';
+                        } catch (e) {
+                            error.textContent = e.message;
+                            button.textContent = 'Coba lagi';
+                        } finally {
+                            button.disabled = false;
+                        }
+                    });
+                })();
+            </script>
+        @endif
+
+        <section class="cs-card">
             <div class="cs-card-head"><div><div class="cs-card-title">ONT saat ini</div><div class="cs-card-sub">Snapshot perangkat yang masih ditemukan pada hasil scraping OLT</div></div></div>
             <div class="cs-table-wrap"><table class="cs-table"><thead><tr><th>Serial Number</th><th>Vendor / Model</th><th>Lokasi OLT</th><th>Status</th><th>RX / TX (dBm)</th><th>Last Scraped</th></tr></thead><tbody>
             @forelse($currentOnts as $ont)
