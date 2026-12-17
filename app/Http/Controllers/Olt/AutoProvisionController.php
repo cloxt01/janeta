@@ -8,6 +8,7 @@ use App\Events\AutoProvisionStatusUpdated;
 use App\Models\Olt;
 use App\Models\OltOntAutofind;
 use App\Models\OltProvisionRequest;
+use App\Models\OltRemotePackage;
 use App\Models\OltServicePackage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,37 @@ class AutoProvisionController extends Controller
             'packages' => OltServicePackage::with('olt:id,name')->where('is_active', true)->orderBy('name')->get(),
             'requests' => OltProvisionRequest::with(['package', 'olt'])
                 ->latest()->paginate(30),
+            'remotePackages' => OltRemotePackage::with('olt:id,name')->whereHas('olt')->orderBy('olt_id')->get(),
         ]);
+    }
+
+
+    public function updateRemoteSettings(Request $request, Olt $olt): RedirectResponse
+    {
+        $data = $request->validate([
+            'vlan_id' => ['required', 'integer', 'between:1,4094'],
+            'gemport' => ['required', 'integer', 'min:1'],
+            'ip_mode' => ['required', 'in:dhcp'],
+            'priority' => ['required', 'integer', 'between:0,7'],
+            'ip_config_enabled' => ['nullable', 'boolean'],
+            'service_port_enabled' => ['nullable', 'boolean'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        OltRemotePackage::updateOrCreate(
+            ['olt_id' => $olt->id],
+            [
+                'vlan_id' => $data['vlan_id'],
+                'gemport' => $data['gemport'],
+                'ip_mode' => $data['ip_mode'],
+                'priority' => $data['priority'],
+                'ip_config_enabled' => $request->boolean('ip_config_enabled'),
+                'service_port_enabled' => $request->boolean('service_port_enabled'),
+                'is_active' => $request->boolean('is_active'),
+            ]
+        );
+
+        return back()->with('success', 'Konfigurasi remote provisioning untuk '.$olt->name.' berhasil disimpan.');
     }
 
     public function packages(Request $request): JsonResponse
