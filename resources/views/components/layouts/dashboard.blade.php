@@ -2681,10 +2681,10 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
             'label' => 'Monitoring',
             'items' => [
                 [
-                    'label' => 'Monitoring Wall',
-                    'icon' => 'monitor',
-                    'route' => 'monitoring-wall',
-                    'match' => ['monitoring-wall'],
+                    'label' => 'Topology Zodiac',
+                    'icon' => 'network',
+                    'route' => 'dashboard',
+                    'match' => ['dashboard'],
                     'can' => $can('dashboard.view'),
                 ],
                 [
