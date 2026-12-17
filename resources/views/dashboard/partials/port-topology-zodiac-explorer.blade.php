@@ -121,6 +121,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 updateInspector(path[depth-1],label,uniq(portsOf(path[depth-1])));return;
             }
             const cols=Math.min(4,Math.max(1,nodes.length)),cardW=220,cardH=104,gap=28,totalW=cols*cardW+(cols-1)*gap,startX=(1100-totalW)/2;
+            const rows=Math.ceil(nodes.length/cols),mapHeight=Math.max(560,350+rows*145);
+            svg.setAttribute('viewBox','0 0 1100 '+mapHeight);svg.style.height=mapHeight+'px';
             nodes.forEach((node,index)=>{
                 const row=Math.floor(index/cols),col=index%cols,x=startX+col*(cardW+gap),y=(depth===0?220:205)+row*145;
                 const nodePorts=uniq(portsOf(node)),s=stats(depth<2?descendants(depth===0?(node.kelurahans||[]):(node.subAreas||[])):nodePorts);
