@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Olt;
+use App\Models\OltRemotePackage;
 use App\Services\Requests\OltManagementService;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
