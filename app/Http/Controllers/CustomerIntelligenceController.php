@@ -8,6 +8,7 @@ use App\Models\OntSnapshotHistory;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class CustomerIntelligenceController extends Controller
@@ -99,6 +100,38 @@ class CustomerIntelligenceController extends Controller
             'customers' => $customers,
             'search' => $search,
             'statusCounts' => $statusCounts,
+        ]);
+    }
+
+    public function revealPppoeCredentials(string $customerId)
+    {
+        $customer = DB::connection('billing')->table('tbl_customers')
+            ->where('customer_id', $customerId)
+            ->first(['customer_id']);
+
+        abort_unless($customer, 404);
+
+        $account = DB::connection('billing')->table('tbl_prepaid_users')
+            ->where('customer_id', $customerId)
+            ->whereRaw('UPPER(type) = ?', ['PPPOE'])
+            ->orderByDesc('id')
+            ->first(['username', 'password', 'plan_name', 'status', 'registration_date', 'expiration']);
+
+        abort_unless($account, 404, 'Akun PPPoE tidak ditemukan.');
+
+        // Catat akses tanpa pernah menulis kredensial ke log.
+        Log::notice('PPPoE credentials revealed from Customer Intelligence', [
+            'actor_id' => request()->user()?->id,
+            'customer_id' => $customerId,
+        ]);
+
+        return response()->json([
+            'username' => $account->username,
+            'password' => $account->password,
+            'plan' => $account->plan_name,
+            'status' => $account->status,
+            'registration_date' => $account->registration_date,
+            'expiration' => $account->expiration,
         ]);
     }
 
@@ -254,6 +287,7 @@ class CustomerIntelligenceController extends Controller
             'totalDowntimeSeconds' => $totalDowntimeSeconds,
             'ongoingDowntimes' => $ongoingDowntimes,
             'operationalInsight' => $operationalInsight,
+            'canViewPppoeCredentials' => request()->user()?->hasPermission('customer-360.pppoe-credentials.view') ?? false,
         ]);
     }
 }
