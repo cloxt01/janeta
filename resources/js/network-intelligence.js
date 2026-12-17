@@ -62,12 +62,16 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
             const target = root.querySelector('[data-detail-stat="' + field + '"]');
             if (target) target.textContent = Number(node.dataset[dataset] || 0).toLocaleString('id-ID');
         });
+        // The directory row is the server-rendered source of truth for coverage.
+        // Read it first so the inspector still works if SVG data attributes are stale.
+        const directoryRow = rows.get(key(node.dataset.slot, node.dataset.port));
+        const coverageSource = directoryRow || node;
         const coverage = {
-            branches: node.dataset.coverageBranches,
-            cities: node.dataset.coverageCities,
-            kelurahans: node.dataset.coverageKelurahans,
-            areas: node.dataset.coverageAreas,
-            'sub-areas': node.dataset.coverageSubAreas,
+            branches: coverageSource.dataset.coverageBranches,
+            cities: coverageSource.dataset.coverageCities,
+            kelurahans: coverageSource.dataset.coverageKelurahans,
+            areas: coverageSource.dataset.coverageAreas,
+            'sub-areas': coverageSource.dataset.coverageSubAreas,
         };
         let visibleCoverage = 0;
         Object.entries(coverage).forEach(([field, value]) => {
@@ -81,8 +85,8 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
         const coverageEmpty = root.querySelector('[data-detail-coverage-empty]');
         if (coverageEmpty) coverageEmpty.hidden = visibleCoverage > 0;
         const customerCount = root.querySelector('[data-detail-customer-count]');
-        if (customerCount) customerCount.textContent = Number(node.dataset.totalCustomer || 0).toLocaleString('id-ID') + ' pelanggan';
-        const row = rows.get(key(node.dataset.slot, node.dataset.port));
+        if (customerCount) customerCount.textContent = Number(coverageSource.dataset.totalCustomer || 0).toLocaleString('id-ID') + ' pelanggan';
+        const row = directoryRow;
         if (row) {
             const link = root.querySelector('.jn-constellation-open-directory');
             if (link) link.onclick = event => {
@@ -145,6 +149,17 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
         }
         const dyingGasp = data.dyingGasp ?? data.dying_gasp;
         if (dyingGasp !== undefined) row.dataset.dyingGasp = dyingGasp;
+        const coverageFields = {
+            coverageBranches: data.branches,
+            coverageCities: data.cities,
+            coverageKelurahans: data.kelurahans,
+            coverageAreas: data.areas,
+            coverageSubAreas: data.sub_areas,
+            totalCustomer: data.total_customer,
+        };
+        Object.entries(coverageFields).forEach(([name, value]) => {
+            if (value !== undefined) row.dataset[name] = value ?? '';
+        });
         setStatus(row, state, false);
         updateTopologyNode(topologyNodes.get(key(row.dataset.slot, row.dataset.port)), data);
     }
