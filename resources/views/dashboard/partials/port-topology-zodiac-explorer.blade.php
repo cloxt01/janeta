@@ -46,7 +46,7 @@
         $billingSubAreaIds = $areaCoordinateRows->pluck('billing_sub_area_id')->filter()->unique()->values();
         if ($billingSubAreaIds->isNotEmpty()) {
             $billingSubAreas = \Illuminate\Support\Facades\DB::connection('billing')
-                ->table('tbl_sub_area as sa')
+                ->table('tbl_area_sub as sa')
                 ->leftJoin('tbl_area as a', 'a.id', '=', 'sa.area_id')
                 ->whereIn('sa.id', $billingSubAreaIds)
                 ->get(['sa.id', 'sa.sub_area_name', 'sa.area_id', 'a.area_name'])
@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
    const ports=clusterPorts(area),s=sum(ports),color=!ports.length?'#89919d':s.los?'#dc2626':s.offline?'#d97706':'#16a34a';
    const polygon=L.polygon(points,{color,weight:2,opacity:.95,fillColor:color,fillOpacity:ports.length?.28:.10}).addTo(map);
    polygon.bindTooltip(esc(area.name),{sticky:true});
-   polygon.bindPopup(popupHtml(area.name,area.billingSubAreaName?'Sub-area: '+area.billingSubAreaName+' · Area: '+(area.billingAreaName||'-')+' (ID '+area.billingAreaId+')':'Belum dipetakan ke tbl_sub_area',area.source||'Area coordinates',ports),{maxWidth:480,minWidth:300,autoPan:true});
+   polygon.bindPopup(popupHtml(area.name,area.billingSubAreaName?'Sub-area: '+area.billingSubAreaName+' · Area: '+(area.billingAreaName||'-')+' (ID '+area.billingAreaId+')':'Belum dipetakan ke tbl_area_sub',area.source||'Area coordinates',ports),{maxWidth:480,minWidth:300,autoPan:true});
    polygon.on('mouseover',()=>polygon.setStyle({weight:3,fillOpacity:.4}));
    polygon.on('mouseout',()=>polygon.setStyle({weight:2,fillOpacity:ports.length?.28:.10}));
   });
