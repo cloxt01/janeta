@@ -433,8 +433,16 @@ document.addEventListener('DOMContentLoaded', () => {
    return [...byRk.entries()].flatMap(([rkId,items])=>{
     const rk=rkPoints.find(point=>Number(point.id)===rkId);
     if(!rk||!items.length)return [];
-    const linked=unique(items);
-    return [{id:'rk-sub-'+rkId+'-'+String(area.billingSubAreaId||area.name),type:'RK → Sub-area',name:rk.name+' → '+(area.billingSubAreaName||area.name),source:rk.position,target,ports:linked,stats:totals(linked),areaName:area.billingSubAreaName||area.name}];
+    const subAreaId=Number(area.billingSubAreaId||0);
+    const linked=unique(items).map(port=>{
+     const scopedOnts=(port.onts||[]).filter(ont=>Number(ont.subAreaId||0)===subAreaId);
+     const online=scopedOnts.filter(ont=>ont.status==='online').length;
+     const offline=scopedOnts.length-online;
+     const los=scopedOnts.filter(ont=>ont.status!=='online'&&/los/i.test(String(ont.lastDownCause||''))).length;
+     return {...port,onts:scopedOnts,totalOnt:scopedOnts.length,online,offline,los};
+    }).filter(port=>port.totalOnt>0);
+    const stats=linked.reduce((sum,port)=>({ont:sum.ont+port.totalOnt,online:sum.online+port.online,offline:sum.offline+port.offline,los:sum.los+port.los}),{ont:0,online:0,offline:0,los:0});
+    return [{id:'rk-sub-'+rkId+'-'+String(area.billingSubAreaId||area.name),type:'RK → Sub-area',name:rk.name+' → '+(area.billingSubAreaName||area.name),source:rk.position,target,ports:linked,stats,areaName:area.billingSubAreaName||area.name,subAreaId}];
    });
   });
   const connectionRows=[...oltRkConnections,...rkSubAreaConnections];
@@ -463,7 +471,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function showDetail(item,type,coordinate){
    const list=type==='Customer'||type==='Branch'?unique(type==='Branch'?oltPoints.filter(o=>Number(o.branchId)===Number(item.id)).flatMap(o=>o.ports||[]):[]):(type==='Port'?[item]:(type==='RK'?unique(item.ports||[]):(item.ports||[])));
    const stats=type==='Branch'||type==='Port'||type==='RK'?totals(list):(item.stats||totals(list));
-   const status=type==='Customer'?(item.status||item.runState||'DATA CUSTOMER'):type==='Branch'?'LOKASI TERDAFTAR':stats.los?'LOS':stats.offline?'OFFLINE':list.length?'ONLINE':'BELUM TERHUBUNG';
+   const status=type==='Customer'?(item.status||item.runState||'DATA CUSTOMER'):type==='Branch'?'LOKASI TERDAFTAR':stats.los?'LOS':stats.offline?'OFFLINE':stats.ont?'ONLINE':'BELUM TERHUBUNG';
    const statusClass=type==='Customer'?(String(item.status||item.runState||'').toLowerCase()==='online'?'is-online':'is-offline'):type==='Branch'?'is-online':stats.los?'is-los':stats.offline?'is-offline':'is-online';
    const title=type==='Customer'?(item.customerName||item.customerId||'Customer'):item.name||(type==='Port'?'Port '+item.slot+'/'+item.port:type+' '+(item.id||''));
    const subtitle=type==='Customer'?'Customer ID: '+(item.customerId||'-')+' · ONT ID: '+(item.ontId||'-')+' · Sub-area: '+(item.subAreaName||'Belum terpetakan'):type==='Branch'?'Data lokasi Billing HRIS':type==='Port'?(item.oltName||item.olt_name||'OLT')+' · Slot '+item.slot+' / Port '+item.port:(item.location||item.billingSubAreaName||item.billingAreaName||item.type||'Geographic network');
