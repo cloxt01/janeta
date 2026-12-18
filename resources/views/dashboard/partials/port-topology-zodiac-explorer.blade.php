@@ -263,14 +263,14 @@
     </header>
 
     <section class="jn-geo-map-section">
-        <div class="jn-rk-map-heading"><div><div class="jn-zodiac-kicker">GEO NETWORK MAP · CLUSTER + RK</div><h4>Geo Command Center</h4><p>Visualisasi jaringan berbasis GPU. Jelajahi cluster, RK, kepadatan gangguan, dan pelanggan dari satu peta interaktif.</p></div><strong>{{ $areaCoordinateMap->count() }} Cluster · {{ $rkLocations->count() }} RK · {{ $branchLocations->count() }} Branch</strong></div>
+        <div class="jn-rk-map-heading"><div><div class="jn-zodiac-kicker">GEO NETWORK MAP · CLUSTER + RK</div><h4>Geo Command Center</h4><p>Visualisasi alur OLT → RK → Sub-area. Klik garis untuk melihat daftar port spesifik dan kondisi ONT.</p></div><strong>{{ $areaCoordinateMap->count() }} Cluster · {{ $rkLocations->count() }} RK · {{ $branchLocations->count() }} Branch</strong></div>
         <div class="jn-geo-command-layout">
             <div class="jn-geo-map-stage">
                 <div class="jn-geo-map-toolbar">
                     <div class="jn-geo-map-search"><span>⌕</span><input type="search" data-geo-search placeholder="Cari cluster, sub-area, RK, branch, atau pelanggan..."></div>
                     <div class="jn-geo-map-toggles">
                         <button type="button" class="is-active" data-geo-layer="clusters">Cluster</button>
-                        <button type="button" class="is-active" data-geo-layer="connections">Link OLT</button>
+                        <button type="button" class="is-active" data-geo-layer="connections">Link OLT / RK</button>
                         <button type="button" class="is-active" data-geo-layer="olts">OLT</button>
                         <button type="button" class="is-active" data-geo-layer="rks">RK</button>
                         <button type="button" class="is-active" data-geo-layer="branches">Branch</button>
@@ -283,7 +283,7 @@
             </div>
             <aside class="jn-geo-inspector" data-geo-inspector>
                 <div class="jn-geo-inspector-top"><span>NETWORK INTELLIGENCE</span><i data-geo-status-dot></i></div>
-                <div class="jn-geo-inspector-empty" data-geo-empty><div class="jn-geo-inspector-icon">⌖</div><strong>Pilih cluster atau RK</strong><p>Klik polygon pada peta untuk melihat distribusi port, kondisi ONT, dan pelanggan terdampak.</p></div>
+                <div class="jn-geo-inspector-empty" data-geo-empty><div class="jn-geo-inspector-icon">⌖</div><strong>Pilih cluster atau RK</strong><p>Klik marker atau garis OLT → RK → Sub-area untuk melihat port yang membentuk koneksi tersebut.</p></div>
                 <div data-geo-detail hidden></div>
             </aside>
         </div>
@@ -380,15 +380,33 @@ document.addEventListener('DOMContentLoaded', () => {
   const overlay=new deck.MapboxOverlay({interleaved:true,layers:[]});
   map.addControl(overlay);
   const palette={online:[22,163,74,75],offline:[217,119,6,90],los:[220,38,38,105],unmapped:[120,130,145,45]};
-  const connectionRows=oltPoints.flatMap(olt=>clusterRows.filter(area=>(area.coordinates||[]).length>=3).flatMap(area=>{
-   const linked=unique(area.ports||[]).filter(port=>Number(port.olt_id??port.oltId)===Number(olt.id));
-   if(!linked.length)return [];
+  // Hierarki jaringan: OLT → RK memakai seluruh port snapshot yang memiliki rk_id;
+  // RK → Sub-area memakai hanya port yang benar-benar tercatat pada coverage sub-area tersebut.
+  const oltRkConnections=rkPoints.flatMap(rk=>{
+   const byOlt=new Map();
+   (rk.ports||[]).forEach(port=>{const id=Number(port.oltId);if(!byOlt.has(id))byOlt.set(id,[]);byOlt.get(id).push(port);});
+   return [...byOlt.entries()].flatMap(([oltId,items])=>{
+    const olt=oltPoints.find(point=>Number(point.id)===oltId);
+    if(!olt||!items.length)return [];
+    const linked=unique(items.map(p=>({...p,olt_id:p.oltId,olt_name:p.oltName,totalOnt:p.totalOnt})));
+    return [{id:'olt-rk-'+oltId+'-'+rk.id,type:'OLT → RK',name:olt.name+' → '+rk.name,source:olt.position,target:rk.position,ports:linked,stats:totals(linked)}];
+   });
+  });
+  const rkSubAreaConnections=clusterRows.flatMap(area=>{
+   if((area.coordinates||[]).length<3)return [];
    const coords=area.coordinates.map(point=>[Number(point[0]),Number(point[1])]).filter(point=>Number.isFinite(point[0])&&Number.isFinite(point[1]));
    if(coords.length<3)return [];
    const target=[coords.reduce((sum,point)=>sum+point[0],0)/coords.length,coords.reduce((sum,point)=>sum+point[1],0)/coords.length];
-   const stats=totals(linked);
-   return [{id:String(olt.id)+'-'+String(area.billingSubAreaId||area.name),name:olt.name+' → '+(area.billingSubAreaName||area.name),oltName:olt.name,areaName:area.billingSubAreaName||area.name,branchName:olt.branchName,source:olt.position,target,ports:linked,stats}];
-  }));
+   const byRk=new Map();
+   unique(area.ports||[]).forEach(port=>{const id=Number(port.rk_id??port.rk?.id??0);if(id>0){if(!byRk.has(id))byRk.set(id,[]);byRk.get(id).push(port);}});
+   return [...byRk.entries()].flatMap(([rkId,items])=>{
+    const rk=rkPoints.find(point=>Number(point.id)===rkId);
+    if(!rk||!items.length)return [];
+    const linked=unique(items);
+    return [{id:'rk-sub-'+rkId+'-'+String(area.billingSubAreaId||area.name),type:'RK → Sub-area',name:rk.name+' → '+(area.billingSubAreaName||area.name),source:rk.position,target,ports:linked,stats:totals(linked),areaName:area.billingSubAreaName||area.name}];
+   });
+  });
+  const connectionRows=[...oltRkConnections,...rkSubAreaConnections];
   function renderLayers(){
    const query=norm(search?.value||'');
    const visible=clusterRows.filter(a=>layerState.clusters&&(!query||norm([a.name,a.billingSubAreaName,a.billingAreaName].join(' ')).includes(query)||(a.ports||[]).some(p=>(p.onts||[]).some(o=>norm([o.customerName,o.customerId,o.serialNumber,o.sn].join(' ')).includes(query)))));
@@ -399,8 +417,8 @@ document.addEventListener('DOMContentLoaded', () => {
     layers.push(new deck.HeatmapLayer({id:'janeta-incident-heat',data:heatData,getPosition:d=>d.position,getWeight:d=>d.weight,radiusPixels:65,intensity:1.4,threshold:0.04,visible:true}));
    }
    if(layerState.clusters)layers.push(new deck.GeoJsonLayer({id:'janeta-clusters',data:geo,filled:true,stroked:true,extruded:false,pickable:true,autoHighlight:true,highlightColor:[65,150,255,90],getFillColor:f=>palette[f.properties.state]||palette.unmapped,getLineColor:f=>f.properties.state==='los'?[248,90,90,230]:[92,157,255,220],getLineWidth:2,lineWidthMinPixels:1.5,getPointRadius:5,onClick:info=>{if(info.object){const row=clusterRows.find(a=>a.name===info.object.properties.name);if(row)showDetail(row,'Cluster');}}}));
-   const queryLinks=connectionRows.filter(link=>!query||norm([link.oltName,link.areaName,link.branchName].join(' ')).includes(query));
-   if(layerState.connections)layers.push(new deck.LineLayer({id:'janeta-olt-subarea-links',data:queryLinks,pickable:true,autoHighlight:true,getSourcePosition:d=>d.source,getTargetPosition:d=>d.target,getColor:[56,145,255,220],getWidth:2,widthMinPixels:2,onClick:info=>{if(info.object)showDetail(info.object,'Connection');}}));
+   const queryLinks=connectionRows.filter(link=>!query||norm([link.name,link.type,link.areaName].join(' ')).includes(query));
+   if(layerState.connections)layers.push(new deck.LineLayer({id:'janeta-olt-subarea-links',data:queryLinks,pickable:true,autoHighlight:true,getSourcePosition:d=>d.source,getTargetPosition:d=>d.target,getColor:d=>d.type==='OLT → RK'?[56,145,255,225]:[245,176,65,230],getWidth:2,widthMinPixels:2,onClick:info=>{if(info.object)showDetail(info.object,'Connection');}}));
    const visibleOlts=oltPoints.filter(olt=>!query||norm([olt.name,olt.branchName,olt.branchCode,olt.id].join(' ')).includes(query));
    if(layerState.olts)layers.push(new deck.ScatterplotLayer({id:'janeta-olt-points',data:visibleOlts,pickable:true,autoHighlight:true,getPosition:d=>d.position,getRadius:220,radiusMinPixels:10,radiusMaxPixels:24,getFillColor:[22,65,148,250],getLineColor:[170,205,255,255],lineWidthMinPixels:3,onClick:info=>{if(info.object)showDetail(info.object,'OLT');}}));
    const visibleRks=rkPoints.filter(r=>!query||norm([r.name,r.location,r.id].join(' ')).includes(query)||(r.ports||[]).some(p=>(p.onts||[]).some(o=>norm([o.customerName,o.customerId,o.serialNumber,o.sn].join(' ')).includes(query))));
