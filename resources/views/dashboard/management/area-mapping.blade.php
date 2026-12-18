@@ -1,6 +1,7 @@
 <x-layouts.dashboard title="Mapping Polygon Area">
     @php
         $unmappedCount = $coordinates->count() - $mappedCount;
+        $mapData = $coordinates->map(fn ($item) => ['name' => $item->cluster_name, 'area' => $item->billing_area_name, 'mapped' => (bool) $item->billing_area_id, 'coordinates' => $item->coordinates])->values();
     @endphp
     <div class="am-page">
         <style>
@@ -22,7 +23,7 @@
             <h2>Preview batas polygon</h2>
             <p>Hijau = sudah terhubung ke Area Billing. Abu-abu = belum dipetakan. Klik polygon untuk melihat nama dan mapping-nya.</p>
             <div class="am-map" data-area-mapping-map></div>
-            <script type="application/json" data-area-mapping-data>@json($coordinates->map(fn ($item) => ['name' => $item->cluster_name, 'area' => $item->billing_area_name, 'mapped' => (bool) $item->billing_area_id, 'coordinates' => $item->coordinates])->values())</script>
+            <script type="application/json" data-area-mapping-data>@json($mapData)</script>
         </section>
         <section class="am-panel">
             <h2>Daftar polygon dan relasi Billing</h2>
