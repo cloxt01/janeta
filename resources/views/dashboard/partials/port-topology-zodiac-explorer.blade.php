@@ -101,7 +101,7 @@
         $clusterFrame = (int) ($monitorFrame ?? 0);
 
         if ($clusterSubAreaIds->isNotEmpty()) {
-            $pivotQuery = \\Illuminate\\Support\\Facades\\DB::table('olt_port_coverage_sub_areas as link')
+            $pivotQuery = \Illuminate\Support\Facades\DB::table('olt_port_coverage_sub_areas as link')
                 ->join('olt_port_coverage_snapshots as coverage', 'coverage.id', '=', 'link.olt_port_coverage_snapshot_id')
                 ->where('coverage.frame', $clusterFrame)
                 ->whereIn('link.billing_sub_area_id', $clusterSubAreaIds);
@@ -113,7 +113,7 @@
                 ->map(fn ($rows) => $rows->map(fn ($row) => (int) $row->olt_id.':'.(int) $row->slot.'/'.(int) $row->port)->unique()->values()->all());
 
             // Compatibility for older coverage snapshots without pivot links.
-            $coverageTextQuery = \\Illuminate\\Support\\Facades\\DB::table('olt_port_coverage_snapshots')
+            $coverageTextQuery = \Illuminate\Support\Facades\DB::table('olt_port_coverage_snapshots')
                 ->where('frame', $clusterFrame);
             if ($clusterOltId > 0) $coverageTextQuery->where('olt_id', $clusterOltId);
             $coverageTextRows = $coverageTextQuery->get(['olt_id', 'slot', 'port', 'sub_areas', 'areas']);
