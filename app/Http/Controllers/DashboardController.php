@@ -558,9 +558,18 @@ class DashboardController extends Controller
         if ($customerIds->isNotEmpty()) {
             try {
                 $customers = DB::connection('billing')
-                    ->table('tbl_customers')
-                    ->whereIn('customer_id', $customerIds)
-                    ->get(['customer_id', 'fullname'])
+                    ->table('tbl_customers as c')
+                    ->leftJoin('tbl_area as a', DB::raw('CAST(c.area_id AS UNSIGNED)'), '=', 'a.id')
+                    ->leftJoin('tbl_area_sub as sa', function ($join): void {
+                        $join->on(DB::raw('CAST(c.sub_area_id AS UNSIGNED)'), '=', 'sa.id')
+                            ->on('sa.area_id', '=', 'a.id');
+                    })
+                    ->whereIn('c.customer_id', $customerIds)
+                    ->get([
+                        'c.customer_id',
+                        'c.fullname',
+                        'sa.sub_area_name as sub_area_name',
+                    ])
                     ->keyBy(fn ($customer) => (string) $customer->customer_id);
             } catch (\Throwable $exception) {
                 report($exception);
@@ -579,6 +588,7 @@ class DashboardController extends Controller
                         'serialNumber' => $ont->serial_number,
                         'customerId' => $ont->customer_id,
                         'customerName' => $customer?->fullname,
+                        'subAreaName' => $customer?->sub_area_name,
                         'status' => strtolower((string) $ont->run_state) === 'online' ? 'online' : 'offline',
                         'lastDownTime' => $ont->last_down_time,
                         'lastDownCause' => $ont->last_down_cause,
