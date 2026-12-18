@@ -36,8 +36,8 @@
             return ['name' => $areaName, 'ports' => $areaPorts->values(), 'kelurahans' => $kelurahans];
         })->values();
 
-    $areaCoordinateRows = \\Illuminate\\Support\\Facades\\Schema::hasTable('area_coordinates')
-        ? \\Illuminate\\Support\\Facades\\DB::table('area_coordinates')
+    $areaCoordinateRows = \Illuminate\Support\Facades\Schema::hasTable('area_coordinates')
+        ? \Illuminate\Support\Facades\DB::table('area_coordinates')
             ->select(['cluster_name', 'north_lat', 'south_lat', 'east_lon', 'west_lon', 'polygon_coordinates', 'source'])
             ->orderBy('cluster_name')->get()
         : collect();
@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if(!window.L){element.textContent='Library peta gagal dimuat. Periksa koneksi CDN.';return;}
   const areas=JSON.parse(element.parentElement.querySelector('[data-cluster-map-data]')?.textContent||'[]');
   const coverage=JSON.parse(element.parentElement.querySelector('[data-cluster-map-coverage]')?.textContent||'[]');
-  const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\\s+/,'').replace(/[^A-Z0-9]/g,'');
+  const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\s+/,'').replace(/[^A-Z0-9]/g,'');
   const byName=new Map(coverage.map(a=>[norm(a.name),a]));
   const esc=v=>String(v??'-').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
   const fmt=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
