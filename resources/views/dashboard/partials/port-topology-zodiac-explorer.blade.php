@@ -38,12 +38,24 @@
 
     $areaCoordinateRows = \Illuminate\Support\Facades\Schema::hasTable('area_coordinates')
         ? \Illuminate\Support\Facades\DB::table('area_coordinates')
-            ->select(['cluster_name', 'north_lat', 'south_lat', 'east_lon', 'west_lon', 'polygon_coordinates', 'source'])
+            ->select(['cluster_name', 'billing_area_id', 'north_lat', 'south_lat', 'east_lon', 'west_lon', 'polygon_coordinates', 'source'])
             ->orderBy('cluster_name')->get()
         : collect();
-    $areaCoordinateMap = $areaCoordinateRows->map(function ($area) {
+    $billingAreaNames = collect();
+    try {
+        $billingAreaIds = $areaCoordinateRows->pluck('billing_area_id')->filter()->unique()->values();
+        if ($billingAreaIds->isNotEmpty()) {
+            $billingAreaNames = \Illuminate\Support\Facades\DB::connection('billing')
+                ->table('tbl_area')->whereIn('id', $billingAreaIds)->pluck('area_name', 'id');
+        }
+    } catch (\Throwable $exception) {
+        report($exception);
+    }
+    $areaCoordinateMap = $areaCoordinateRows->map(function ($area) use ($billingAreaNames) {
         return [
             'name' => $area->cluster_name,
+            'billingAreaId' => $area->billing_area_id ? (int) $area->billing_area_id : null,
+            'billingAreaName' => $billingAreaNames->get($area->billing_area_id),
             'north' => (float) $area->north_lat, 'south' => (float) $area->south_lat,
             'east' => (float) $area->east_lon, 'west' => (float) $area->west_lon,
             'coordinates' => is_array($area->polygon_coordinates) ? $area->polygon_coordinates : (json_decode($area->polygon_coordinates ?: '[]', true) ?: []),
