@@ -74,7 +74,7 @@
     try {
         $clusterSubAreaIds = $areaCoordinateRows->pluck('billing_sub_area_id')->filter()->unique()->values();
         if ($clusterSubAreaIds->isNotEmpty() && $selectedMonitorOlt?->id) {
-            $clusterPortKeys = \\Illuminate\\Support\\Facades\\DB::table('olt_port_coverage_sub_areas as link')
+            $clusterPortKeys = \Illuminate\Support\Facades\DB::table('olt_port_coverage_sub_areas as link')
                 ->join('olt_port_coverage_snapshots as coverage', 'coverage.id', '=', 'link.olt_port_coverage_snapshot_id')
                 ->where('coverage.olt_id', $selectedMonitorOlt->id)
                 ->where('coverage.frame', (int) ($monitorScan['frame'] ?? 0))
