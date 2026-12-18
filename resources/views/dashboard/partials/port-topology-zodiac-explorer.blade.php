@@ -35,7 +35,7 @@
         })
         ->groupBy('name')
         ->map(function ($areaItems, $areaName) use ($zodiacSplit) {
-            $areaPorts = $areaItems->pluck('port')->unique(fn ($port) => ($port['olt_id'] ?? 0).':'.($port['olt_id'] ?? 0).':'.($port['slot'] ?? '').'/'.($port['port'] ?? ''));
+            $areaPorts = $areaItems->pluck('port')->unique(fn ($port) => ($port['olt_id'] ?? 0).':'.($port['slot'] ?? '').'/'.($port['port'] ?? ''));
             $kelurahans = $areaPorts->flatMap(function ($port) use ($zodiacSplit) {
                 return collect($zodiacSplit($port['coverage']['kelurahans'] ?? null, 'Tanpa Kelurahan'))
                     ->map(fn ($name) => ['name' => $name, 'port' => $port]);
