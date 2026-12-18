@@ -2639,7 +2639,7 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
                     'label' => 'Dashboard',
                     'icon' => 'layout-dashboard',
                     'route' => 'dashboard',
-                    'url' => route('dashboard') . '#port-topology',
+                    'url' => route('dashboard'),
                     'match' => ['dashboard'],
                     'can' => $can('dashboard.view'),
                 ],
@@ -2723,7 +2723,7 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
             'items' => [
                 // Semua menu tools
                 [
-                    'label' => 'Customer Intelligence',
+                    'label' => 'Customer Inspector',
                     'icon' => 'users-round',
                     'route' => 'customers.index',
                     'match' => ['customers.*'],
