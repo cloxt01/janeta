@@ -236,6 +236,54 @@
                 ])->values(),
             ];
         })->values();
+
+    // Complete OLT → RK port membership from olt_port_descriptions, not only ports
+    // currently present in snapshots. Snapshot stats are merged when available.
+    try {
+        $topologyOltIds = $topologyPanelRows->pluck('olt.id')->filter()->map(fn ($id) => (int) $id)->unique()->values();
+        if ($topologyOltIds->isNotEmpty()) {
+            $rkAssignments = \\Illuminate\\Support\\Facades\\DB::table('olt_port_descriptions')
+                ->whereIn('olt_id', $topologyOltIds)
+                ->whereNotNull('rk_id')
+                ->get(['olt_id', 'frame', 'slot', 'port', 'rk_id', 'description']);
+            $assignedRkIds = $rkAssignments->pluck('rk_id')->filter()->unique()->values();
+            $assignedRks = $assignedRkIds->isEmpty() ? collect() : \\Illuminate\\Support\\Facades\\DB::connection('billing')
+                ->table('tbl_rk')->whereIn('id', $assignedRkIds)
+                ->get(['id', 'rk_name', 'longitude', 'latitude', 'lokasi'])->keyBy('id');
+            $oltNameMap = $topologyPanelRows->mapWithKeys(fn ($panel) => [(int) data_get($panel, 'olt.id') => (string) data_get($panel, 'olt.name', 'OLT')]);
+            $snapshotPortMap = $topologyPorts->keyBy(fn ($port) => (int) $port['olt_id'].':'.(int) $port['slot'].'/'.(int) $port['port']);
+            $rkLocations = $assignedRks->map(function ($rk) use ($rkAssignments, $oltNameMap, $snapshotPortMap) {
+                $ports = $rkAssignments->where('rk_id', $rk->id)->map(function ($assignment) use ($oltNameMap, $snapshotPortMap) {
+                    $key = (int) $assignment->olt_id.':'.(int) $assignment->slot.'/'.(int) $assignment->port;
+                    $snapshot = $snapshotPortMap->get($key, []);
+                    return [
+                        'slot' => (int) $assignment->slot,
+                        'port' => (int) $assignment->port,
+                        'oltId' => (int) $assignment->olt_id,
+                        'oltName' => $oltNameMap->get((int) $assignment->olt_id, 'OLT'),
+                        'description' => $assignment->description,
+                        'totalOnt' => (int) ($snapshot['totalOnt'] ?? 0),
+                        'online' => (int) ($snapshot['online'] ?? 0),
+                        'offline' => (int) ($snapshot['offline'] ?? 0),
+                        'los' => (int) ($snapshot['los'] ?? 0),
+                        'onts' => $snapshot['onts'] ?? [],
+                    ];
+                })->unique(fn ($port) => $port['oltId'].':'.$port['slot'].'/'.$port['port'])->values();
+                return [
+                    'id' => (int) $rk->id,
+                    'name' => (string) $rk->rk_name,
+                    'location' => (string) ($rk->lokasi ?? ''),
+                    'latitude' => (float) $rk->latitude,
+                    'longitude' => (float) $rk->longitude,
+                    'ports' => $ports,
+                ];
+            })->filter(fn ($rk) => is_finite($rk['latitude']) && is_finite($rk['longitude'])
+                && $rk['latitude'] >= -90 && $rk['latitude'] <= 90
+                && $rk['longitude'] >= -180 && $rk['longitude'] <= 180)->values();
+        }
+    } catch (\\Throwable $exception) {
+        report($exception);
+    }
 @endphp
 <section class="jn-zodiac-explorer" data-zodiac-explorer>
     <header class="jn-zodiac-explorer-head">
