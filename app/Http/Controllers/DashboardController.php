@@ -469,7 +469,7 @@ class DashboardController extends Controller
                 unset($port);
             }
             unset($slotScan);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
             foreach ($scan['slots'] as &$slotScan) {
                 foreach ($slotScan['ports'] as &$port) {
