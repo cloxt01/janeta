@@ -2782,6 +2782,13 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
                     'can' => $can('telegram.whitelist.view'),
                 ],
                 [
+                    'label' => 'Mapping Polygon Area',
+                    'icon' => 'map-pinned',
+                    'route' => 'area-mapping.index',
+                    'match' => ['area-mapping.*'],
+                    'can' => $can('access.manage'),
+                ],
+                [
                     'label' => 'Pengguna',
                     'icon' => 'users',
                     'route' => 'users.index',
