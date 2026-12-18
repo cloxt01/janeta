@@ -35,12 +35,12 @@
         })
         ->groupBy('name')
         ->map(function ($areaItems, $areaName) use ($zodiacSplit) {
-            $areaPorts = $areaItems->pluck('port')->unique(fn ($port) => ($port['olt_id'] ?? 0).':'.($port['slot'] ?? '').'/'.($port['port'] ?? ''));
+            $areaPorts = $areaItems->pluck('port')->unique(fn ($port) => ($port['olt_id'] ?? 0).':'.($port['olt_id'] ?? 0).':'.($port['slot'] ?? '').'/'.($port['port'] ?? ''));
             $kelurahans = $areaPorts->flatMap(function ($port) use ($zodiacSplit) {
                 return collect($zodiacSplit($port['coverage']['kelurahans'] ?? null, 'Tanpa Kelurahan'))
                     ->map(fn ($name) => ['name' => $name, 'port' => $port]);
             })->groupBy('name')->map(function ($kelurahanItems, $kelurahanName) use ($zodiacSplit, $areaName) {
-                $kelurahanPorts = $kelurahanItems->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''));
+                $kelurahanPorts = $kelurahanItems->pluck('port')->unique(fn ($port) => ($port['olt_id'] ?? 0).':'.($port['slot'] ?? '').'/'.($port['port'] ?? ''));
                 $subAreas = $kelurahanPorts->flatMap(function ($port) use ($zodiacSplit, $areaName) {
                     $allItems = collect($port['coverage']['subAreaItems'] ?? []);
                     $items = $allItems->filter(fn ($subArea) => empty($subArea['areaName']) || mb_strtoupper(trim($subArea['areaName'])) === mb_strtoupper(trim((string) $areaName)));
@@ -59,7 +59,7 @@
                     ->map(fn ($items) => [
                         'id' => $items->first()['id'],
                         'name' => $items->first()['name'],
-                        'ports' => $items->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''))->values(),
+                        'ports' => $items->pluck('port')->unique(fn ($port) => ($port['olt_id'] ?? 0).':'.($port['slot'] ?? '').'/'.($port['port'] ?? ''))->values(),
                     ])->values();
 
                 return ['name' => $kelurahanName, 'ports' => $kelurahanPorts->values(), 'subAreas' => $subAreas];
