@@ -221,37 +221,6 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
- document.querySelectorAll('[data-cluster-map]').forEach(element => {
-  if(element.dataset.initialized)return; element.dataset.initialized='1';
-  if(!window.L){element.textContent='Library peta gagal dimuat. Periksa koneksi CDN.';return;}
-  const areas=JSON.parse(element.parentElement.querySelector('[data-cluster-map-data]')?.textContent||'[]');
-  const coverage=JSON.parse(element.parentElement.querySelector('[data-cluster-map-coverage]')?.textContent||'[]');
-  const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\s+/,'').replace(/[^A-Z0-9]/g,'');
-  const byName=new Map(coverage.map(a=>[norm(a.name),a]));
-  const esc=v=>String(v??'-').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
-  const fmt=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
-  const map=L.map(element,{scrollWheelZoom:false});
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
-  const bounds=[];
-  areas.forEach(area=>{
-   const points=(area.coordinates||[]).map(p=>[Number(p[1]),Number(p[0])]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
-   if(points.length<3)return; points.forEach(p=>bounds.push(p));
-   const key=norm(area.billingAreaName||area.name),match=byName.get(key)||[...byName.entries()].find(([n])=>n.endsWith(key)||key.endsWith(n))?.[1];
-   const ports=match?.ports||[];
-   const s=ports.reduce((a,p)=>{a.ont+=Number(p.totalOnt||0);a.online+=Number(p.online||0);a.offline+=Number(p.offline||0);a.los+=Number(p.los||0);return a;},{ont:0,online:0,offline:0,los:0});
-   const color=!ports.length?'#89919d':s.los?'#dc2626':s.offline?'#d97706':'#16a34a';
-   const polygon=L.polygon(points,{color,weight:2,opacity:.9,fillColor:color,fillOpacity:ports.length?.24:.10}).addTo(map);
-   polygon.bindTooltip(esc(area.billingAreaName||area.name),{sticky:true});
-   polygon.bindPopup('<strong>'+esc(area.name)+'</strong><div style="margin:5px 0;font-size:11px;color:#64748b">'+(area.billingAreaName?'Billing: '+esc(area.billingAreaName)+' · ID '+fmt(area.billingAreaId):'Belum dipetakan ke tbl_area')+'</div><div style="font-size:10px;color:#64748b">'+esc(area.source||'Area coordinates')+'</div><b>'+fmt(ports.length)+' port terhubung</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px"><span>Total ONT: <b>'+fmt(s.ont)+'</b></span><span>Online: <b>'+fmt(s.online)+'</b></span><span>Offline: <b>'+fmt(s.offline)+'</b></span><span>LOS: <b>'+fmt(s.los)+'</b></span></div>'+(!ports.length?'<small style="display:block;margin-top:8px;color:#64748b">Belum ada port yang cocok dengan nama cluster ini.</small>':''));
-   polygon.on('mouseover',()=>polygon.setStyle({weight:3,fillOpacity:.38}));
-   polygon.on('mouseout',()=>polygon.setStyle({weight:2,fillOpacity:ports.length?.24:.10}));
-  });
-  if(bounds.length)map.fitBounds(bounds,{padding:[24,24]});else map.setView([-6.2,106.7],10);
-  setTimeout(()=>map.invalidateSize(),120);
- });
-});
-
-document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-zodiac-explorer]').forEach(root => {
         if(root.dataset.initialized)return;root.dataset.initialized='1';
         const svg=root.querySelector('[data-zodiac-svg]'),crumbs=root.querySelector('[data-zodiac-breadcrumb]');
