@@ -20,15 +20,28 @@
             $kelurahans = $areaPorts->flatMap(function ($port) use ($zodiacSplit) {
                 return collect($zodiacSplit($port['coverage']['kelurahans'] ?? null, 'Tanpa Kelurahan'))
                     ->map(fn ($name) => ['name' => $name, 'port' => $port]);
-            })->groupBy('name')->map(function ($kelurahanItems, $kelurahanName) use ($zodiacSplit) {
+            })->groupBy('name')->map(function ($kelurahanItems, $kelurahanName) use ($zodiacSplit, $areaName) {
                 $kelurahanPorts = $kelurahanItems->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''));
                 $subAreas = $kelurahanPorts->flatMap(function ($port) use ($zodiacSplit) {
+                    $allItems = collect($port['coverage']['subAreaItems'] ?? []);
+                    $items = $allItems->filter(fn ($subArea) => empty($subArea['areaName']) || mb_strtoupper(trim($subArea['areaName'])) === mb_strtoupper(trim((string) $areaName)));
+                    if ($allItems->isNotEmpty()) {
+                        return $items->map(fn ($subArea) => [
+                            'id' => (int) $subArea['id'],
+                            'name' => $subArea['name'],
+                            'port' => $port,
+                        ]);
+                    }
+
+                    // Compatibility while old coverage rows are waiting for a resync.
                     return collect($zodiacSplit($port['coverage']['subAreas'] ?? null, 'Tanpa Sub-area'))
-                        ->map(fn ($name) => ['name' => $name, 'port' => $port]);
-                })->groupBy('name')->map(fn ($items, $name) => [
-                    'name' => $name,
-                    'ports' => $items->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''))->values(),
-                ])->values();
+                        ->map(fn ($name) => ['id' => null, 'name' => $name, 'port' => $port]);
+                })->groupBy(fn ($item) => $item['id'] ? 'id:'.$item['id'] : 'name:'.mb_strtoupper($item['name']))
+                    ->map(fn ($items) => [
+                        'id' => $items->first()['id'],
+                        'name' => $items->first()['name'],
+                        'ports' => $items->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''))->values(),
+                    ])->values();
 
                 return ['name' => $kelurahanName, 'ports' => $kelurahanPorts->values(), 'subAreas' => $subAreas];
             })->values();
@@ -162,13 +175,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const fmt=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
   const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[String(p.slot)+'/'+String(p.port),p])).values()];
   const clusterPorts=polygon=>{
-   const key=norm(polygon.name),parentKey=norm(polygon.billingAreaName),found=[];
+   const key=Number(polygon.billingSubAreaId||0),nameKey=norm(polygon.billingSubAreaName||polygon.name),parentKey=norm(polygon.billingAreaName),found=[];
    const parentAreas=parentKey?coverage.filter(a=>norm(a.name)===parentKey):coverage;
    parentAreas.forEach(area=>(area.kelurahans||[]).forEach(kel=>(kel.subAreas||[]).forEach(sub=>{
-    if(norm(sub.name)===key)found.push(...(sub.ports||[]));
+    if((key>0&&Number(sub.id)===key)||(key===0&&norm(sub.name)===nameKey))found.push(...(sub.ports||[]));
    })));
    if(found.length)return uniquePorts(found);
-   const parentArea=coverage.find(a=>norm(a.name)===key);
+   const parentArea=coverage.find(a=>norm(a.name)===nameKey);
    return parentArea?uniquePorts(parentArea.ports||[]):[];
   };
   const sum=ports=>uniquePorts(ports).reduce((s,p)=>{s.ont+=Number(p.totalOnt||0);s.online+=Number(p.online||0);s.offline+=Number(p.offline||0);s.los+=Number(p.los||0);return s;},{ont:0,online:0,offline:0,los:0});
@@ -200,7 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
    const ports=clusterPorts(area),s=sum(ports),color=!ports.length?'#89919d':s.los?'#dc2626':s.offline?'#d97706':'#16a34a';
    const polygon=L.polygon(points,{color,weight:2,opacity:.95,fillColor:color,fillOpacity:ports.length?.28:.10}).addTo(map);
    polygon.bindTooltip(esc(area.name),{sticky:true});
-   polygon.bindPopup(popupHtml(area.name,area.billingSubAreaName?'Sub-area: '+area.billingSubAreaName+' · Area: '+(area.billingAreaName||'-')+' (ID '+area.billingAreaId+')':'Belum dipetakan ke tbl_area_sub',area.source||'Area coordinates',ports),{maxWidth:480,minWidth:300,autoPan:true});
+   polygon.bindPopup(popupHtml(area.name,area.billingSubAreaName?'Sub-area: '+area.billingSubAreaName+' · Area: '+(area.billingAreaName||'-')+' (ID '+area.billingAreaId+')':'Belum dipetakan ke sub-area Billing',area.source||'Area coordinates',ports),{maxWidth:480,minWidth:300,autoPan:true});
    polygon.on('mouseover',()=>polygon.setStyle({weight:3,fillOpacity:.4}));
    polygon.on('mouseout',()=>polygon.setStyle({weight:2,fillOpacity:ports.length?.28:.10}));
   });

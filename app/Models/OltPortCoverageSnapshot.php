@@ -23,6 +23,11 @@ class OltPortCoverageSnapshot extends Model
         'last_synced_at',
     ];
 
+    public function subAreaLinks()
+    {
+        return $this->hasMany(OltPortCoverageSubArea::class, 'olt_port_coverage_snapshot_id');
+    }
+
     protected function casts(): array
     {
         return ['last_synced_at' => 'datetime'];
