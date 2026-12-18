@@ -68,7 +68,26 @@
     } catch (\Throwable $exception) {
         report($exception);
     }
-    $areaCoordinateMap = $areaCoordinateRows->map(function ($area) use ($billingSubAreas) {
+    // Resolve polygon-to-port membership from the persisted pivot in SQL.
+    // This avoids relying on the nested coverage payload assembled for the topology UI.
+    $clusterPortKeys = collect();
+    try {
+        $clusterSubAreaIds = $areaCoordinateRows->pluck('billing_sub_area_id')->filter()->unique()->values();
+        if ($clusterSubAreaIds->isNotEmpty() && $selectedMonitorOlt?->id) {
+            $clusterPortKeys = \\Illuminate\\Support\\Facades\\DB::table('olt_port_coverage_sub_areas as link')
+                ->join('olt_port_coverage_snapshots as coverage', 'coverage.id', '=', 'link.olt_port_coverage_snapshot_id')
+                ->where('coverage.olt_id', $selectedMonitorOlt->id)
+                ->where('coverage.frame', (int) ($monitorScan['frame'] ?? 0))
+                ->whereIn('link.billing_sub_area_id', $clusterSubAreaIds)
+                ->get(['link.billing_sub_area_id', 'coverage.slot', 'coverage.port'])
+                ->groupBy('billing_sub_area_id')
+                ->map(fn ($rows) => $rows->map(fn ($row) => (int) $row->slot.'/'.(int) $row->port)->unique()->values()->all());
+        }
+    } catch (\\Throwable $exception) {
+        report($exception);
+    }
+
+    $areaCoordinateMap = $areaCoordinateRows->map(function ($area) use ($billingSubAreas, $clusterPortKeys) {
         $subArea = $billingSubAreas->get($area->billing_sub_area_id);
         return [
             'name' => $area->cluster_name,
@@ -76,6 +95,7 @@
             'billingSubAreaName' => $subArea?->sub_area_name,
             'billingAreaId' => $subArea?->area_id ? (int) $subArea->area_id : null,
             'billingAreaName' => $subArea?->area_name,
+            'portKeys' => $clusterPortKeys->get($area->billing_sub_area_id, []),
             'north' => (float) $area->north_lat, 'south' => (float) $area->south_lat,
             'east' => (float) $area->east_lon, 'west' => (float) $area->west_lon,
             'coordinates' => is_array($area->polygon_coordinates) ? $area->polygon_coordinates : (json_decode($area->polygon_coordinates ?: '[]', true) ?: []),
@@ -182,6 +202,11 @@ document.addEventListener('DOMContentLoaded', () => {
    const parentKey=norm(polygon.billingAreaName);
    // Match directly against persisted port-to-Billing-sub-area links.
    // The nested area/kelurahan hierarchy is retained only as a fallback.
+   const linkedKeys=Array.isArray(polygon.portKeys)?polygon.portKeys:[];
+   if(linkedKeys.length){
+    const linkedMatches=coveragePorts.filter(port=>linkedKeys.includes(String(port.slot)+'/'+String(port.port)));
+    if(linkedMatches.length)return uniquePorts(linkedMatches);
+   }
    const directMatches=coveragePorts.filter(port=>{
     const meta=port.coverage||{};
     const items=Array.isArray(meta.subAreaItems)?meta.subAreaItems:[];
