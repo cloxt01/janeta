@@ -355,9 +355,22 @@ class DashboardController extends Controller
             $requiredDashboardWidgets
         )));
 
+        // Atlas is available only to the explicitly approved operational roles.
+        $canAccessAtlas = $request->user()->hasRole(['admin', 'super-admin', 'noc']);
+        $atlasOnly = $request->routeIs('dashboard.atlas');
+
+        if (! $canAccessAtlas) {
+            $dashboardWidgets = array_values(array_diff($dashboardWidgets, ['port-topology']));
+        }
+
+        // The dedicated Atlas route always opens the map, independent of dashboard widget preferences.
+        if ($atlasOnly) {
+            $dashboardWidgets = ['port-topology'];
+        }
+
         return view('dashboard.index', [
             'dashboardWidgets' => $dashboardWidgets,
-            'dashboardWidgets' => $dashboardWidgets,
+            'atlasOnly' => $atlasOnly,
             'olts' => $olts,
             'whitelistCount' => WhitelistEntry::count(),
             'adminCount' => User::whereHas('roles', function ($query) {
