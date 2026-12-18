@@ -390,7 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
   map.on('load',()=>{
    if(typeof map.setFog==='function'){try{map.setFog({color:'rgb(8, 13, 24)','high-color':'rgb(20, 55, 95)','space-color':'rgb(3, 7, 15)','horizon-blend':0.08});}catch(error){console.warn('[JANETA] Optional map fog disabled:',error);}}
    renderLayers();
-   const coords=clusterRows.flatMap(a=>a.coordinates||[]).filter(p=>p.length>=2);
+   const coords=[...clusterRows.flatMap(a=>a.coordinates||[]).filter(p=>p.length>=2),...rkPoints.map(r=>r.position),...branchPoints.map(b=>b.position)];
    if(coords.length){const bounds=coords.reduce((b,p)=>b.extend([Number(p[0]),Number(p[1])]),new maplibregl.LngLatBounds());if(!bounds.isEmpty())map.fitBounds(bounds,{padding:{top:75,bottom:75,left:60,right:390},maxZoom:15,duration:900});}
   });
   if(debugRuntime){
