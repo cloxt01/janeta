@@ -213,7 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
     button.textContent=open?'Sembunyikan rincian port':'Tampilkan port terhubung';
    }));
   });
-  if(bounds.length)map.fitBounds(bounds,{padding:[42,42],maxZoom:15});
+  if(bounds.length)map.fitBounds(bounds,{padding:[42,42],maxZoom:17});
   else map.setView([-6.2,106.7],12);
   setTimeout(()=>{map.invalidateSize();if(bounds.length&&map.getZoom()<12)map.setZoom(12);},150);
  });
