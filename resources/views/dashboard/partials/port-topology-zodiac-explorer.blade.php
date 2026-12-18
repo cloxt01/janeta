@@ -242,13 +242,13 @@
     try {
         $topologyOltIds = $topologyPanelRows->pluck('olt.id')->filter()->map(fn ($id) => (int) $id)->unique()->values();
         if ($topologyOltIds->isNotEmpty()) {
-            $rkAssignments = \\Illuminate\\Support\\Facades\\DB::table('olt_port_descriptions')
+            $rkAssignments = \Illuminate\Support\Facades\DB::table('olt_port_descriptions')
                 ->whereIn('olt_id', $topologyOltIds)
                 ->where('frame', (int) ($monitorFrame ?? 0))
                 ->whereNotNull('rk_id')
                 ->get(['olt_id', 'frame', 'slot', 'port', 'rk_id', 'description']);
             $assignedRkIds = $rkAssignments->pluck('rk_id')->filter()->unique()->values();
-            $assignedRks = $assignedRkIds->isEmpty() ? collect() : \\Illuminate\\Support\\Facades\\DB::connection('billing')
+            $assignedRks = $assignedRkIds->isEmpty() ? collect() : \Illuminate\Support\Facades\DB::connection('billing')
                 ->table('tbl_rk')->whereIn('id', $assignedRkIds)
                 ->get(['id', 'rk_name', 'longitude', 'latitude', 'lokasi'])->keyBy('id');
             $oltNameMap = $topologyPanelRows->mapWithKeys(fn ($panel) => [(int) data_get($panel, 'olt.id') => (string) data_get($panel, 'olt.name', 'OLT')]);
@@ -282,7 +282,7 @@
                 && $rk['latitude'] >= -90 && $rk['latitude'] <= 90
                 && $rk['longitude'] >= -180 && $rk['longitude'] <= 180)->values();
         }
-    } catch (\\Throwable $exception) {
+    } catch (\Throwable $exception) {
         report($exception);
     }
 @endphp
