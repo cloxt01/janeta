@@ -422,9 +422,10 @@ class DashboardController extends Controller
         $subAreaIds = $subAreaLinks->flatten(1)->pluck('billing_sub_area_id')->unique()->values();
         $billingSubAreas = $subAreaIds->isEmpty()
             ? collect()
-            : DB::connection('billing')->table('tbl_area_sub')
-                ->whereIn('id', $subAreaIds)
-                ->get(['id', 'sub_area_name', 'area_id'])
+            : DB::connection('billing')->table('tbl_area_sub as sa')
+                ->leftJoin('tbl_area as a', 'a.id', '=', 'sa.area_id')
+                ->whereIn('sa.id', $subAreaIds)
+                ->get(['sa.id', 'sa.sub_area_name', 'sa.area_id', 'a.area_name'])
                 ->keyBy('id');
 
         foreach ($scan['slots'] as &$slotScan) {
@@ -444,6 +445,7 @@ class DashboardController extends Controller
                             'id' => (int) $subArea->id,
                             'name' => $subArea->sub_area_name,
                             'areaId' => (int) $subArea->area_id,
+                            'areaName' => $subArea->area_name,
                         ])->values()->all(),
                 ];
             }
@@ -603,9 +605,10 @@ class DashboardController extends Controller
         $coverageSubAreaIds = $coverageSubAreaLinks->flatten(1)->pluck('billing_sub_area_id')->unique()->values();
         $coverageSubAreas = $coverageSubAreaIds->isEmpty()
             ? collect()
-            : DB::connection('billing')->table('tbl_area_sub')
-                ->whereIn('id', $coverageSubAreaIds)
-                ->get(['id', 'sub_area_name', 'area_id'])
+            : DB::connection('billing')->table('tbl_area_sub as sa')
+                ->leftJoin('tbl_area as a', 'a.id', '=', 'sa.area_id')
+                ->whereIn('sa.id', $coverageSubAreaIds)
+                ->get(['sa.id', 'sa.sub_area_name', 'sa.area_id', 'a.area_name'])
                 ->keyBy('id');
         $health = OntSnapshot::query()
             ->where('olt_id', $oltId)->where('frame', $frame)
@@ -648,6 +651,7 @@ class DashboardController extends Controller
                         'id' => (int) $subArea->id,
                         'name' => $subArea->sub_area_name,
                         'area_id' => (int) $subArea->area_id,
+                        'area_name' => $subArea->area_name,
                     ])->values()->all(),
                 'last_down_ont' => $latestDown?->ont_id,
                 'last_down_time' => $latestDown?->last_down_time,
