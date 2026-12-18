@@ -107,6 +107,7 @@ final class OltPortCoverageSyncService
                             'ci.city_name',
                             'k.kelurahan_name',
                             'a.area_name',
+                            'sa.id as sub_area_id',
                             'sa.sub_area_name',
                         ]);
 
@@ -139,7 +140,7 @@ final class OltPortCoverageSyncService
             'last_synced_at' => now(),
         ];
 
-        OltPortCoverageSnapshot::query()->updateOrCreate(
+        $snapshot = OltPortCoverageSnapshot::query()->updateOrCreate(
             [
                 'olt_id' => $oltId,
                 'frame' => $frame,
@@ -148,6 +149,29 @@ final class OltPortCoverageSyncService
             ],
             $values
         );
+
+        // Persist geographic membership by Billing primary key. The legacy CSV
+        // remains temporarily for older consumers, but is no longer authoritative.
+        $subAreaIds = $regions->pluck('sub_area_id')
+            ->filter(fn ($id) => is_numeric($id) && (int) $id > 0)
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values();
+
+        DB::table('olt_port_coverage_sub_areas')
+            ->where('olt_port_coverage_snapshot_id', $snapshot->id)
+            ->delete();
+
+        if ($subAreaIds->isNotEmpty()) {
+            DB::table('olt_port_coverage_sub_areas')->insert(
+                $subAreaIds->map(fn (int $id) => [
+                    'olt_port_coverage_snapshot_id' => $snapshot->id,
+                    'billing_sub_area_id' => $id,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ])->all()
+            );
+        }
     }
 
     /**
