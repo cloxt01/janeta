@@ -299,6 +299,30 @@ class DashboardController extends Controller
             ];
         }
 
+        // Geographic Topology Zodiac has its own scope: default to all active OLTs.
+        // These scans are built only from persisted snapshots; opening the page never runs SSH.
+        $topologyOltSelection = (string) $request->query('topology_olt', 'all');
+        $topologyPanels = collect();
+        $topologyTargets = $topologyOltSelection === 'all'
+            ? $monitorOlts
+            : $monitorOlts->where('id', (int) $topologyOltSelection)->values();
+
+        foreach ($topologyTargets as $topologyOlt) {
+            if ($selectedMonitorOlt && (int) $selectedMonitorOlt->id === (int) $topologyOlt->id
+                && $monitorScan) {
+                $topologyScan = $monitorScan;
+                $topologyError = null;
+            } else {
+                [$topologyScan, $topologyError] = $this->buildPortMonitorScan($topologyOlt, $monitorFrame, $snapshotBuilder);
+            }
+
+            $topologyPanels->push([
+                'olt' => $topologyOlt,
+                'scan' => $topologyScan,
+                'error' => $topologyError,
+            ]);
+        }
+
         $dashboardPreference = DB::table('user_dashboard_preferences')
             ->where('user_id', $request->user()->id)
             ->first();
@@ -359,6 +383,8 @@ class DashboardController extends Controller
             'selectedMonitorOlt' => $selectedMonitorOlt,
             'monitorOlt2Name' => $selectedMonitorOlt2?->name,
             'monitorPanels' => $monitorPanels,
+            'topologyOltSelection' => $topologyOltSelection,
+            'topologyPanels' => $topologyPanels,
             'ontHealthByPort' => $ontHealthByPort,
         ]);
     }

@@ -1,15 +1,28 @@
 @php
     $topologyDebugEnabled = request()->boolean('topology_debug');
 
-    // The explorer owns its data preparation so it does not depend on the old constellation partial.
-    $topologySlots = collect(data_get($monitorScan ?? [], 'slots', $activeSlots ?? []));
+    // Build one geographic dataset from the selected OLT scope. Snapshot-only; no SSH scan.
+    $topologyPanelRows = collect($topologyPanels ?? []);
+    $topologyOltSelection = (string) ($topologyOltSelection ?? 'all');
+    $topologyScopeLabel = $topologyOltSelection === 'all'
+        ? 'SEMUA OLT'
+        : (optional(collect($monitorOlts ?? [])->firstWhere('id', (int) $topologyOltSelection))->name ?? 'OLT TERPILIH');
+    $topologySlots = $topologyPanelRows
+        ->filter(fn ($panel) => ! empty($panel['scan']))
+        ->flatMap(fn ($panel) => collect(data_get($panel, 'scan.slots', []))->map(fn ($slotScan) => [
+            ...$slotScan,
+            'olt_id' => (int) data_get($panel, 'olt.id', data_get($panel, 'scan.olt_id', 0)),
+            'olt_name' => data_get($panel, 'olt.name', data_get($panel, 'scan.olt', 'OLT')),
+        ]));
     $topologyPorts = $topologySlots
         ->flatMap(fn ($slotScan) => collect($slotScan['ports'] ?? [])->map(fn ($port) => [
             ...$port,
             'slot' => $slotScan['slot'] ?? $port['slot'] ?? null,
+            'olt_id' => $slotScan['olt_id'],
+            'olt_name' => $slotScan['olt_name'],
         ]))
         ->filter(fn ($port) => isset($port['slot'], $port['port']))
-        ->unique(fn ($port) => (int) $port['slot'].'/'.(int) $port['port'])
+        ->unique(fn ($port) => (int) $port['olt_id'].':'.(int) $port['slot'].'/'.(int) $port['port'])
         ->values();
 
     $zodiacSplit = fn ($value, $fallback) => collect(explode(',', (string) ($value ?? '')))
@@ -22,12 +35,12 @@
         })
         ->groupBy('name')
         ->map(function ($areaItems, $areaName) use ($zodiacSplit) {
-            $areaPorts = $areaItems->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''));
+            $areaPorts = $areaItems->pluck('port')->unique(fn ($port) => ($port['olt_id'] ?? 0).':'.($port['slot'] ?? '').'/'.($port['port'] ?? ''));
             $kelurahans = $areaPorts->flatMap(function ($port) use ($zodiacSplit) {
                 return collect($zodiacSplit($port['coverage']['kelurahans'] ?? null, 'Tanpa Kelurahan'))
                     ->map(fn ($name) => ['name' => $name, 'port' => $port]);
             })->groupBy('name')->map(function ($kelurahanItems, $kelurahanName) use ($zodiacSplit, $areaName) {
-                $kelurahanPorts = $kelurahanItems->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''));
+                $kelurahanPorts = $kelurahanItems->pluck('port')->unique(fn ($port) => ($port['olt_id'] ?? 0).':'.($port['slot'] ?? '').'/'.($port['port'] ?? ''));
                 $subAreas = $kelurahanPorts->flatMap(function ($port) use ($zodiacSplit, $areaName) {
                     $allItems = collect($port['coverage']['subAreaItems'] ?? []);
                     $items = $allItems->filter(fn ($subArea) => empty($subArea['areaName']) || mb_strtoupper(trim($subArea['areaName'])) === mb_strtoupper(trim((string) $areaName)));
@@ -46,7 +59,7 @@
                     ->map(fn ($items) => [
                         'id' => $items->first()['id'],
                         'name' => $items->first()['name'],
-                        'ports' => $items->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''))->values(),
+                        'ports' => $items->pluck('port')->unique(fn ($port) => ($port['olt_id'] ?? 0).':'.($port['slot'] ?? '').'/'.($port['port'] ?? ''))->values(),
                     ])->values();
 
                 return ['name' => $kelurahanName, 'ports' => $kelurahanPorts->values(), 'subAreas' => $subAreas];
@@ -84,26 +97,26 @@
         // The scan payload is the authoritative scope for the ports rendered below.
         // Prefer it over selector state so polygon coverage cannot be queried for a
         // different OLT/frame than the actual topology data.
-        $clusterOltId = (int) (data_get($monitorScan ?? [], 'olt_id') ?: ($selectedMonitorOlt?->id ?? 0));
-        $clusterFrame = (int) (data_get($monitorScan ?? [], 'frame') ?? $monitorFrame ?? 0);
+        $clusterOltId = $topologyOltSelection === 'all' ? 0 : (int) $topologyOltSelection;
+        $clusterFrame = (int) ($monitorFrame ?? 0);
 
-        if ($clusterSubAreaIds->isNotEmpty() && $clusterOltId > 0) {
-            $pivotRows = \Illuminate\Support\Facades\DB::table('olt_port_coverage_sub_areas as link')
+        if ($clusterSubAreaIds->isNotEmpty()) {
+            $pivotQuery = \\Illuminate\\Support\\Facades\\DB::table('olt_port_coverage_sub_areas as link')
                 ->join('olt_port_coverage_snapshots as coverage', 'coverage.id', '=', 'link.olt_port_coverage_snapshot_id')
-                ->where('coverage.olt_id', $clusterOltId)
                 ->where('coverage.frame', $clusterFrame)
-                ->whereIn('link.billing_sub_area_id', $clusterSubAreaIds)
-                ->get(['link.billing_sub_area_id', 'coverage.slot', 'coverage.port']);
+                ->whereIn('link.billing_sub_area_id', $clusterSubAreaIds);
+            if ($clusterOltId > 0) $pivotQuery->where('coverage.olt_id', $clusterOltId);
+            $pivotRows = $pivotQuery->get(['link.billing_sub_area_id', 'coverage.olt_id', 'coverage.slot', 'coverage.port']);
 
             $clusterPortKeys = $pivotRows
                 ->groupBy(fn ($row) => (int) $row->billing_sub_area_id)
-                ->map(fn ($rows) => $rows->map(fn ($row) => (int) $row->slot.'/'.(int) $row->port)->unique()->values()->all());
+                ->map(fn ($rows) => $rows->map(fn ($row) => (int) $row->olt_id.':'.(int) $row->slot.'/'.(int) $row->port)->unique()->values()->all());
 
-            // Fallback: older coverage rows may have textual sub_areas but no pivot.
-            $coverageTextRows = \Illuminate\Support\Facades\DB::table('olt_port_coverage_snapshots')
-                ->where('olt_id', $clusterOltId)
-                ->where('frame', $clusterFrame)
-                ->get(['slot', 'port', 'sub_areas', 'areas']);
+            // Compatibility for older coverage snapshots without pivot links.
+            $coverageTextQuery = \\Illuminate\\Support\\Facades\\DB::table('olt_port_coverage_snapshots')
+                ->where('frame', $clusterFrame);
+            if ($clusterOltId > 0) $coverageTextQuery->where('olt_id', $clusterOltId);
+            $coverageTextRows = $coverageTextQuery->get(['olt_id', 'slot', 'port', 'sub_areas', 'areas']);
 
             $normalizeCoverageName = static fn ($value) => preg_replace('/[^A-Z0-9]/', '', mb_strtoupper(trim((string) $value)));
 
@@ -124,7 +137,7 @@
                     if ($wantedArea === '') return true;
                     $areaNames = collect(explode(',', (string) ($row->areas ?? '')))->map($normalizeCoverageName);
                     return $areaNames->isEmpty() || $areaNames->contains($wantedArea);
-                })->map(fn ($row) => (int) $row->slot.'/'.(int) $row->port);
+                })->map(fn ($row) => (int) $row->olt_id.':'.(int) $row->slot.'/'.(int) $row->port);
 
                 $clusterPortKeys->put($subAreaId, collect($clusterPortKeys->get($subAreaId, []))
                     ->merge($textMatches)->unique()->values()->all());
@@ -150,7 +163,7 @@
         ];
     })->filter(fn ($area) => count($area['coordinates']) >= 3)->values();
 
-    $topologyDebugPayload = ['selected_olt_id'=>(int)($selectedMonitorOlt?->id??0),'selected_olt_name'=>$selectedMonitorOlt?->name??data_get($monitorScan??[],'olt'),'selected_frame'=>(int)($monitorFrame??0),'coverage_query_olt_id'=>$clusterOltId,'coverage_query_frame'=>$clusterFrame,'scan_olt_id'=>data_get($monitorScan??[],'olt_id'),'scan_frame'=>data_get($monitorScan??[],'frame'),'slot_count'=>$topologySlots->count(),'scan_port_count'=>$topologyPorts->count(),'polygon_count'=>$areaCoordinateMap->count(),'polygons'=>$areaCoordinateMap->map(fn($area)=>['name'=>$area['name'],'billing_sub_area_id'=>$area['billingSubAreaId'],'billing_sub_area_name'=>$area['billingSubAreaName'],'billing_area_name'=>$area['billingAreaName'],'port_keys'=>$area['portKeys'],'coordinate_points'=>count($area['coordinates'])])->values()->all(),'scan_port_keys'=>$topologyPorts->map(fn($port)=>(int)$port['slot'].'/'.(int)$port['port'])->values()->all()];
+    $topologyDebugPayload = ['selected_olt_id'=>$clusterOltId,'selected_olt_name'=>$topologyScopeLabel,'selected_frame'=>(int)($monitorFrame??0),'coverage_query_olt_id'=>$clusterOltId,'coverage_query_frame'=>$clusterFrame,'scan_olt_ids'=>$topologyPanelRows->pluck('olt.id')->filter()->values()->all(),'slot_count'=>$topologySlots->count(),'scan_port_count'=>$topologyPorts->count(),'polygon_count'=>$areaCoordinateMap->count(),'polygons'=>$areaCoordinateMap->map(fn($area)=>['name'=>$area['name'],'billing_sub_area_id'=>$area['billingSubAreaId'],'billing_sub_area_name'=>$area['billingSubAreaName'],'billing_area_name'=>$area['billingAreaName'],'port_keys'=>$area['portKeys'],'coordinate_points'=>count($area['coordinates'])])->values()->all(),'scan_port_keys'=>$topologyPorts->map(fn($port)=>(int)$port['olt_id'].':'.(int)$port['slot'].'/'.(int)$port['port'])->values()->all()];
 
     $rkLocations = $topologyPorts
         ->filter(fn ($port) => filled($port['rk']['id'] ?? null)
@@ -168,6 +181,8 @@
                 'ports' => $ports->map(fn ($port) => [
                     'slot' => $port['slot'],
                     'port' => $port['port'],
+                    'oltId' => (int) $port['olt_id'],
+                    'oltName' => $port['olt_name'],
                     'description' => $port['description'] ?? null,
                     'totalOnt' => (int) ($port['totalOnt'] ?? 0),
                     'online' => (int) ($port['online'] ?? 0),
@@ -181,9 +196,21 @@
 <section class="jn-zodiac-explorer" data-zodiac-explorer>
     <header class="jn-zodiac-explorer-head">
         <div>
-            <div class="jn-zodiac-kicker">GEOGRAPHIC NETWORK TOPOLOGY · {{ $selectedOlt?->name ?? $monitorScan['olt'] }}</div>
+            <div class="jn-zodiac-kicker">GEOGRAPHIC NETWORK TOPOLOGY · {{ $topologyScopeLabel }}</div>
             <h3 class="jn-zodiac-title">Topology Zodiac <span>· Geographic constellation</span></h3>
-            <p class="jn-zodiac-subtitle">Peta hubungan OLT dengan area, kelurahan, dan sub-area. Pilih node untuk memperdalam wilayah.</p>
+            <p class="jn-zodiac-subtitle">Peta gabungan cakupan seluruh OLT. Pilih OLT untuk memfilter, atau gunakan Semua OLT untuk melihat jaringan secara menyeluruh.</p>
+            <form class="jn-topology-toolbar" method="GET" action="{{ request()->url() }}">
+                @foreach(request()->except(['topology_olt']) as $key => $value)
+                    @if(is_scalar($value))<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif
+                @endforeach
+                <label for="topology-olt-select">Tampilkan cakupan</label>
+                <select id="topology-olt-select" name="topology_olt" onchange="this.form.submit()">
+                    <option value="all" @selected($topologyOltSelection === 'all')>Semua OLT</option>
+                    @foreach($monitorOlts as $oltOption)
+                        <option value="{{ $oltOption->id }}" @selected($topologyOltSelection === (string) $oltOption->id)>{{ $oltOption->name }}</option>
+                    @endforeach
+                </select>
+            </form>
         </div>
         <div class="jn-zodiac-actions">
             <div class="jn-zodiac-total"><strong>{{ $zodiacAreaHierarchy->count() }}</strong><span>AREA TERPETAKAN</span></div>
@@ -211,7 +238,7 @@
         </div>
         <aside class="jn-zodiac-inspector" data-zodiac-inspector>
             <div class="jn-zodiac-inspector-kicker">NETWORK INSPECTOR</div>
-            <strong class="jn-zodiac-inspector-name" data-zodiac-inspector-name>{{ $selectedOlt?->name ?? $monitorScan['olt'] }}</strong>
+            <strong class="jn-zodiac-inspector-name" data-zodiac-inspector-name>{{ $topologyScopeLabel }}</strong>
             <p class="jn-zodiac-inspector-hint" data-zodiac-inspector-hint>Pilih node pada peta untuk melihat ringkasan wilayah.</p>
             <div class="jn-zodiac-inspector-stats" data-zodiac-inspector-stats></div>
         </aside>
@@ -219,7 +246,7 @@
     <script type="application/json" data-zodiac-data>@json($zodiacAreaHierarchy)</script>
 </section>
 <style>
-.jn-geo-map-section{margin:0 0 16px;padding:16px;border:1px solid var(--jn-border);border-radius:12px;background:var(--jn-surface)}.jn-geo-map-canvas{height:680px;border:1px solid var(--jn-border);border-radius:10px;z-index:0;background:var(--jn-panel)}.jn-geo-map-section .leaflet-popup-content-wrapper,.jn-geo-map-section .leaflet-popup-tip{background:var(--jn-panel);color:var(--jn-text)}.jn-geo-map-section .leaflet-popup-content{margin:13px 15px;line-height:1.5;max-height:440px;overflow:auto}.jn-cluster-map-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:11px;font-size:10px;color:var(--jn-text-muted)}.jn-cluster-map-legend span{display:flex;align-items:center;gap:5px}.jn-cluster-map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#89919d}.jn-cluster-map-legend i.online{background:#16a34a}.jn-cluster-map-legend i.warning{background:#d97706}.jn-cluster-map-legend i.danger{background:#dc2626}.jn-geo-map-note{margin-top:8px;font-size:10px;color:var(--jn-text-muted)}.jn-topology-debug{margin-top:14px;padding:12px;border:1px dashed #d97706;border-radius:9px;background:var(--jn-panel);font:11px ui-monospace,monospace;color:var(--jn-text)}.jn-topology-debug summary{cursor:pointer;font-weight:800;color:#d97706}.jn-topology-debug p{font:10px sans-serif;color:var(--jn-text-muted)}.jn-topology-debug pre{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px}.jn-topology-debug table{width:100%;border-collapse:collapse;font-size:10px}.jn-topology-debug th,.jn-topology-debug td{padding:5px;border-bottom:1px solid var(--jn-border);text-align:left;vertical-align:top}.jn-map-detail-toggle{margin-top:10px;padding:7px 10px;border:1px solid #3976cf;border-radius:7px;background:#164194;color:#fff;font-size:11px;font-weight:750;cursor:pointer}.jn-map-detail{display:none;margin-top:10px;padding-top:9px;border-top:1px solid var(--jn-border)}.jn-map-detail.is-open{display:block}.jn-map-port{padding:8px 0;border-bottom:1px solid var(--jn-border)}.jn-map-port-title{font-weight:800;font-size:11px;color:var(--jn-text-strong)}.jn-map-port-meta{font-size:10px;color:var(--jn-text-muted)}.jn-map-customer-columns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}.jn-map-customer-list{padding:7px;border:1px solid var(--jn-border);border-radius:7px;background:var(--jn-surface)}.jn-map-customer-list strong{display:block;font-size:10px;margin-bottom:4px}.jn-map-customer-list ul{margin:0;padding-left:15px;font-size:10px;max-height:130px;overflow:auto}.jn-map-customer-list li{margin:2px 0;overflow-wrap:anywhere}.jn-map-customer-list.online strong{color:#16a34a}.jn-map-customer-list.offline strong{color:#dc2626}@media(max-width:600px){.jn-geo-map-canvas{height:560px}.jn-geo-map-section{padding:10px}.jn-map-customer-columns{grid-template-columns:1fr}}
+.jn-geo-map-section{margin:0 0 16px;padding:16px;border:1px solid var(--jn-border);border-radius:12px;background:var(--jn-surface)}.jn-geo-map-canvas{height:680px;border:1px solid var(--jn-border);border-radius:10px;z-index:0;background:var(--jn-panel)}.jn-geo-map-section .leaflet-popup-content-wrapper,.jn-geo-map-section .leaflet-popup-tip{background:var(--jn-panel);color:var(--jn-text)}.jn-geo-map-section .leaflet-popup-content{margin:13px 15px;line-height:1.5;max-height:440px;overflow:auto}.jn-cluster-map-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:11px;font-size:10px;color:var(--jn-text-muted)}.jn-cluster-map-legend span{display:flex;align-items:center;gap:5px}.jn-cluster-map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#89919d}.jn-cluster-map-legend i.online{background:#16a34a}.jn-cluster-map-legend i.warning{background:#d97706}.jn-cluster-map-legend i.danger{background:#dc2626}.jn-geo-map-note{margin-top:8px;font-size:10px;color:var(--jn-text-muted)}.jn-topology-debug{margin-top:14px;padding:12px;border:1px dashed #d97706;border-radius:9px;background:var(--jn-panel);font:11px ui-monospace,monospace;color:var(--jn-text)}.jn-topology-debug summary{cursor:pointer;font-weight:800;color:#d97706}.jn-topology-debug p{font:10px sans-serif;color:var(--jn-text-muted)}.jn-topology-debug pre{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px}.jn-topology-debug table{width:100%;border-collapse:collapse;font-size:10px}.jn-topology-debug th,.jn-topology-debug td{padding:5px;border-bottom:1px solid var(--jn-border);text-align:left;vertical-align:top}.jn-map-detail-toggle{margin-top:10px;padding:7px 10px;border:1px solid #3976cf;border-radius:7px;background:#164194;color:#fff;font-size:11px;font-weight:750;cursor:pointer}.jn-map-detail{display:none;margin-top:10px;padding-top:9px;border-top:1px solid var(--jn-border)}.jn-map-detail.is-open{display:block}.jn-topology-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.jn-topology-toolbar label{font-size:10px;font-weight:800;color:var(--jn-text-muted)}.jn-topology-toolbar select{min-width:190px;padding:9px 34px 9px 11px;border:1px solid var(--jn-border);border-radius:8px;background:var(--jn-surface);color:var(--jn-text);font-size:11px;font-weight:750}.jn-map-port{padding:8px 0;border-bottom:1px solid var(--jn-border)}.jn-map-port summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}.jn-map-port summary::-webkit-details-marker{display:none}.jn-map-port summary:after{content:'＋';color:#60a5fa}.jn-map-port[open] summary:after{content:'−'}.jn-map-port summary small{font-size:9px;color:var(--jn-text-muted);font-weight:600;text-align:right}.jn-map-port-title{font-weight:800;font-size:11px;color:var(--jn-text-strong)}.jn-map-port-meta{font-size:10px;color:var(--jn-text-muted)}.jn-map-customer-columns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}.jn-map-customer-list{padding:7px;border:1px solid var(--jn-border);border-radius:7px;background:var(--jn-surface)}.jn-map-customer-list strong{display:block;font-size:10px;margin-bottom:4px}.jn-map-customer-list ul{margin:0;padding-left:15px;font-size:10px;max-height:130px;overflow:auto}.jn-map-customer-list li{margin:2px 0;overflow-wrap:anywhere}.jn-map-customer-list.online strong{color:#16a34a}.jn-map-customer-list.offline strong{color:#dc2626}@media(max-width:600px){.jn-geo-map-canvas{height:560px}.jn-geo-map-section{padding:10px}.jn-map-customer-columns{grid-template-columns:1fr}}
 .jn-zodiac-explorer{position:relative;margin:18px 0 22px;padding:20px;border:1px solid var(--jn-border);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(22,65,148,.18),transparent 62%),var(--jn-panel)}
 .jn-zodiac-explorer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}.jn-zodiac-kicker,.jn-zodiac-inspector-kicker{font-size:9px;letter-spacing:.16em;font-weight:800;color:var(--jn-text-muted)}.jn-zodiac-title{margin-top:5px;font-size:18px;font-weight:850;color:var(--jn-text-strong)}.jn-zodiac-title span{font-size:12px;font-weight:500;color:var(--jn-text-muted)}.jn-zodiac-subtitle{margin-top:5px;font-size:11px;color:var(--jn-text-muted)}
 .jn-zodiac-actions{display:flex;align-items:center;gap:14px}.jn-zodiac-total{display:flex;flex-direction:column;align-items:flex-end}.jn-zodiac-total strong{font:800 23px ui-monospace,monospace;color:var(--jn-text-strong)}.jn-zodiac-total span{font-size:8px;letter-spacing:.12em;color:var(--jn-text-muted)}.jn-zodiac-fullscreen{border:1px solid var(--jn-border);border-radius:8px;padding:8px 11px;background:var(--jn-surface);color:var(--jn-text);font-size:10px;font-weight:750}
@@ -249,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\s+/,'').replace(/[^A-Z0-9]/g,'');
   const esc=v=>String(v??'-').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
   const fmt=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
-  const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[String(p.slot)+'/'+String(p.port),p])).values()];
+  const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[String(p.olt_id??p.oltId??'')+':'+String(p.slot)+'/'+String(p.port),p])).values()];
   const clusterPorts=polygon=>{
    const finish=(ports,strategy,extra={})=>{const unique=uniquePorts(ports);polygon.__topologyDebug={strategy,linkedKeyCount:Array.isArray(polygon.portKeys)?polygon.portKeys.length:0,...extra};return unique;};
    const key=Number(polygon.billingSubAreaId||0);
@@ -260,7 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
    const linkedKeys=Array.isArray(polygon.portKeys)?polygon.portKeys.map(String):[];
    if(linkedKeys.length){
     const linkedSet=new Set(linkedKeys);
-    const linkedMatches=coveragePorts.filter(port=>linkedSet.has(String(port.slot)+'/'+String(port.port)));
+    const linkedMatches=coveragePorts.filter(port=>linkedSet.has(String(port.olt_id??port.oltId)+':'+String(port.slot)+'/'+String(port.port)));
     if(linkedMatches.length)return finish(linkedMatches,'polygon.portKeys',{linkedMatchedCount:linkedMatches.length});
    }
    const directMatches=coveragePorts.filter(port=>{
@@ -291,10 +318,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const customerList=(onts,status)=>onts.filter(o=>o.status===status).map(o=>'<li>'+esc((o.customerName||'Nama belum tersedia')+' · '+(o.customerId||'Tanpa ID'))+' <small>ONT '+esc(o.ontId||'-')+'</small></li>').join('')||'<li>- Tidak ada pelanggan</li>';
   const portDetails=ports=>uniquePorts(ports).map(p=>{
    const onts=p.onts||[],on=onts.filter(o=>o.status==='online'),off=onts.filter(o=>o.status!=='online');
-   return '<div class="jn-map-port"><div class="jn-map-port-title">Slot '+fmt(p.slot)+' / Port '+fmt(p.port)+(p.description?' · '+esc(p.description):'')+'</div>'
-    +'<div class="jn-map-port-meta">'+fmt(p.totalOnt)+' ONT · '+fmt(p.online)+' online · '+fmt(p.offline)+' offline · '+fmt(p.los)+' LOS</div>'
+   return '<details class="jn-map-port"><summary class="jn-map-port-title"><span>'+esc(p.olt_name||p.oltName||'OLT')+' · Slot '+fmt(p.slot)+' / Port '+fmt(p.port)+'</span><small>'+fmt(p.totalOnt)+' ONT · '+fmt(p.online)+' online</small></summary>'
+    +'<div class="jn-map-port-meta">'+(p.description?esc(p.description)+' · ':'')+fmt(p.offline)+' offline · '+fmt(p.los)+' LOS</div>'
     +'<div class="jn-map-customer-columns"><div class="jn-map-customer-list online"><strong>ONLINE ('+fmt(on.length)+')</strong><ul>'+customerList(onts,'online')+'</ul></div>'
-    +'<div class="jn-map-customer-list offline"><strong>OFFLINE ('+fmt(off.length)+')</strong><ul>'+customerList(onts,'offline')+'</ul></div></div></div>';
+    +'<div class="jn-map-customer-list offline"><strong>OFFLINE ('+fmt(off.length)+')</strong><ul>'+customerList(onts,'offline')+'</ul></div></div></details>';
   }).join('')||'<div class="jn-map-port-meta">Belum ada port terhubung.</div>';
   const popupHtml=(title,subtitle,source,ports)=>{
    const s=sum(ports),id='map-detail-'+Math.random().toString(36).slice(2);
@@ -354,14 +381,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const data=JSON.parse(root.querySelector('[data-zodiac-data]')?.textContent||'[]'),path=[];
         const NS='http://www.w3.org/2000/svg',fmt=n=>new Intl.NumberFormat('id-ID').format(n||0);
         const portsOf=n=>n?.ports||[];
-        const uniq=ports=>[...new Map(ports.map(p=>[String(p.slot)+'/'+String(p.port),p])).values()];
+        const uniq=ports=>[...new Map(ports.map(p=>[String(p.olt_id??p.oltId??'')+':'+String(p.slot)+'/'+String(p.port),p])).values()];
         const descendants=nodes=>uniq(nodes.flatMap(n=>portsOf(n)));
         const stats=ports=>ports.reduce((s,p)=>{s.ont+=Number(p.totalOnt||0);s.online+=Number(p.online||0);s.offline+=Number(p.offline||0);s.los+=Number(p.los||0);s.customers+=Number(p.coverage?.totalCustomer||0);return s;},{ont:0,online:0,offline:0,los:0,customers:0});
         const el=(tag,attrs={},txt)=>{const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(txt!==undefined)n.textContent=txt;return n;};
         const html=(tag,cls,txt)=>{const n=document.createElement(tag);n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
         const statBox=(label,value)=>{const n=html('div','jn-zodiac-stat');n.append(html('strong','',fmt(value)),html('span','',label));return n;};
         function updateInspector(node,label,ports){
-            const s=stats(ports);inspectorName.textContent=node?.name||'{{ addslashes($selectedOlt?->name ?? $monitorScan['olt']) }}';
+            const s=stats(ports);inspectorName.textContent=node?.name||'{{ addslashes($topologyScopeLabel) }}';
             inspectorHint.textContent=node?'Ringkasan cakupan '+label.toLowerCase()+'. Klik node berikutnya untuk memperdalam topologi.':'Pilih node pada peta untuk melihat ringkasan wilayah.';
             inspectorStats.replaceChildren(statBox('Pelanggan',s.customers),statBox('Total ONT',s.ont),statBox('Online',s.online),statBox('Offline',s.offline),statBox('LOS',s.los),statBox('Port',ports.length));
         }
@@ -375,7 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         function render(animate=false){
             renderCrumbs();svg.replaceChildren();
-            const depth=path.length,oltName='{{ addslashes($selectedOlt?->name ?? $monitorScan['olt']) }}';
+            const depth=path.length,oltName='{{ addslashes($topologyScopeLabel) }}';
             const bg=el('g',{'class':'map-links'+(animate?' enter':'')});svg.append(bg);
             const core=el('g');core.append(el('circle',{cx:550,cy:68,r:43,'class':'olt-ring'}),el('circle',{cx:550,cy:68,r:30,'class':'olt-core'}),el('text',{x:550,y:64,'text-anchor':'middle','class':'olt-label'},'OLT'),el('text',{x:550,y:82,'text-anchor':'middle','class':'olt-name'},oltName));svg.append(core);
             let nodes=data,label='AREA',parentName=oltName;
