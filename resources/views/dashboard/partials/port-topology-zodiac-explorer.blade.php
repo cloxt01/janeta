@@ -129,6 +129,7 @@
         <p class="jn-geo-map-note">Polygon merupakan area estimasi dari sumber KML, bukan batas administrasi resmi. Gunakan tombol “Tampilkan port terhubung” pada popup untuk membuka rincian port dan pelanggan.</p>
         <script type="application/json" data-geo-map-areas>@json($areaCoordinateMap)</script>
         <script type="application/json" data-geo-map-coverage>@json($zodiacAreaHierarchy)</script>
+        <script type="application/json" data-geo-map-ports>@json($topologyPorts)</script>
         <script type="application/json" data-geo-map-rks>@json($rkLocations)</script>
     </section>
     <nav class="jn-zodiac-breadcrumb" data-zodiac-breadcrumb aria-label="Navigasi wilayah"></nav>
@@ -169,16 +170,34 @@ document.addEventListener('DOMContentLoaded', () => {
   const parent=element.parentElement;
   const areas=JSON.parse(parent.querySelector('[data-geo-map-areas]')?.textContent||'[]');
   const coverage=JSON.parse(parent.querySelector('[data-geo-map-coverage]')?.textContent||'[]');
+  const coveragePorts=JSON.parse(parent.querySelector('[data-geo-map-ports]')?.textContent||'[]');
   const rks=JSON.parse(parent.querySelector('[data-geo-map-rks]')?.textContent||'[]');
   const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\s+/,'').replace(/[^A-Z0-9]/g,'');
   const esc=v=>String(v??'-').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
   const fmt=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
   const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[String(p.slot)+'/'+String(p.port),p])).values()];
   const clusterPorts=polygon=>{
-   const key=Number(polygon.billingSubAreaId||0),nameKey=norm(polygon.billingSubAreaName||polygon.name),parentKey=norm(polygon.billingAreaName),parentAreas=parentKey?coverage.filter(a=>norm(a.name)===parentKey):coverage;
+   const key=Number(polygon.billingSubAreaId||0);
+   const nameKey=norm(polygon.billingSubAreaName||polygon.name);
+   const parentKey=norm(polygon.billingAreaName);
+   // Match directly against persisted port-to-Billing-sub-area links.
+   // The nested area/kelurahan hierarchy is retained only as a fallback.
+   const directMatches=coveragePorts.filter(port=>{
+    const meta=port.coverage||{};
+    const items=Array.isArray(meta.subAreaItems)?meta.subAreaItems:[];
+    if(items.length){
+     return items.some(item=>
+      (key>0&&Number(item.id)===key)
+      ||(norm(item.name)===nameKey&&(!parentKey||!item.areaName||norm(item.areaName)===parentKey))
+     );
+    }
+    const names=String(meta.subAreas||'').split(',').map(norm);
+    const areas=String(meta.areas||'').split(',').map(norm);
+    return names.includes(nameKey)&&(!parentKey||areas.includes(parentKey));
+   });
+   if(directMatches.length)return uniquePorts(directMatches);
+   const parentAreas=parentKey?coverage.filter(a=>norm(a.name)===parentKey):coverage;
    const subAreas=parentAreas.flatMap(area=>(area.kelurahans||[]).flatMap(kel=>kel.subAreas||[]));
-   // Billing ID is authoritative. If the coverage pivot has not caught up,
-   // fall back to the sub-area name, but only inside its mapped parent area.
    const idMatches=key>0?subAreas.filter(sub=>Number(sub.id)===key):[];
    const matches=idMatches.length?idMatches:subAreas.filter(sub=>norm(sub.name)===nameKey);
    return uniquePorts(matches.flatMap(sub=>sub.ports||[]));
