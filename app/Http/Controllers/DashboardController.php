@@ -562,6 +562,8 @@ class DashboardController extends Controller
                         'serialNumber' => $ont->serial_number,
                         'customerId' => $ont->customer_id,
                         'customerName' => $customer?->fullname,
+                        'billingSubAreaId' => $customer?->billing_sub_area_id ? (int) $customer->billing_sub_area_id : null,
+                        'billingSubAreaName' => $customer?->billing_sub_area_name,
                         'status' => strtolower((string) $ont->run_state) === 'online' ? 'online' : 'offline',
                         'lastDownTime' => $ont->last_down_time,
                         'lastDownCause' => $ont->last_down_cause,
