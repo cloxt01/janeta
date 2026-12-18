@@ -594,6 +594,19 @@ class DashboardController extends Controller
             ->where('frame', $frame)
             ->get()
             ->keyBy(fn (OltPortCoverageSnapshot $item): string => $item->slot.':'.$item->port);
+        $coverageSubAreaLinks = DB::table('olt_port_coverage_sub_areas as link')
+            ->join('olt_port_coverage_snapshots as snapshot', 'snapshot.id', '=', 'link.olt_port_coverage_snapshot_id')
+            ->where('snapshot.olt_id', $oltId)
+            ->where('snapshot.frame', $frame)
+            ->get(['snapshot.slot', 'snapshot.port', 'link.billing_sub_area_id'])
+            ->groupBy(fn ($row) => $row->slot.':'.$row->port);
+        $coverageSubAreaIds = $coverageSubAreaLinks->flatten(1)->pluck('billing_sub_area_id')->unique()->values();
+        $coverageSubAreas = $coverageSubAreaIds->isEmpty()
+            ? collect()
+            : DB::connection('billing')->table('tbl_area_sub')
+                ->whereIn('id', $coverageSubAreaIds)
+                ->get(['id', 'sub_area_name', 'area_id'])
+                ->keyBy('id');
         $health = OntSnapshot::query()
             ->where('olt_id', $oltId)->where('frame', $frame)
             ->get(['slot', 'port', 'ont_id', 'run_state', 'last_down_time', 'last_down_cause'])
@@ -626,6 +639,16 @@ class DashboardController extends Controller
                 'kelurahans' => $coverageRow?->kelurahans,
                 'areas' => $coverageRow?->areas,
                 'sub_areas' => $coverageRow?->sub_areas,
+                'sub_area_ids' => ($coverageSubAreaLinks->get($port->slot.':'.$port->port, collect()))
+                    ->pluck('billing_sub_area_id')->map(fn ($id) => (int) $id)->values()->all(),
+                'sub_area_items' => ($coverageSubAreaLinks->get($port->slot.':'.$port->port, collect()))
+                    ->map(fn ($link) => $coverageSubAreas->get($link->billing_sub_area_id))
+                    ->filter()
+                    ->map(fn ($subArea) => [
+                        'id' => (int) $subArea->id,
+                        'name' => $subArea->sub_area_name,
+                        'area_id' => (int) $subArea->area_id,
+                    ])->values()->all(),
                 'last_down_ont' => $latestDown?->ont_id,
                 'last_down_time' => $latestDown?->last_down_time,
                 'last_down_cause' => $latestDown?->last_down_cause,
