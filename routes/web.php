@@ -47,7 +47,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard/customize', [DashboardConfigurationController::class, 'customize'])->name('dashboard.customize');
     Route::post('/dashboard/customize', [DashboardConfigurationController::class, 'savePreference'])->name('dashboard.customize.save');
-    Route::get('/dashboard/management/dashboards', [DashboardConfigurationController::class, 'index'])->middleware('permission:access.manage')->name('dashboard-management.index');
+    Route::get('/dashboard/management/dashboards', [DashboardConfigurationController::class, 'index'])->middleware('permission:access.manage')->name('dashboard-management.index');\n    Route::get('/dashboard/management/area-mapping', [AreaCoordinateMappingController::class, 'index'])->middleware('permission:access.manage')->name('area-mapping.index');\n    Route::put('/dashboard/management/area-mapping/{coordinate}', [AreaCoordinateMappingController::class, 'update'])->whereNumber('coordinate')->middleware('permission:access.manage')->name('area-mapping.update');
     Route::put('/dashboard/management/dashboards/roles/{role}', [DashboardConfigurationController::class, 'updateRole'])->middleware('permission:access.manage')->name('dashboard-management.roles.update');
 
     // Dashboard
