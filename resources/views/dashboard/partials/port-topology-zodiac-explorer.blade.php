@@ -461,8 +461,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const customerUrlTemplate=parent.dataset.customerUrlTemplate||'';
   let activeDetailPopup=null;
   function showDetail(item,type,coordinate){
-   const list=type==='Branch'?[]:(type==='Port'?[item]:(type==='RK'?unique(item.ports||[]):(item.ports||[])));
-   const stats=type==='Branch'?{ont:0,online:0,offline:0,los:0}:(type==='Port'?totals(list):(type==='RK'?totals(list):(item.stats||totals(list))));
+   const list=type==='Branch'?unique(oltPoints.filter(o=>Number(o.branchId)===Number(item.id)).flatMap(o=>o.ports||[])):(type==='Port'?[item]:(type==='RK'?unique(item.ports||[]):(item.ports||[])));
+   const stats=type==='Branch'||type==='Port'||type==='RK'?totals(list):(item.stats||totals(list));
    const status=type==='Branch'?'LOKASI TERDAFTAR':stats.los?'LOS':stats.offline?'OFFLINE':list.length?'ONLINE':'BELUM TERHUBUNG';
    const statusClass=type==='Branch'?'is-online':stats.los?'is-los':stats.offline?'is-offline':'is-online';
    const title=item.name||(type==='Port'?'Port '+item.slot+'/'+item.port:type+' '+(item.id||''));
@@ -476,7 +476,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const oltId=Number(p.oltId||p.olt_id||0);
     return '<details class="jn-geo-popup-port"><summary><span>'+esc(p.oltName||p.olt_name||'OLT')+' · '+esc(p.slot)+'/'+esc(p.port)+'</span><b>'+number(p.totalOnt)+' ONT</b></summary>'
      +'<div class="jn-geo-popup-port-meta">'+number(p.online)+' online · '+number(p.offline)+' offline · '+number(p.los)+' LOS'+(p.description?' · '+esc(p.description):'')+'</div>'
-     +'<div class="jn-geo-popup-actions"><button type="button" class="jn-geo-popup-action" data-inspect-port="'+index+'">Inspect port</button>'+(oltId?'<button type="button" class="jn-geo-popup-action" data-inspect-olt="'+oltId+'">Inspect OLT</button>':'')+'</div>'
+     +'<div class="jn-geo-popup-actions">'+(type!=='Port'?'<button type="button" class="jn-geo-popup-action" data-inspect-port="'+index+'">Inspect port</button>':'')+(oltId?'<button type="button" class="jn-geo-popup-action" data-inspect-olt="'+oltId+'">Inspect OLT</button>':'')+'</div>'
      +'<ul class="jn-geo-popup-customers">'+customers+'</ul></details>';
    }).join('');
    let actions='';
@@ -488,7 +488,7 @@ document.addEventListener('DOMContentLoaded', () => {
     +'<div class="jn-geo-popup-kpis"><div><b>'+number(stats.ont)+'</b><span>TOTAL ONT</span></div><div><b>'+number(stats.online)+'</b><span>ONLINE</span></div><div><b>'+number(stats.offline)+'</b><span>OFFLINE</span></div><div><b>'+number(stats.los)+'</b><span>LOS</span></div></div>'
     +(type==='Branch'?'<div class="jn-geo-popup-port-meta">Kode: '+esc(item.branchCode||'-')+' · ID '+number(item.id)+'<br>Koordinat: '+Number(item.latitude).toFixed(6)+', '+Number(item.longitude).toFixed(6)+'</div>':'')
     +(actions?'<div class="jn-geo-popup-actions">'+actions+'</div>':'')
-    +'<div class="jn-geo-popup-section-head"><b>'+(type==='Branch'?'OLT TERKAIT':'PORT TERHUBUNG')+'</b><span>'+number(list.length)+' PORT</span></div>'
+    +'<div class="jn-geo-popup-section-head"><b>'+(type==='Branch'?'PORT DI BRANCH':'PORT TERHUBUNG')+'</b><span>'+number(list.length)+' PORT</span></div>'
     +(portHtml||'<p class="jn-geo-popup-muted">'+(type==='Branch'?'Pilih OLT untuk melihat port.':'Belum ada port yang cocok dengan elemen ini.')+'</p>')+'</div>';
    if(activeDetailPopup)activeDetailPopup.remove();
    activeDetailPopup=new maplibregl.Popup({closeButton:true,closeOnClick:false,maxWidth:'440px',offset:16})
