@@ -198,6 +198,16 @@
                 </div>
 
                 <div class="md:col-span-3">
+                    <label class="dv-label">Branch Billing</label>
+                    <select name="branch_id" class="dv-input">
+                        <option value="">-- Pilih branch --</option>
+                        @foreach($branches as $branch)
+                            <option value="{{ $branch->id }}" @selected((string) old('branch_id') === (string) $branch->id)>{{ $branch->branch_name }} ({{ $branch->branch_code }})</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="md:col-span-3">
                     <label class="dv-label">SSH port</label>
                     <input name="ssh_port" type="number" value="{{ old('ssh_port', 22) }}" min="1" max="65535" class="dv-input">
                 </div>
@@ -414,6 +424,47 @@
                             @if($olt->last_error)
                                 <div class="dv-err mt-3">{{ $olt->last_error }}</div>
                             @endif
+
+                            @php $coveredSubAreas = $oltSubAreas->get($olt->id, collect()); @endphp
+                            <div class="mt-5">
+                                <div class="dv-title">Sub-area coverage · {{ $coveredSubAreas->count() }}</div>
+                                @forelse($coveredSubAreas as $subArea)
+                                    <details id="olt-{{ $olt->id }}-sub-area-{{ $subArea['id'] }}" class="dv-svc mb-2"
+                                        @if((string) request('sub_area_id') === (string) $subArea['id']) open @endif>
+                                        <summary>
+                                            <span class="dv-svc-info">
+                                                <i data-lucide="map-pin"></i>
+                                                <span>
+                                                    <a href="{{ request()->fullUrlWithQuery(['sub_area_id' => $subArea['id']]) }}#olt-{{ $olt->id }}-sub-area-{{ $subArea['id'] }}"
+                                                       class="text-[#8db9ff] hover:text-white">{{ $subArea['name'] }}</a>
+                                                    @if($subArea['area_name'])
+                                                        <small class="block">{{ $subArea['area_name'] }}</small>
+                                                    @endif
+                                                </span>
+                                            </span>
+                                            <span class="dv-svc-right">
+                                                <small class="text-[#9ca3af]">{{ count($subArea['ports']) }} port</small>
+                                                <i data-lucide="chevron-down" class="dv-chev"></i>
+                                            </span>
+                                        </summary>
+                                        <div class="dv-svc-config">
+                                            <div class="dv-wide">
+                                                <div class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[#8a8a8a]">Port terhubung ke sub-area</div>
+                                                <div class="grid gap-2">
+                                                    @foreach($subArea['ports'] as $coveredPort)
+                                                        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#343434] bg-[#1c1c1c] px-3 py-2 text-[11px]">
+                                                            <span class="font-mono text-[#e5e7eb]">F{{ $coveredPort['frame'] }} / S{{ $coveredPort['slot'] }} / P{{ $coveredPort['port'] }}</span>
+                                                            <span class="text-[#a3a3a3]">{{ number_format($coveredPort['total_ont']) }} ONT · {{ number_format($coveredPort['total_customer']) }} pelanggan</span>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </details>
+                                @empty
+                                    <p class="dv-note">Belum ada relasi port coverage ke sub-area untuk OLT ini. Jalankan sinkronisasi coverage terlebih dahulu.</p>
+                                @endforelse
+                            </div>
                         </div>
 
                         {{-- CONFIGURATION --}}
@@ -433,6 +484,16 @@
                                 <div>
                                     <label class="dv-label">IP / Hostname</label>
                                     <input name="host" value="{{ $olt->host }}" required placeholder="IP / Hostname" class="dv-input mono">
+                                </div>
+
+                                <div>
+                                    <label class="dv-label">Branch Billing</label>
+                                    <select name="branch_id" class="dv-input">
+                                        <option value="">-- Tanpa branch --</option>
+                                        @foreach($branches as $branch)
+                                            <option value="{{ $branch->id }}" @selected((string) $olt->branch_id === (string) $branch->id)>{{ $branch->branch_name }} ({{ $branch->branch_code }})</option>
+                                        @endforeach
+                                    </select>
                                 </div>
 
                                 <label class="dv-toggle mt-1">
