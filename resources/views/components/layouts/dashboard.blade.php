@@ -2782,7 +2782,7 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
                     'can' => $can('telegram.whitelist.view'),
                 ],
                 [
-                    'label' => 'Mapping Polygon Area',
+                    'label' => 'Mapping Polygon Sub-area',
                     'icon' => 'map-pinned',
                     'route' => 'area-mapping.index',
                     'match' => ['area-mapping.*'],
