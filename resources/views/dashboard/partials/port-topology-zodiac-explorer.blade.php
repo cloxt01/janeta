@@ -399,7 +399,20 @@ document.addEventListener('DOMContentLoaded', () => {
    return unique(matched.flatMap(s=>s.ports||[]));
   };
   const totals=list=>unique(list).reduce((s,p)=>{s.ont+=Number(p.totalOnt||0);s.online+=Number(p.online||0);s.offline+=Number(p.offline||0);s.los+=Number(p.los||0);return s;},{ont:0,online:0,offline:0,los:0});
-  const clusterRows=areas.map(area=>{const linked=clusterPorts(area),sum=totals(linked);return {...area,ports:linked,stats:sum,state:sum.los?'los':sum.offline?'offline':linked.length?'online':'unmapped'};});
+  // A cluster may share a GPON port with other sub-areas. Keep the port link,
+  // but scope its ONT/customer rows and all counters to this polygon's Billing ID.
+  const scopePortsToSubArea=(area,list)=>{
+   const subAreaId=Number(area.billingSubAreaId||0);
+   if(subAreaId<=0)return [];
+   return unique(list).map(port=>{
+    const onts=(port.onts||[]).filter(ont=>Number(ont.subAreaId||0)===subAreaId);
+    const online=onts.filter(ont=>String(ont.status||'').toLowerCase()==='online').length;
+    const offline=onts.length-online;
+    const los=onts.filter(ont=>String(ont.status||'').toLowerCase()!=='online'&&/los/i.test(String(ont.lastDownCause||''))).length;
+    return {...port,onts,totalOnt:onts.length,online,offline,los,__subAreaScoped:true};
+   }).filter(port=>port.totalOnt>0);
+  };
+  const clusterRows=areas.map(area=>{const linked=scopePortsToSubArea(area,clusterPorts(area)),sum=totals(linked);return {...area,ports:linked,stats:sum,state:sum.los?'los':sum.offline?'offline':linked.length?'online':'unmapped'};});
   const features=clusterRows.filter(a=>(a.coordinates||[]).length>=3).map(a=>({type:'Feature',properties:{name:a.name,subArea:a.billingSubAreaName||'',state:a.state,ont:a.stats.ont,online:a.stats.online,offline:a.stats.offline,los:a.stats.los},geometry:{type:'Polygon',coordinates:[a.coordinates.map(p=>[Number(p[0]),Number(p[1])])]}}));
   const collection={type:'FeatureCollection',features};
   const rkPoints=rks.filter(r=>Number.isFinite(Number(r.latitude))&&Number.isFinite(Number(r.longitude))).map(r=>({...r,position:[Number(r.longitude),Number(r.latitude)]}));
