@@ -268,6 +268,7 @@ class DashboardController extends Controller
 
                 $monitorScan = $this->attachPortCoverage($monitorScan, $selectedMonitorOlt->id, $monitorFrame);
                 $monitorScan = $this->attachPortRkLocations($monitorScan, $selectedMonitorOlt->id, $monitorFrame);
+                $monitorScan = $this->attachPortOntDetails($monitorScan, $selectedMonitorOlt->id, $monitorFrame);
             }
         }
 
@@ -395,6 +396,7 @@ class DashboardController extends Controller
 
         $scan = $this->attachPortCoverage($scan, $olt->id, $frame);
         $scan = $this->attachPortRkLocations($scan, $olt->id, $frame);
+        $scan = $this->attachPortOntDetails($scan, $olt->id, $frame);
 
         return [$scan, null];
     }
@@ -480,6 +482,57 @@ class DashboardController extends Controller
             }
             unset($slotScan);
         }
+
+        return $scan;
+    }
+
+    /**
+     * Attach ONT/customer details for the combined geographic map popups.
+     * Customer names are resolved from the existing Billing connection in one batch.
+     */
+    private function attachPortOntDetails(array $scan, int $oltId, int $frame): array
+    {
+        $onts = OntSnapshot::query()
+            ->where('olt_id', $oltId)
+            ->where('frame', $frame)
+            ->get(['slot', 'port', 'ont_id', 'serial_number', 'customer_id', 'run_state', 'last_down_time', 'last_down_cause']);
+
+        $customerIds = $onts->pluck('customer_id')->filter()->unique()->values();
+        $customers = collect();
+
+        if ($customerIds->isNotEmpty()) {
+            try {
+                $customers = DB::connection('billing')
+                    ->table('tbl_customers')
+                    ->whereIn('customer_id', $customerIds)
+                    ->get(['customer_id', 'fullname'])
+                    ->keyBy(fn ($customer) => (string) $customer->customer_id);
+            } catch (\\Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        $ontsByPort = $onts->groupBy(fn ($ont) => $ont->slot.':'.$ont->port);
+
+        foreach ($scan['slots'] as &$slotScan) {
+            foreach ($slotScan['ports'] as &$port) {
+                $portOnts = $ontsByPort->get($slotScan['slot'].':'.$port['port'], collect());
+                $port['onts'] = $portOnts->map(function ($ont) use ($customers): array {
+                    $customer = $customers->get((string) $ont->customer_id);
+                    return [
+                        'ontId' => $ont->ont_id,
+                        'serialNumber' => $ont->serial_number,
+                        'customerId' => $ont->customer_id,
+                        'customerName' => $customer?->fullname,
+                        'status' => strtolower((string) $ont->run_state) === 'online' ? 'online' : 'offline',
+                        'lastDownTime' => $ont->last_down_time,
+                        'lastDownCause' => $ont->last_down_cause,
+                    ];
+                })->values()->all();
+            }
+            unset($port);
+        }
+        unset($slotScan);
 
         return $scan;
     }
