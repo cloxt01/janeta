@@ -219,7 +219,7 @@
     </header>
 
     <section class="jn-geo-map-section">
-        <div class="jn-rk-map-heading"><div><div class="jn-zodiac-kicker">GEO NETWORK MAP · CLUSTER + RK</div><h4>Peta Area &amp; RK</h4><p>Polygon cluster dan titik RK digabung dalam satu peta. Klik area atau marker RK untuk melihat port dan daftar pelanggan ONT online/offline.</p></div><strong>{{ $areaCoordinateMap->count() }} Cluster · {{ $rkLocations->count() }} RK</strong></div>
+        <div class="jn-rk-map-heading"><div><div class="jn-zodiac-kicker">GEO NETWORK MAP · CLUSTER + RK</div><h4>Geo Command Center</h4><p>Visualisasi jaringan berbasis GPU. Jelajahi cluster, RK, kepadatan gangguan, dan pelanggan dari satu peta interaktif.</p></div><strong>{{ $areaCoordinateMap->count() }} Cluster · {{ $rkLocations->count() }} RK</strong></div>
         <div class="jn-geo-command-layout">
             <div class="jn-geo-map-stage">
                 <div class="jn-geo-map-toolbar">
@@ -328,15 +328,15 @@ document.addEventListener('DOMContentLoaded', () => {
   map.addControl(overlay);
   const palette={online:[22,163,74,75],offline:[217,119,6,90],los:[220,38,38,105],unmapped:[120,130,145,45]};
   function renderLayers(){
-   const visible=clusterRows.filter(a=>layerState.clusters&&(!search.value||norm([a.name,a.billingSubAreaName,a.billingAreaName].join(' ')).includes(norm(search.value))));
+   const query=norm(search?.value||'');\n   const visible=clusterRows.filter(a=>layerState.clusters&&(!query||norm([a.name,a.billingSubAreaName,a.billingAreaName].join(' ')).includes(query)||(a.ports||[]).some(p=>(p.onts||[]).some(o=>norm([o.customerName,o.customerId,o.serialNumber,o.sn].join(' ')).includes(query)))));
    const geo={type:'FeatureCollection',features:visible.filter(a=>(a.coordinates||[]).length>=3).map(a=>({type:'Feature',properties:{...a,stats:a.stats},geometry:{type:'Polygon',coordinates:[a.coordinates.map(p=>[Number(p[0]),Number(p[1])])]}}))};
    const layers=[];
    if(layerState.heatmap){
-    const heatData=ports.filter(p=>Number(p.latitude)&&Number(p.longitude)).map(p=>({position:[Number(p.longitude),Number(p.latitude)],weight:Number(p.offline||0)+Number(p.los||0)*2}));
+    const heatData=rkPoints.map(r=>({position:r.position,weight:totals(r.ports||[]).offline+totals(r.ports||[]).los*2})).filter(d=>d.weight>0);
     layers.push(new deck.HeatmapLayer({id:'janeta-incident-heat',data:heatData,getPosition:d=>d.position,getWeight:d=>d.weight,radiusPixels:65,intensity:1.4,threshold:0.04,visible:true}));
    }
    if(layerState.clusters)layers.push(new deck.GeoJsonLayer({id:'janeta-clusters',data:geo,filled:true,stroked:true,extruded:false,pickable:true,autoHighlight:true,highlightColor:[65,150,255,90],getFillColor:f=>palette[f.properties.state]||palette.unmapped,getLineColor:f=>f.properties.state==='los'?[248,90,90,230]:[92,157,255,220],getLineWidth:2,lineWidthMinPixels:1.5,getPointRadius:5,onClick:info=>{if(info.object){const row=clusterRows.find(a=>a.name===info.object.properties.name);if(row)showDetail(row,'Cluster');}}}));
-   if(layerState.rks)layers.push(new deck.ScatterplotLayer({id:'janeta-rk-points',data:rkPoints,pickable:true,autoHighlight:true,getPosition:d=>d.position,getRadius:95,radiusMinPixels:6,radiusMaxPixels:18,getFillColor:[79,170,255,230],getLineColor:[220,240,255,245],lineWidthMinPixels:2,onClick:info=>{if(info.object)showDetail(info.object,'RK');}}));
+   const visibleRks=rkPoints.filter(r=>!query||norm([r.name,r.location,r.id].join(' ')).includes(query)||(r.ports||[]).some(p=>(p.onts||[]).some(o=>norm([o.customerName,o.customerId,o.serialNumber,o.sn].join(' ')).includes(query))));\n   if(layerState.rks)layers.push(new deck.ScatterplotLayer({id:'janeta-rk-points',data:visibleRks,pickable:true,autoHighlight:true,getPosition:d=>d.position,getRadius:95,radiusMinPixels:6,radiusMaxPixels:18,getFillColor:[79,170,255,230],getLineColor:[220,240,255,245],lineWidthMinPixels:2,onClick:info=>{if(info.object)showDetail(info.object,'RK');}}));
    overlay.setProps({layers});
   }
   function showDetail(item,type){
