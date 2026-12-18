@@ -4,9 +4,9 @@
             $sections = [
                 [
                     'key' => 'port-topology',
-                    'title' => 'PON Port Topology',
+                    'title' => ($atlasOnly ?? false) ? 'Atlas' : 'PON Port Topology',
                     'description' => 'Status port, statistik ONT, dan pembaruan snapshot realtime.',
-                    'icon' => 'network',
+                    'icon' => 'map',
                     'view' => 'dashboard.partials.port-topology',
                     'realtime' => true,
                     'open' => true,
