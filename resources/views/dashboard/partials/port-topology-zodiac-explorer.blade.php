@@ -244,6 +244,7 @@
         if ($topologyOltIds->isNotEmpty()) {
             $rkAssignments = \\Illuminate\\Support\\Facades\\DB::table('olt_port_descriptions')
                 ->whereIn('olt_id', $topologyOltIds)
+                ->where('frame', (int) ($monitorFrame ?? 0))
                 ->whereNotNull('rk_id')
                 ->get(['olt_id', 'frame', 'slot', 'port', 'rk_id', 'description']);
             $assignedRkIds = $rkAssignments->pluck('rk_id')->filter()->unique()->values();
@@ -335,8 +336,8 @@
                 <div data-geo-detail hidden></div>
             </aside>
         </div>
-        <div class="jn-cluster-map-legend"><span><i class="online"></i> ONT online</span><span><i class="warning"></i> Ada ONT offline</span><span><i class="danger"></i> Ada LOS</span><span><i></i> Belum ada port cocok</span><span>● Marker RK</span></div>
-        <p class="jn-geo-map-note">Polygon merupakan area estimasi dari sumber KML, bukan batas administrasi resmi. Gunakan tombol “Tampilkan port terhubung” pada popup untuk membuka rincian port dan pelanggan.</p>
+        <div class="jn-cluster-map-legend"><span><i class="online"></i> ONT online</span><span><i class="warning"></i> Ada ONT offline</span><span><i class="danger"></i> Ada LOS</span><span><i></i> Belum ada port cocok</span><span>● Marker RK</span><span><i style="background:#3891ff"></i> OLT → RK</span><span><i style="background:#f5b041"></i> RK → Sub-area</span></div>
+        <p class="jn-geo-map-note">Link biru menunjukkan seluruh port OLT yang ditetapkan ke RK (olt_port_descriptions). Link amber menunjukkan port spesifik dari RK ke sub-area berdasarkan coverage. Klik garis untuk melihat daftar port dan kondisi ONT.</p>
         @if ($topologyDebugEnabled)
             <details class="jn-topology-debug" open><summary>TOPOLOGY DEBUG · Server payload &amp; browser matching</summary><p>Mode debug melalui <code>?topology_debug=1</code>. Data hanya membaca snapshot; tidak mengubah database.</p><pre data-topology-debug-server>@json($topologyDebugPayload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)</pre><div data-topology-debug-runtime>Menunggu pencocokan JavaScript…</div></details>
         @endif
