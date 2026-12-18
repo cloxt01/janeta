@@ -279,6 +279,7 @@
                     $sshOn  = (bool) ($olt->ssh_enabled ?? ($olt->connection_type === 'ssh'));
                     $snmpOn = (bool) ($olt->snmp_enabled ?? ($olt->connection_type === 'snmp'));
                     $state  = in_array($olt->status, ['online', 'offline'], true) ? $olt->status : 'unknown';
+                    $branchInfo = $branches->firstWhere('id', $olt->branch_id);
                 @endphp
 
                 <article class="dv-card">
@@ -291,6 +292,14 @@
                             <div class="min-w-0">
                                 <div class="dv-name">{{ $olt->name }}</div>
                                 <div class="dv-ip">{{ $olt->host }}</div>
+                                @if($branchInfo)
+                                    <div class="mt-2 text-[10px] text-[#9fb5d4]">
+                                        <i data-lucide="building-2" class="inline h-3 w-3"></i>
+                                        {{ $branchInfo->branch_name }} · {{ $branchInfo->branch_code }}
+                                    </div>
+                                @else
+                                    <div class="mt-2 text-[10px] text-[#737373]">Branch belum ditentukan</div>
+                                @endif
                             </div>
                         </div>
 
