@@ -11,7 +11,7 @@ class AreaCoordinateMappingController extends Controller
 {
     public function index(): View
     {
-        $subAreas = DB::connection('billing')->table('tbl_sub_area as sa')
+        $subAreas = DB::connection('billing')->table('tbl_area_sub as sa')
             ->leftJoin('tbl_area as a', 'a.id', '=', 'sa.area_id')
             ->orderBy('a.area_name')
             ->orderBy('sa.sub_area_name')
@@ -44,7 +44,7 @@ class AreaCoordinateMappingController extends Controller
         ]);
 
         $subAreaId = $data['billing_sub_area_id'] ?? null;
-        if ($subAreaId !== null && ! DB::connection('billing')->table('tbl_sub_area')->where('id', $subAreaId)->exists()) {
+        if ($subAreaId !== null && ! DB::connection('billing')->table('tbl_area_sub')->where('id', $subAreaId)->exists()) {
             return back()->withErrors(['billing_sub_area_id' => 'Sub-area Billing tidak ditemukan.'])->withInput();
         }
 
