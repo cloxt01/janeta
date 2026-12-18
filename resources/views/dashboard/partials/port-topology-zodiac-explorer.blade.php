@@ -165,6 +165,29 @@
 
     $topologyDebugPayload = ['selected_olt_id'=>$clusterOltId,'selected_olt_name'=>$topologyScopeLabel,'selected_frame'=>(int)($monitorFrame??0),'coverage_query_olt_id'=>$clusterOltId,'coverage_query_frame'=>$clusterFrame,'scan_olt_ids'=>$topologyPanelRows->pluck('olt.id')->filter()->values()->all(),'slot_count'=>$topologySlots->count(),'scan_port_count'=>$topologyPorts->count(),'polygon_count'=>$areaCoordinateMap->count(),'polygons'=>$areaCoordinateMap->map(fn($area)=>['name'=>$area['name'],'billing_sub_area_id'=>$area['billingSubAreaId'],'billing_sub_area_name'=>$area['billingSubAreaName'],'billing_area_name'=>$area['billingAreaName'],'port_keys'=>$area['portKeys'],'coordinate_points'=>count($area['coordinates'])])->values()->all(),'scan_port_keys'=>$topologyPorts->map(fn($port)=>(int)$port['olt_id'].':'.(int)$port['slot'].'/'.(int)$port['port'])->values()->all()];
 
+    // Branch office locations are read from Billing, not JANETA's mysql connection.
+    $branchLocations = collect();
+    try {
+        $branchLocations = \Illuminate\Support\Facades\DB::connection('billing')
+            ->table('hris_branch')
+            ->select(['id', 'branch_code', 'branch_name', 'lat', 'lon'])
+            ->whereNotNull('lat')->whereNotNull('lon')
+            ->where('lat', '<>', '')->where('lon', '<>', '')
+            ->get()
+            ->filter(fn ($branch) => is_numeric($branch->lat) && is_numeric($branch->lon)
+                && (float) $branch->lat >= -90 && (float) $branch->lat <= 90
+                && (float) $branch->lon >= -180 && (float) $branch->lon <= 180)
+            ->map(fn ($branch) => [
+                'id' => (int) $branch->id,
+                'branchCode' => (string) $branch->branch_code,
+                'name' => (string) $branch->branch_name,
+                'latitude' => (float) $branch->lat,
+                'longitude' => (float) $branch->lon,
+            ])->values();
+    } catch (\Throwable $exception) {
+        report($exception);
+    }
+
     $rkLocations = $topologyPorts
         ->filter(fn ($port) => filled($port['rk']['id'] ?? null)
             && is_numeric($port['rk']['latitude'] ?? null)
@@ -219,14 +242,15 @@
     </header>
 
     <section class="jn-geo-map-section">
-        <div class="jn-rk-map-heading"><div><div class="jn-zodiac-kicker">GEO NETWORK MAP · CLUSTER + RK</div><h4>Geo Command Center</h4><p>Visualisasi jaringan berbasis GPU. Jelajahi cluster, RK, kepadatan gangguan, dan pelanggan dari satu peta interaktif.</p></div><strong>{{ $areaCoordinateMap->count() }} Cluster · {{ $rkLocations->count() }} RK</strong></div>
+        <div class="jn-rk-map-heading"><div><div class="jn-zodiac-kicker">GEO NETWORK MAP · CLUSTER + RK</div><h4>Geo Command Center</h4><p>Visualisasi jaringan berbasis GPU. Jelajahi cluster, RK, kepadatan gangguan, dan pelanggan dari satu peta interaktif.</p></div><strong>{{ $areaCoordinateMap->count() }} Cluster · {{ $rkLocations->count() }} RK · {{ $branchLocations->count() }} Branch</strong></div>
         <div class="jn-geo-command-layout">
             <div class="jn-geo-map-stage">
                 <div class="jn-geo-map-toolbar">
-                    <div class="jn-geo-map-search"><span>⌕</span><input type="search" data-geo-search placeholder="Cari cluster, sub-area, RK, atau pelanggan..."></div>
+                    <div class="jn-geo-map-search"><span>⌕</span><input type="search" data-geo-search placeholder="Cari cluster, sub-area, RK, branch, atau pelanggan..."></div>
                     <div class="jn-geo-map-toggles">
                         <button type="button" class="is-active" data-geo-layer="clusters">Cluster</button>
                         <button type="button" class="is-active" data-geo-layer="rks">RK</button>
+                        <button type="button" class="is-active" data-geo-layer="branches">Branch</button>
                         <button type="button" data-geo-layer="heatmap">Heatmap</button>
                     </div>
                     <button type="button" class="jn-geo-map-reset" data-geo-reset>Reset view</button>
@@ -249,6 +273,7 @@
         <script type="application/json" data-geo-map-coverage>@json($zodiacAreaHierarchy)</script>
         <script type="application/json" data-geo-map-ports>@json($topologyPorts)</script>
         <script type="application/json" data-geo-map-rks>@json($rkLocations)</script>
+        <script type="application/json" data-geo-map-branches>@json($branchLocations)</script>
     </section>
     <nav class="jn-zodiac-breadcrumb" data-zodiac-breadcrumb aria-label="Navigasi wilayah"></nav>
     <div class="jn-zodiac-map-shell">
@@ -290,11 +315,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const coverage=JSON.parse(parent.querySelector('[data-geo-map-coverage]')?.textContent||'[]');
   const ports=JSON.parse(parent.querySelector('[data-geo-map-ports]')?.textContent||'[]');
   const rks=JSON.parse(parent.querySelector('[data-geo-map-rks]')?.textContent||'[]');
+  const branches=JSON.parse(parent.querySelector('[data-geo-map-branches]')?.textContent||'[]');
   const debugRuntime=parent.querySelector('[data-topology-debug-runtime]');
   const inspector=parent.querySelector('[data-geo-detail]');
   const empty=parent.querySelector('[data-geo-empty]');
   const search=parent.querySelector('[data-geo-search]');
-  const layerState={clusters:true,rks:true,heatmap:false};
+  const layerState={clusters:true,rks:true,branches:true,heatmap:false};
   const number=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
   const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\s+/,'').replace(/[^A-Z0-9]/g,'');
   const esc=v=>String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
@@ -321,6 +347,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const features=clusterRows.filter(a=>(a.coordinates||[]).length>=3).map(a=>({type:'Feature',properties:{name:a.name,subArea:a.billingSubAreaName||'',state:a.state,ont:a.stats.ont,online:a.stats.online,offline:a.stats.offline,los:a.stats.los},geometry:{type:'Polygon',coordinates:[a.coordinates.map(p=>[Number(p[0]),Number(p[1])])]}}));
   const collection={type:'FeatureCollection',features};
   const rkPoints=rks.filter(r=>Number.isFinite(Number(r.latitude))&&Number.isFinite(Number(r.longitude))).map(r=>({...r,position:[Number(r.longitude),Number(r.latitude)]}));
+  const branchPoints=branches.filter(b=>Number.isFinite(Number(b.latitude))&&Number.isFinite(Number(b.longitude))).map(b=>({...b,position:[Number(b.longitude),Number(b.latitude)]}));
   const map=new maplibregl.Map({container:element,style:'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',center:[106.68,-6.16],zoom:11.5,pitch:48,bearing:-12,antialias:true,attributionControl:true});
   map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
   map.addControl(new maplibregl.FullscreenControl(),'top-right');
@@ -339,10 +366,17 @@ document.addEventListener('DOMContentLoaded', () => {
    if(layerState.clusters)layers.push(new deck.GeoJsonLayer({id:'janeta-clusters',data:geo,filled:true,stroked:true,extruded:false,pickable:true,autoHighlight:true,highlightColor:[65,150,255,90],getFillColor:f=>palette[f.properties.state]||palette.unmapped,getLineColor:f=>f.properties.state==='los'?[248,90,90,230]:[92,157,255,220],getLineWidth:2,lineWidthMinPixels:1.5,getPointRadius:5,onClick:info=>{if(info.object){const row=clusterRows.find(a=>a.name===info.object.properties.name);if(row)showDetail(row,'Cluster');}}}));
    const visibleRks=rkPoints.filter(r=>!query||norm([r.name,r.location,r.id].join(' ')).includes(query)||(r.ports||[]).some(p=>(p.onts||[]).some(o=>norm([o.customerName,o.customerId,o.serialNumber,o.sn].join(' ')).includes(query))));
    if(layerState.rks)layers.push(new deck.ScatterplotLayer({id:'janeta-rk-points',data:visibleRks,pickable:true,autoHighlight:true,getPosition:d=>d.position,getRadius:95,radiusMinPixels:6,radiusMaxPixels:18,getFillColor:[79,170,255,230],getLineColor:[220,240,255,245],lineWidthMinPixels:2,onClick:info=>{if(info.object)showDetail(info.object,'RK');}}));
+   const visibleBranches=branchPoints.filter(b=>!query||norm([b.name,b.branchCode,b.id].join(' ')).includes(query));
+   if(layerState.branches)layers.push(new deck.ScatterplotLayer({id:'janeta-branch-points',data:visibleBranches,pickable:true,autoHighlight:true,getPosition:d=>d.position,getRadius:150,radiusMinPixels:9,radiusMaxPixels:22,getFillColor:[250,190,70,245],getLineColor:[255,245,210,255],lineWidthMinPixels:2,onClick:info=>{if(info.object)showDetail(info.object,'Branch');}}));
    overlay.setProps({layers});
   }
   function showDetail(item,type){
    empty.hidden=true;inspector.hidden=false;
+   if(type==='Branch'){
+    inspector.innerHTML='<div class="jn-geo-detail-head"><div><span>BRANCH LOCATION</span><h3>'+esc(item.name||'Branch')+'</h3><p>Kantor cabang · Data Billing HRIS</p></div><button type="button" data-geo-close aria-label="Tutup detail">×</button></div><div class="jn-geo-status is-online">LOKASI TERDAFTAR</div><div class="jn-geo-kpis"><div><b>'+esc(item.branchCode||'-')+'</b><span>KODE BRANCH</span></div><div><b>'+number(item.id)+'</b><span>BRANCH ID</span></div></div><div class="jn-geo-port-heading"><strong>KOORDINAT</strong><span>WGS84</span></div><p class="jn-geo-no-port">Latitude: '+Number(item.latitude).toFixed(7)+'<br>Longitude: '+Number(item.longitude).toFixed(7)+'</p>';
+    inspector.querySelector('[data-geo-close]')?.addEventListener('click',()=>{inspector.hidden=true;empty.hidden=false;});
+    return;
+   }
    const list=type==='RK'?unique(item.ports||[]):item.ports||[];
    const stats=type==='RK'?totals(list):item.stats||totals(list);
    const status=stats.los?'LOS':stats.offline?'OFFLINE':list.length?'ONLINE':'BELUM TERHUBUNG';
@@ -361,7 +395,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   if(debugRuntime){
    const rows=clusterRows.map(a=>({name:a.name,subAreaId:a.billingSubAreaId,subAreaName:a.billingSubAreaName,portKeys:(a.portKeys||[]).join(', '),matched:a.ports.length,state:a.state}));
-   debugRuntime.textContent='MapLibre + deck.gl · '+number(clusterRows.length)+' cluster · '+number(ports.length)+' scan port · '+number(rkPoints.length)+' RK. '+JSON.stringify(rows);
+   debugRuntime.textContent='MapLibre + deck.gl · '+number(clusterRows.length)+' cluster · '+number(ports.length)+' scan port · '+number(rkPoints.length)+' RK · '+number(branchPoints.length)+' branch. '+JSON.stringify(rows);
   }
   window.addEventListener('resize',()=>map.resize());
  });
