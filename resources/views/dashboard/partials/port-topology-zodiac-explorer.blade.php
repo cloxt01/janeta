@@ -35,6 +35,31 @@
 
             return ['name' => $areaName, 'ports' => $areaPorts->values(), 'kelurahans' => $kelurahans];
         })->values();
+
+    $rkLocations = $topologyPorts
+        ->filter(fn ($port) => filled($port['rk']['id'] ?? null)
+            && is_numeric($port['rk']['latitude'] ?? null)
+            && is_numeric($port['rk']['longitude'] ?? null))
+        ->groupBy(fn ($port) => (string) $port['rk']['id'])
+        ->map(function ($ports) {
+            $first = $ports->first();
+            return [
+                'id' => $first['rk']['id'],
+                'name' => $first['rk']['name'],
+                'location' => $first['rk']['location'],
+                'latitude' => (float) $first['rk']['latitude'],
+                'longitude' => (float) $first['rk']['longitude'],
+                'ports' => $ports->map(fn ($port) => [
+                    'slot' => $port['slot'],
+                    'port' => $port['port'],
+                    'description' => $port['description'] ?? null,
+                    'totalOnt' => (int) ($port['totalOnt'] ?? 0),
+                    'online' => (int) ($port['online'] ?? 0),
+                    'offline' => (int) ($port['offline'] ?? 0),
+                    'los' => (int) ($port['los'] ?? 0),
+                ])->values(),
+            ];
+        })->values();
 @endphp
 <section class="jn-zodiac-explorer" data-zodiac-explorer>
     <header class="jn-zodiac-explorer-head">
@@ -48,6 +73,23 @@
             <button type="button" class="jn-zodiac-fullscreen" data-zodiac-fullscreen>⛶ <span>Fullscreen</span></button>
         </div>
     </header>
+
+    <section class="jn-rk-map-section">
+        <div class="jn-rk-map-heading">
+            <div>
+                <div class="jn-zodiac-kicker">RADIUS · RK GEOLOCATION</div>
+                <h4>Lokasi RK</h4>
+                <p>Titik lokasi RK berdasarkan koordinat dari radius.tbl_rk. Pilih marker untuk melihat port OLT yang terhubung.</p>
+            </div>
+            <strong>{{ $rkLocations->count() }} RK</strong>
+        </div>
+        @if($rkLocations->isEmpty())
+            <div class="jn-rk-map-empty">Belum ada RK yang terhubung ke port pada OLT dan frame ini. Isi <code>rk_id</code> di <code>olt_port_descriptions</code> terlebih dahulu.</div>
+        @else
+            <div class="jn-rk-map-canvas" data-rk-map></div>
+            <script type="application/json" data-rk-map-data>@json($rkLocations)</script>
+        @endif
+    </section>
     <nav class="jn-zodiac-breadcrumb" data-zodiac-breadcrumb aria-label="Navigasi wilayah"></nav>
     <div class="jn-zodiac-map-shell">
         <div class="jn-zodiac-map" data-zodiac-map>
@@ -63,6 +105,7 @@
     <script type="application/json" data-zodiac-data>@json($zodiacAreaHierarchy)</script>
 </section>
 <style>
+.jn-rk-map-section{margin:0 0 16px;padding:14px;border:1px solid var(--jn-border);border-radius:12px;background:var(--jn-surface)}.jn-rk-map-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}.jn-rk-map-heading h4{margin-top:4px;font-size:14px;font-weight:800;color:var(--jn-text-strong)}.jn-rk-map-heading p{margin-top:4px;font-size:10px;color:var(--jn-text-muted)}.jn-rk-map-heading>strong{padding:6px 9px;border-radius:7px;background:var(--jn-active);color:var(--jn-text-strong);font:800 12px ui-monospace,monospace;white-space:nowrap}.jn-rk-map-canvas{height:390px;border:1px solid var(--jn-border);border-radius:10px;z-index:0}.jn-rk-map-empty{padding:22px;border:1px dashed var(--jn-border);border-radius:9px;text-align:center;font-size:11px;color:var(--jn-text-muted)}.jn-rk-map-section .leaflet-popup-content-wrapper,.jn-rk-map-section .leaflet-popup-tip{background:var(--jn-panel);color:var(--jn-text)}.jn-rk-map-section .leaflet-control-attribution{font-size:9px}@media(max-width:600px){.jn-rk-map-canvas{height:310px}.jn-rk-map-heading{align-items:center}}
 .jn-zodiac-explorer{position:relative;margin:18px 0 22px;padding:20px;border:1px solid var(--jn-border);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(22,65,148,.18),transparent 62%),var(--jn-panel)}
 .jn-zodiac-explorer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}.jn-zodiac-kicker,.jn-zodiac-inspector-kicker{font-size:9px;letter-spacing:.16em;font-weight:800;color:var(--jn-text-muted)}.jn-zodiac-title{margin-top:5px;font-size:18px;font-weight:850;color:var(--jn-text-strong)}.jn-zodiac-title span{font-size:12px;font-weight:500;color:var(--jn-text-muted)}.jn-zodiac-subtitle{margin-top:5px;font-size:11px;color:var(--jn-text-muted)}
 .jn-zodiac-actions{display:flex;align-items:center;gap:14px}.jn-zodiac-total{display:flex;flex-direction:column;align-items:flex-end}.jn-zodiac-total strong{font:800 23px ui-monospace,monospace;color:var(--jn-text-strong)}.jn-zodiac-total span{font-size:8px;letter-spacing:.12em;color:var(--jn-text-muted)}.jn-zodiac-fullscreen{border:1px solid var(--jn-border);border-radius:8px;padding:8px 11px;background:var(--jn-surface);color:var(--jn-text);font-size:10px;font-weight:750}
@@ -74,6 +117,45 @@
 @media(max-width:850px){.jn-zodiac-map-shell{grid-template-columns:1fr}.jn-zodiac-inspector-stats{grid-template-columns:repeat(3,1fr)}.jn-zodiac-map{min-height:390px}.jn-zodiac-map svg{min-height:390px}}@media(max-width:600px){.jn-zodiac-explorer{padding:12px}.jn-zodiac-title span{display:block;margin-top:3px}.jn-zodiac-actions{gap:8px}.jn-zodiac-map{overflow-x:auto}.jn-zodiac-map svg{min-width:760px}.jn-zodiac-inspector-stats{grid-template-columns:repeat(2,1fr)}}@media(prefers-reduced-motion:reduce){.jn-zodiac-map *{animation:none!important;transition:none!important}}
 </style>
 @push('scripts')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-rk-map]').forEach(element => {
+        if (element.dataset.initialized) return;
+        element.dataset.initialized = '1';
+        if (!window.L) {
+            element.textContent = 'Library peta gagal dimuat. Periksa koneksi CDN.';
+            return;
+        }
+        const points = JSON.parse(element.parentElement.querySelector('[data-rk-map-data]')?.textContent || '[]');
+        const map = L.map(element, { scrollWheelZoom: false });
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+        const bounds = [];
+        points.forEach(rk => {
+            const position = [Number(rk.latitude), Number(rk.longitude)];
+            if (!Number.isFinite(position[0]) || !Number.isFinite(position[1])) return;
+            bounds.push(position);
+            const ports = rk.ports || [];
+            const portRows = ports.map(port =>
+                '<li>Slot ' + Number(port.slot) + ' / Port ' + Number(port.port)
+                + (port.description ? ' · ' + String(port.description).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char])) : '')
+                + ' — ' + Number(port.online || 0) + '/' + Number(port.totalOnt || 0) + ' ONT online</li>'
+            ).join('');
+            const popup = '<strong>' + String(rk.name || 'RK').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char])) + '</strong>'
+                + '<br>' + String(rk.location || '-').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]))
+                + '<br><b>' + ports.length + ' port terhubung</b><ul>' + portRows + '</ul>';
+            L.marker(position).addTo(map).bindPopup(popup).bindTooltip(String(rk.name || 'RK'));
+        });
+        if (bounds.length) map.fitBounds(bounds, { padding: [28, 28], maxZoom: 16 });
+        else map.setView([-6.2, 106.7], 10);
+        setTimeout(() => map.invalidateSize(), 100);
+    });
+});
+</script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-zodiac-explorer]').forEach(root => {

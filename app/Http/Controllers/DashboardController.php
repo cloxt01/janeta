@@ -267,6 +267,7 @@ class DashboardController extends Controller
                 unset($slotScan);
 
                 $monitorScan = $this->attachPortCoverage($monitorScan, $selectedMonitorOlt->id, $monitorFrame);
+                $monitorScan = $this->attachPortRkLocations($monitorScan, $selectedMonitorOlt->id, $monitorFrame);
             }
         }
 
@@ -393,6 +394,7 @@ class DashboardController extends Controller
         unset($slotScan);
 
         $scan = $this->attachPortCoverage($scan, $olt->id, $frame);
+        $scan = $this->attachPortRkLocations($scan, $olt->id, $frame);
 
         return [$scan, null];
     }
@@ -423,6 +425,61 @@ class DashboardController extends Controller
             unset($port);
         }
         unset($slotScan);
+
+        return $scan;
+    }
+
+
+    /**
+     * Attach RK coordinates from the external radius schema to each OLT port.
+     * The radius database is queried through the existing mysql connection.
+     */
+    private function attachPortRkLocations(array $scan, int $oltId, int $frame): array
+    {
+        try {
+            $portRks = DB::table('olt_port_descriptions')
+                ->where('olt_id', $oltId)
+                ->where('frame', $frame)
+                ->whereNotNull('rk_id')
+                ->get(['slot', 'port', 'rk_id'])
+                ->keyBy(fn ($item): string => $item->slot.':'.$item->port);
+
+            $rkIds = $portRks->pluck('rk_id')->filter()->unique()->values();
+            $rks = $rkIds->isEmpty()
+                ? collect()
+                : DB::table('radius.tbl_rk')
+                    ->whereIn('id', $rkIds)
+                    ->get(['id', 'rk_name', 'longitude', 'latitude', 'lokasi'])
+                    ->keyBy('id');
+
+            foreach ($scan['slots'] as &$slotScan) {
+                foreach ($slotScan['ports'] as &$port) {
+                    $mapping = $portRks->get($slotScan['slot'].':'.$port['port']);
+                    $rk = $mapping ? $rks->get($mapping->rk_id) : null;
+
+                    $port['rk_id'] = $mapping ? (int) $mapping->rk_id : null;
+                    $port['rk'] = $rk ? [
+                        'id' => (int) $rk->id,
+                        'name' => $rk->rk_name,
+                        'location' => $rk->lokasi,
+                        'longitude' => (float) $rk->longitude,
+                        'latitude' => (float) $rk->latitude,
+                    ] : null;
+                }
+                unset($port);
+            }
+            unset($slotScan);
+        } catch (\Throwable $exception) {
+            report($exception);
+            foreach ($scan['slots'] as &$slotScan) {
+                foreach ($slotScan['ports'] as &$port) {
+                    $port['rk_id'] = null;
+                    $port['rk'] = null;
+                }
+                unset($port);
+            }
+            unset($slotScan);
+        }
 
         return $scan;
     }
