@@ -17,7 +17,7 @@
             <div>
                 <div class="text-[10px] font-bold tracking-[.16em]" style="color:var(--jn-text-muted)">GEOGRAPHIC DATA MANAGEMENT</div>
                 <h1 class="am-title">Mapping Polygon ↔ Sub-area Billing</h1>
-                <p class="am-sub">Setiap polygon KML dihubungkan ke master <strong>tbl_sub_area.id</strong>. Area induk otomatis mengikuti <strong>tbl_sub_area.area_id</strong> dan ditampilkan dari <strong>tbl_area</strong>. Nama sub-area yang sama tetap bisa dibedakan berdasarkan area induknya.</p>
+                <p class="am-sub">Setiap polygon KML dihubungkan ke master <strong>tbl_area_sub.id</strong>. Area induk otomatis mengikuti <strong>tbl_area_sub.area_id</strong> dan ditampilkan dari <strong>tbl_area</strong>. Nama sub-area yang sama tetap bisa dibedakan berdasarkan area induknya.</p>
             </div>
         </header>
         <div class="am-stats">
