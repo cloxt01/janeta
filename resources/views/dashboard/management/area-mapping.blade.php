@@ -35,13 +35,14 @@
         </section>
         <section class="am-panel">
             <h2>Daftar polygon dan relasi Billing</h2>
-            <p>Pilih sub-area yang sesuai. Opsi menampilkan area induk, nama sub-area, dan homepass agar cluster bernama sama tidak tertukar.</p>
+            <p>Pilih sub-area yang sesuai. Opsi menampilkan area induk, nama sub-area, dan homepass agar cluster bernama sama tidak tertukar. Pemetaan otomatis hanya memproses nama yang cocok persis dan unik; nama ganda seperti BERYL tetap harus dipilih manual.</p>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="am-btn" type="button" data-auto-map>Petakan nama unik otomatis</button><span class="am-meta" data-auto-map-status>Mapping tersimpan ke ID sub-area Billing, bukan ke nama area.</span></div>
             <div class="am-table-wrap">
                 <table class="am-table">
                     <thead><tr><th>Polygon KML</th><th>Sub-area Billing · Area induk</th><th>Status</th><th></th></tr></thead>
                     <tbody>
                     @forelse($coordinates as $polygon)
-                        <tr>
+                        <tr data-polygon-name="{{ $polygon->cluster_name }}">
                             <td><div class="am-name">{{ $polygon->cluster_name }}</div><div class="am-meta">{{ count($polygon->coordinates) }} titik koordinat · {{ $polygon->source ?: 'Sumber tidak tersedia' }}</div></td>
                             <td>
                                 <form id="area-map-{{ $polygon->id }}" method="POST" action="{{ route('area-mapping.update', $polygon->id) }}">
@@ -50,7 +51,7 @@
                                     <select class="am-select" name="billing_sub_area_id">
                                         <option value="">— Belum dipetakan —</option>
                                         @foreach($subAreas as $subArea)
-                                            <option value="{{ $subArea->id }}" @selected((string) $polygon->billing_sub_area_id === (string) $subArea->id)>{{ $subArea->area_name ?: 'Tanpa area induk' }} · {{ $subArea->sub_area_name }} · ID {{ $subArea->id }} · {{ number_format((int) $subArea->total_homepass) }} HP</option>
+                                            <option value="{{ $subArea->id }}" data-sub-area-name="{{ $subArea->sub_area_name }}" @selected((string) $polygon->billing_sub_area_id === (string) $subArea->id)>{{ $subArea->area_name ?: 'Tanpa area induk' }} · {{ $subArea->sub_area_name }} · ID {{ $subArea->id }} · {{ number_format((int) $subArea->total_homepass) }} HP</option>
                                         @endforeach
                                     </select>
                                 </form>
@@ -79,6 +80,31 @@
         <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded',()=>{
+            const autoMapButton=document.querySelector('[data-auto-map]');
+            const autoMapStatus=document.querySelector('[data-auto-map-status]');
+            const normalizeName=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/^(CLUSTER[\s_-]*)/,'').replace(/[^A-Z0-9]/g,'');
+            autoMapButton?.addEventListener('click',async()=>{
+                const rows=[...document.querySelectorAll('.am-table tbody tr[data-polygon-name]')];
+                let saved=0, skipped=0, failed=0;
+                autoMapButton.disabled=true;
+                for(const row of rows){
+                    const form=row.querySelector('form[id^="area-map-"]');
+                    const select=form?.querySelector('select[name="billing_sub_area_id"]');
+                    if(!form||!select||select.value){skipped++;continue;}
+                    const target=normalizeName(row.dataset.polygonName);
+                    const matches=[...select.options].filter(option=>option.value&&normalizeName(option.dataset.subAreaName)===target);
+                    if(matches.length!==1){skipped++;continue;}
+                    select.value=matches[0].value;
+                    try{
+                        const response=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}});
+                        if(!response.ok){failed++;select.value='';continue;}
+                        saved++;
+                    }catch(error){failed++;select.value='';}
+                }
+                if(autoMapStatus)autoMapStatus.textContent='Selesai: '+saved+' polygon dipetakan, '+skipped+' dilewati (tidak cocok/duplikat/sudah terpetakan), '+failed+' gagal.';
+                if(saved>0)window.location.reload();
+                else autoMapButton.disabled=false;
+            });
             const el=document.querySelector('[data-area-mapping-map]');if(!el||el.dataset.ready)return;el.dataset.ready='1';
             if(!window.L){el.textContent='Library peta gagal dimuat.';return;}
             const rows=JSON.parse(document.querySelector('[data-area-mapping-data]')?.textContent||'[]');
