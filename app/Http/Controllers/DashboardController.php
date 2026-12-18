@@ -532,9 +532,18 @@ class DashboardController extends Controller
         if ($customerIds->isNotEmpty()) {
             try {
                 $customers = DB::connection('billing')
-                    ->table('tbl_customers')
-                    ->whereIn('customer_id', $customerIds)
-                    ->get(['customer_id', 'fullname'])
+                    ->table('tbl_customers as c')
+                    ->leftJoin('tbl_area_sub as sa', function ($join): void {
+                        $join->on(DB::raw('CAST(c.sub_area_id AS UNSIGNED)'), '=', 'sa.id')
+                            ->on(DB::raw('CAST(c.area_id AS UNSIGNED)'), '=', 'sa.area_id');
+                    })
+                    ->whereIn('c.customer_id', $customerIds)
+                    ->get([
+                        'c.customer_id',
+                        'c.fullname',
+                        'sa.id as billing_sub_area_id',
+                        'sa.sub_area_name as billing_sub_area_name',
+                    ])
                     ->keyBy(fn ($customer) => (string) $customer->customer_id);
             } catch (\Throwable $exception) {
                 report($exception);
