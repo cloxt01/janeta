@@ -222,6 +222,8 @@ class DashboardController extends Controller
                 $monitorError = 'Belum ada snapshot port untuk OLT dan frame ini. Jalankan scheduler scraper terlebih dahulu.';
             } else {
                 $monitorScan = $snapshotBuilder->build($selectedMonitorOlt->name, $monitorFrame, $portSnapshots);
+                $monitorScan['olt_id'] = (int) $selectedMonitorOlt->id;
+                $monitorScan['frame'] = $monitorFrame;
                 $monitorScan['scanned_at'] = $portSnapshots->max('scanned_at');
 
                 $ontHealthByPort = OntSnapshot::query()
@@ -376,6 +378,8 @@ class DashboardController extends Controller
         }
 
         $scan = $snapshotBuilder->build($olt->name, $frame, $snapshots);
+        $scan['olt_id'] = (int) $olt->id;
+        $scan['frame'] = $frame;
         $scan['scanned_at'] = $snapshots->max('scanned_at');
         $positions = collect($scan['slots'])->flatMap(fn (array $slotScan) =>
             collect($slotScan['ports'])->map(fn (array $port) => [
@@ -426,7 +430,7 @@ class DashboardController extends Controller
                 ->leftJoin('tbl_area as a', 'a.id', '=', 'sa.area_id')
                 ->whereIn('sa.id', $subAreaIds)
                 ->get(['sa.id', 'sa.sub_area_name', 'sa.area_id', 'a.area_name'])
-                ->keyBy('id');
+                ->keyBy(fn ($subArea) => (int) $subArea->id);
 
         foreach ($scan['slots'] as &$slotScan) {
             foreach ($slotScan['ports'] as &$port) {
