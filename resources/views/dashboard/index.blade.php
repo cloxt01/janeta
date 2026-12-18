@@ -1,5 +1,5 @@
 {{-- Dashboard page composition: markup is maintained in focused partials. --}}
-<x-layouts.dashboard title="Network Intelligence">
+<x-layouts.dashboard :title="($atlasOnly ?? false) ? 'Atlas' : 'Network Intelligence'">
     @php
             $sections = [
                 [
@@ -35,7 +35,7 @@
                 ->filter(fn ($key) => $sectionMap->has($key))
                 ->map(fn ($key) => $sectionMap->get($key))
                 ->values();
-            $showMetrics = in_array('network-metrics', $dashboardWidgets ?? ['network-metrics'], true);
+            $showMetrics = !($atlasOnly ?? false) && in_array('network-metrics', $dashboardWidgets ?? ['network-metrics'], true);
         @endphp
 
     <div class="mx-auto max-w-[1600px]">
