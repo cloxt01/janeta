@@ -58,9 +58,14 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:dashboard.view')
         ->name('dashboard');
 
-    // Network Intelligence live port snapshot resync
+    // Atlas is a role-restricted view; its data endpoint uses the same access rule.
+    Route::get('/dashboard/atlas', [DashboardController::class, 'index'])
+        ->middleware('atlas.access')
+        ->name('dashboard.atlas');
+
+    // Atlas live port snapshot resync
     Route::get('/api/v1/network/ports', [DashboardController::class, 'networkPorts'])
-        ->middleware(['permission:dashboard.view', 'throttle:120,1'])
+        ->middleware(['atlas.access', 'throttle:120,1'])
         ->name('api.v1.network.ports');
 
     // Customer Intelligence
