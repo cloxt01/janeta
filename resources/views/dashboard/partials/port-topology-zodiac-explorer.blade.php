@@ -466,13 +466,21 @@ document.addEventListener('DOMContentLoaded', () => {
    const status=type==='Customer'?(item.status||item.runState||'DATA CUSTOMER'):type==='Branch'?'LOKASI TERDAFTAR':stats.los?'LOS':stats.offline?'OFFLINE':list.length?'ONLINE':'BELUM TERHUBUNG';
    const statusClass=type==='Customer'?(String(item.status||item.runState||'').toLowerCase()==='online'?'is-online':'is-offline'):type==='Branch'?'is-online':stats.los?'is-los':stats.offline?'is-offline':'is-online';
    const title=type==='Customer'?(item.customerName||item.customerId||'Customer'):item.name||(type==='Port'?'Port '+item.slot+'/'+item.port:type+' '+(item.id||''));
-   const subtitle=type==='Customer'?'Customer ID: '+(item.customerId||'-')+' · ONT ID: '+(item.ontId||'-'):type==='Branch'?'Data lokasi Billing HRIS':type==='Port'?(item.oltName||item.olt_name||'OLT')+' · Slot '+item.slot+' / Port '+item.port:(item.location||item.billingSubAreaName||item.billingAreaName||item.type||'Geographic network');
+   const subtitle=type==='Customer'?'Customer ID: '+(item.customerId||'-')+' · ONT ID: '+(item.ontId||'-')+' · Sub-area: '+(item.subAreaName||'Belum terpetakan'):type==='Branch'?'Data lokasi Billing HRIS':type==='Port'?(item.oltName||item.olt_name||'OLT')+' · Slot '+item.slot+' / Port '+item.port:(item.location||item.billingSubAreaName||item.billingAreaName||item.type||'Geographic network');
+   const portSubAreaNames=p=>{
+    const key=String(p.oltId??p.olt_id??'')+':'+String(p.slot)+'/'+String(p.port);
+    const mapped=clusterRows.filter(area=>(area.ports||[]).some(cp=>(String(cp.oltId??cp.olt_id??'')+':'+String(cp.slot)+'/'+String(cp.port))===key))
+     .map(area=>area.billingSubAreaName||area.name);
+    const embedded=Array.isArray(p.coverage?.subAreaItems)?p.coverage.subAreaItems.map(item=>item.name||item.sub_area_name).filter(Boolean):[];
+    return [...new Set([...mapped,...embedded].filter(Boolean))];
+   };
    const customerTargets=[];
    const portHtml=list.map((p,index)=>{
     const customers=(p.onts||[]).map(o=>{
      const id=String(o.customerId||'');
-     const customerIndex=customerTargets.push(o)-1;
-     return '<li><span><b>'+esc(o.customerName||id||'Nama belum tersedia')+'</b><small>'+esc(id||'Tanpa ID')+' · '+esc(o.status||'Unknown')+' · ONT '+esc(o.ontId||'-')+'</small></span><button type="button" class="jn-geo-popup-action" data-inspect-customer="'+customerIndex+'">Inspect customer</button></li>';
+     const subAreas=portSubAreaNames(p);
+     const customerIndex=customerTargets.push({...o,subAreaName:subAreas.join(', ')||'Belum terpetakan'})-1;
+     return '<li><span><b>'+esc(o.customerName||id||'Nama belum tersedia')+'</b><small>'+esc(id||'Tanpa ID')+' · '+esc(o.status||'Unknown')+' · ONT '+esc(o.ontId||'-')+'</small><small class="jn-geo-customer-subarea">SUB-AREA: '+esc(subAreas.join(', ')||'Belum terpetakan')+'</small></span><button type="button" class="jn-geo-popup-action" data-inspect-customer="'+customerIndex+'">Inspect customer</button></li>';
     }).join('')||'<li class="jn-geo-popup-muted">Data customer belum tersedia di snapshot port.</li>';
     const oltId=Number(p.oltId||p.olt_id||0);
     return '<details class="jn-geo-popup-port"><summary><span>'+esc(p.oltName||p.olt_name||'OLT')+' · '+esc(p.slot)+'/'+esc(p.port)+'</span><b>'+number(p.totalOnt)+' ONT</b></summary>'
@@ -487,7 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
    const html='<div class="jn-geo-popup-card"><div class="jn-geo-popup-kicker">'+esc(type)+' INTELLIGENCE</div><div class="jn-geo-popup-title">'+esc(title)+'</div><div class="jn-geo-popup-subtitle">'+esc(subtitle)+'</div>'
     +'<span class="jn-geo-status '+statusClass+'">'+status+'</span>'
     +(type==='Customer'?'': '<div class="jn-geo-popup-kpis"><div><b>'+number(stats.ont)+'</b><span>TOTAL ONT</span></div><div><b>'+number(stats.online)+'</b><span>ONLINE</span></div><div><b>'+number(stats.offline)+'</b><span>OFFLINE</span></div><div><b>'+number(stats.los)+'</b><span>LOS</span></div></div>')
-    +(type==='Customer'?'<div class="jn-geo-popup-port-meta">Serial number: '+esc(item.serialNumber||item.sn||'-')+'<br>Status ONT: '+esc(item.runState||item.status||'-')+'<br>Customer ID: '+esc(item.customerId||'-')+'</div>':type==='Branch'?'<div class="jn-geo-popup-port-meta">Kode: '+esc(item.branchCode||'-')+' · ID '+number(item.id)+'<br>Koordinat: '+Number(item.latitude).toFixed(6)+', '+Number(item.longitude).toFixed(6)+'</div>':'')
+    +(type==='Customer'?'<div class="jn-geo-popup-port-meta">Serial number: '+esc(item.serialNumber||item.sn||'-')+'<br>Status ONT: '+esc(item.runState||item.status||'-')+'<br>Customer ID: '+esc(item.customerId||'-')+'<br>Sub-area: '+esc(item.subAreaName||'Belum terpetakan')+'</div>':type==='Branch'?'<div class="jn-geo-popup-port-meta">Kode: '+esc(item.branchCode||'-')+' · ID '+number(item.id)+'<br>Koordinat: '+Number(item.latitude).toFixed(6)+', '+Number(item.longitude).toFixed(6)+'</div>':'')
     +(type==='Customer'&&item.customerId&&customerUrlTemplate?'<div class="jn-geo-popup-actions"><a class="jn-geo-popup-action" href="'+esc(customerUrlTemplate.replace('__CUSTOMER_ID__',encodeURIComponent(String(item.customerId))))+'">Buka Customer Intelligence</a></div>':'')
     +(actions?'<div class="jn-geo-popup-actions">'+actions+'</div>':'')
     +'<div class="jn-geo-popup-section-head"><b>'+(type==='Branch'?'PORT DI BRANCH':'PORT TERHUBUNG')+'</b><span>'+number(list.length)+' PORT</span></div>'
