@@ -161,9 +161,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const esc=v=>String(v??'-').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
   const fmt=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
   const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[String(p.slot)+'/'+String(p.port),p])).values()];
-  const clusterPorts=name=>{
-   const key=norm(name),found=[];
-   coverage.forEach(area=>(area.kelurahans||[]).forEach(kel=>(kel.subAreas||[]).forEach(sub=>{
+  const clusterPorts=polygon=>{
+   const key=norm(polygon.name),parentKey=norm(polygon.billingAreaName),found=[];
+   const parentAreas=parentKey?coverage.filter(a=>norm(a.name)===parentKey):coverage;
+   parentAreas.forEach(area=>(area.kelurahans||[]).forEach(kel=>(kel.subAreas||[]).forEach(sub=>{
     if(norm(sub.name)===key)found.push(...(sub.ports||[]));
    })));
    if(found.length)return uniquePorts(found);
@@ -196,7 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
    const points=(area.coordinates||[]).map(p=>[Number(p[1]),Number(p[0])]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
    if(points.length<3)return;
    points.forEach(p=>bounds.push(p));
-   const ports=clusterPorts(area.name),s=sum(ports),color=!ports.length?'#89919d':s.los?'#dc2626':s.offline?'#d97706':'#16a34a';
+   const ports=clusterPorts(area),s=sum(ports),color=!ports.length?'#89919d':s.los?'#dc2626':s.offline?'#d97706':'#16a34a';
    const polygon=L.polygon(points,{color,weight:2,opacity:.95,fillColor:color,fillOpacity:ports.length?.28:.10}).addTo(map);
    polygon.bindTooltip(esc(area.name),{sticky:true});
    polygon.bindPopup(popupHtml(area.name,area.billingSubAreaName?'Sub-area: '+area.billingSubAreaName+' · Area: '+(area.billingAreaName||'-')+' (ID '+area.billingAreaId+')':'Belum dipetakan ke tbl_sub_area',area.source||'Area coordinates',ports),{maxWidth:480,minWidth:300,autoPan:true});
