@@ -23,9 +23,9 @@
             })->groupBy('name')->map(function ($kelurahanItems, $kelurahanName) use ($zodiacSplit, $areaName) {
                 $kelurahanPorts = $kelurahanItems->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''));
                 $subAreas = $kelurahanPorts->flatMap(function ($port) use ($zodiacSplit) {
-                    $items = collect($port['coverage']['subAreaItems'] ?? [])
-                        ->filter(fn ($subArea) => empty($subArea['areaName']) || mb_strtoupper(trim($subArea['areaName'])) === mb_strtoupper(trim((string) $areaName)));
-                    if ($items->isNotEmpty()) {
+                    $allItems = collect($port['coverage']['subAreaItems'] ?? []);
+                    $items = $allItems->filter(fn ($subArea) => empty($subArea['areaName']) || mb_strtoupper(trim($subArea['areaName'])) === mb_strtoupper(trim((string) $areaName)));
+                    if ($allItems->isNotEmpty()) {
                         return $items->map(fn ($subArea) => [
                             'id' => (int) $subArea['id'],
                             'name' => $subArea['name'],
