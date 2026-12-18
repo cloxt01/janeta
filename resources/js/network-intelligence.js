@@ -32,6 +32,8 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
             coverageKelurahans: data.kelurahans,
             coverageAreas: data.areas,
             coverageSubAreas: data.sub_areas,
+            coverageSubAreaIds: Array.isArray(data.sub_area_ids) ? data.sub_area_ids.join(',') : undefined,
+            coverageSubAreaItems: Array.isArray(data.sub_area_items) ? JSON.stringify(data.sub_area_items) : undefined,
             totalCustomer: data.total_customer,
         };
         Object.entries(coverageFields).forEach(([name, value]) => {
