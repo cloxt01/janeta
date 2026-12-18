@@ -276,22 +276,26 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const sum=ports=>uniquePorts(ports).reduce((s,p)=>{s.ont+=Number(p.totalOnt||0);s.online+=Number(p.online||0);s.offline+=Number(p.offline||0);s.los+=Number(p.los||0);return s;},{ont:0,online:0,offline:0,los:0});
   const customerList=(onts,status)=>onts.filter(o=>o.status===status).map(o=>'<li>'+esc((o.customerName||'Nama belum tersedia')+' · '+(o.customerId||'Tanpa ID'))+' <small>ONT '+esc(o.ontId||'-')+'</small></li>').join('')||'<li>- Tidak ada pelanggan</li>';
-  const portDetails=ports=>uniquePorts(ports).map(p=>{
-   const onts=p.onts||[],on=onts.filter(o=>o.status==='online'),off=onts.filter(o=>o.status!=='online');
+  const portDetails=(ports,subAreaId=null)=>uniquePorts(ports).map(p=>{
+   const onts=(p.onts||[]).filter(o=>subAreaId===null||Number(o.billingSubAreaId||0)===Number(subAreaId)),on=onts.filter(o=>o.status==='online'),off=onts.filter(o=>o.status!=='online');
+   if(!onts.length)return '';
    return '<div class="jn-map-port"><div class="jn-map-port-title">Slot '+fmt(p.slot)+' / Port '+fmt(p.port)+(p.description?' · '+esc(p.description):'')+'</div>'
     +'<div class="jn-map-port-meta">'+fmt(p.totalOnt)+' ONT · '+fmt(p.online)+' online · '+fmt(p.offline)+' offline · '+fmt(p.los)+' LOS</div>'
     +'<div class="jn-map-customer-columns"><div class="jn-map-customer-list online"><strong>ONLINE ('+fmt(on.length)+')</strong><ul>'+customerList(onts,'online')+'</ul></div>'
     +'<div class="jn-map-customer-list offline"><strong>OFFLINE ('+fmt(off.length)+')</strong><ul>'+customerList(onts,'offline')+'</ul></div></div></div>';
   }).join('')||'<div class="jn-map-port-meta">Belum ada port terhubung.</div>';
-  const popupHtml=(title,subtitle,source,ports)=>{
-   const s=sum(ports),id='map-detail-'+Math.random().toString(36).slice(2);
+  const popupHtml=(title,subtitle,source,ports,subAreaId=null)=>{
+   const scopedPorts=uniquePorts(ports).map(p=>({...p,onts:(p.onts||[]).filter(o=>subAreaId===null||Number(o.billingSubAreaId||0)===Number(subAreaId))}));
+   const scopedOnts=scopedPorts.flatMap(p=>p.onts||[]);
+   const s=subAreaId===null?sum(ports):{ont:scopedOnts.length,online:scopedOnts.filter(o=>o.status==='online').length,offline:scopedOnts.filter(o=>o.status!=='online').length,los:scopedOnts.filter(o=>String(o.lastDownCause||'').toLowerCase().includes('los')).length};
+   const id='map-detail-'+Math.random().toString(36).slice(2);
    return '<div><strong>'+esc(title)+'</strong><div style="margin:4px 0;font-size:11px;color:#64748b">'+esc(subtitle)+'</div>'
-    +'<div style="font-size:10px;color:#64748b">'+esc(source)+'</div><b>'+fmt(ports.length)+' port terhubung</b>'
+    +'<div style="font-size:10px;color:#64748b">'+esc(source)+'</div><b>'+fmt(ports.length)+' port terhubung</b>'+(subAreaId!==null?'<div style="font-size:10px;color:#64748b">Customer difilter berdasarkan Billing sub-area ID '+fmt(subAreaId)+'</div>':'')
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px;font-size:11px">'
     +'<span>Total ONT: <b>'+fmt(s.ont)+'</b></span><span>Online: <b>'+fmt(s.online)+'</b></span>'
     +'<span>Offline: <b>'+fmt(s.offline)+'</b></span><span>LOS: <b>'+fmt(s.los)+'</b></span></div>'
     +'<button type="button" class="jn-map-detail-toggle" data-detail-toggle="'+id+'">Tampilkan port terhubung</button>'
-    +'<div class="jn-map-detail" id="'+id+'">'+portDetails(ports)+'</div></div>';
+    +'<div class="jn-map-detail" id="'+id+'">'+portDetails(scopedPorts,subAreaId)+'</div></div>';
   };
   const map=L.map(element,{scrollWheelZoom:true,doubleClickZoom:true,zoomControl:true,zoomSnap:.25,minZoom:10,maxZoom:19});
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
@@ -303,7 +307,7 @@ document.addEventListener('DOMContentLoaded', () => {
    const ports=clusterPorts(area),s=sum(ports),color=!ports.length?'#89919d':s.los?'#dc2626':s.offline?'#d97706':'#16a34a';
    const polygon=L.polygon(points,{color,weight:2,opacity:.95,fillColor:color,fillOpacity:ports.length?.28:.10}).addTo(map);
    polygon.bindTooltip(esc(area.name),{sticky:true});
-   polygon.bindPopup(popupHtml(area.name,area.billingSubAreaName?'Sub-area: '+area.billingSubAreaName+' · Area: '+(area.billingAreaName||'-')+' (ID '+area.billingAreaId+')':'Belum dipetakan ke sub-area Billing',area.source||'Area coordinates',ports),{maxWidth:480,minWidth:300,autoPan:true});
+   polygon.bindPopup(popupHtml(area.name,area.billingSubAreaName?'Sub-area: '+area.billingSubAreaName+' · Area: '+(area.billingAreaName||'-')+' (ID '+area.billingAreaId+')':'Belum dipetakan ke sub-area Billing',area.source||'Area coordinates',ports,area.billingSubAreaId||null),{maxWidth:480,minWidth:300,autoPan:true});
    polygon.on('mouseover',()=>polygon.setStyle({weight:3,fillOpacity:.4}));
    polygon.on('mouseout',()=>polygon.setStyle({weight:2,fillOpacity:ports.length?.28:.10}));
   });
