@@ -81,8 +81,11 @@
         $clusterSubAreaIds = $areaCoordinateRows->pluck('billing_sub_area_id')
             ->filter()->map(fn ($id) => (int) $id)->unique()->values();
 
-        $clusterOltId = (int) ($selectedMonitorOlt?->id ?? data_get($monitorScan ?? [], 'olt_id', 0));
-        $clusterFrame = (int) ($monitorFrame ?? data_get($monitorScan ?? [], 'frame', 0));
+        // The scan payload is the authoritative scope for the ports rendered below.
+        // Prefer it over selector state so polygon coverage cannot be queried for a
+        // different OLT/frame than the actual topology data.
+        $clusterOltId = (int) (data_get($monitorScan ?? [], 'olt_id') ?: ($selectedMonitorOlt?->id ?? 0));
+        $clusterFrame = (int) (data_get($monitorScan ?? [], 'frame') ?? $monitorFrame ?? 0);
 
         if ($clusterSubAreaIds->isNotEmpty() && $clusterOltId > 0) {
             $pivotRows = \Illuminate\Support\Facades\DB::table('olt_port_coverage_sub_areas as link')
@@ -147,7 +150,7 @@
         ];
     })->filter(fn ($area) => count($area['coordinates']) >= 3)->values();
 
-    $topologyDebugPayload = ['selected_olt_id'=>(int)($selectedMonitorOlt?->id??data_get($monitorScan??[],'olt_id',0)),'selected_olt_name'=>$selectedMonitorOlt?->name??data_get($monitorScan??[],'olt'),'selected_frame'=>(int)($monitorFrame??data_get($monitorScan??[],'frame',0)),'scan_olt_id'=>data_get($monitorScan??[],'olt_id'),'scan_frame'=>data_get($monitorScan??[],'frame'),'slot_count'=>$topologySlots->count(),'scan_port_count'=>$topologyPorts->count(),'polygon_count'=>$areaCoordinateMap->count(),'polygons'=>$areaCoordinateMap->map(fn($area)=>['name'=>$area['name'],'billing_sub_area_id'=>$area['billingSubAreaId'],'billing_sub_area_name'=>$area['billingSubAreaName'],'billing_area_name'=>$area['billingAreaName'],'port_keys'=>$area['portKeys'],'coordinate_points'=>count($area['coordinates'])])->values()->all(),'scan_port_keys'=>$topologyPorts->map(fn($port)=>(int)$port['slot'].'/'.(int)$port['port'])->values()->all()];
+    $topologyDebugPayload = ['selected_olt_id'=>(int)($selectedMonitorOlt?->id??0),'selected_olt_name'=>$selectedMonitorOlt?->name??data_get($monitorScan??[],'olt'),'selected_frame'=>(int)($monitorFrame??0),'coverage_query_olt_id'=>$clusterOltId,'coverage_query_frame'=>$clusterFrame,'scan_olt_id'=>data_get($monitorScan??[],'olt_id'),'scan_frame'=>data_get($monitorScan??[],'frame'),'slot_count'=>$topologySlots->count(),'scan_port_count'=>$topologyPorts->count(),'polygon_count'=>$areaCoordinateMap->count(),'polygons'=>$areaCoordinateMap->map(fn($area)=>['name'=>$area['name'],'billing_sub_area_id'=>$area['billingSubAreaId'],'billing_sub_area_name'=>$area['billingSubAreaName'],'billing_area_name'=>$area['billingAreaName'],'port_keys'=>$area['portKeys'],'coordinate_points'=>count($area['coordinates'])])->values()->all(),'scan_port_keys'=>$topologyPorts->map(fn($port)=>(int)$port['slot'].'/'.(int)$port['port'])->values()->all()];
 
     $rkLocations = $topologyPorts
         ->filter(fn ($port) => filled($port['rk']['id'] ?? null)
