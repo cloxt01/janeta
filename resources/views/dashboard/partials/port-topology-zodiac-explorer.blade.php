@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const search=parent.querySelector('[data-geo-search]');
   const layerState={clusters:true,rks:true,heatmap:false};
   const number=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
-  const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\\s+/,'').replace(/[^A-Z0-9]/g,'');
+  const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\s+/,'').replace(/[^A-Z0-9]/g,'');
   const esc=v=>String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
   const unique=items=>[...new Map((items||[]).map(p=>[String(p.olt_id??p.oltId??'')+':'+p.slot+'/'+p.port,p])).values()];
   const clusterPorts=area=>{
