@@ -111,6 +111,13 @@
             <div class="jn-rk-map-empty">Polygon belum tersedia. Jalankan <code>php artisan db:seed --class=AreaCoordinatesSeeder</code>.</div>
         @else
             <div class="jn-cluster-map-canvas" data-cluster-map></div>
+            <div class="jn-cluster-map-legend" aria-label="Legenda kondisi cluster">
+                <span><i class="online"></i> ONT online</span>
+                <span><i class="warning"></i> Ada ONT offline</span>
+                <span><i class="danger"></i> Ada LOS</span>
+                <span><i></i> Belum ada port cocok</span>
+            </div>
+            <p class="mt-2 text-[10px]" style="color:var(--jn-text-muted)">Catatan: polygon merupakan area estimasi dari sumber KML, bukan batas administrasi resmi.</p>
             <script type="application/json" data-cluster-map-data>@json($areaCoordinateMap)</script>
             <script type="application/json" data-cluster-map-coverage>@json($zodiacAreaHierarchy)</script>
         @endif
