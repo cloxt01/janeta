@@ -14,8 +14,10 @@ return new class extends Migration
 
         Schema::create('olt_port_coverage_sub_areas', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('olt_port_coverage_snapshot_id')
-                ->constrained('olt_port_coverage_snapshots')
+            $table->unsignedBigInteger('olt_port_coverage_snapshot_id');
+            $table->foreign('olt_port_coverage_snapshot_id', 'opcsa_snapshot_fk')
+                ->references('id')
+                ->on('olt_port_coverage_snapshots')
                 ->cascadeOnDelete();
             // This ID belongs to the existing Billing connection (tbl_area_sub.id).
             // It intentionally has no cross-database foreign key.
