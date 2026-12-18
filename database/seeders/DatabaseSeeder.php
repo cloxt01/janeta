@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             OltRemotePackageSeeder::class,
             HrisOntSeeder::class,
             DashboardTemplateSeeder::class,
+            AreaCoordinatesSeeder::class,
         ]);
     }
 }
