@@ -11,63 +11,45 @@ class AreaCoordinateMappingController extends Controller
 {
     public function index(): View
     {
-        $areas = DB::connection('billing')->table('tbl_area')
-            ->orderBy('area_name')
-            ->get(['id', 'area_name']);
+        $subAreas = DB::connection('billing')->table('tbl_sub_area as sa')
+            ->leftJoin('tbl_area as a', 'a.id', '=', 'sa.area_id')
+            ->orderBy('a.area_name')
+            ->orderBy('sa.sub_area_name')
+            ->get(['sa.id', 'sa.area_id', 'sa.sub_area_name', 'sa.total_homepass', 'a.area_name', 'a.area_inisial']);
 
-        $coordinates = DB::table('area_coordinates')
-            ->orderBy('cluster_name')
-            ->get();
+        $coordinates = DB::table('area_coordinates')->orderBy('cluster_name')->get();
+        $subAreaNames = $subAreas->keyBy('id');
 
-        $mappedIds = $coordinates->pluck('billing_area_id')->filter()->unique();
-        $customerCounts = collect();
-
-        if ($mappedIds->isNotEmpty()) {
-            try {
-                $customerCounts = DB::connection('billing')->table('tbl_customers')
-                    ->select('area_id')
-                    ->selectRaw('COUNT(*) AS total')
-                    ->whereIn(DB::raw('CAST(area_id AS UNSIGNED)'), $mappedIds)
-                    ->groupBy('area_id')
-                    ->get()
-                    ->keyBy(fn ($row) => (string) $row->area_id);
-            } catch (\Throwable $exception) {
-                report($exception);
-            }
-        }
-
-        $areaNames = $areas->keyBy('id');
-        $coordinates->each(function ($polygon) use ($areaNames, $customerCounts): void {
-            $polygon->billing_area_name = $areaNames->get($polygon->billing_area_id)?->area_name;
-            $polygon->customer_count = (int) ($customerCounts->get((string) $polygon->billing_area_id)?->total ?? 0);
+        $coordinates->each(function ($polygon) use ($subAreaNames): void {
+            $mapped = $subAreaNames->get($polygon->billing_sub_area_id);
+            $polygon->billing_sub_area_name = $mapped?->sub_area_name;
+            $polygon->billing_area_id = $mapped?->area_id;
+            $polygon->billing_area_name = $mapped?->area_name;
             $polygon->coordinates = is_array($polygon->polygon_coordinates)
                 ? $polygon->polygon_coordinates
                 : (json_decode($polygon->polygon_coordinates ?: '[]', true) ?: []);
         });
 
         return view('dashboard.management.area-mapping', [
-            'areas' => $areas,
+            'subAreas' => $subAreas,
             'coordinates' => $coordinates,
-            'mappedCount' => $coordinates->whereNotNull('billing_area_id')->count(),
+            'mappedCount' => $coordinates->whereNotNull('billing_sub_area_id')->count(),
         ]);
     }
 
     public function update(Request $request, int $coordinate): RedirectResponse
     {
         $data = $request->validate([
-            'billing_area_id' => ['nullable', 'integer', 'min:1'],
+            'billing_sub_area_id' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $areaId = $data['billing_area_id'] ?? null;
-        if ($areaId !== null) {
-            $exists = DB::connection('billing')->table('tbl_area')->where('id', $areaId)->exists();
-            if (! $exists) {
-                return back()->withErrors(['billing_area_id' => 'Area Billing tidak ditemukan.'])->withInput();
-            }
+        $subAreaId = $data['billing_sub_area_id'] ?? null;
+        if ($subAreaId !== null && ! DB::connection('billing')->table('tbl_sub_area')->where('id', $subAreaId)->exists()) {
+            return back()->withErrors(['billing_sub_area_id' => 'Sub-area Billing tidak ditemukan.'])->withInput();
         }
 
         $updated = DB::table('area_coordinates')->where('id', $coordinate)->update([
-            'billing_area_id' => $areaId,
+            'billing_sub_area_id' => $subAreaId,
             'updated_at' => now(),
         ]);
 
@@ -75,6 +57,6 @@ class AreaCoordinateMappingController extends Controller
             abort(404);
         }
 
-        return back()->with('success', 'Mapping polygon berhasil diperbarui.');
+        return back()->with('success', 'Mapping polygon ke sub-area Billing berhasil diperbarui.');
     }
 }
