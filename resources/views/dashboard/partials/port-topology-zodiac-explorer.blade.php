@@ -83,7 +83,7 @@
                 ->groupBy('billing_sub_area_id')
                 ->map(fn ($rows) => $rows->map(fn ($row) => (int) $row->slot.'/'.(int) $row->port)->unique()->values()->all());
         }
-    } catch (\\Throwable $exception) {
+    } catch (\Throwable $exception) {
         report($exception);
     }
 
