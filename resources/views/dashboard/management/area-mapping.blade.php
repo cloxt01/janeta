@@ -1,17 +1,23 @@
-<x-layouts.dashboard title="Mapping Polygon Area">
+<x-layouts.dashboard title="Mapping Polygon Sub-area">
     @php
         $unmappedCount = $coordinates->count() - $mappedCount;
-        $mapData = $coordinates->map(fn ($item) => ['name' => $item->cluster_name, 'area' => $item->billing_area_name, 'mapped' => (bool) $item->billing_area_id, 'coordinates' => $item->coordinates])->values();
+        $mapData = $coordinates->map(fn ($item) => [
+            'name' => $item->cluster_name,
+            'subArea' => $item->billing_sub_area_name,
+            'area' => $item->billing_area_name,
+            'mapped' => (bool) $item->billing_sub_area_id,
+            'coordinates' => $item->coordinates,
+        ])->values();
     @endphp
     <div class="am-page">
         <style>
-            .am-page{color:var(--jn-text);display:grid;gap:16px}.am-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.am-title{font-size:22px;font-weight:850;color:var(--jn-text-strong)}.am-sub{font-size:12px;color:var(--jn-text-muted);margin-top:5px;max-width:760px}.am-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.am-stat,.am-panel{border:1px solid var(--jn-border);border-radius:12px;background:var(--jn-surface)}.am-stat{padding:14px 16px}.am-stat small{display:block;color:var(--jn-text-muted);font-size:10px}.am-stat strong{display:block;margin-top:5px;color:var(--jn-text-strong);font:800 23px ui-monospace,monospace}.am-panel{padding:15px}.am-panel h2{font-size:14px;font-weight:800;color:var(--jn-text-strong)}.am-panel p{font-size:11px;color:var(--jn-text-muted);margin-top:4px}.am-map{height:360px;margin-top:12px;border:1px solid var(--jn-border);border-radius:10px;z-index:0}.am-table-wrap{overflow-x:auto;margin-top:12px}.am-table{width:100%;border-collapse:separate;border-spacing:0;min-width:760px}.am-table th{text-align:left;padding:10px 12px;color:var(--jn-text-muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--jn-border)}.am-table td{padding:12px;border-bottom:1px solid var(--jn-border);vertical-align:middle;font-size:12px}.am-table tr:last-child td{border-bottom:0}.am-name{font-weight:800;color:var(--jn-text-strong)}.am-meta{font-size:10px;color:var(--jn-text-muted);margin-top:4px}.am-select{width:100%;min-width:220px;padding:9px 10px;border:1px solid var(--jn-border);border-radius:8px;background:var(--jn-panel);color:var(--jn-text);font-size:12px}.am-btn{padding:9px 13px;border-radius:8px;background:#164194;color:#fff;font-size:11px;font-weight:800;white-space:nowrap}.am-status{display:inline-flex;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:800}.am-status.ok{background:rgba(22,163,74,.12);color:#16a34a}.am-status.pending{background:rgba(217,119,6,.12);color:#d97706}.am-note{padding:11px 13px;border-radius:9px;background:var(--jn-active);font-size:11px;color:var(--jn-text-muted)}@media(max-width:650px){.am-stats{grid-template-columns:1fr 1fr}.am-map{height:300px}.am-table td{padding:10px 8px}}
+            .am-page{color:var(--jn-text);display:grid;gap:16px}.am-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.am-title{font-size:22px;font-weight:850;color:var(--jn-text-strong)}.am-sub{font-size:12px;color:var(--jn-text-muted);margin-top:5px;max-width:780px}.am-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.am-stat,.am-panel{border:1px solid var(--jn-border);border-radius:12px;background:var(--jn-surface)}.am-stat{padding:14px 16px}.am-stat small{display:block;color:var(--jn-text-muted);font-size:10px}.am-stat strong{display:block;margin-top:5px;color:var(--jn-text-strong);font:800 23px ui-monospace,monospace}.am-panel{padding:15px}.am-panel h2{font-size:14px;font-weight:800;color:var(--jn-text-strong)}.am-panel p{font-size:11px;color:var(--jn-text-muted);margin-top:4px}.am-map{height:380px;margin-top:12px;border:1px solid var(--jn-border);border-radius:10px;z-index:0}.am-table-wrap{overflow-x:auto;margin-top:12px}.am-table{width:100%;border-collapse:separate;border-spacing:0;min-width:900px}.am-table th{text-align:left;padding:10px 12px;color:var(--jn-text-muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--jn-border)}.am-table td{padding:12px;border-bottom:1px solid var(--jn-border);vertical-align:middle;font-size:12px}.am-table tr:last-child td{border-bottom:0}.am-name{font-weight:800;color:var(--jn-text-strong)}.am-meta{font-size:10px;color:var(--jn-text-muted);margin-top:4px}.am-select{width:100%;min-width:290px;padding:9px 10px;border:1px solid var(--jn-border);border-radius:8px;background:var(--jn-panel);color:var(--jn-text);font-size:12px}.am-btn{padding:9px 13px;border-radius:8px;background:#164194;color:#fff;font-size:11px;font-weight:800;white-space:nowrap}.am-status{display:inline-flex;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:800}.am-status.ok{background:rgba(22,163,74,.12);color:#16a34a}.am-status.pending{background:rgba(217,119,6,.12);color:#d97706}.am-note{padding:11px 13px;border-radius:9px;background:var(--jn-active);font-size:11px;color:var(--jn-text-muted)}@media(max-width:650px){.am-stats{grid-template-columns:1fr 1fr}.am-map{height:300px}.am-table td{padding:10px 8px}}
         </style>
         <header class="am-head">
             <div>
                 <div class="text-[10px] font-bold tracking-[.16em]" style="color:var(--jn-text-muted)">GEOGRAPHIC DATA MANAGEMENT</div>
-                <h1 class="am-title">Mapping Polygon ↔ Area Billing</h1>
-                <p class="am-sub">Hubungkan setiap polygon dari KML ke master area Billing. Relasi disimpan menggunakan <strong>tbl_area.id</strong>, bukan nama area, agar tetap konsisten ketika nama berubah.</p>
+                <h1 class="am-title">Mapping Polygon ↔ Sub-area Billing</h1>
+                <p class="am-sub">Setiap polygon KML dihubungkan ke master <strong>tbl_sub_area.id</strong>. Area induk otomatis mengikuti <strong>tbl_sub_area.area_id</strong> dan ditampilkan dari <strong>tbl_area</strong>. Nama sub-area yang sama tetap bisa dibedakan berdasarkan area induknya.</p>
             </div>
         </header>
         <div class="am-stats">
@@ -19,18 +25,20 @@
             <div class="am-stat"><small>Sudah dipetakan</small><strong>{{ number_format($mappedCount) }}</strong></div>
             <div class="am-stat"><small>Belum dipetakan</small><strong>{{ number_format($unmappedCount) }}</strong></div>
         </div>
+        @if(session('success'))<div class="am-note" style="border:1px solid rgba(22,163,74,.25);color:#16a34a">{{ session('success') }}</div>@endif
+        @if($errors->any())<div class="am-note" style="border:1px solid rgba(220,38,38,.25);color:#dc2626">{{ $errors->first() }}</div>@endif
         <section class="am-panel">
             <h2>Preview batas polygon</h2>
-            <p>Hijau = sudah terhubung ke Area Billing. Abu-abu = belum dipetakan. Klik polygon untuk melihat nama dan mapping-nya.</p>
+            <p>Hijau = sudah terhubung ke sub-area Billing. Abu-abu = belum dipetakan. Klik polygon untuk melihat sub-area dan area induknya.</p>
             <div class="am-map" data-area-mapping-map></div>
             <script type="application/json" data-area-mapping-data>@json($mapData)</script>
         </section>
         <section class="am-panel">
             <h2>Daftar polygon dan relasi Billing</h2>
-            <p>Pilih Area Billing yang sesuai berdasarkan batas wilayah pada peta. Simpan satu per satu agar setiap perubahan dapat diverifikasi.</p>
+            <p>Pilih sub-area yang sesuai. Opsi menampilkan area induk, nama sub-area, dan homepass agar cluster bernama sama tidak tertukar.</p>
             <div class="am-table-wrap">
                 <table class="am-table">
-                    <thead><tr><th>Polygon KML</th><th>Area Billing</th><th>Status</th><th></th></tr></thead>
+                    <thead><tr><th>Polygon KML</th><th>Sub-area Billing · Area induk</th><th>Status</th><th></th></tr></thead>
                     <tbody>
                     @forelse($coordinates as $polygon)
                         <tr>
@@ -39,18 +47,18 @@
                                 <form id="area-map-{{ $polygon->id }}" method="POST" action="{{ route('area-mapping.update', $polygon->id) }}">
                                     @csrf
                                     @method('PUT')
-                                    <select class="am-select" name="billing_area_id">
+                                    <select class="am-select" name="billing_sub_area_id">
                                         <option value="">— Belum dipetakan —</option>
-                                        @foreach($areas as $area)
-                                            <option value="{{ $area->id }}" @selected((string) $polygon->billing_area_id === (string) $area->id)>{{ $area->area_name }} · ID {{ $area->id }}</option>
+                                        @foreach($subAreas as $subArea)
+                                            <option value="{{ $subArea->id }}" @selected((string) $polygon->billing_sub_area_id === (string) $subArea->id)>{{ $subArea->area_name ?: 'Tanpa area induk' }} · {{ $subArea->sub_area_name }} · ID {{ $subArea->id }} · {{ number_format((int) $subArea->total_homepass) }} HP</option>
                                         @endforeach
                                     </select>
                                 </form>
                             </td>
                             <td>
-                                @if($polygon->billing_area_id)
+                                @if($polygon->billing_sub_area_id)
                                     <span class="am-status ok">Terpetakan</span>
-                                    <div class="am-meta">ID {{ $polygon->billing_area_id }} · {{ number_format($polygon->customer_count) }} pelanggan</div>
+                                    <div class="am-meta">{{ $polygon->billing_area_name }} · {{ $polygon->billing_sub_area_name }}</div>
                                 @else
                                     <span class="am-status pending">Perlu mapping</span>
                                 @endif
@@ -64,7 +72,7 @@
                 </table>
             </div>
         </section>
-        <div class="am-note">Catatan: polygon bersumber dari KML estimasi, bukan batas administrasi resmi. Jika satu area Billing memiliki beberapa polygon, setiap polygon boleh dipetakan ke ID area yang sama.</div>
+        <div class="am-note">Catatan: satu area induk dapat memiliki banyak sub-area, dan nama sub-area yang sama dapat muncul pada area induk berbeda. Karena itu relasi polygon disimpan ke ID sub-area, bukan dicocokkan dari nama saja. Polygon KML merupakan estimasi, bukan batas administrasi resmi.</div>
     </div>
     @push('scripts')
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
@@ -77,12 +85,13 @@
             const map=L.map(el,{scrollWheelZoom:false});
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
             const bounds=[];
+            const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
             rows.forEach(row=>{
                 const pts=(row.coordinates||[]).map(p=>[Number(p[1]),Number(p[0])]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
                 if(pts.length<3)return;pts.forEach(p=>bounds.push(p));
                 const color=row.mapped?'#16a34a':'#89919d';
                 L.polygon(pts,{color,weight:2,fillColor:color,fillOpacity:.18}).addTo(map)
-                    .bindPopup('<b>'+String(row.name).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</b><br>Area Billing: '+(row.area||'Belum dipetakan'));
+                    .bindPopup('<b>'+esc(row.name)+'</b><br>Sub-area: '+esc(row.subArea||'Belum dipetakan')+'<br>Area: '+esc(row.area||'-'));
             });
             if(bounds.length)map.fitBounds(bounds,{padding:[20,20]});else map.setView([-6.2,106.7],10);
             setTimeout(()=>map.invalidateSize(),100);
