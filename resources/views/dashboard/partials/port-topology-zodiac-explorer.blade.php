@@ -188,6 +188,27 @@
         report($exception);
     }
 
+    // OLT map anchors use Billing branch coordinates selected on each OLT device.
+    // A single OLT may connect to many sub-area polygons through persisted port coverage.
+    $branchLocationMap = $branchLocations->keyBy('id');
+    $oltGeoLocations = $topologyPanelRows->map(function ($panel) use ($branchLocationMap, $topologyPorts) {
+        $olt = data_get($panel, 'olt');
+        $branch = $branchLocationMap->get((int) data_get($olt, 'branch_id', 0));
+        if (! $olt || ! $branch) return null;
+
+        $oltPorts = $topologyPorts->filter(fn ($port) => (int) ($port['olt_id'] ?? 0) === (int) $olt->id)->values();
+        return [
+            'id' => (int) $olt->id,
+            'name' => (string) $olt->name,
+            'branchId' => (int) $branch['id'],
+            'branchName' => (string) $branch['name'],
+            'branchCode' => (string) $branch['branchCode'],
+            'latitude' => (float) $branch['latitude'],
+            'longitude' => (float) $branch['longitude'],
+            'ports' => $oltPorts->values(),
+        ];
+    })->filter()->values();
+
     $rkLocations = $topologyPorts
         ->filter(fn ($port) => filled($port['rk']['id'] ?? null)
             && is_numeric($port['rk']['latitude'] ?? null)
@@ -249,6 +270,8 @@
                     <div class="jn-geo-map-search"><span>⌕</span><input type="search" data-geo-search placeholder="Cari cluster, sub-area, RK, branch, atau pelanggan..."></div>
                     <div class="jn-geo-map-toggles">
                         <button type="button" class="is-active" data-geo-layer="clusters">Cluster</button>
+                        <button type="button" class="is-active" data-geo-layer="connections">Link OLT</button>
+                        <button type="button" class="is-active" data-geo-layer="olts">OLT</button>
                         <button type="button" class="is-active" data-geo-layer="rks">RK</button>
                         <button type="button" class="is-active" data-geo-layer="branches">Branch</button>
                         <button type="button" data-geo-layer="heatmap">Heatmap</button>
@@ -274,6 +297,7 @@
         <script type="application/json" data-geo-map-ports>@json($topologyPorts)</script>
         <script type="application/json" data-geo-map-rks>@json($rkLocations)</script>
         <script type="application/json" data-geo-map-branches>@json($branchLocations)</script>
+        <script type="application/json" data-geo-map-olts>@json($oltGeoLocations)</script>
     </section>
     <nav class="jn-zodiac-breadcrumb" data-zodiac-breadcrumb aria-label="Navigasi wilayah"></nav>
     <div class="jn-zodiac-map-shell">
@@ -316,11 +340,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const ports=JSON.parse(parent.querySelector('[data-geo-map-ports]')?.textContent||'[]');
   const rks=JSON.parse(parent.querySelector('[data-geo-map-rks]')?.textContent||'[]');
   const branches=JSON.parse(parent.querySelector('[data-geo-map-branches]')?.textContent||'[]');
+  const olts=JSON.parse(parent.querySelector('[data-geo-map-olts]')?.textContent||'[]');
   const debugRuntime=parent.querySelector('[data-topology-debug-runtime]');
   const inspector=parent.querySelector('[data-geo-detail]');
   const empty=parent.querySelector('[data-geo-empty]');
   const search=parent.querySelector('[data-geo-search]');
-  const layerState={clusters:true,rks:true,branches:true,heatmap:false};
+  const layerState={clusters:true,connections:true,olts:true,rks:true,branches:true,heatmap:false};
   const number=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
   const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\s+/,'').replace(/[^A-Z0-9]/g,'');
   const esc=v=>String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
@@ -348,12 +373,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const collection={type:'FeatureCollection',features};
   const rkPoints=rks.filter(r=>Number.isFinite(Number(r.latitude))&&Number.isFinite(Number(r.longitude))).map(r=>({...r,position:[Number(r.longitude),Number(r.latitude)]}));
   const branchPoints=branches.filter(b=>Number.isFinite(Number(b.latitude))&&Number.isFinite(Number(b.longitude))).map(b=>({...b,position:[Number(b.longitude),Number(b.latitude)]}));
+  const oltPoints=olts.filter(o=>Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude))).map(o=>({...o,position:[Number(o.longitude),Number(o.latitude)]}));
   const map=new maplibregl.Map({container:element,style:'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',center:[106.68,-6.16],zoom:11.5,pitch:48,bearing:-12,antialias:true,attributionControl:true});
   map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
   map.addControl(new maplibregl.FullscreenControl(),'top-right');
   const overlay=new deck.MapboxOverlay({interleaved:true,layers:[]});
   map.addControl(overlay);
   const palette={online:[22,163,74,75],offline:[217,119,6,90],los:[220,38,38,105],unmapped:[120,130,145,45]};
+  const connectionRows=oltPoints.flatMap(olt=>clusterRows.filter(area=>(area.coordinates||[]).length>=3).flatMap(area=>{
+   const linked=unique(area.ports||[]).filter(port=>Number(port.olt_id??port.oltId)===Number(olt.id));
+   if(!linked.length)return [];
+   const coords=area.coordinates.map(point=>[Number(point[0]),Number(point[1])]).filter(point=>Number.isFinite(point[0])&&Number.isFinite(point[1]));
+   if(coords.length<3)return [];
+   const target=[coords.reduce((sum,point)=>sum+point[0],0)/coords.length,coords.reduce((sum,point)=>sum+point[1],0)/coords.length];
+   const stats=totals(linked);
+   return [{id:String(olt.id)+'-'+String(area.billingSubAreaId||area.name),name:olt.name+' → '+(area.billingSubAreaName||area.name),oltName:olt.name,areaName:area.billingSubAreaName||area.name,branchName:olt.branchName,source:olt.position,target,ports:linked,stats}];
+  }));
   function renderLayers(){
    const query=norm(search?.value||'');
    const visible=clusterRows.filter(a=>layerState.clusters&&(!query||norm([a.name,a.billingSubAreaName,a.billingAreaName].join(' ')).includes(query)||(a.ports||[]).some(p=>(p.onts||[]).some(o=>norm([o.customerName,o.customerId,o.serialNumber,o.sn].join(' ')).includes(query)))));
@@ -364,6 +399,10 @@ document.addEventListener('DOMContentLoaded', () => {
     layers.push(new deck.HeatmapLayer({id:'janeta-incident-heat',data:heatData,getPosition:d=>d.position,getWeight:d=>d.weight,radiusPixels:65,intensity:1.4,threshold:0.04,visible:true}));
    }
    if(layerState.clusters)layers.push(new deck.GeoJsonLayer({id:'janeta-clusters',data:geo,filled:true,stroked:true,extruded:false,pickable:true,autoHighlight:true,highlightColor:[65,150,255,90],getFillColor:f=>palette[f.properties.state]||palette.unmapped,getLineColor:f=>f.properties.state==='los'?[248,90,90,230]:[92,157,255,220],getLineWidth:2,lineWidthMinPixels:1.5,getPointRadius:5,onClick:info=>{if(info.object){const row=clusterRows.find(a=>a.name===info.object.properties.name);if(row)showDetail(row,'Cluster');}}}));
+   const queryLinks=connectionRows.filter(link=>!query||norm([link.oltName,link.areaName,link.branchName].join(' ')).includes(query));
+   if(layerState.connections)layers.push(new deck.LineLayer({id:'janeta-olt-subarea-links',data:queryLinks,pickable:true,autoHighlight:true,getSourcePosition:d=>d.source,getTargetPosition:d=>d.target,getColor:[56,145,255,220],getWidth:2,widthMinPixels:2,onClick:info=>{if(info.object)showDetail(info.object,'Connection');}}));
+   const visibleOlts=oltPoints.filter(olt=>!query||norm([olt.name,olt.branchName,olt.branchCode,olt.id].join(' ')).includes(query));
+   if(layerState.olts)layers.push(new deck.ScatterplotLayer({id:'janeta-olt-points',data:visibleOlts,pickable:true,autoHighlight:true,getPosition:d=>d.position,getRadius:220,radiusMinPixels:10,radiusMaxPixels:24,getFillColor:[22,65,148,250],getLineColor:[170,205,255,255],lineWidthMinPixels:3,onClick:info=>{if(info.object)showDetail(info.object,'OLT');}}));
    const visibleRks=rkPoints.filter(r=>!query||norm([r.name,r.location,r.id].join(' ')).includes(query)||(r.ports||[]).some(p=>(p.onts||[]).some(o=>norm([o.customerName,o.customerId,o.serialNumber,o.sn].join(' ')).includes(query))));
    if(layerState.rks)layers.push(new deck.ScatterplotLayer({id:'janeta-rk-points',data:visibleRks,pickable:true,autoHighlight:true,getPosition:d=>d.position,getRadius:95,radiusMinPixels:6,radiusMaxPixels:18,getFillColor:[79,170,255,230],getLineColor:[220,240,255,245],lineWidthMinPixels:2,onClick:info=>{if(info.object)showDetail(info.object,'RK');}}));
    const visibleBranches=branchPoints.filter(b=>!query||norm([b.name,b.branchCode,b.id].join(' ')).includes(query));
@@ -390,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
   map.on('load',()=>{
    if(typeof map.setFog==='function'){try{map.setFog({color:'rgb(8, 13, 24)','high-color':'rgb(20, 55, 95)','space-color':'rgb(3, 7, 15)','horizon-blend':0.08});}catch(error){console.warn('[JANETA] Optional map fog disabled:',error);}}
    renderLayers();
-   const coords=[...clusterRows.flatMap(a=>a.coordinates||[]).filter(p=>p.length>=2),...rkPoints.map(r=>r.position),...branchPoints.map(b=>b.position)];
+   const coords=[...clusterRows.flatMap(a=>a.coordinates||[]).filter(p=>p.length>=2),...rkPoints.map(r=>r.position),...branchPoints.map(b=>b.position),...oltPoints.map(o=>o.position)];
    if(coords.length){const bounds=coords.reduce((b,p)=>b.extend([Number(p[0]),Number(p[1])]),new maplibregl.LngLatBounds());if(!bounds.isEmpty())map.fitBounds(bounds,{padding:{top:75,bottom:75,left:60,right:390},maxZoom:15,duration:900});}
   });
   if(debugRuntime){
