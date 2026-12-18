@@ -83,7 +83,7 @@
         $clusterFrame = (int) ($monitorFrame ?? data_get($monitorScan ?? [], 'frame', 0));
 
         if ($clusterSubAreaIds->isNotEmpty() && $clusterOltId > 0) {
-            $pivotRows = \\Illuminate\\Support\\Facades\\DB::table('olt_port_coverage_sub_areas as link')
+            $pivotRows = \Illuminate\Support\Facades\DB::table('olt_port_coverage_sub_areas as link')
                 ->join('olt_port_coverage_snapshots as coverage', 'coverage.id', '=', 'link.olt_port_coverage_snapshot_id')
                 ->where('coverage.olt_id', $clusterOltId)
                 ->where('coverage.frame', $clusterFrame)
@@ -95,7 +95,7 @@
                 ->map(fn ($rows) => $rows->map(fn ($row) => (int) $row->slot.'/'.(int) $row->port)->unique()->values()->all());
 
             // Fallback: older coverage rows may have textual sub_areas but no pivot.
-            $coverageTextRows = \\Illuminate\\Support\\Facades\\DB::table('olt_port_coverage_snapshots')
+            $coverageTextRows = \Illuminate\Support\Facades\DB::table('olt_port_coverage_snapshots')
                 ->where('olt_id', $clusterOltId)
                 ->where('frame', $clusterFrame)
                 ->get(['slot', 'port', 'sub_areas', 'areas']);
@@ -125,7 +125,7 @@
                     ->merge($textMatches)->unique()->values()->all());
             }
         }
-    } catch (\\Throwable $exception) {
+    } catch (\Throwable $exception) {
         report($exception);
     }
 
