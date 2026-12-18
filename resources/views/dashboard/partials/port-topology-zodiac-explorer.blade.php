@@ -36,6 +36,21 @@
             return ['name' => $areaName, 'ports' => $areaPorts->values(), 'kelurahans' => $kelurahans];
         })->values();
 
+    $areaCoordinateRows = \\Illuminate\\Support\\Facades\\Schema::hasTable('area_coordinates')
+        ? \\Illuminate\\Support\\Facades\\DB::table('area_coordinates')
+            ->select(['cluster_name', 'north_lat', 'south_lat', 'east_lon', 'west_lon', 'polygon_coordinates', 'source'])
+            ->orderBy('cluster_name')->get()
+        : collect();
+    $areaCoordinateMap = $areaCoordinateRows->map(function ($area) {
+        return [
+            'name' => $area->cluster_name,
+            'north' => (float) $area->north_lat, 'south' => (float) $area->south_lat,
+            'east' => (float) $area->east_lon, 'west' => (float) $area->west_lon,
+            'coordinates' => is_array($area->polygon_coordinates) ? $area->polygon_coordinates : (json_decode($area->polygon_coordinates ?: '[]', true) ?: []),
+            'source' => $area->source,
+        ];
+    })->filter(fn ($area) => count($area['coordinates']) >= 3)->values();
+
     $rkLocations = $topologyPorts
         ->filter(fn ($port) => filled($port['rk']['id'] ?? null)
             && is_numeric($port['rk']['latitude'] ?? null)
@@ -90,6 +105,16 @@
             <script type="application/json" data-rk-map-data>@json($rkLocations)</script>
         @endif
     </section>
+    <section class="jn-cluster-map-section">
+        <div class="jn-rk-map-heading"><div><div class="jn-zodiac-kicker">GLOBAL AREA COORDINATES · {{ $areaCoordinateMap->count() }} POLYGON</div><h4>Peta Cakupan Cluster</h4><p>Batas polygon cluster global dari area_coordinates. Warna mengikuti kondisi ONT pada port yang terpetakan.</p></div><strong>{{ $areaCoordinateMap->count() }} Cluster</strong></div>
+        @if($areaCoordinateMap->isEmpty())
+            <div class="jn-rk-map-empty">Polygon belum tersedia. Jalankan <code>php artisan db:seed --class=AreaCoordinatesSeeder</code>.</div>
+        @else
+            <div class="jn-cluster-map-canvas" data-cluster-map></div>
+            <script type="application/json" data-cluster-map-data>@json($areaCoordinateMap)</script>
+            <script type="application/json" data-cluster-map-coverage>@json($zodiacAreaHierarchy)</script>
+        @endif
+    </section>
     <nav class="jn-zodiac-breadcrumb" data-zodiac-breadcrumb aria-label="Navigasi wilayah"></nav>
     <div class="jn-zodiac-map-shell">
         <div class="jn-zodiac-map" data-zodiac-map>
@@ -105,7 +130,7 @@
     <script type="application/json" data-zodiac-data>@json($zodiacAreaHierarchy)</script>
 </section>
 <style>
-.jn-rk-map-section{margin:0 0 16px;padding:14px;border:1px solid var(--jn-border);border-radius:12px;background:var(--jn-surface)}.jn-rk-map-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}.jn-rk-map-heading h4{margin-top:4px;font-size:14px;font-weight:800;color:var(--jn-text-strong)}.jn-rk-map-heading p{margin-top:4px;font-size:10px;color:var(--jn-text-muted)}.jn-rk-map-heading>strong{padding:6px 9px;border-radius:7px;background:var(--jn-active);color:var(--jn-text-strong);font:800 12px ui-monospace,monospace;white-space:nowrap}.jn-rk-map-canvas{height:390px;border:1px solid var(--jn-border);border-radius:10px;z-index:0}.jn-rk-map-empty{padding:22px;border:1px dashed var(--jn-border);border-radius:9px;text-align:center;font-size:11px;color:var(--jn-text-muted)}.jn-rk-map-section .leaflet-popup-content-wrapper,.jn-rk-map-section .leaflet-popup-tip{background:var(--jn-panel);color:var(--jn-text)}.jn-rk-map-section .leaflet-control-attribution{font-size:9px}@media(max-width:600px){.jn-rk-map-canvas{height:310px}.jn-rk-map-heading{align-items:center}}
+.jn-cluster-map-section{margin:0 0 16px;padding:14px;border:1px solid var(--jn-border);border-radius:12px;background:var(--jn-surface)}.jn-cluster-map-canvas{height:480px;border:1px solid var(--jn-border);border-radius:10px;z-index:0}.jn-cluster-map-section .leaflet-popup-content-wrapper,.jn-cluster-map-section .leaflet-popup-tip{background:var(--jn-panel);color:var(--jn-text)}@media(max-width:600px){.jn-cluster-map-canvas{height:360px}}.jn-rk-map-section{margin:0 0 16px;padding:14px;border:1px solid var(--jn-border);border-radius:12px;background:var(--jn-surface)}.jn-rk-map-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}.jn-rk-map-heading h4{margin-top:4px;font-size:14px;font-weight:800;color:var(--jn-text-strong)}.jn-rk-map-heading p{margin-top:4px;font-size:10px;color:var(--jn-text-muted)}.jn-rk-map-heading>strong{padding:6px 9px;border-radius:7px;background:var(--jn-active);color:var(--jn-text-strong);font:800 12px ui-monospace,monospace;white-space:nowrap}.jn-rk-map-canvas{height:390px;border:1px solid var(--jn-border);border-radius:10px;z-index:0}.jn-rk-map-empty{padding:22px;border:1px dashed var(--jn-border);border-radius:9px;text-align:center;font-size:11px;color:var(--jn-text-muted)}.jn-rk-map-section .leaflet-popup-content-wrapper,.jn-rk-map-section .leaflet-popup-tip{background:var(--jn-panel);color:var(--jn-text)}.jn-rk-map-section .leaflet-control-attribution{font-size:9px}@media(max-width:600px){.jn-rk-map-canvas{height:310px}.jn-rk-map-heading{align-items:center}}
 .jn-zodiac-explorer{position:relative;margin:18px 0 22px;padding:20px;border:1px solid var(--jn-border);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(22,65,148,.18),transparent 62%),var(--jn-panel)}
 .jn-zodiac-explorer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}.jn-zodiac-kicker,.jn-zodiac-inspector-kicker{font-size:9px;letter-spacing:.16em;font-weight:800;color:var(--jn-text-muted)}.jn-zodiac-title{margin-top:5px;font-size:18px;font-weight:850;color:var(--jn-text-strong)}.jn-zodiac-title span{font-size:12px;font-weight:500;color:var(--jn-text-muted)}.jn-zodiac-subtitle{margin-top:5px;font-size:11px;color:var(--jn-text-muted)}
 .jn-zodiac-actions{display:flex;align-items:center;gap:14px}.jn-zodiac-total{display:flex;flex-direction:column;align-items:flex-end}.jn-zodiac-total strong{font:800 23px ui-monospace,monospace;color:var(--jn-text-strong)}.jn-zodiac-total span{font-size:8px;letter-spacing:.12em;color:var(--jn-text-muted)}.jn-zodiac-fullscreen{border:1px solid var(--jn-border);border-radius:8px;padding:8px 11px;background:var(--jn-surface);color:var(--jn-text);font-size:10px;font-weight:750}
@@ -157,6 +182,37 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <script>
+document.addEventListener('DOMContentLoaded', () => {
+ document.querySelectorAll('[data-cluster-map]').forEach(element => {
+  if(element.dataset.initialized)return; element.dataset.initialized='1';
+  if(!window.L){element.textContent='Library peta gagal dimuat. Periksa koneksi CDN.';return;}
+  const areas=JSON.parse(element.parentElement.querySelector('[data-cluster-map-data]')?.textContent||'[]');
+  const coverage=JSON.parse(element.parentElement.querySelector('[data-cluster-map-coverage]')?.textContent||'[]');
+  const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\\s+/,'').replace(/[^A-Z0-9]/g,'');
+  const byName=new Map(coverage.map(a=>[norm(a.name),a]));
+  const esc=v=>String(v??'-').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
+  const fmt=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
+  const map=L.map(element,{scrollWheelZoom:false});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+  const bounds=[];
+  areas.forEach(area=>{
+   const points=(area.coordinates||[]).map(p=>[Number(p[1]),Number(p[0])]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
+   if(points.length<3)return; points.forEach(p=>bounds.push(p));
+   const key=norm(area.name),match=byName.get(key)||[...byName.entries()].find(([n])=>n.endsWith(key)||key.endsWith(n))?.[1];
+   const ports=match?.ports||[];
+   const s=ports.reduce((a,p)=>{a.ont+=Number(p.totalOnt||0);a.online+=Number(p.online||0);a.offline+=Number(p.offline||0);a.los+=Number(p.los||0);return a;},{ont:0,online:0,offline:0,los:0});
+   const color=!ports.length?'#89919d':s.los?'#dc2626':s.offline?'#d97706':'#16a34a';
+   const polygon=L.polygon(points,{color,weight:2,opacity:.9,fillColor:color,fillOpacity:ports.length?.24:.10}).addTo(map);
+   polygon.bindTooltip(esc(area.name),{sticky:true});
+   polygon.bindPopup('<strong>'+esc(area.name)+'</strong><div style="margin:5px 0;font-size:11px;color:#64748b">'+esc(area.source||'Area coordinates')+'</div><b>'+fmt(ports.length)+' port terhubung</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px"><span>Total ONT: <b>'+fmt(s.ont)+'</b></span><span>Online: <b>'+fmt(s.online)+'</b></span><span>Offline: <b>'+fmt(s.offline)+'</b></span><span>LOS: <b>'+fmt(s.los)+'</b></span></div>'+(!ports.length?'<small style="display:block;margin-top:8px;color:#64748b">Belum ada port yang cocok dengan nama cluster ini.</small>':''));
+   polygon.on('mouseover',()=>polygon.setStyle({weight:3,fillOpacity:.38}));
+   polygon.on('mouseout',()=>polygon.setStyle({weight:2,fillOpacity:ports.length?.24:.10}));
+  });
+  if(bounds.length)map.fitBounds(bounds,{padding:[24,24]});else map.setView([-6.2,106.7],10);
+  setTimeout(()=>map.invalidateSize(),120);
+ });
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-zodiac-explorer]').forEach(root => {
         if(root.dataset.initialized)return;root.dataset.initialized='1';
