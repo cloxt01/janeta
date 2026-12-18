@@ -299,7 +299,7 @@ class DashboardController extends Controller
             ];
         }
 
-        // Geographic Topology Zodiac has its own scope: default to all active OLTs.
+        // Atlas has its own geographic scope: default to all active OLTs.
         // These scans are built only from persisted snapshots; opening the page never runs SSH.
         $topologyOltSelection = (string) $request->query('topology_olt', 'all');
         $topologyPanels = collect();
