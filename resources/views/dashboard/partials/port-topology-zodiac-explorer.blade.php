@@ -238,7 +238,7 @@
         </div>
         <aside class="jn-zodiac-inspector" data-zodiac-inspector>
             <div class="jn-zodiac-inspector-kicker">NETWORK INSPECTOR</div>
-            <strong class="jn-zodiac-inspector-name" data-zodiac-inspector-name>{{ $selectedOlt?->name ?? $monitorScan['olt'] }}</strong>
+            <strong class="jn-zodiac-inspector-name" data-zodiac-inspector-name>{{ $topologyScopeLabel }}</strong>
             <p class="jn-zodiac-inspector-hint" data-zodiac-inspector-hint>Pilih node pada peta untuk melihat ringkasan wilayah.</p>
             <div class="jn-zodiac-inspector-stats" data-zodiac-inspector-stats></div>
         </aside>
@@ -276,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\s+/,'').replace(/[^A-Z0-9]/g,'');
   const esc=v=>String(v??'-').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
   const fmt=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
-  const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[String(p.olt_id??p.oltId??'')+':'+String(p.slot)+'/'+String(p.port),p])).values()];
+  const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[String(p.olt_id??p.oltId??'')+':'+String(p.olt_id??p.oltId??'')+':'+String(p.slot)+'/'+String(p.port),p])).values()];
   const clusterPorts=polygon=>{
    const finish=(ports,strategy,extra={})=>{const unique=uniquePorts(ports);polygon.__topologyDebug={strategy,linkedKeyCount:Array.isArray(polygon.portKeys)?polygon.portKeys.length:0,...extra};return unique;};
    const key=Number(polygon.billingSubAreaId||0);
@@ -381,7 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const data=JSON.parse(root.querySelector('[data-zodiac-data]')?.textContent||'[]'),path=[];
         const NS='http://www.w3.org/2000/svg',fmt=n=>new Intl.NumberFormat('id-ID').format(n||0);
         const portsOf=n=>n?.ports||[];
-        const uniq=ports=>[...new Map(ports.map(p=>[String(p.olt_id??p.oltId??'')+':'+String(p.slot)+'/'+String(p.port),p])).values()];
+        const uniq=ports=>[...new Map(ports.map(p=>[String(p.olt_id??p.oltId??'')+':'+String(p.olt_id??p.oltId??'')+':'+String(p.slot)+'/'+String(p.port),p])).values()];
         const descendants=nodes=>uniq(nodes.flatMap(n=>portsOf(n)));
         const stats=ports=>ports.reduce((s,p)=>{s.ont+=Number(p.totalOnt||0);s.online+=Number(p.online||0);s.offline+=Number(p.offline||0);s.los+=Number(p.los||0);s.customers+=Number(p.coverage?.totalCustomer||0);return s;},{ont:0,online:0,offline:0,los:0,customers:0});
         const el=(tag,attrs={},txt)=>{const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(txt!==undefined)n.textContent=txt;return n;};
@@ -402,7 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         function render(animate=false){
             renderCrumbs();svg.replaceChildren();
-            const depth=path.length,oltName='{{ addslashes($selectedOlt?->name ?? $monitorScan['olt']) }}';
+            const depth=path.length,oltName='{{ addslashes($topologyScopeLabel) }}';
             const bg=el('g',{'class':'map-links'+(animate?' enter':'')});svg.append(bg);
             const core=el('g');core.append(el('circle',{cx:550,cy:68,r:43,'class':'olt-ring'}),el('circle',{cx:550,cy:68,r:30,'class':'olt-core'}),el('text',{x:550,y:64,'text-anchor':'middle','class':'olt-label'},'OLT'),el('text',{x:550,y:82,'text-anchor':'middle','class':'olt-name'},oltName));svg.append(core);
             let nodes=data,label='AREA',parentName=oltName;
