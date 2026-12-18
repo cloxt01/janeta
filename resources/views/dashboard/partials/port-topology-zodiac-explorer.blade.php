@@ -142,39 +142,81 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-rk-map]').forEach(element => {
-        if (element.dataset.initialized) return;
-        element.dataset.initialized = '1';
-        if (!window.L) {
-            element.textContent = 'Library peta gagal dimuat. Periksa koneksi CDN.';
-            return;
-        }
-        const points = JSON.parse(element.parentElement.querySelector('[data-rk-map-data]')?.textContent || '[]');
-        const map = L.map(element, { scrollWheelZoom: false });
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        }).addTo(map);
-        const bounds = [];
-        points.forEach(rk => {
-            const position = [Number(rk.latitude), Number(rk.longitude)];
-            if (!Number.isFinite(position[0]) || !Number.isFinite(position[1])) return;
-            bounds.push(position);
-            const ports = rk.ports || [];
-            const portRows = ports.map(port =>
-                '<li>Slot ' + Number(port.slot) + ' / Port ' + Number(port.port)
-                + (port.description ? ' · ' + String(port.description).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char])) : '')
-                + ' — ' + Number(port.online || 0) + '/' + Number(port.totalOnt || 0) + ' ONT online</li>'
-            ).join('');
-            const popup = '<strong>' + String(rk.name || 'RK').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char])) + '</strong>'
-                + '<br>' + String(rk.location || '-').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]))
-                + '<br><b>' + ports.length + ' port terhubung</b><ul>' + portRows + '</ul>';
-            L.marker(position).addTo(map).bindPopup(popup).bindTooltip(String(rk.name || 'RK'));
-        });
-        if (bounds.length) map.fitBounds(bounds, { padding: [28, 28], maxZoom: 16 });
-        else map.setView([-6.2, 106.7], 10);
-        setTimeout(() => map.invalidateSize(), 100);
-    });
+ document.querySelectorAll('[data-geo-map]').forEach(element => {
+  if(element.dataset.initialized)return;
+  element.dataset.initialized='1';
+  if(!window.L){element.textContent='Library peta gagal dimuat. Periksa koneksi CDN.';return;}
+  const parent=element.parentElement;
+  const areas=JSON.parse(parent.querySelector('[data-geo-map-areas]')?.textContent||'[]');
+  const coverage=JSON.parse(parent.querySelector('[data-geo-map-coverage]')?.textContent||'[]');
+  const rks=JSON.parse(parent.querySelector('[data-geo-map-rks]')?.textContent||'[]');
+  const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\s+/,'').replace(/[^A-Z0-9]/g,'');
+  const esc=v=>String(v??'-').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
+  const fmt=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
+  const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[String(p.slot)+'/'+String(p.port),p])).values()];
+  const clusterPorts=name=>{
+   const key=norm(name),found=[];
+   coverage.forEach(area=>(area.kelurahans||[]).forEach(kel=>(kel.subAreas||[]).forEach(sub=>{
+    if(norm(sub.name)===key)found.push(...(sub.ports||[]));
+   })));
+   if(found.length)return uniquePorts(found);
+   const parentArea=coverage.find(a=>norm(a.name)===key);
+   return parentArea?uniquePorts(parentArea.ports||[]):[];
+  };
+  const sum=ports=>uniquePorts(ports).reduce((s,p)=>{s.ont+=Number(p.totalOnt||0);s.online+=Number(p.online||0);s.offline+=Number(p.offline||0);s.los+=Number(p.los||0);return s;},{ont:0,online:0,offline:0,los:0});
+  const customerList=(onts,status)=>onts.filter(o=>o.status===status).map(o=>'<li>'+esc((o.customerName||'Nama belum tersedia')+' · '+(o.customerId||'Tanpa ID'))+' <small>ONT '+esc(o.ontId||'-')+'</small></li>').join('')||'<li>- Tidak ada pelanggan</li>';
+  const portDetails=ports=>uniquePorts(ports).map(p=>{
+   const onts=p.onts||[],on=onts.filter(o=>o.status==='online'),off=onts.filter(o=>o.status!=='online');
+   return '<div class="jn-map-port"><div class="jn-map-port-title">Slot '+fmt(p.slot)+' / Port '+fmt(p.port)+(p.description?' · '+esc(p.description):'')+'</div>'
+    +'<div class="jn-map-port-meta">'+fmt(p.totalOnt)+' ONT · '+fmt(p.online)+' online · '+fmt(p.offline)+' offline · '+fmt(p.los)+' LOS</div>'
+    +'<div class="jn-map-customer-columns"><div class="jn-map-customer-list online"><strong>ONLINE ('+fmt(on.length)+')</strong><ul>'+customerList(onts,'online')+'</ul></div>'
+    +'<div class="jn-map-customer-list offline"><strong>OFFLINE ('+fmt(off.length)+')</strong><ul>'+customerList(onts,'offline')+'</ul></div></div></div>';
+  }).join('')||'<div class="jn-map-port-meta">Belum ada port terhubung.</div>';
+  const popupHtml=(title,subtitle,source,ports)=>{
+   const s=sum(ports),id='map-detail-'+Math.random().toString(36).slice(2);
+   return '<div><strong>'+esc(title)+'</strong><div style="margin:4px 0;font-size:11px;color:#64748b">'+esc(subtitle)+'</div>'
+    +'<div style="font-size:10px;color:#64748b">'+esc(source)+'</div><b>'+fmt(ports.length)+' port terhubung</b>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px;font-size:11px">'
+    +'<span>Total ONT: <b>'+fmt(s.ont)+'</b></span><span>Online: <b>'+fmt(s.online)+'</b></span>'
+    +'<span>Offline: <b>'+fmt(s.offline)+'</b></span><span>LOS: <b>'+fmt(s.los)+'</b></span></div>'
+    +'<button type="button" class="jn-map-detail-toggle" data-detail-toggle="'+id+'">Tampilkan port terhubung</button>'
+    +'<div class="jn-map-detail" id="'+id+'">'+portDetails(ports)+'</div></div>';
+  };
+  const map=L.map(element,{scrollWheelZoom:true,doubleClickZoom:true,zoomControl:true,zoomSnap:.25,minZoom:10,maxZoom:19});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+  const bounds=[];
+  areas.forEach(area=>{
+   const points=(area.coordinates||[]).map(p=>[Number(p[1]),Number(p[0])]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
+   if(points.length<3)return;
+   points.forEach(p=>bounds.push(p));
+   const ports=clusterPorts(area.name),s=sum(ports),color=!ports.length?'#89919d':s.los?'#dc2626':s.offline?'#d97706':'#16a34a';
+   const polygon=L.polygon(points,{color,weight:2,opacity:.95,fillColor:color,fillOpacity:ports.length?.28:.10}).addTo(map);
+   polygon.bindTooltip(esc(area.name),{sticky:true});
+   polygon.bindPopup(popupHtml(area.name,area.billingAreaName?'Billing: '+area.billingAreaName+' · ID '+area.billingAreaId:'Belum dipetakan ke tbl_area',area.source||'Area coordinates',ports),{maxWidth:480,minWidth:300,autoPan:true});
+   polygon.on('mouseover',()=>polygon.setStyle({weight:3,fillOpacity:.4}));
+   polygon.on('mouseout',()=>polygon.setStyle({weight:2,fillOpacity:ports.length?.28:.10}));
+  });
+  rks.forEach(rk=>{
+   const pos=[Number(rk.latitude),Number(rk.longitude)];
+   if(!Number.isFinite(pos[0])||!Number.isFinite(pos[1]))return;
+   bounds.push(pos);
+   const ports=uniquePorts(rk.ports||[]);
+   const marker=L.circleMarker(pos,{radius:7,color:'#164194',weight:2,fillColor:'#60a5fa',fillOpacity:.95}).addTo(map);
+   marker.bindTooltip(esc(rk.name||'RK'));
+   marker.bindPopup(popupHtml(rk.name||'RK',rk.location||'Lokasi RK','Radius · RK ID '+rk.id,ports),{maxWidth:480,minWidth:300,autoPan:true});
+  });
+  map.on('popupopen',event=>{
+   const popup=event.popup.getElement();
+   popup?.querySelectorAll('[data-detail-toggle]').forEach(button=>button.addEventListener('click',()=>{
+    const detail=popup.querySelector('#'+button.dataset.detailToggle);
+    const open=detail?.classList.toggle('is-open');
+    button.textContent=open?'Sembunyikan rincian port':'Tampilkan port terhubung';
+   }));
+  });
+  if(bounds.length)map.fitBounds(bounds,{padding:[42,42],maxZoom:15});
+  else map.setView([-6.2,106.7],12);
+  setTimeout(()=>{map.invalidateSize();if(bounds.length&&map.getZoom()<12)map.setZoom(12);},150);
+ });
 });
 </script>
 <script>
