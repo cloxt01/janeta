@@ -82,7 +82,7 @@
         document.addEventListener('DOMContentLoaded',()=>{
             const autoMapButton=document.querySelector('[data-auto-map]');
             const autoMapStatus=document.querySelector('[data-auto-map-status]');
-            const normalizeName=value=>String(value??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase().replace(/^(CLUSTER[\\s_-]*)/,'').replace(/[^A-Z0-9]/g,'');
+            const normalizeName=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/^(CLUSTER[\s_-]*)/,'').replace(/[^A-Z0-9]/g,'');
             autoMapButton?.addEventListener('click',async()=>{
                 const rows=[...document.querySelectorAll('.am-table tbody tr[data-polygon-name]')];
                 let saved=0, skipped=0, failed=0;
