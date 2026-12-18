@@ -33,8 +33,6 @@ class OltController extends Controller
     {
         $olts = Olt::latest()->paginate(15);
         $branches = collect();
-        $oltSubAreas = collect();
-
         try {
             $branches = DB::connection('billing')->table('hris_branch')
                 ->orderBy('branch_name')
@@ -43,56 +41,9 @@ class OltController extends Controller
             report($exception);
         }
 
-        $oltIds = $olts->getCollection()->pluck('id');
-        if ($oltIds->isNotEmpty()) {
-            try {
-                $coverageRows = DB::table('olt_port_coverage_sub_areas as link')
-                    ->join('olt_port_coverage_snapshots as snapshot', 'snapshot.id', '=', 'link.olt_port_coverage_snapshot_id')
-                    ->whereIn('snapshot.olt_id', $oltIds)
-                    ->orderBy('snapshot.frame')
-                    ->orderBy('snapshot.slot')
-                    ->orderBy('snapshot.port')
-                    ->get([
-                        'snapshot.olt_id', 'snapshot.frame', 'snapshot.slot', 'snapshot.port',
-                        'snapshot.total_ont', 'snapshot.total_customer', 'link.billing_sub_area_id',
-                    ]);
-
-                $subAreaIds = $coverageRows->pluck('billing_sub_area_id')->unique()->values();
-                $subAreas = $subAreaIds->isEmpty()
-                    ? collect()
-                    : DB::connection('billing')->table('tbl_area_sub as sa')
-                        ->leftJoin('tbl_area as a', 'a.id', '=', 'sa.area_id')
-                        ->whereIn('sa.id', $subAreaIds)
-                        ->get(['sa.id', 'sa.sub_area_name', 'sa.area_id', 'a.area_name'])
-                        ->keyBy('id');
-
-                $oltSubAreas = $coverageRows->groupBy('olt_id')->map(function ($rows) use ($subAreas) {
-                    return $rows->groupBy('billing_sub_area_id')->map(function ($ports, $subAreaId) use ($subAreas) {
-                        $subArea = $subAreas->get($subAreaId);
-
-                        return [
-                            'id' => (int) $subAreaId,
-                            'name' => $subArea?->sub_area_name ?: 'Sub-area #'.$subAreaId,
-                            'area_name' => $subArea?->area_name,
-                            'ports' => $ports->map(fn ($port) => [
-                                'frame' => (int) $port->frame,
-                                'slot' => (int) $port->slot,
-                                'port' => (int) $port->port,
-                                'total_ont' => (int) $port->total_ont,
-                                'total_customer' => (int) $port->total_customer,
-                            ])->values(),
-                        ];
-                    })->values();
-                });
-            } catch (\Throwable $exception) {
-                report($exception);
-            }
-        }
-
         return view('dashboard.devices.olts', [
             'olts' => $olts,
             'branches' => $branches,
-            'oltSubAreas' => $oltSubAreas,
         ]);
     }
 
