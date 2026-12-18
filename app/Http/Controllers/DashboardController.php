@@ -615,7 +615,7 @@ class DashboardController extends Controller
             ->get(['slot', 'port', 'ont_id', 'run_state', 'last_down_time', 'last_down_cause'])
             ->groupBy(fn ($ont) => $ont->slot.':'.$ont->port);
 
-        $data = $snapshots->map(function (OltPortSnapshot $port) use ($oltId, $frame, $descriptions, $health, $coverage): array {
+        $data = $snapshots->map(function (OltPortSnapshot $port) use ($oltId, $frame, $descriptions, $health, $coverage, $coverageSubAreaLinks, $coverageSubAreas): array {
             $coverageRow = $coverage->get($port->slot.':'.$port->port);
             $latestDown = $health->get($port->slot.':'.$port->port, collect())
                 ->filter(fn ($ont) => strtolower((string) $ont->run_state) === 'offline')
