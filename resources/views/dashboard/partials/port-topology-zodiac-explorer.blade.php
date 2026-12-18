@@ -175,19 +175,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const fmt=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
   const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[String(p.slot)+'/'+String(p.port),p])).values()];
   const clusterPorts=polygon=>{
-   const key=Number(polygon.billingSubAreaId||0),nameKey=norm(polygon.billingSubAreaName||polygon.name),parentKey=norm(polygon.billingAreaName),found=[];
-   const parentAreas=parentKey?coverage.filter(a=>norm(a.name)===parentKey):coverage;
-   parentAreas.forEach(area=>(area.kelurahans||[]).forEach(kel=>(kel.subAreas||[]).forEach(sub=>{
-    // Prefer the Billing primary key. Only use the legacy name while the
-    // coverage row has no ID link yet; never cross-match two mapped IDs.
-    const idMatch=key>0&&Number(sub.id)===key;
-    const legacyNameMatch=key>0&&!sub.id&&norm(sub.name)===nameKey;
-    const unmappedNameMatch=key===0&&norm(sub.name)===nameKey;
-    if(idMatch||legacyNameMatch||unmappedNameMatch)found.push(...(sub.ports||[]));
-   })));
-   if(found.length)return uniquePorts(found);
-   const parentArea=coverage.find(a=>norm(a.name)===nameKey);
-   return parentArea?uniquePorts(parentArea.ports||[]):[];
+   const key=Number(polygon.billingSubAreaId||0),nameKey=norm(polygon.billingSubAreaName||polygon.name),parentKey=norm(polygon.billingAreaName),parentAreas=parentKey?coverage.filter(a=>norm(a.name)===parentKey):coverage;
+   const subAreas=parentAreas.flatMap(area=>(area.kelurahans||[]).flatMap(kel=>kel.subAreas||[]));
+   // Billing ID is authoritative. If the coverage pivot has not caught up,
+   // fall back to the sub-area name, but only inside its mapped parent area.
+   const idMatches=key>0?subAreas.filter(sub=>Number(sub.id)===key):[];
+   const matches=idMatches.length?idMatches:subAreas.filter(sub=>norm(sub.name)===nameKey);
+   return uniquePorts(matches.flatMap(sub=>sub.ports||[]));
   };
   const sum=ports=>uniquePorts(ports).reduce((s,p)=>{s.ont+=Number(p.totalOnt||0);s.online+=Number(p.online||0);s.offline+=Number(p.offline||0);s.los+=Number(p.los||0);return s;},{ont:0,online:0,offline:0,los:0});
   const customerList=(onts,status)=>onts.filter(o=>o.status===status).map(o=>'<li>'+esc((o.customerName||'Nama belum tersedia')+' · '+(o.customerId||'Tanpa ID'))+' <small>ONT '+esc(o.ontId||'-')+'</small></li>').join('')||'<li>- Tidak ada pelanggan</li>';
