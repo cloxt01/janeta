@@ -39,7 +39,7 @@ class OltController extends Controller
             $branches = DB::connection('billing')->table('hris_branch')
                 ->orderBy('branch_name')
                 ->get(['id', 'branch_code', 'branch_name']);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
         }
 
@@ -84,7 +84,7 @@ class OltController extends Controller
                         ];
                     })->values();
                 });
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 report($exception);
             }
         }
