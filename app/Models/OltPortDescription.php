@@ -12,6 +12,7 @@ class OltPortDescription extends Model
         'frame',
         'slot',
         'port',
+        'rk_id',
         'description',
     ];
 
