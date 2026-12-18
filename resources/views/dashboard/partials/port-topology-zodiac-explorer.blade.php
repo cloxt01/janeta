@@ -290,7 +290,7 @@
     <header class="jn-zodiac-explorer-head">
         <div>
             <div class="jn-zodiac-kicker">GEOGRAPHIC NETWORK TOPOLOGY · {{ $topologyScopeLabel }}</div>
-            <h3 class="jn-zodiac-title">Topology Zodiac <span>· Geographic constellation</span></h3>
+            <h3 class="jn-zodiac-title">Atlas <span>· Geographic constellation</span></h3>
             <p class="jn-zodiac-subtitle">Peta gabungan cakupan seluruh OLT. Pilih OLT untuk memfilter, atau gunakan Semua OLT untuk melihat jaringan secara menyeluruh.</p>
             <form class="jn-topology-toolbar" method="GET" action="{{ request()->url() }}">
                 @foreach(request()->except(['topology_olt']) as $key => $value)
