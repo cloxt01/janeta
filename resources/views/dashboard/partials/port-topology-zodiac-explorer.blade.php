@@ -185,15 +185,19 @@ document.addEventListener('DOMContentLoaded', () => {
    const directMatches=coveragePorts.filter(port=>{
     const meta=port.coverage||{};
     const items=Array.isArray(meta.subAreaItems)?meta.subAreaItems:[];
-    if(items.length){
-     return items.some(item=>
-      (key>0&&Number(item.id)===key)
-      ||(norm(item.name)===nameKey&&(!parentKey||!item.areaName||norm(item.areaName)===parentKey))
-     );
-    }
-    const names=String(meta.subAreas||'').split(',').map(norm);
+    const itemMatch=items.some(item=>{
+     const itemId=Number(item.id??item.billing_sub_area_id??0);
+     const itemName=norm(item.name??item.sub_area_name);
+     const itemArea=norm(item.areaName??item.area_name);
+     return (key>0&&itemId===key)
+      ||(itemName===nameKey&&(!parentKey||!itemArea||itemArea===parentKey));
+    });
+    // Older coverage rows may have the textual sub-area but incomplete/missing
+    // pivot metadata. Do not stop matching just because other sub-area items exist.
+    const names=String(meta.subAreas??meta.sub_areas??'').split(',').map(norm);
     const areas=String(meta.areas||'').split(',').map(norm);
-    return names.includes(nameKey)&&(!parentKey||areas.includes(parentKey));
+    const legacyMatch=names.includes(nameKey)&&(!parentKey||!areas.length||areas.includes(parentKey));
+    return itemMatch||legacyMatch;
    });
    if(directMatches.length)return uniquePorts(directMatches);
    const parentAreas=parentKey?coverage.filter(a=>norm(a.name)===parentKey):coverage;
