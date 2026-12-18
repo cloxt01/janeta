@@ -507,7 +507,7 @@ class DashboardController extends Controller
                     ->whereIn('customer_id', $customerIds)
                     ->get(['customer_id', 'fullname'])
                     ->keyBy(fn ($customer) => (string) $customer->customer_id);
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 report($exception);
             }
         }
