@@ -1,10 +1,14 @@
 @php
     // The explorer owns its data preparation so it does not depend on the old constellation partial.
-    $topologyPorts = collect($activeSlots ?? [])
+    $topologySlots = collect(data_get($monitorScan ?? [], 'slots', $activeSlots ?? []));
+    $topologyPorts = $topologySlots
         ->flatMap(fn ($slotScan) => collect($slotScan['ports'] ?? [])->map(fn ($port) => [
             ...$port,
-            'slot' => $slotScan['slot'] ?? null,
-        ]))->values();
+            'slot' => $slotScan['slot'] ?? $port['slot'] ?? null,
+        ]))
+        ->filter(fn ($port) => isset($port['slot'], $port['port']))
+        ->unique(fn ($port) => (int) $port['slot'].'/'.(int) $port['port'])
+        ->values();
 
     $zodiacSplit = fn ($value, $fallback) => collect(explode(',', (string) ($value ?? '')))
         ->map(fn ($item) => trim($item))->filter()->values()->all() ?: [$fallback];
@@ -68,20 +72,58 @@
     } catch (\Throwable $exception) {
         report($exception);
     }
-    // Resolve polygon-to-port membership from the persisted pivot in SQL.
-    // This avoids relying on the nested coverage payload assembled for the topology UI.
+    // Resolve polygon-to-port membership using the persisted pivot first.
+    // Legacy coverage rows without pivot links are matched by Billing sub-area name.
     $clusterPortKeys = collect();
     try {
-        $clusterSubAreaIds = $areaCoordinateRows->pluck('billing_sub_area_id')->filter()->unique()->values();
-        if ($clusterSubAreaIds->isNotEmpty() && $selectedMonitorOlt?->id) {
-            $clusterPortKeys = \Illuminate\Support\Facades\DB::table('olt_port_coverage_sub_areas as link')
+        $clusterSubAreaIds = $areaCoordinateRows->pluck('billing_sub_area_id')
+            ->filter()->map(fn ($id) => (int) $id)->unique()->values();
+
+        $clusterOltId = (int) ($selectedMonitorOlt?->id ?? data_get($monitorScan ?? [], 'olt_id', 0));
+        $clusterFrame = (int) ($monitorFrame ?? data_get($monitorScan ?? [], 'frame', 0));
+
+        if ($clusterSubAreaIds->isNotEmpty() && $clusterOltId > 0) {
+            $pivotRows = \Illuminate\Support\Facades\DB::table('olt_port_coverage_sub_areas as link')
                 ->join('olt_port_coverage_snapshots as coverage', 'coverage.id', '=', 'link.olt_port_coverage_snapshot_id')
-                ->where('coverage.olt_id', $selectedMonitorOlt->id)
-                ->where('coverage.frame', (int) ($monitorScan['frame'] ?? 0))
+                ->where('coverage.olt_id', $clusterOltId)
+                ->where('coverage.frame', $clusterFrame)
                 ->whereIn('link.billing_sub_area_id', $clusterSubAreaIds)
-                ->get(['link.billing_sub_area_id', 'coverage.slot', 'coverage.port'])
-                ->groupBy('billing_sub_area_id')
+                ->get(['link.billing_sub_area_id', 'coverage.slot', 'coverage.port']);
+
+            $clusterPortKeys = $pivotRows
+                ->groupBy(fn ($row) => (int) $row->billing_sub_area_id)
                 ->map(fn ($rows) => $rows->map(fn ($row) => (int) $row->slot.'/'.(int) $row->port)->unique()->values()->all());
+
+            // Fallback: older coverage rows may have textual sub_areas but no pivot.
+            $coverageTextRows = \Illuminate\Support\Facades\DB::table('olt_port_coverage_snapshots')
+                ->where('olt_id', $clusterOltId)
+                ->where('frame', $clusterFrame)
+                ->get(['slot', 'port', 'sub_areas', 'areas']);
+
+            $normalizeCoverageName = static fn ($value) => preg_replace('/[^A-Z0-9]/', '', mb_strtoupper(trim((string) $value)));
+
+            foreach ($areaCoordinateRows as $areaRow) {
+                $subAreaId = (int) ($areaRow->billing_sub_area_id ?? 0);
+                if ($subAreaId <= 0) continue;
+
+                $billingSubArea = $billingSubAreas->get($subAreaId);
+                $subAreaName = $billingSubArea?->sub_area_name;
+                if (! filled($subAreaName)) continue;
+
+                $wantedSubArea = $normalizeCoverageName($subAreaName);
+                $wantedArea = $normalizeCoverageName($billingSubArea?->area_name);
+
+                $textMatches = $coverageTextRows->filter(function ($row) use ($normalizeCoverageName, $wantedSubArea, $wantedArea) {
+                    $subAreaNames = collect(explode(',', (string) ($row->sub_areas ?? '')))->map($normalizeCoverageName);
+                    if (! $subAreaNames->contains($wantedSubArea)) return false;
+                    if ($wantedArea === '') return true;
+                    $areaNames = collect(explode(',', (string) ($row->areas ?? '')))->map($normalizeCoverageName);
+                    return $areaNames->isEmpty() || $areaNames->contains($wantedArea);
+                })->map(fn ($row) => (int) $row->slot.'/'.(int) $row->port);
+
+                $clusterPortKeys->put($subAreaId, collect($clusterPortKeys->get($subAreaId, []))
+                    ->merge($textMatches)->unique()->values()->all());
+            }
         }
     } catch (\Throwable $exception) {
         report($exception);
@@ -202,9 +244,10 @@ document.addEventListener('DOMContentLoaded', () => {
    const parentKey=norm(polygon.billingAreaName);
    // Match directly against persisted port-to-Billing-sub-area links.
    // The nested area/kelurahan hierarchy is retained only as a fallback.
-   const linkedKeys=Array.isArray(polygon.portKeys)?polygon.portKeys:[];
+   const linkedKeys=Array.isArray(polygon.portKeys)?polygon.portKeys.map(String):[];
    if(linkedKeys.length){
-    const linkedMatches=coveragePorts.filter(port=>linkedKeys.includes(String(port.slot)+'/'+String(port.port)));
+    const linkedSet=new Set(linkedKeys);
+    const linkedMatches=coveragePorts.filter(port=>linkedSet.has(String(port.slot)+'/'+String(port.port)));
     if(linkedMatches.length)return uniquePorts(linkedMatches);
    }
    const directMatches=coveragePorts.filter(port=>{
