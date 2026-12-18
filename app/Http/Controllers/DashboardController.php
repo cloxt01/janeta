@@ -412,6 +412,21 @@ class DashboardController extends Controller
             ->get()
             ->keyBy(fn (OltPortCoverageSnapshot $item): string => $item->slot.':'.$item->port);
 
+        $subAreaLinks = DB::table('olt_port_coverage_sub_areas as link')
+            ->join('olt_port_coverage_snapshots as snapshot', 'snapshot.id', '=', 'link.olt_port_coverage_snapshot_id')
+            ->where('snapshot.olt_id', $oltId)
+            ->where('snapshot.frame', $frame)
+            ->get(['snapshot.slot', 'snapshot.port', 'link.billing_sub_area_id'])
+            ->groupBy(fn ($row) => $row->slot.':'.$row->port);
+
+        $subAreaIds = $subAreaLinks->flatten(1)->pluck('billing_sub_area_id')->unique()->values();
+        $billingSubAreas = $subAreaIds->isEmpty()
+            ? collect()
+            : DB::connection('billing')->table('tbl_area_sub')
+                ->whereIn('id', $subAreaIds)
+                ->get(['id', 'sub_area_name', 'area_id'])
+                ->keyBy('id');
+
         foreach ($scan['slots'] as &$slotScan) {
             foreach ($slotScan['ports'] as &$port) {
                 $item = $coverage->get($slotScan['slot'].':'.$port['port']);
@@ -422,6 +437,14 @@ class DashboardController extends Controller
                     'kelurahans' => $item?->kelurahans,
                     'areas' => $item?->areas,
                     'subAreas' => $item?->sub_areas,
+                    'subAreaItems' => ($subAreaLinks->get($slotScan['slot'].':'.$port['port'], collect()))
+                        ->map(fn ($link) => $billingSubAreas->get($link->billing_sub_area_id))
+                        ->filter()
+                        ->map(fn ($subArea) => [
+                            'id' => (int) $subArea->id,
+                            'name' => $subArea->sub_area_name,
+                            'areaId' => (int) $subArea->area_id,
+                        ])->values()->all(),
                 ];
             }
             unset($port);
