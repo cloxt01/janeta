@@ -178,7 +178,12 @@ document.addEventListener('DOMContentLoaded', () => {
    const key=Number(polygon.billingSubAreaId||0),nameKey=norm(polygon.billingSubAreaName||polygon.name),parentKey=norm(polygon.billingAreaName),found=[];
    const parentAreas=parentKey?coverage.filter(a=>norm(a.name)===parentKey):coverage;
    parentAreas.forEach(area=>(area.kelurahans||[]).forEach(kel=>(kel.subAreas||[]).forEach(sub=>{
-    if((key>0&&Number(sub.id)===key)||(key===0&&norm(sub.name)===nameKey))found.push(...(sub.ports||[]));
+    // Prefer the Billing primary key. Only use the legacy name while the
+    // coverage row has no ID link yet; never cross-match two mapped IDs.
+    const idMatch=key>0&&Number(sub.id)===key;
+    const legacyNameMatch=key>0&&!sub.id&&norm(sub.name)===nameKey;
+    const unmappedNameMatch=key===0&&norm(sub.name)===nameKey;
+    if(idMatch||legacyNameMatch||unmappedNameMatch)found.push(...(sub.ports||[]));
    })));
    if(found.length)return uniquePorts(found);
    const parentArea=coverage.find(a=>norm(a.name)===nameKey);
