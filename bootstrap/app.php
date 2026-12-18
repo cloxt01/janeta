@@ -35,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'location.required' => EnsureLocationAuthorized::class,
             'api.response' => ApiResponse::class,
+            'atlas.access' => \\App\\Http\\Middleware\\EnsureAtlasAccess::class,
             'admin' => AdminMiddleware::class,
             'permission' => CheckPermission::class,
             'api.client' => AuthenticateApiClient::class,
