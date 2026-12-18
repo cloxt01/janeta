@@ -8,6 +8,7 @@ use App\Models\Olt;
 use App\Models\OntSnapshot;
 use App\Models\Incident;
 use App\Models\OltPortSnapshot;
+use App\Models\OltPortCoverageSnapshot;
 use App\Models\OltPortDescription;
 use App\Services\PortMonitorSnapshotBuilder;
 use Illuminate\Http\RedirectResponse;
@@ -169,14 +170,13 @@ class DashboardController extends Controller
                 'customer_id', 'description', 'last_down_time', 'last_down_cause', 'last_scraped_at',
             ]);
 
-        // Customer details live in the external RADIUS/Billing database.
-        // Keep the dashboard available even when the billing connection is unavailable.
+        // Resolve customer names in one batch from the Billing database.
+        $billingCustomers = collect();
         $customerIds = $recentDownOnts->pluck('customer_id')
-            ->filter(fn ($customerId) => filled($customerId))
+            ->filter(fn ($id) => filled($id))
             ->unique()
             ->values();
 
-        $billingCustomers = collect();
         if ($customerIds->isNotEmpty()) {
             try {
                 $billingCustomers = DB::connection('billing')
@@ -184,13 +184,14 @@ class DashboardController extends Controller
                     ->whereIn('customer_id', $customerIds)
                     ->get(['customer_id', 'fullname', 'status_customer'])
                     ->keyBy('customer_id');
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 report($exception);
             }
         }
 
         $recentDownOnts->each(function ($ont) use ($billingCustomers): void {
-            $customer = $billingCustomers->get($ont->customer_id);
+            $customer = $billingCustomers->get((string) $ont->customer_id);
+            $ont->customer_id = $customer?->customer_id ?? $ont->customer_id;
             $ont->customer_name = $customer?->fullname;
             $ont->customer_status = $customer?->status_customer;
         });
@@ -222,6 +223,8 @@ class DashboardController extends Controller
                 $monitorError = 'Belum ada snapshot port untuk OLT dan frame ini. Jalankan scheduler scraper terlebih dahulu.';
             } else {
                 $monitorScan = $snapshotBuilder->build($selectedMonitorOlt->name, $monitorFrame, $portSnapshots);
+                $monitorScan['olt_id'] = (int) $selectedMonitorOlt->id;
+                $monitorScan['frame'] = $monitorFrame;
                 $monitorScan['scanned_at'] = $portSnapshots->max('scanned_at');
 
                 $ontHealthByPort = OntSnapshot::query()
@@ -265,6 +268,10 @@ class DashboardController extends Controller
                     unset($port);
                 }
                 unset($slotScan);
+
+                $monitorScan = $this->attachPortCoverage($monitorScan, $selectedMonitorOlt->id, $monitorFrame);
+                $monitorScan = $this->attachPortRkLocations($monitorScan, $selectedMonitorOlt->id, $monitorFrame);
+                $monitorScan = $this->attachPortOntDetails($monitorScan, $selectedMonitorOlt->id, $monitorFrame);
             }
         }
 
@@ -293,11 +300,37 @@ class DashboardController extends Controller
             ];
         }
 
-        $dashboardPreference = DB::table('user_dashboard_preferences')->where('user_id', $request->user()->id)->first();
-        $dashboardWidgets = $dashboardPreference ? (json_decode($dashboardPreference->widgets ?? '[]', true) ?: []) : ['network-metrics', 'port-topology', 'olt-fleet', 'recent-down-onts'];
+        $dashboardPreference = DB::table('user_dashboard_preferences')
+            ->where('user_id', $request->user()->id)
+            ->first();
 
-        $dashboardPreference = DB::table('user_dashboard_preferences')->where('user_id', $request->user()->id)->first();
-        $dashboardWidgets = $dashboardPreference ? (json_decode($dashboardPreference->widgets ?? '[]', true) ?: []) : ['network-metrics', 'port-topology', 'olt-fleet', 'recent-down-onts'];
+        $roleIds = $request->user()->roles()->pluck('roles.id');
+        $roleWidgetSettings = DB::table('dashboard_role_widgets')
+            ->whereIn('role_id', $roleIds)
+            ->get();
+
+        $allowedDashboardWidgets = $roleWidgetSettings
+            ->where('allowed', true)
+            ->pluck('widget_key')
+            ->unique()
+            ->values()
+            ->all();
+        $requiredDashboardWidgets = $roleWidgetSettings
+            ->where('required', true)
+            ->pluck('widget_key')
+            ->unique()
+            ->values()
+            ->all();
+
+        $savedDashboardWidgets = $dashboardPreference
+            ? (json_decode($dashboardPreference->widgets ?? '[]', true) ?: $allowedDashboardWidgets)
+            : $allowedDashboardWidgets;
+
+        // A saved preference can never expose a widget denied by the user's role.
+        $dashboardWidgets = array_values(array_unique(array_merge(
+            array_intersect($savedDashboardWidgets, $allowedDashboardWidgets),
+            $requiredDashboardWidgets
+        )));
 
         return view('dashboard.index', [
             'dashboardWidgets' => $dashboardWidgets,
@@ -346,6 +379,8 @@ class DashboardController extends Controller
         }
 
         $scan = $snapshotBuilder->build($olt->name, $frame, $snapshots);
+        $scan['olt_id'] = (int) $olt->id;
+        $scan['frame'] = $frame;
         $scan['scanned_at'] = $snapshots->max('scanned_at');
         $positions = collect($scan['slots'])->flatMap(fn (array $slotScan) =>
             collect($slotScan['ports'])->map(fn (array $port) => [
@@ -364,7 +399,183 @@ class DashboardController extends Controller
         }
         unset($slotScan);
 
+        $scan = $this->attachPortCoverage($scan, $olt->id, $frame);
+        $scan = $this->attachPortRkLocations($scan, $olt->id, $frame);
+        $scan = $this->attachPortOntDetails($scan, $olt->id, $frame);
+
         return [$scan, null];
+    }
+
+    /**
+     * Attach the persisted unique geographic coverage to each port in a topology scan.
+     */
+    private function attachPortCoverage(array $scan, int $oltId, int $frame): array
+    {
+        $coverage = OltPortCoverageSnapshot::query()
+            ->where('olt_id', $oltId)
+            ->where('frame', $frame)
+            ->get()
+            ->keyBy(fn (OltPortCoverageSnapshot $item): string => $item->slot.':'.$item->port);
+
+        $subAreaLinks = DB::table('olt_port_coverage_sub_areas as link')
+            ->join('olt_port_coverage_snapshots as snapshot', 'snapshot.id', '=', 'link.olt_port_coverage_snapshot_id')
+            ->where('snapshot.olt_id', $oltId)
+            ->where('snapshot.frame', $frame)
+            ->get(['snapshot.slot', 'snapshot.port', 'link.billing_sub_area_id'])
+            ->groupBy(fn ($row) => $row->slot.':'.$row->port);
+
+        $subAreaIds = $subAreaLinks->flatten(1)->pluck('billing_sub_area_id')->unique()->values();
+        $billingSubAreas = $subAreaIds->isEmpty()
+            ? collect()
+            : DB::connection('billing')->table('tbl_area_sub as sa')
+                ->leftJoin('tbl_area as a', 'a.id', '=', 'sa.area_id')
+                ->whereIn('sa.id', $subAreaIds)
+                ->get(['sa.id', 'sa.sub_area_name', 'sa.area_id', 'a.area_name'])
+                ->keyBy(fn ($subArea) => (int) $subArea->id);
+
+        foreach ($scan['slots'] as &$slotScan) {
+            foreach ($slotScan['ports'] as &$port) {
+                $item = $coverage->get($slotScan['slot'].':'.$port['port']);
+                $port['coverage'] = [
+                    'totalCustomer' => (int) ($item?->total_customer ?? 0),
+                    'branches' => $item?->branches,
+                    'cities' => $item?->cities,
+                    'kelurahans' => $item?->kelurahans,
+                    'areas' => $item?->areas,
+                    'subAreas' => $item?->sub_areas,
+                    'subAreaItems' => ($subAreaLinks->get($slotScan['slot'].':'.$port['port'], collect()))
+                        ->map(fn ($link) => $billingSubAreas->get($link->billing_sub_area_id))
+                        ->filter()
+                        ->map(fn ($subArea) => [
+                            'id' => (int) $subArea->id,
+                            'name' => $subArea->sub_area_name,
+                            'areaId' => (int) $subArea->area_id,
+                            'areaName' => $subArea->area_name,
+                        ])->values()->all(),
+                ];
+            }
+            unset($port);
+        }
+        unset($slotScan);
+
+        return $scan;
+    }
+
+
+    /**
+     * Attach RK coordinates from the external radius schema to each OLT port.
+     * The radius database is queried through Laravel's existing billing connection.
+     */
+    private function attachPortRkLocations(array $scan, int $oltId, int $frame): array
+    {
+        try {
+            $portRks = DB::table('olt_port_descriptions')
+                ->where('olt_id', $oltId)
+                ->where('frame', $frame)
+                ->whereNotNull('rk_id')
+                ->get(['slot', 'port', 'rk_id'])
+                ->keyBy(fn ($item): string => $item->slot.':'.$item->port);
+
+            $rkIds = $portRks->pluck('rk_id')->filter()->unique()->values();
+            $rks = $rkIds->isEmpty()
+                ? collect()
+                : DB::connection('billing')->table('tbl_rk')
+                    ->whereIn('id', $rkIds)
+                    ->get(['id', 'rk_name', 'longitude', 'latitude', 'lokasi'])
+                    ->keyBy('id');
+
+            foreach ($scan['slots'] as &$slotScan) {
+                foreach ($slotScan['ports'] as &$port) {
+                    $mapping = $portRks->get($slotScan['slot'].':'.$port['port']);
+                    $rk = $mapping ? $rks->get($mapping->rk_id) : null;
+
+                    $port['rk_id'] = $mapping ? (int) $mapping->rk_id : null;
+                    $port['rk'] = $rk ? [
+                        'id' => (int) $rk->id,
+                        'name' => $rk->rk_name,
+                        'location' => $rk->lokasi,
+                        'longitude' => (float) $rk->longitude,
+                        'latitude' => (float) $rk->latitude,
+                    ] : null;
+                }
+                unset($port);
+            }
+            unset($slotScan);
+        } catch (\Throwable $exception) {
+            report($exception);
+            foreach ($scan['slots'] as &$slotScan) {
+                foreach ($slotScan['ports'] as &$port) {
+                    $port['rk_id'] = null;
+                    $port['rk'] = null;
+                }
+                unset($port);
+            }
+            unset($slotScan);
+        }
+
+        return $scan;
+    }
+
+    /**
+     * Attach ONT/customer details for the combined geographic map popups.
+     * Customer names are resolved from the existing Billing connection in one batch.
+     */
+    private function attachPortOntDetails(array $scan, int $oltId, int $frame): array
+    {
+        $onts = OntSnapshot::query()
+            ->where('olt_id', $oltId)
+            ->where('frame', $frame)
+            ->get(['slot', 'port', 'ont_id', 'serial_number', 'customer_id', 'run_state', 'last_down_time', 'last_down_cause']);
+
+        $customerIds = $onts->pluck('customer_id')->filter()->unique()->values();
+        $customers = collect();
+
+        if ($customerIds->isNotEmpty()) {
+            try {
+                $customers = DB::connection('billing')
+                    ->table('tbl_customers as c')
+                    ->leftJoin('tbl_area_sub as sa', function ($join): void {
+                        $join->on(DB::raw('CAST(c.sub_area_id AS UNSIGNED)'), '=', 'sa.id')
+                            ->on(DB::raw('CAST(c.area_id AS UNSIGNED)'), '=', 'sa.area_id');
+                    })
+                    ->whereIn('c.customer_id', $customerIds)
+                    ->get([
+                        'c.customer_id',
+                        'c.fullname',
+                        'sa.id as billing_sub_area_id',
+                        'sa.sub_area_name as billing_sub_area_name',
+                    ])
+                    ->keyBy(fn ($customer) => (string) $customer->customer_id);
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        $ontsByPort = $onts->groupBy(fn ($ont) => $ont->slot.':'.$ont->port);
+
+        foreach ($scan['slots'] as &$slotScan) {
+            foreach ($slotScan['ports'] as &$port) {
+                $portOnts = $ontsByPort->get($slotScan['slot'].':'.$port['port'], collect());
+                $port['onts'] = $portOnts->map(function ($ont) use ($customers): array {
+                    $customer = $customers->get((string) $ont->customer_id);
+                    return [
+                        'ontId' => $ont->ont_id,
+                        'serialNumber' => $ont->serial_number,
+                        'customerId' => $ont->customer_id,
+                        'customerName' => $customer?->fullname,
+                        'billingSubAreaId' => $customer?->billing_sub_area_id ? (int) $customer->billing_sub_area_id : null,
+                        'billingSubAreaName' => $customer?->billing_sub_area_name,
+                        'status' => strtolower((string) $ont->run_state) === 'online' ? 'online' : 'offline',
+                        'lastDownTime' => $ont->last_down_time,
+                        'lastDownCause' => $ont->last_down_cause,
+                    ];
+                })->values()->all();
+            }
+            unset($port);
+        }
+        unset($slotScan);
+
+        return $scan;
     }
 
     /**
@@ -396,12 +607,32 @@ class DashboardController extends Controller
             'olt_id' => $oltId, 'frame' => $frame, 'slot' => $port->slot, 'port' => $port->port,
         ]);
         $descriptions = OltPortDescription::forPositions($positions);
+        $coverage = OltPortCoverageSnapshot::query()
+            ->where('olt_id', $oltId)
+            ->where('frame', $frame)
+            ->get()
+            ->keyBy(fn (OltPortCoverageSnapshot $item): string => $item->slot.':'.$item->port);
+        $coverageSubAreaLinks = DB::table('olt_port_coverage_sub_areas as link')
+            ->join('olt_port_coverage_snapshots as snapshot', 'snapshot.id', '=', 'link.olt_port_coverage_snapshot_id')
+            ->where('snapshot.olt_id', $oltId)
+            ->where('snapshot.frame', $frame)
+            ->get(['snapshot.slot', 'snapshot.port', 'link.billing_sub_area_id'])
+            ->groupBy(fn ($row) => $row->slot.':'.$row->port);
+        $coverageSubAreaIds = $coverageSubAreaLinks->flatten(1)->pluck('billing_sub_area_id')->unique()->values();
+        $coverageSubAreas = $coverageSubAreaIds->isEmpty()
+            ? collect()
+            : DB::connection('billing')->table('tbl_area_sub as sa')
+                ->leftJoin('tbl_area as a', 'a.id', '=', 'sa.area_id')
+                ->whereIn('sa.id', $coverageSubAreaIds)
+                ->get(['sa.id', 'sa.sub_area_name', 'sa.area_id', 'a.area_name'])
+                ->keyBy('id');
         $health = OntSnapshot::query()
             ->where('olt_id', $oltId)->where('frame', $frame)
             ->get(['slot', 'port', 'ont_id', 'run_state', 'last_down_time', 'last_down_cause'])
             ->groupBy(fn ($ont) => $ont->slot.':'.$ont->port);
 
-        $data = $snapshots->map(function (OltPortSnapshot $port) use ($oltId, $frame, $descriptions, $health): array {
+        $data = $snapshots->map(function (OltPortSnapshot $port) use ($oltId, $frame, $descriptions, $health, $coverage, $coverageSubAreaLinks, $coverageSubAreas): array {
+            $coverageRow = $coverage->get($port->slot.':'.$port->port);
             $latestDown = $health->get($port->slot.':'.$port->port, collect())
                 ->filter(fn ($ont) => strtolower((string) $ont->run_state) === 'offline')
                 ->sortByDesc(function ($ont): int {
@@ -421,6 +652,23 @@ class DashboardController extends Controller
                 'state' => (int) $port->online > 0 ? 'online' : ((int) $port->total_ont > 0 ? 'offline' : 'inactive'),
                 'scanned_at' => $port->scanned_at?->toIso8601String(),
                 'description' => $descriptions->get(OltPortDescription::positionKey($oltId, $frame, $port->slot, $port->port)),
+                'total_customer' => (int) ($coverageRow?->total_customer ?? 0),
+                'branches' => $coverageRow?->branches,
+                'cities' => $coverageRow?->cities,
+                'kelurahans' => $coverageRow?->kelurahans,
+                'areas' => $coverageRow?->areas,
+                'sub_areas' => $coverageRow?->sub_areas,
+                'sub_area_ids' => ($coverageSubAreaLinks->get($port->slot.':'.$port->port, collect()))
+                    ->pluck('billing_sub_area_id')->map(fn ($id) => (int) $id)->values()->all(),
+                'sub_area_items' => ($coverageSubAreaLinks->get($port->slot.':'.$port->port, collect()))
+                    ->map(fn ($link) => $coverageSubAreas->get($link->billing_sub_area_id))
+                    ->filter()
+                    ->map(fn ($subArea) => [
+                        'id' => (int) $subArea->id,
+                        'name' => $subArea->sub_area_name,
+                        'area_id' => (int) $subArea->area_id,
+                        'area_name' => $subArea->area_name,
+                    ])->values()->all(),
                 'last_down_ont' => $latestDown?->ont_id,
                 'last_down_time' => $latestDown?->last_down_time,
                 'last_down_cause' => $latestDown?->last_down_cause,
