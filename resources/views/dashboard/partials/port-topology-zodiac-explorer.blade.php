@@ -35,7 +35,7 @@
         })
         ->groupBy('name')
         ->map(function ($areaItems, $areaName) use ($zodiacSplit) {
-            $areaPorts = $areaItems->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''));
+            $areaPorts = $areaItems->pluck('port')->unique(fn ($port) => ($port['olt_id'] ?? 0).':'.($port['slot'] ?? '').'/'.($port['port'] ?? ''));
             $kelurahans = $areaPorts->flatMap(function ($port) use ($zodiacSplit) {
                 return collect($zodiacSplit($port['coverage']['kelurahans'] ?? null, 'Tanpa Kelurahan'))
                     ->map(fn ($name) => ['name' => $name, 'port' => $port]);
@@ -276,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\s+/,'').replace(/[^A-Z0-9]/g,'');
   const esc=v=>String(v??'-').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
   const fmt=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
-  const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[String(p.slot)+'/'+String(p.port),p])).values()];
+  const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[String(p.olt_id??p.oltId??'')+':'+String(p.slot)+'/'+String(p.port),p])).values()];
   const clusterPorts=polygon=>{
    const finish=(ports,strategy,extra={})=>{const unique=uniquePorts(ports);polygon.__topologyDebug={strategy,linkedKeyCount:Array.isArray(polygon.portKeys)?polygon.portKeys.length:0,...extra};return unique;};
    const key=Number(polygon.billingSubAreaId||0);
@@ -381,7 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const data=JSON.parse(root.querySelector('[data-zodiac-data]')?.textContent||'[]'),path=[];
         const NS='http://www.w3.org/2000/svg',fmt=n=>new Intl.NumberFormat('id-ID').format(n||0);
         const portsOf=n=>n?.ports||[];
-        const uniq=ports=>[...new Map(ports.map(p=>[String(p.slot)+'/'+String(p.port),p])).values()];
+        const uniq=ports=>[...new Map(ports.map(p=>[String(p.olt_id??p.oltId??'')+':'+String(p.slot)+'/'+String(p.port),p])).values()];
         const descendants=nodes=>uniq(nodes.flatMap(n=>portsOf(n)));
         const stats=ports=>ports.reduce((s,p)=>{s.ont+=Number(p.totalOnt||0);s.online+=Number(p.online||0);s.offline+=Number(p.offline||0);s.los+=Number(p.los||0);s.customers+=Number(p.coverage?.totalCustomer||0);return s;},{ont:0,online:0,offline:0,los:0,customers:0});
         const el=(tag,attrs={},txt)=>{const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(txt!==undefined)n.textContent=txt;return n;};
