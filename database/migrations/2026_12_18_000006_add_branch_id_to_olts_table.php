@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::table('olts', function (Blueprint $table): void {
             // References hris_branch.id on the separate Billing connection.
             // No cross-database foreign key is created.
-            $table->unsignedBigInteger('branch_id')->nullable()->after('name');
+            $table->integer('branch_id')->nullable()->after('name');
             $table->index('branch_id', 'olts_branch_id_index');
         });
     }
