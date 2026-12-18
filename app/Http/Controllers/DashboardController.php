@@ -459,7 +459,7 @@ class DashboardController extends Controller
 
     /**
      * Attach RK coordinates from the external radius schema to each OLT port.
-     * The radius database is queried through the existing mysql connection.
+     * The radius database is queried through Laravel's existing billing connection.
      */
     private function attachPortRkLocations(array $scan, int $oltId, int $frame): array
     {
@@ -474,7 +474,7 @@ class DashboardController extends Controller
             $rkIds = $portRks->pluck('rk_id')->filter()->unique()->values();
             $rks = $rkIds->isEmpty()
                 ? collect()
-                : DB::table('radius.tbl_rk')
+                : DB::connection('billing')->table('tbl_rk')
                     ->whereIn('id', $rkIds)
                     ->get(['id', 'rk_name', 'longitude', 'latitude', 'lokasi'])
                     ->keyBy('id');
