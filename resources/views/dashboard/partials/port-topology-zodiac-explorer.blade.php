@@ -467,11 +467,12 @@ document.addEventListener('DOMContentLoaded', () => {
    const statusClass=type==='Customer'?(String(item.status||item.runState||'').toLowerCase()==='online'?'is-online':'is-offline'):type==='Branch'?'is-online':stats.los?'is-los':stats.offline?'is-offline':'is-online';
    const title=type==='Customer'?(item.customerName||item.customerId||'Customer'):item.name||(type==='Port'?'Port '+item.slot+'/'+item.port:type+' '+(item.id||''));
    const subtitle=type==='Customer'?'Customer ID: '+(item.customerId||'-')+' · ONT ID: '+(item.ontId||'-'):type==='Branch'?'Data lokasi Billing HRIS':type==='Port'?(item.oltName||item.olt_name||'OLT')+' · Slot '+item.slot+' / Port '+item.port:(item.location||item.billingSubAreaName||item.billingAreaName||item.type||'Geographic network');
-   const customerTargets=[];\n   const portHtml=list.map((p,index)=>{
+   const customerTargets=[];
+   const portHtml=list.map((p,index)=>{
     const customers=(p.onts||[]).map(o=>{
      const id=String(o.customerId||'');
-     const inspect=id&&customerUrlTemplate?'<a class="jn-geo-popup-action" href="'+esc(customerUrlTemplate.replace('__CUSTOMER_ID__',encodeURIComponent(id)))+'">Inspect customer</a>':'';
-     return '<li><span><b>'+esc(o.customerName||id||'Nama belum tersedia')+'</b><small>'+esc(id||'Tanpa ID')+' · '+esc(o.status||'Unknown')+' · ONT '+esc(o.ontId||'-')+'</small></span>'+inspect+'</li>';
+     const customerIndex=customerTargets.push(o)-1;
+     return '<li><span><b>'+esc(o.customerName||id||'Nama belum tersedia')+'</b><small>'+esc(id||'Tanpa ID')+' · '+esc(o.status||'Unknown')+' · ONT '+esc(o.ontId||'-')+'</small></span><button type="button" class="jn-geo-popup-action" data-inspect-customer="'+customerIndex+'">Inspect customer</button></li>';
     }).join('')||'<li class="jn-geo-popup-muted">Data customer belum tersedia di snapshot port.</li>';
     const oltId=Number(p.oltId||p.olt_id||0);
     return '<details class="jn-geo-popup-port"><summary><span>'+esc(p.oltName||p.olt_name||'OLT')+' · '+esc(p.slot)+'/'+esc(p.port)+'</span><b>'+number(p.totalOnt)+' ONT</b></summary>'
@@ -494,7 +495,11 @@ document.addEventListener('DOMContentLoaded', () => {
    activeDetailPopup=new maplibregl.Popup({closeButton:true,closeOnClick:false,maxWidth:'440px',offset:16})
     .setLngLat(lngLat).setHTML(html).addTo(map);
    const popupElement=activeDetailPopup.getElement();
-   popupElement?.querySelectorAll('[data-inspect-customer]').forEach(button=>button.addEventListener('click',()=>{\n    const customer=customerTargets[Number(button.dataset.inspectCustomer)];\n    if(customer)showDetail(customer,'Customer',lngLat);\n   }));\n   popupElement?.querySelectorAll('[data-inspect-port]').forEach(button=>button.addEventListener('click',()=>{
+   popupElement?.querySelectorAll('[data-inspect-customer]').forEach(button=>button.addEventListener('click',()=>{
+    const customer=customerTargets[Number(button.dataset.inspectCustomer)];
+    if(customer)showDetail(customer,'Customer',lngLat);
+   }));
+   popupElement?.querySelectorAll('[data-inspect-port]').forEach(button=>button.addEventListener('click',()=>{
     const port=list[Number(button.dataset.inspectPort)];
     if(port)showDetail(port,'Port',lngLat);
    }));
