@@ -330,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderLayers(){
    const query=norm(search?.value||'');
    const visible=clusterRows.filter(a=>layerState.clusters&&(!query||norm([a.name,a.billingSubAreaName,a.billingAreaName].join(' ')).includes(query)||(a.ports||[]).some(p=>(p.onts||[]).some(o=>norm([o.customerName,o.customerId,o.serialNumber,o.sn].join(' ')).includes(query)))));
-   const geo={type:'FeatureCollection',features:visible.filter(a=>(a.coordinates||[]).length>=3).map(a=>({type:'Feature',properties:{...a,stats:a.stats},geometry:{type:'Polygon',coordinates:[a.coordinates.map(p=>[Number(p[0]),Number(p[1])])]}}))};
+   const geo={type:'FeatureCollection',features:visible.filter(a=>(a.coordinates||[]).length>=3).map(a=>({type:'Feature',properties:{name:a.name,billingSubAreaName:a.billingSubAreaName,state:a.state,ont:a.stats.ont,online:a.stats.online,offline:a.stats.offline,los:a.stats.los},geometry:{type:'Polygon',coordinates:[a.coordinates.map(p=>[Number(p[0]),Number(p[1])])]}}))};
    const layers=[];
    if(layerState.heatmap){
     const heatData=rkPoints.map(r=>({position:r.position,weight:totals(r.ports||[]).offline+totals(r.ports||[]).los*2})).filter(d=>d.weight>0);
