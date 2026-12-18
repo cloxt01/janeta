@@ -568,6 +568,7 @@ class DashboardController extends Controller
                     ->get([
                         'c.customer_id',
                         'c.fullname',
+                        'sa.id as sub_area_id',
                         'sa.sub_area_name as sub_area_name',
                     ])
                     ->keyBy(fn ($customer) => (string) $customer->customer_id);
@@ -588,6 +589,7 @@ class DashboardController extends Controller
                         'serialNumber' => $ont->serial_number,
                         'customerId' => $ont->customer_id,
                         'customerName' => $customer?->fullname,
+                        'subAreaId' => $customer?->sub_area_id ? (int) $customer->sub_area_id : null,
                         'subAreaName' => $customer?->sub_area_name,
                         'status' => strtolower((string) $ont->run_state) === 'online' ? 'online' : 'offline',
                         'lastDownTime' => $ont->last_down_time,
