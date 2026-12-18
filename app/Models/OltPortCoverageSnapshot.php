@@ -23,14 +23,9 @@ class OltPortCoverageSnapshot extends Model
         'last_synced_at',
     ];
 
-    public function subAreas()
+    public function subAreaLinks()
     {
-        return $this->belongsToMany(
-            \App\Models\BillingSubArea::class,
-            'olt_port_coverage_sub_areas',
-            'olt_port_coverage_snapshot_id',
-            'billing_sub_area_id'
-        );
+        return $this->hasMany(OltPortCoverageSubArea::class, 'olt_port_coverage_snapshot_id');
     }
 
     protected function casts(): array
