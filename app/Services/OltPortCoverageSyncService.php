@@ -87,6 +87,7 @@ final class OltPortCoverageSyncService
             ->all();
 
         $regions = collect();
+        $regionLookupSucceeded = true;
 
         if ($customerIds !== []) {
             try {
@@ -126,6 +127,7 @@ final class OltPortCoverageSyncService
                     'error' => $exception->getMessage(),
                 ]);
                 $regions = collect();
+                $regionLookupSucceeded = false;
             }
         }
 
@@ -158,11 +160,13 @@ final class OltPortCoverageSyncService
             ->unique()
             ->values();
 
-        DB::table('olt_port_coverage_sub_areas')
-            ->where('olt_port_coverage_snapshot_id', $snapshot->id)
-            ->delete();
+        if ($regionLookupSucceeded) {
+            DB::table('olt_port_coverage_sub_areas')
+                ->where('olt_port_coverage_snapshot_id', $snapshot->id)
+                ->delete();
+        }
 
-        if ($subAreaIds->isNotEmpty()) {
+        if ($regionLookupSucceeded && $subAreaIds->isNotEmpty()) {
             DB::table('olt_port_coverage_sub_areas')->insert(
                 $subAreaIds->map(fn (int $id) => [
                     'olt_port_coverage_snapshot_id' => $snapshot->id,
