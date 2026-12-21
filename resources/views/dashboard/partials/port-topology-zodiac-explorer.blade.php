@@ -237,29 +237,6 @@
             ];
         })->values();
 
-    // RK membership comes directly from Billing, not from shared GPON ports.
-    // Include every customer assigned to the RK, regardless of service status.
-    $rkCustomers = collect();
-    $rkCustomerLoadFailed = false;
-    try {
-        $rkIds = $rkLocations->pluck('id')->filter()->unique()->values();
-        if ($rkIds->isNotEmpty()) {
-            $rkCustomers = \Illuminate\Support\Facades\DB::connection('billing')
-                ->table('tbl_customers as c')
-                ->leftJoin('tbl_area_sub as sa', function ($join): void {
-                    $join->on(\Illuminate\Support\Facades\DB::raw('CAST(c.sub_area_id AS UNSIGNED)'), '=', 'sa.id')
-                        ->on(\Illuminate\Support\Facades\DB::raw('CAST(c.area_id AS UNSIGNED)'), '=', 'sa.area_id');
-                })
-                ->whereIn('c.rk_id', $rkIds)
-                ->get(['c.rk_id', 'c.customer_id', 'c.fullname', 'c.status_customer',
-                    'c.sub_area_id', 'sa.sub_area_name'])
-                ->groupBy(fn ($customer) => (int) $customer->rk_id);
-        }
-    } catch (\Throwable $exception) {
-        report($exception);
-        $rkCustomerLoadFailed = true;
-    }
-
     // Complete OLT → RK port membership from olt_port_descriptions, not only ports
     // currently present in snapshots. Snapshot stats are merged when available.
     try {
@@ -308,25 +285,32 @@
     } catch (\Throwable $exception) {
         report($exception);
     }
-    $rkLocations = $rkLocations->map(function ($rk) use ($rkCustomers, $rkCustomerLoadFailed) {
-        $customers = $rkCustomers->get((int) $rk['id'], collect());
-        $rk['customerLoadFailed'] = $rkCustomerLoadFailed;
-        $rk['customerGroups'] = $customers->groupBy(fn ($c) => (string) ($c->sub_area_id ?? ''))
+    // Resolve actual ONT customers from the RK's assigned ports. Billing sub-area
+    // is supplied by attachPortOntDetails; do not assume tbl_customers has rk_id.
+    $rkLocations = $rkLocations->map(function ($rk) {
+        $customers = collect($rk['ports'])->flatMap(function ($port) {
+            return collect($port['onts'] ?? [])->map(function ($ont) use ($port) {
+                return array_merge($ont, [
+                    'oltId' => $port['oltId'],
+                    'oltName' => $port['oltName'],
+                    'slot' => $port['slot'],
+                    'port' => $port['port'],
+                ]);
+            });
+        })->filter(fn ($ont) => filled($ont['customerId'] ?? null))
+          ->unique(fn ($ont) => (string) $ont['customerId'])->values();
+        $rk['customerGroups'] = $customers
+            ->groupBy(fn ($c) => (string) ($c['subAreaId'] ?? ''))
             ->map(function ($items) {
                 $first = $items->first();
                 return [
-                    'subAreaId' => $first->sub_area_id,
-                    'name' => $first->sub_area_name ?: 'Tanpa sub-area',
-                    'customers' => $items->map(fn ($c) => [
-                        'customerId' => (string) $c->customer_id,
-                        'customerName' => $c->fullname,
-                        'serviceStatus' => $c->status_customer,
-                        'subAreaId' => $c->sub_area_id,
-                        'subAreaName' => $c->sub_area_name ?: 'Tanpa sub-area',
-                    ])->values(),
+                    'subAreaId' => $first['subAreaId'] ?? null,
+                    'name' => $first['subAreaName'] ?? 'Tanpa sub-area',
+                    'customers' => $items->values()->all(),
                 ];
             })->sortBy('name')->values();
         $rk['customerCount'] = $customers->count();
+        $rk['customerLoadFailed'] = false;
         return $rk;
     })->values();
 @endphp
@@ -554,7 +538,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ? '<p class="jn-geo-popup-muted">Gagal memuat pelanggan Billing.</p>'
     : '<div class="jn-geo-popup-section-head"><b>PELANGGAN PER SUB-AREA</b><span>'+number(item.customerCount)+' CUSTOMER</span></div>'
       +(item.customerGroups||[]).map(group=>'<details class="jn-geo-popup-port"><summary><span>'+esc(group.name)+'</span><b>'+number((group.customers||[]).length)+' customer</b></summary><ul class="jn-geo-popup-customers">'
-       +(group.customers||[]).map(c=>{const idx=customerTargets.push(c)-1;return '<li><span><b>'+esc(c.customerName||c.customerId)+'</b><small>'+esc(c.customerId)+' · '+esc(c.serviceStatus||'-')+'</small></span><button type="button" class="jn-geo-popup-action" data-inspect-customer="'+idx+'">Inspect customer</button></li>';}).join('')
+       +(group.customers||[]).map(c=>{const idx=customerTargets.push(c)-1;return '<li><span><b>'+esc(c.customerName||c.customerId)+'</b><small>'+esc(c.customerId)+' · '+esc(c.status||'-')+'</small></span><button type="button" class="jn-geo-popup-action" data-inspect-customer="'+idx+'">Inspect customer</button></li>';}).join('')
        +'</ul></details>').join('')||''):'';
    const html='<div class="jn-geo-popup-card"><div class="jn-geo-popup-kicker">'+esc(type)+' INTELLIGENCE</div><div class="jn-geo-popup-title">'+esc(title)+'</div><div class="jn-geo-popup-subtitle">'+esc(subtitle)+'</div>'
     +'<span class="jn-geo-status '+statusClass+'">'+status+'</span>'
