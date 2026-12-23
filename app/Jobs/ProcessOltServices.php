@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Events\OltActivityUpdated;
 use App\Events\OltServiceRequestUpdated;
 use App\Models\OltServiceRequest;
+use App\Models\OntSnapshot;
 use App\Models\OntAuditLog;
 use App\Models\WhitelistEntry;
 use App\Models\User;
@@ -395,12 +396,69 @@ class ProcessOltServices implements ShouldQueue
         $result = $bySerial
             ? $service->bySerial(strtoupper($id))
             : $service->apiVersion($id);
+
+        if ($result) {
+            $result = $this->applySnapshotIdentity($result, $id, $bySerial);
+        }
+
         if ($result && !empty($params['wifi'])) {
             $result['wlan'] = $service->wlan(
                 $result['olt'], $result['frame'], $result['slot'], $result['port'], $result['ontId']
             );
         }
         return $result;
+    }
+
+    /**
+     * Snapshot adalah sumber utama identitas ONT untuk hasil lookup.
+     * Cari dengan key yang sama dengan mode pencarian: SN atau customer ID.
+     */
+    private function applySnapshotIdentity(array $result, string $lookup, bool $bySerial): array
+    {
+        $query = OntSnapshot::query();
+
+        if ($bySerial) {
+            $query->whereRaw('UPPER(serial_number) = ?', [strtoupper(trim($lookup))]);
+        } else {
+            $customerId = trim($lookup);
+            $query->where(function ($q) use ($customerId) {
+                $q->where('customer_id', $customerId)
+                    ->orWhere('description', $customerId);
+            });
+        }
+
+        $snapshot = $query->orderByDesc('last_scraped_at')->first();
+
+        if (! $snapshot) {
+            return $result;
+        }
+
+        $vendorCode = strtoupper(trim((string) $snapshot->ont_vendor));
+        $brand = match ($vendorCode) {
+            'HWTC', 'HUAWEI' => 'Huawei',
+            'CDTC', 'C-DATA', 'CDATA' => 'C-Data',
+            'TPLG', 'TP-LINK', 'TPLINK' => 'TP-Link',
+            default => $vendorCode !== '' ? $vendorCode : 'Unknown',
+        };
+        $model = trim((string) $snapshot->ont_model);
+        $dualBand = $snapshot->ont_dual_band;
+
+        return array_merge($result, [
+            'brand' => $brand,
+            'brandCode' => $vendorCode ?: null,
+            'brandLogo' => match ($vendorCode) {
+                'HWTC', 'HUAWEI' => asset('images/brands/huawei.svg'),
+                'CDTC', 'C-DATA', 'CDATA' => asset('images/brands/c-data.svg'),
+                'TPLG', 'TP-LINK', 'TPLINK' => asset('images/brands/tp-link.svg'),
+                default => null,
+            },
+            'type' => $model !== '' ? $model : null,
+            'ont_model' => $model !== '' ? $model : null,
+            'ont_vendor' => $vendorCode !== '' ? $vendorCode : null,
+            'ontVendorCode' => $vendorCode !== '' ? $vendorCode : null,
+            'dualBand' => $dualBand,
+            'ont_dual_band' => $dualBand,
+        ]);
     }
 
     /* ------------------------------------------------------------------ */
