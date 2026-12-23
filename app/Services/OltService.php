@@ -60,7 +60,13 @@ class OltService
 
     public function names(): array
     {
-        return Olt::where('is_active', true)->pluck('name')->all();
+        return Olt::where('is_active', true)->pluck('name')->sortBy(function ($name) {
+            return match (strtoupper($name)) {
+                'DUTA' => 0,
+                'BATAVIA' => 1,
+                default => 2,
+            };
+        })->values()->all();
     }
 
     private function readUntilPrompt(SSH2 $ssh, string $oltName): string
@@ -1517,6 +1523,24 @@ class OltService
             'summary' => $this->summarizePorts($ports),
             'scanned_at' => now(),
         ];
+    }
+
+    public function lookupAtLocation(string $olt, string $frame, string $slot, string $port, string $ontId): ?array
+    {
+        try {
+            $loc = $this->readOntInfo($olt, $frame, $slot, $port, $ontId);
+            if (!$loc) {
+                return null;
+            }
+            [$customerId, $customerName] = array_pad(explode('-', $loc['description'], 2), 2, '-');
+            return $this->details($loc + [
+                'customerId' => trim($customerId),
+                'customerName' => trim($customerName),
+                'descriptionTarget' => trim($customerId),
+            ], $loc['info']);
+        } finally {
+            $this->close($olt);
+        }
     }
 
     public function findPortOnt(string $frame, string $slot, string $port, string $ontId): ?array
