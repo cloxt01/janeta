@@ -348,6 +348,18 @@ class ProcessOltServices implements ShouldQueue
             throw new \InvalidArgumentException('ID customer wajib diisi.');
         }
         $mode = $params['mode'] ?? null;
+        if ($mode === 'location') {
+            $result = $service->lookupAtLocation(
+                $params['olt'], (string) $params['frame'], (string) $params['slot'],
+                (string) $params['port'], (string) $params['ont_id']
+            );
+            if ($result && !empty($params['wifi'])) {
+                $result['wlan'] = $service->wlan(
+                    $result['olt'], $result['frame'], $result['slot'], $result['port'], $result['ontId']
+                );
+            }
+            return $result;
+        }
         $bySerial = $mode === 'serial'
             || ($mode === null && preg_match('/^[a-f0-9]{16}$/i', $id));
         $result = $bySerial
