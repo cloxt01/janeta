@@ -347,7 +347,9 @@ class ProcessOltServices implements ShouldQueue
         if ($id === '') {
             throw new \InvalidArgumentException('ID customer wajib diisi.');
         }
-        $result = $service->apiVersion($id);
+        $result = preg_match('/^[a-f0-9]{16}$/i', $id)
+            ? $service->bySerial(strtoupper($id))
+            : $service->apiVersion($id);
         if ($result && !empty($params['wifi'])) {
             $result['wlan'] = $service->wlan(
                 $result['olt'], $result['frame'], $result['slot'], $result['port'], $result['ontId']

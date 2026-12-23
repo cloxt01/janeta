@@ -299,30 +299,6 @@ class DashboardController extends Controller
             ];
         }
 
-        // Atlas has its own geographic scope: default to all active OLTs.
-        // These scans are built only from persisted snapshots; opening the page never runs SSH.
-        $topologyOltSelection = (string) $request->query('topology_olt', 'all');
-        $topologyPanels = collect();
-        $topologyTargets = $topologyOltSelection === 'all'
-            ? $monitorOlts
-            : $monitorOlts->where('id', (int) $topologyOltSelection)->values();
-
-        foreach ($topologyTargets as $topologyOlt) {
-            if ($selectedMonitorOlt && (int) $selectedMonitorOlt->id === (int) $topologyOlt->id
-                && $monitorScan) {
-                $topologyScan = $monitorScan;
-                $topologyError = null;
-            } else {
-                [$topologyScan, $topologyError] = $this->buildPortMonitorScan($topologyOlt, $monitorFrame, $snapshotBuilder);
-            }
-
-            $topologyPanels->push([
-                'olt' => $topologyOlt,
-                'scan' => $topologyScan,
-                'error' => $topologyError,
-            ]);
-        }
-
         $dashboardPreference = DB::table('user_dashboard_preferences')
             ->where('user_id', $request->user()->id)
             ->first();
@@ -355,22 +331,9 @@ class DashboardController extends Controller
             $requiredDashboardWidgets
         )));
 
-        // Atlas is available only to the explicitly approved operational roles.
-        $canAccessAtlas = $request->user()->hasRole(['admin', 'super-admin', 'noc']);
-        $atlasOnly = $request->routeIs('dashboard.atlas');
-
-        if (! $canAccessAtlas) {
-            $dashboardWidgets = array_values(array_diff($dashboardWidgets, ['port-topology']));
-        }
-
-        // The dedicated Atlas route always opens the map, independent of dashboard widget preferences.
-        if ($atlasOnly) {
-            $dashboardWidgets = ['port-topology'];
-        }
-
         return view('dashboard.index', [
             'dashboardWidgets' => $dashboardWidgets,
-            'atlasOnly' => $atlasOnly,
+            'dashboardWidgets' => $dashboardWidgets,
             'olts' => $olts,
             'whitelistCount' => WhitelistEntry::count(),
             'adminCount' => User::whereHas('roles', function ($query) {
@@ -396,8 +359,6 @@ class DashboardController extends Controller
             'selectedMonitorOlt' => $selectedMonitorOlt,
             'monitorOlt2Name' => $selectedMonitorOlt2?->name,
             'monitorPanels' => $monitorPanels,
-            'topologyOltSelection' => $topologyOltSelection,
-            'topologyPanels' => $topologyPanels,
             'ontHealthByPort' => $ontHealthByPort,
         ]);
     }
@@ -572,17 +533,16 @@ class DashboardController extends Controller
             try {
                 $customers = DB::connection('billing')
                     ->table('tbl_customers as c')
-                    ->leftJoin('tbl_area as a', DB::raw('CAST(c.area_id AS UNSIGNED)'), '=', 'a.id')
                     ->leftJoin('tbl_area_sub as sa', function ($join): void {
                         $join->on(DB::raw('CAST(c.sub_area_id AS UNSIGNED)'), '=', 'sa.id')
-                            ->on('sa.area_id', '=', 'a.id');
+                            ->on(DB::raw('CAST(c.area_id AS UNSIGNED)'), '=', 'sa.area_id');
                     })
                     ->whereIn('c.customer_id', $customerIds)
                     ->get([
                         'c.customer_id',
                         'c.fullname',
-                        'sa.id as sub_area_id',
-                        'sa.sub_area_name as sub_area_name',
+                        'sa.id as billing_sub_area_id',
+                        'sa.sub_area_name as billing_sub_area_name',
                     ])
                     ->keyBy(fn ($customer) => (string) $customer->customer_id);
             } catch (\Throwable $exception) {
@@ -602,8 +562,8 @@ class DashboardController extends Controller
                         'serialNumber' => $ont->serial_number,
                         'customerId' => $ont->customer_id,
                         'customerName' => $customer?->fullname,
-                        'subAreaId' => $customer?->sub_area_id ? (int) $customer->sub_area_id : null,
-                        'subAreaName' => $customer?->sub_area_name,
+                        'billingSubAreaId' => $customer?->billing_sub_area_id ? (int) $customer->billing_sub_area_id : null,
+                        'billingSubAreaName' => $customer?->billing_sub_area_name,
                         'status' => strtolower((string) $ont->run_state) === 'online' ? 'online' : 'offline',
                         'lastDownTime' => $ont->last_down_time,
                         'lastDownCause' => $ont->last_down_cause,
