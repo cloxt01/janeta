@@ -649,6 +649,43 @@
                     </span>
                 </div>
 
+                {{-- Visual topology: customer ONT -> distribution RK -> OLT --}}
+                <div class="px-3 pt-4">
+                    <svg viewBox="0 0 900 174" class="h-auto w-full" role="img" aria-label="Topologi {{ $type ?? 'ONT' }} menuju RK lalu OLT">
+                        <defs>
+                            <linearGradient id="pathLine" x1="0" x2="1">
+                                <stop offset="0" stop-color="#60a5fa"/>
+                                <stop offset="1" stop-color="{{ $pathMapped ? '#4ade80' : '#d6a94c' }}"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M145 66 H755" stroke="#34465e" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M145 66 H755" stroke="url(#pathLine)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="8 8"/>
+                        <g transform="translate(145 66)">
+                            <circle r="43" fill="#163b68" stroke="#60a5fa" stroke-width="2"/>
+                            <rect x="-24" y="-17" width="48" height="34" rx="6" fill="#dcecff" stroke="#8fc4ff" stroke-width="2"/>
+                            <path d="M-15 -7h30M-15 0h30M-15 7h18" stroke="#164194" stroke-width="2" stroke-linecap="round"/>
+                            <circle cx="15" cy="10" r="2.5" fill="#22c55e"/>
+                            <text y="68" text-anchor="middle" fill="#dbeafe" font-size="14" font-weight="700">ONT {{ $ontId }}</text>
+                            <text y="87" text-anchor="middle" fill="#91a6c0" font-size="11">{{ $type ?? 'ONT' }}</text>
+                        </g>
+                        <g transform="translate(450 66)">
+                            <circle r="43" fill="{{ $pathMapped ? '#26351f' : '#3b3020' }}" stroke="{{ $pathMapped ? '#4ade80' : '#d6a94c' }}" stroke-width="2"/>
+                            <path d="M-23 15V-7L0 -23L23 -7V15H-23Z" fill="none" stroke="#f3d28b" stroke-width="3" stroke-linejoin="round"/>
+                            <path d="M-10 15V0H10V15M-14 -6H-7M7 -6H14" fill="none" stroke="#f3d28b" stroke-width="2"/>
+                            <text y="68" text-anchor="middle" fill="#f8e7bf" font-size="14" font-weight="700">{{ $pathMapped ? ($path['rk_name'] ?? 'RK') : 'RK ' . ($path['rk_id'] ?? '?') }}</text>
+                            <text y="87" text-anchor="middle" fill="#b6a17b" font-size="11">{{ $pathMapped ? ($path['rk_location'] ?? 'Distribution') : 'Mapping belum lengkap' }}</text>
+                        </g>
+                        <g transform="translate(755 66)">
+                            <circle r="43" fill="#17372e" stroke="#4ade80" stroke-width="2"/>
+                            <rect x="-20" y="-26" width="40" height="52" rx="4" fill="none" stroke="#86efac" stroke-width="2.5"/>
+                            <path d="M-12 -15H12M-12 -5H12M-12 5H12M-12 15H12" stroke="#86efac" stroke-width="2"/>
+                            <circle cx="13" cy="-15" r="2" fill="#4ade80"/><circle cx="13" cy="-5" r="2" fill="#4ade80"/>
+                            <text y="68" text-anchor="middle" fill="#bbf7d0" font-size="14" font-weight="700">{{ $path['olt_name'] ?? $olt }}</text>
+                            <text y="87" text-anchor="middle" fill="#91b6a5" font-size="11">F/S/P {{ $fsp }}</text>
+                        </g>
+                    </svg>
+                </div>
+
                 <div class="grid gap-2 p-3 sm:grid-cols-3">
                     <div class="rounded-xl border border-[#344255] bg-[#101a28]/75 p-3">
                         <div class="mb-2 flex items-center gap-2 text-[9px] font-bold tracking-widest text-[#8fa4bd]">
