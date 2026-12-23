@@ -915,7 +915,7 @@ class OltService
 
         $model = strtoupper(trim((string) ($data['type'] ?? $data['ont_model'] ?? '')));
         $ontType = $model !== '' && ! in_array($model, ['-', 'UNKNOWN'], true)
-            ? \\App\\Models\\HrisOnt::query()->with('brand')->whereRaw('UPPER(type) = ?', [$model])->first()
+            ? \App\Models\HrisOnt::query()->with('brand')->whereRaw('UPPER(type) = ?', [$model])->first()
             : null;
 
         if ($ontType) {
@@ -935,7 +935,7 @@ class OltService
         ];
         $brand = null;
         if ($vendorCode !== '') {
-            $brand = \\App\\Models\\HrisBrand::query()
+            $brand = \App\Models\HrisBrand::query()
                 ->where('code', $vendorCode)
                 ->orWhere('name', $brandNames[$vendorCode] ?? $vendorCode)
                 ->first();
