@@ -895,9 +895,74 @@ class OltService
             'info' => $info,
         ];
     }
+    /**
+     * Normalize ONT manufacturer/model metadata for every lookup path
+     * (snapshot, serial, description and F/S/P).
+     */
+    private function resolveOntIdentity(array $data): array
+    {
+        $serial = strtoupper(preg_replace('/[^A-F0-9]/', '', (string) ($data['sn'] ?? $data['serial_number'] ?? '')));
+        $vendorCode = strtoupper(trim((string) ($data['ontVendorCode'] ?? $data['ont_vendor'] ?? $data['vendorCode'] ?? '')));
+
+        if ($vendorCode === '' || $vendorCode === '-') {
+            $vendorCode = match (true) {
+                str_starts_with($serial, '48575443') => 'HWTC',
+                str_starts_with($serial, '43445443') => 'CDTC',
+                str_starts_with($serial, '54504C47') => 'TPLG',
+                default => '',
+            };
+        }
+
+        $model = strtoupper(trim((string) ($data['type'] ?? $data['ont_model'] ?? '')));
+        $ontType = $model !== '' && ! in_array($model, ['-', 'UNKNOWN'], true)
+            ? \\App\\Models\\HrisOnt::query()->with('brand')->whereRaw('UPPER(type) = ?', [$model])->first()
+            : null;
+
+        if ($ontType) {
+            $model = (string) $ontType->type;
+            if ($vendorCode === '' && $ontType->brand) {
+                $vendorCode = strtoupper((string) $ontType->brand->code);
+            }
+            if (! array_key_exists('dualBand', $data) || $data['dualBand'] === null) {
+                $data['dualBand'] = (bool) $ontType->dual_band;
+            }
+        }
+
+        $brandNames = [
+            'HWTC' => 'Huawei',
+            'CDTC' => 'C-Data',
+            'TPLG' => 'TP-Link',
+        ];
+        $brand = null;
+        if ($vendorCode !== '') {
+            $brand = \\App\\Models\\HrisBrand::query()
+                ->where('code', $vendorCode)
+                ->orWhere('name', $brandNames[$vendorCode] ?? $vendorCode)
+                ->first();
+        }
+        if (! $brand && $ontType?->brand) {
+            $brand = $ontType->brand;
+        }
+
+        $data['type'] = $model !== '' && ! in_array($model, ['-', 'UNKNOWN'], true) ? $model : null;
+        $data['ont_model'] = $data['type'];
+        $data['ontVendorCode'] = $vendorCode ?: null;
+        $data['ont_vendor'] = $vendorCode ?: null;
+        $data['brand'] = $brand?->name ?? ($brandNames[$vendorCode] ?? ($vendorCode ?: 'Unknown'));
+        $data['brandCode'] = $brand?->code ?? ($vendorCode ?: null);
+        $data['brandLogo'] = match ($data['brandCode']) {
+            'HWTC' => asset('images/brands/huawei.svg'),
+            'CDTC' => asset('images/brands/c-data.svg'),
+            'TPLG' => asset('images/brands/tp-link.svg'),
+            default => null,
+        };
+
+        return $data;
+    }
+
     private function details(array $data, ?string $info = null): array
     {
-        $info ??= $this->command(
+        $data = $this->resolveOntIdentity($data);\n        $info ??= $this->command(
             $data['olt'],
             "display ont info {$data['frame']} {$data['slot']} {$data['port']} {$data['ontId']}"
         ) ?? '';
