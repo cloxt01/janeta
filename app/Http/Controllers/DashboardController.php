@@ -686,6 +686,7 @@ class DashboardController extends Controller
     public function ontLookup(): View
     {
         return view('dashboard.ont-lookup', [
+            'olts' => \App\Models\Olt::where('is_active', true)->orderBy('name')->get(['name']),
             'id' => null,
             'result' => null,
             'error' => null,
