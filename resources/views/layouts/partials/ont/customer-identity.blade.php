@@ -13,7 +13,7 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div class="min-w-0 rounded-lg border border-[#294333] bg-[#17291e] p-3">
             <p class="text-[10px] font-semibold uppercase tracking-wider text-[#8a8a8a]">
                 Customer ID
@@ -54,6 +54,30 @@
                         data-copy="{{ $customerName }}"
                         class="copy-value shrink-0 text-[#8a8a8a] hover:text-[#4cd286]"
                         title="Salin nama pelanggan">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <rect x="8" y="8" width="13" height="13" rx="2" stroke-width="1.7"/>
+                            <path stroke-linecap="round" stroke-width="1.7"
+                                d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+                        </svg>
+                    </button>
+                @endif
+            </div>
+        </div>
+        <div class="min-w-0 rounded-lg border border-[#294333] bg-[#17291e] p-3">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-[#8a8a8a]">
+                Serial Number (ONT)
+            </p>
+
+            <div class="mt-1 flex items-center justify-between gap-2">
+                <p class="min-w-0 truncate font-mono text-xs font-semibold text-[#f2f2f2]">
+                    {{ $sn ?: '-' }}
+                </p>
+
+                @if(filled($sn) && $sn !== '-')
+                    <button type="button"
+                        data-copy="{{ $sn }}"
+                        class="copy-value shrink-0 text-[#8a8a8a] hover:text-[#4cd286]"
+                        title="Salin Serial Number">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <rect x="8" y="8" width="13" height="13" rx="2" stroke-width="1.7"/>
                             <path stroke-linecap="round" stroke-width="1.7"
