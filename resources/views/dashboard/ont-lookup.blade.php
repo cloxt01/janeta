@@ -22,6 +22,11 @@
           data-processing-url="{{ route('api.v1.ont.processing', ['uuid' => '__UUID__']) }}"
           class="mb-6 flex flex-col gap-2 sm:flex-row">
 
+        <select id="ontSearchMode" aria-label="Metode pencarian" class="h-11 rounded-full border border-[#3a3a3a] bg-[#1c1c1c] px-4 text-sm text-[#e5e5e5]">
+            <option value="description">By Description</option>
+            <option value="serial">By Serial Number</option>
+        </select>
+
         <div class="relative flex-1">
             <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-[#777]">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -89,6 +94,7 @@
             const emptyBox = document.getElementById('ontEmpty');
             const host = document.getElementById('ontStageHost');
 
+            const mode = document.getElementById('ontSearchMode');
             const suggestions = document.getElementById('ontSuggestions');
             let searchTimer;
             let searchAbort;
@@ -102,6 +108,13 @@
                 suggestions.classList.add('hidden');
             }
 
+            function updateMode() {
+                hideSuggestions();
+                input.value = '';
+                input.placeholder = mode.value === 'serial' ? 'Masukkan serial number ONT...' : 'Masukkan description ONT...';
+            }
+            mode.addEventListener('change', updateMode);
+            input.placeholder = mode.value === 'serial' ? 'Masukkan serial number ONT...' : 'Masukkan description ONT...';
             input.addEventListener('input', () => {
                 hideSuggestions();
                 const q = input.value.trim();
@@ -132,7 +145,7 @@
                             detail.textContent = [item.serial_number, item.olt, item.position].filter(Boolean).join(' · ');
                             row.append(title, detail);
                             row.addEventListener('click', () => {
-                                input.value = item.serial_number || item.customer_id || item.description || '';
+                                input.value = mode.value === 'serial' ? (item.serial_number || '') : (item.description || item.customer_id || '');
                                 hideSuggestions();
                                 form.requestSubmit();
                             });
@@ -376,6 +389,7 @@
                     const url = new URL(apiUrl, window.location.origin);
 
                     url.searchParams.set('id', id);
+                    url.searchParams.set('mode', mode.value);
                     url.searchParams.set('wifi', '1');
 
                     const response = await fetch(url, {
