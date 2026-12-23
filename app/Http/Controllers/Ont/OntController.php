@@ -263,7 +263,7 @@ class OntController extends Controller
                 'longitude' => $rk->longitude,
                 'latitude' => $rk->latitude,
             ];
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             report($e);
 
             return ['status' => 'lookup_error', 'olt_name' => $oltName];
