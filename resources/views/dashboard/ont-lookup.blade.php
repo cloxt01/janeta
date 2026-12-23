@@ -18,6 +18,7 @@
     {{-- SEARCH --}}
     <form id="ontSearchForm"
           data-api-url="{{ route('api.v1.ont.lookup') }}"
+          data-search-url="{{ route('api.v1.ont.search') }}"
           data-processing-url="{{ route('api.v1.ont.processing', ['uuid' => '__UUID__']) }}"
           class="mb-6 flex flex-col gap-2 sm:flex-row">
 
@@ -33,11 +34,12 @@
                 id="customerId"
                 name="id"
                 value="{{ request('id') }}"
-                placeholder="Masukkan ID Customer (contoh: 1JN2024...)"
+                placeholder="Cari ID Customer, description, atau serial number..."
                 required
                 autocomplete="off"
                 class="h-11 w-full rounded-full border border-[#3a3a3a] bg-[#1c1c1c] pl-11 pr-5 text-sm text-[#e5e5e5] outline-none transition placeholder:text-[#777] focus:border-[#5a5a5a]"
             >
+            <div id="ontSuggestions" class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-72 overflow-y-auto rounded-xl border border-[#3a3a3a] bg-[#1c1c1c] shadow-xl" role="listbox"></div>
         </div>
 
         <button id="searchButton" type="submit"
@@ -68,7 +70,7 @@
         <h3 class="text-sm font-medium text-[#d0d0d0]">Cari perangkat ONT</h3>
 
         <p class="mt-1 text-xs text-[#8a8a8a]">
-            Masukkan ID Customer untuk mengambil informasi perangkat dari OLT.
+            Masukkan ID Customer, description, atau serial number ONT.
         </p>
     </div>
 
@@ -86,6 +88,68 @@
             const errorBox = document.getElementById('ontError');
             const emptyBox = document.getElementById('ontEmpty');
             const host = document.getElementById('ontStageHost');
+
+            const suggestions = document.getElementById('ontSuggestions');
+            let searchTimer;
+            let searchAbort;
+            let searchVersion = 0;
+
+            function hideSuggestions() {
+                searchVersion++;
+                clearTimeout(searchTimer);
+                searchAbort?.abort();
+                suggestions.replaceChildren();
+                suggestions.classList.add('hidden');
+            }
+
+            input.addEventListener('input', () => {
+                hideSuggestions();
+                const q = input.value.trim();
+                if (q.length < 3 || !form.dataset.searchUrl) return;
+                const version = searchVersion;
+                searchTimer = setTimeout(async () => {
+                    searchAbort = new AbortController();
+                    try {
+                        const url = new URL(form.dataset.searchUrl, window.location.origin);
+                        url.searchParams.set('q', q);
+                        const response = await fetch(url, {
+                            credentials: 'same-origin',
+                            headers: { 'Accept': 'application/json' },
+                            signal: searchAbort.signal
+                        });
+                        if (!response.ok) return;
+                        const body = await response.json();
+                        if (version !== searchVersion) return;
+                        suggestions.replaceChildren();
+                        for (const item of (body.data ?? [])) {
+                            const row = document.createElement('button');
+                            row.type = 'button';
+                            row.className = 'block w-full border-b border-[#333] px-4 py-3 text-left text-sm text-[#eee] hover:bg-[#303030]';
+                            const title = document.createElement('div');
+                            title.textContent = item.description || item.customer_id || item.serial_number;
+                            const detail = document.createElement('div');
+                            detail.className = 'mt-1 text-xs text-[#aaa]';
+                            detail.textContent = [item.serial_number, item.olt, item.position].filter(Boolean).join(' · ');
+                            row.append(title, detail);
+                            row.addEventListener('click', () => {
+                                input.value = item.serial_number || item.customer_id || item.description || '';
+                                hideSuggestions();
+                                form.requestSubmit();
+                            });
+                            suggestions.append(row);
+                        }
+                        suggestions.classList.toggle('hidden', !suggestions.childElementCount);
+                    } catch (error) {
+                        if (error.name !== 'AbortError') console.warn('[JANETA] Suggestion search failed:', error);
+                    }
+                }, 300);
+            });
+            document.addEventListener('click', event => {
+                if (!form.contains(event.target)) hideSuggestions();
+            });
+            input.addEventListener('keydown', event => {
+                if (event.key === 'Escape') hideSuggestions();
+            });
 
             let requestSequence = 0;
             let mountSequence = 0;
@@ -286,6 +350,7 @@
                 if (button.disabled) {
                     return;
                 }
+                hideSuggestions();
                 const id = input.value.trim();
 
                 if (!id) {
