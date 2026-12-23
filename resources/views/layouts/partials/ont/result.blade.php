@@ -782,7 +782,7 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex min-w-0 items-center gap-3">
-                        <div class="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#343434] bg-[#242424]">
+                        <div class="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-[#343434] bg-[#242424]">
                             @if($modemImage)
                                 <img src="{{ $modemImage }}"
                                     alt="Modem {{ $type }}"
