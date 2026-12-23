@@ -1804,6 +1804,10 @@ class OltService
 
     private function locateByDescription(string $id): ?array
     {
+        if ($loc = $this->snapshotLocation($id, false)) {
+            return $loc;
+        }
+
         $key = 'olt:ont-loc:' . md5(strtolower($id));
 
         if (($hint = Cache::get($key)) && strtoupper($hint['olt'] ?? '') === 'DUTA') {
