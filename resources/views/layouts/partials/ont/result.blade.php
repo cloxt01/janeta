@@ -175,10 +175,10 @@
 
 <style>
     .ont-stage {
-        border-radius: 14px;
-        background: #202020;
-        border: 1px solid #2e2e2e;
-        padding: 12px 6px 6px;
+        border-radius: 16px;
+        background: linear-gradient(145deg, #1b1d20 0%, #202328 100%);
+        border: 1px solid #30343a;
+        padding: 16px 12px 10px;
         overflow-x: auto;
     }
 
@@ -186,21 +186,25 @@
         display: block;
         width: 100%;
         min-width: 620px;
-        max-width: 880px;
+        max-width: 840px;
         height: auto;
         margin: 0 auto;
-        font-family: ui-sans-serif, system-ui, sans-serif;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        text-rendering: geometricPrecision;
     }
 
     .ont-stage .t-label {
         fill: #e5e5e5;
-        font-size: 13px;
-        font-weight: 600;
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: .01em;
     }
 
     .ont-stage .t-sub {
         fill: #8a8a8a;
-        font-size: 11px;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: .01em;
     }
 
     .ont-stage [data-target] {
@@ -230,24 +234,25 @@
     }
 
     .stage-hint {
-        margin: 10px 0 2px;
-        color: #8a8a8a;
-        font-size: 12px;
+        margin: 12px 0 4px;
+        color: #9299a3;
+        font-size: 11px;
         text-align: center;
     }
 
     .tip {
         position: fixed;
         z-index: 60;
-        max-width: 260px;
+        width: max-content;
+        max-width: min(280px, calc(100vw - 24px));
         pointer-events: none;
-        border-radius: 10px;
-        border: 1px solid #3a3a3a;
-        background: #111;
-        color: #d0d0d0;
-        padding: 8px 11px;
-        font-size: 12px;
-        line-height: 1.45;
+        border-radius: 11px;
+        border: 1px solid #3b424b;
+        background: #171a1f;
+        color: #cbd2dc;
+        padding: 10px 12px;
+        font-size: 11px;
+        line-height: 1.5;
         box-shadow: 0 8px 24px rgb(0 0 0 / 50%);
         opacity: 0;
         transform: translateY(4px);
@@ -262,15 +267,16 @@
     .tip b {
         display: block;
         color: #fff;
-        font-size: 12.5px;
+        font-size: 11.5px;
+        letter-spacing: .01em;
     }
 
     .tip i {
         display: block;
         margin-top: 3px;
         font-style: normal;
-        color: #4cd286;
-        font-size: 11px;
+        color: #75cfa0;
+        font-size: 10px;
     }
 
     .popup {
@@ -1240,29 +1246,33 @@
             tip.append(title, sub, hint);
         }
 
-        function placeTip(x, y) {
+        function placeTip(el) {
+            const rect = el.getBoundingClientRect();
             const width = tip.offsetWidth;
             const height = tip.offsetHeight;
+            const gap = 12;
 
-            const left = Math.min(
-                Math.max(8, x + 14),
-                window.innerWidth - width - 8
-            );
+            let left = rect.right + gap;
+            if (left + width > window.innerWidth - 8) {
+                left = rect.left - width - gap;
+            }
+            if (left < 8) {
+                left = Math.min(Math.max(8, rect.left), window.innerWidth - width - 8);
+            }
 
-            const top = y + 18 + height > window.innerHeight
-                ? y - height - 14
-                : y + 18;
+            let top = rect.top + (rect.height - height) / 2;
+            top = Math.min(Math.max(8, top), window.innerHeight - height - 8);
 
             tip.style.left = left + 'px';
-            tip.style.top = Math.max(8, top) + 'px';
+            tip.style.top = top + 'px';
         }
 
-        function showTip(el, x, y) {
+        function showTip(el) {
             if (popup.classList.contains('open')) return;
 
             fillTip(el);
-            placeTip(x, y);
             tip.classList.add('show');
+            placeTip(el);
         }
 
         function hideTip() {
@@ -1316,14 +1326,8 @@
         }
 
         targets.forEach(el => {
-            const onMouseEnter = event => {
-                showTip(el, event.clientX, event.clientY);
-            };
-
-            const onMouseMove = event => {
-                if (tip.classList.contains('show')) {
-                    placeTip(event.clientX, event.clientY);
-                }
+            const onMouseEnter = () => {
+                showTip(el);
             };
 
             const onMouseLeave = hideTip;
@@ -1331,11 +1335,7 @@
             const onFocus = () => {
                 const rect = el.getBoundingClientRect();
 
-                showTip(
-                    el,
-                    rect.left + rect.width / 2,
-                    rect.top + rect.height / 2
-                );
+                showTip(el);
             };
 
             const onBlur = hideTip;
@@ -1349,7 +1349,6 @@
             };
 
             el.addEventListener('mouseenter', onMouseEnter);
-            el.addEventListener('mousemove', onMouseMove);
             el.addEventListener('mouseleave', onMouseLeave);
             el.addEventListener('focus', onFocus);
             el.addEventListener('blur', onBlur);
@@ -1358,7 +1357,6 @@
 
             cleanups.push(() => {
                 el.removeEventListener('mouseenter', onMouseEnter);
-                el.removeEventListener('mousemove', onMouseMove);
                 el.removeEventListener('mouseleave', onMouseLeave);
                 el.removeEventListener('focus', onFocus);
                 el.removeEventListener('blur', onBlur);
