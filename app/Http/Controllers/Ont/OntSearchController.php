@@ -1,13 +1,13 @@
 <?php
 
-namespace App\\Http\\Controllers\\Ont;
+namespace App\Http\Controllers\Ont;
 
-use App\\Models\\OntSnapshot;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\View\\View;
+use App\Models\OntSnapshot;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
-class OntSearchController extends \\App\\Http\\Controllers\\Controller
+class OntSearchController extends \App\Http\Controllers\Controller
 {
     public function search(Request $request): JsonResponse
     {
@@ -18,7 +18,7 @@ class OntSearchController extends \\App\\Http\\Controllers\\Controller
         }
 
         $mode = $request->query('mode');
-        $like = str_replace(['\\\\', '%', '_'], ['\\\\\\\\', '\\\\%', '\\\\_'], $q);
+        $like = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q);
         $prefix = $like . '%';
         $contains = '%' . $like . '%';
 
@@ -49,7 +49,7 @@ class OntSearchController extends \\App\\Http\\Controllers\\Controller
                 ->with('olt:id,name');
         };
 
-        // 1) Exact match first: this is the cheapest and most useful result.
+        // 1) Exact match first.
         $exact = $baseQuery()
             ->where(function ($where) use ($q, $mode) {
                 if ($mode === 'serial') {
@@ -71,7 +71,7 @@ class OntSearchController extends \\App\\Http\\Controllers\\Controller
 
         $rows = $exact->keyBy('id');
 
-        // 2) Prefix match next. B-tree indexes can help with LIKE 'term%'.
+        // 2) Prefix match next; LIKE 'term%' can use a B-tree index.
         if ($rows->count() < 8) {
             $prefixQuery = $baseQuery();
             $applySearchColumns($prefixQuery, 'like', $prefix);
@@ -85,8 +85,7 @@ class OntSearchController extends \\App\\Http\\Controllers\\Controller
             $rows = $rows->union($prefixRows->keyBy('id'));
         }
 
-        // 3) Contains search is a compatibility fallback, only when needed.
-        // Leading-wildcard LIKE is intentionally not the first query.
+        // 3) Preserve contains-search behavior as a last-resort fallback.
         if ($rows->count() < 8) {
             $containsQuery = $baseQuery();
             $applySearchColumns($containsQuery, 'like', $contains);
