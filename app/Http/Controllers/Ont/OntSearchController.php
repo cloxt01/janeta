@@ -17,6 +17,7 @@ class OntSearchController extends \App\Http\Controllers\Controller
             return response()->json(['data' => []]);
         }
 
+        $mode = $request->query('mode');
         $like = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q);
         $contains = '%'.$like.'%';
         $prefix = $like.'%';
@@ -28,7 +29,15 @@ class OntSearchController extends \App\Http\Controllers\Controller
                 'customer_id', 'customer_name', 'run_state', 'last_scraped_at',
             ])
             ->with('olt:id,name')
-            ->where(function ($w) use ($contains) {
+            ->where(function ($w) use ($contains, $mode) {
+                if ($mode === 'serial') {
+                    $w->where('serial_number', 'like', $contains);
+                    return;
+                }
+                if ($mode === 'description') {
+                    $w->where('description', 'like', $contains);
+                    return;
+                }
                 $w->where('serial_number', 'like', $contains)
                     ->orWhere('customer_id', 'like', $contains)
                     ->orWhere('customer_name', 'like', $contains)
