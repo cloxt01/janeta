@@ -2639,16 +2639,9 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
                     'label' => 'Dashboard',
                     'icon' => 'layout-dashboard',
                     'route' => 'dashboard',
-                    'url' => route('dashboard') . '#port-topology',
+                    'url' => route('dashboard'),
                     'match' => ['dashboard'],
                     'can' => $can('dashboard.view'),
-                ],
-                [
-                    'label' => 'Customer Intelligence',
-                    'icon' => 'users-round',
-                    'route' => 'customers.index',
-                    'match' => ['customers.*'],
-                    'can' => $can('customer.intelligence.view'),
                 ],
                 [
                     'label' => 'Cari ONT',
@@ -2703,11 +2696,11 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
             'label' => 'Monitoring',
             'items' => [
                 [
-                    'label' => 'Topology Zodiac',
-                    'icon' => 'network',
-                    'route' => 'dashboard',
-                    'match' => ['dashboard'],
-                    'can' => $can('dashboard.view'),
+                    'label' => 'Atlas',
+                    'icon' => 'map',
+                    'route' => 'dashboard.atlas',
+                    'match' => ['dashboard.atlas'],
+                    'can' => $user->hasRole(['admin', 'super-admin', 'noc']),
                 ],
                 [
                     'label' => 'Incident',
@@ -2729,6 +2722,13 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
             'label' => 'Tools',
             'items' => [
                 // Semua menu tools
+                [
+                    'label' => 'Customer Inspector',
+                    'icon' => 'users-round',
+                    'route' => 'customers.index',
+                    'match' => ['customers.*'],
+                    'can' => $can('customer.intelligence.view'),
+                ],
                 [
                     'label' => 'Auto Provision',
                     'icon' => 'plug-zap',

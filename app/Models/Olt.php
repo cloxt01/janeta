@@ -14,7 +14,7 @@ class Olt extends Model
     ];
 
     protected $fillable = [
-        'name', 'connection_type', 'transport_type', 'host', 'port', 'username', 'password',
+        'name', 'branch_id', 'connection_type', 'transport_type', 'host', 'port', 'username', 'password',
         'ssh_enabled', 'ssh_port', 'ssh_username', 'ssh_password', 'ssh_private_key',
         'ssh_status', 'ssh_last_checked_at', 'ssh_last_error',
         'snmp_enabled', 'snmp_port', 'snmp_community', 'snmp_status', 'snmp_last_checked_at', 'snmp_last_error', 'is_active',

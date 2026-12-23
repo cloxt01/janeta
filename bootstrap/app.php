@@ -5,6 +5,7 @@ use App\Http\Middleware\ApiResponse;
 use App\Http\Middleware\AuthenticateApiClient;
 use App\Http\Middleware\CheckPermission;
 use App\Http\Middleware\EnsureLocationAuthorized;
+use App\Http\Middleware\EnsureAtlasAccess;
 use App\Http\Middleware\RequestCorrelationId;
 use App\Scraper\Exceptions\OltBusyException;
 use App\Scraper\Exceptions\ScraperException;
@@ -35,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'location.required' => EnsureLocationAuthorized::class,
             'api.response' => ApiResponse::class,
+            'atlas.access' => EnsureAtlasAccess::class,
             'admin' => AdminMiddleware::class,
             'permission' => CheckPermission::class,
             'api.client' => AuthenticateApiClient::class,

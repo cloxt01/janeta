@@ -23,5 +23,5 @@ Broadcast::channel('auto-provision', function ($user) {
 });
 
 Broadcast::channel('network-intelligence', function ($user) {
-    return $user->hasPermission('dashboard.view');
+    return $user->hasRole(['admin', 'super-admin', 'noc']);
 });

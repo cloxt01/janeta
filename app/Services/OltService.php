@@ -1943,77 +1943,22 @@ class OltService
                 );
             }
 
-            // 10. Verifikasi kondisi ONT setelah reboot. Command accepted
-            // tidak otomatis berarti ONT sudah kembali online.
-            $verification = [
-                'status' => 'verification_timeout',
-                'run_state' => null,
-                'attempts' => 0,
-            ];
-
-            for ($attempt = 1; $attempt <= 6; $attempt++) {
-                sleep(10);
-
-                try {
-                    $statusOutput = $this->command(
-                        $olt,
-                        "display ont info {$frame} {$slot} {$port} {$ontId}"
-                    ) ?? '';
-
-                    $verification['attempts'] = $attempt;
-
-                    if (preg_match(
-                        '/Run\s*state\s*:\s*(online|offline)/i',
-                        $statusOutput,
-                        $stateMatch
-                    )) {
-                        $verification['run_state'] = strtolower($stateMatch[1]);
-
-                        if ($verification['run_state'] === 'online') {
-                            $verification['status'] = 'online';
-                            break;
-                        }
-                    }
-                } catch (\Throwable $verificationError) {
-                    $this->debug('ssh.ont_restart.verify_retry', [
-                        'olt' => $olt,
-                        'frame' => $frame,
-                        'slot' => $slot,
-                        'port' => $port,
-                        'ont_id' => $ontId,
-                        'attempt' => $attempt,
-                        'error' => $verificationError->getMessage(),
-                    ]);
-                }
-            }
-
-            $verifiedOnline = $verification['status'] === 'online';
-
+            // Reset accepted by OLT; do not wait for the ONT to return online.
             $this->debug('ssh.ont_restart.completed', [
-                'olt' => $olt,
-                'frame' => $frame,
-                'slot' => $slot,
-                'port' => $port,
-                'ont_id' => $ontId,
-                'success' => true,
-                'command_accepted' => true,
-                'verification' => $verification,
-                'response' => $result,
+                'olt' => $olt, 'frame' => $frame, 'slot' => $slot,
+                'port' => $port, 'ont_id' => $ontId,
+                'success' => true, 'command_accepted' => true, 'response' => $result,
             ]);
 
             return [
                 'ok' => true,
-                'status' => $verification['status'],
-                'message' => $verifiedOnline
-                    ? "ONT {$frame}/{$slot}/{$port}:{$ontId} berhasil direstart dan sudah ONLINE."
-                    : "Perintah restart ONT {$frame}/{$slot}/{$port}:{$ontId} diterima OLT, tetapi status ONLINE belum terkonfirmasi setelah 6 kali pengecekan.",
+                'status' => 'command_accepted',
+                'message' => "Perintah restart ONT {$frame}/{$slot}/{$port}:{$ontId} berhasil dikirim ke OLT.",
                 'olt' => $olt,
                 'frame' => (int) $frame,
                 'slot' => (int) $slot,
                 'port' => (int) $port,
                 'ont_id' => (int) $ontId,
-                'run_state' => $verification['run_state'],
-                'verification_attempts' => $verification['attempts'],
                 'command_response' => trim($result),
             ];
 

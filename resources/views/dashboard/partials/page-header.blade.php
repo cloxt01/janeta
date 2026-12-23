@@ -2,7 +2,7 @@
 <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div class="min-w-0">
                 <p class="text-[10px] font-semibold uppercase tracking-[.22em] text-emerald-400">JANETA / NETWORK OPERATIONS</p>
-                <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-100 sm:text-3xl">Network Intelligence</h1>
+                <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-100 sm:text-3xl">{{ ($atlasOnly ?? false) ? 'Atlas' : 'Network Intelligence' }}</h1>
                 <p class="mt-1 max-w-2xl text-xs leading-5 text-slate-500 sm:text-sm">Monitoring kondisi jaringan dari data ONT Summary yang tersimpan. Dashboard tidak menjalankan scan SSH saat halaman dibuka.</p>
             </div>
 

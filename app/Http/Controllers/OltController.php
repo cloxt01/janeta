@@ -7,6 +7,7 @@ use App\Services\Requests\OltManagementService;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class OltController extends Controller
@@ -30,8 +31,19 @@ class OltController extends Controller
 
     public function index(): View
     {
+        $olts = Olt::latest()->paginate(15);
+        $branches = collect();
+        try {
+            $branches = DB::connection('billing')->table('hris_branch')
+                ->orderBy('branch_name')
+                ->get(['id', 'branch_code', 'branch_name']);
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+
         return view('dashboard.devices.olts', [
-            'olts' => Olt::latest()->paginate(15),
+            'olts' => $olts,
+            'branches' => $branches,
         ]);
     }
 
@@ -79,6 +91,11 @@ class OltController extends Controller
             ],
 
             'host' => ['required', 'string', 'max:255'],
+            'branch_id' => ['nullable', 'integer', function ($attribute, $value, $fail) {
+                if (filled($value) && ! DB::connection('billing')->table('hris_branch')->where('id', $value)->exists()) {
+                    $fail('Branch yang dipilih tidak ditemukan di database Billing.');
+                }
+            }],
 
             'ssh_enabled' => ['boolean'],
             'ssh_port' => ['nullable', 'integer', 'between:1,65535'],

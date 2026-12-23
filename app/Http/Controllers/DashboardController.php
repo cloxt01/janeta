@@ -299,7 +299,7 @@ class DashboardController extends Controller
             ];
         }
 
-        // Geographic Topology Zodiac has its own scope: default to all active OLTs.
+        // Atlas has its own geographic scope: default to all active OLTs.
         // These scans are built only from persisted snapshots; opening the page never runs SSH.
         $topologyOltSelection = (string) $request->query('topology_olt', 'all');
         $topologyPanels = collect();
@@ -355,9 +355,22 @@ class DashboardController extends Controller
             $requiredDashboardWidgets
         )));
 
+        // Atlas is available only to the explicitly approved operational roles.
+        $canAccessAtlas = $request->user()->hasRole(['admin', 'super-admin', 'noc']);
+        $atlasOnly = $request->routeIs('dashboard.atlas');
+
+        if (! $canAccessAtlas) {
+            $dashboardWidgets = array_values(array_diff($dashboardWidgets, ['port-topology']));
+        }
+
+        // The dedicated Atlas route always opens the map, independent of dashboard widget preferences.
+        if ($atlasOnly) {
+            $dashboardWidgets = ['port-topology'];
+        }
+
         return view('dashboard.index', [
             'dashboardWidgets' => $dashboardWidgets,
-            'dashboardWidgets' => $dashboardWidgets,
+            'atlasOnly' => $atlasOnly,
             'olts' => $olts,
             'whitelistCount' => WhitelistEntry::count(),
             'adminCount' => User::whereHas('roles', function ($query) {
@@ -558,9 +571,19 @@ class DashboardController extends Controller
         if ($customerIds->isNotEmpty()) {
             try {
                 $customers = DB::connection('billing')
-                    ->table('tbl_customers')
-                    ->whereIn('customer_id', $customerIds)
-                    ->get(['customer_id', 'fullname'])
+                    ->table('tbl_customers as c')
+                    ->leftJoin('tbl_area as a', DB::raw('CAST(c.area_id AS UNSIGNED)'), '=', 'a.id')
+                    ->leftJoin('tbl_area_sub as sa', function ($join): void {
+                        $join->on(DB::raw('CAST(c.sub_area_id AS UNSIGNED)'), '=', 'sa.id')
+                            ->on('sa.area_id', '=', 'a.id');
+                    })
+                    ->whereIn('c.customer_id', $customerIds)
+                    ->get([
+                        'c.customer_id',
+                        'c.fullname',
+                        'sa.id as sub_area_id',
+                        'sa.sub_area_name as sub_area_name',
+                    ])
                     ->keyBy(fn ($customer) => (string) $customer->customer_id);
             } catch (\Throwable $exception) {
                 report($exception);
@@ -579,6 +602,8 @@ class DashboardController extends Controller
                         'serialNumber' => $ont->serial_number,
                         'customerId' => $ont->customer_id,
                         'customerName' => $customer?->fullname,
+                        'subAreaId' => $customer?->sub_area_id ? (int) $customer->sub_area_id : null,
+                        'subAreaName' => $customer?->sub_area_name,
                         'status' => strtolower((string) $ont->run_state) === 'online' ? 'online' : 'offline',
                         'lastDownTime' => $ont->last_down_time,
                         'lastDownCause' => $ont->last_down_cause,

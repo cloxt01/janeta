@@ -198,6 +198,16 @@
                 </div>
 
                 <div class="md:col-span-3">
+                    <label class="dv-label">Branch Billing</label>
+                    <select name="branch_id" class="dv-input">
+                        <option value="">-- Pilih branch --</option>
+                        @foreach($branches as $branch)
+                            <option value="{{ $branch->id }}" @selected((string) old('branch_id') === (string) $branch->id)>{{ $branch->branch_name }} ({{ $branch->branch_code }})</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="md:col-span-3">
                     <label class="dv-label">SSH port</label>
                     <input name="ssh_port" type="number" value="{{ old('ssh_port', 22) }}" min="1" max="65535" class="dv-input">
                 </div>
@@ -269,6 +279,7 @@
                     $sshOn  = (bool) ($olt->ssh_enabled ?? ($olt->connection_type === 'ssh'));
                     $snmpOn = (bool) ($olt->snmp_enabled ?? ($olt->connection_type === 'snmp'));
                     $state  = in_array($olt->status, ['online', 'offline'], true) ? $olt->status : 'unknown';
+                    $branchInfo = $branches->firstWhere('id', $olt->branch_id);
                 @endphp
 
                 <article class="dv-card">
@@ -281,6 +292,14 @@
                             <div class="min-w-0">
                                 <div class="dv-name">{{ $olt->name }}</div>
                                 <div class="dv-ip">{{ $olt->host }}</div>
+                                @if($branchInfo)
+                                    <div class="mt-2 text-[10px] text-[#9fb5d4]">
+                                        <i data-lucide="building-2" class="inline h-3 w-3"></i>
+                                        {{ $branchInfo->branch_name }} · {{ $branchInfo->branch_code }}
+                                    </div>
+                                @else
+                                    <div class="mt-2 text-[10px] text-[#737373]">Branch belum ditentukan</div>
+                                @endif
                             </div>
                         </div>
 
@@ -414,6 +433,7 @@
                             @if($olt->last_error)
                                 <div class="dv-err mt-3">{{ $olt->last_error }}</div>
                             @endif
+
                         </div>
 
                         {{-- CONFIGURATION --}}
@@ -433,6 +453,16 @@
                                 <div>
                                     <label class="dv-label">IP / Hostname</label>
                                     <input name="host" value="{{ $olt->host }}" required placeholder="IP / Hostname" class="dv-input mono">
+                                </div>
+
+                                <div>
+                                    <label class="dv-label">Branch Billing</label>
+                                    <select name="branch_id" class="dv-input">
+                                        <option value="">-- Tanpa branch --</option>
+                                        @foreach($branches as $branch)
+                                            <option value="{{ $branch->id }}" @selected((string) $olt->branch_id === (string) $branch->id)>{{ $branch->branch_name }} ({{ $branch->branch_code }})</option>
+                                        @endforeach
+                                    </select>
                                 </div>
 
                                 <label class="dv-toggle mt-1">

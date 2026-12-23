@@ -1,4 +1,4 @@
-<x-layouts.dashboard title="Customer Intelligence">
+<x-layouts.dashboard title="Customer Inspector">
     <style>
         .ci-page{display:grid;gap:16px;max-width:1500px;margin:0 auto;color:var(--jn-text)}
         .ci-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -37,7 +37,7 @@
         <header class="ci-head">
             <div>
                 <div class="ci-kicker">Customer operations · Billing + Network</div>
-                <h1 class="ci-title">Customer Intelligence</h1>
+                <h1 class="ci-title">Customer Inspector</h1>
                 <p class="ci-subtitle">Satu tempat untuk menelusuri identitas pelanggan, perangkat ONT, dan riwayat layanan.</p>
             </div>
         </header>

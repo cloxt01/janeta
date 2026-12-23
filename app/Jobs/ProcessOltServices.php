@@ -184,12 +184,8 @@ class ProcessOltServices implements ShouldQueue
                 'run_ms' => $duration,   // lama eksekusi di OLT
             ]);
 
-            $completionMessage = (
-                $task->operation === 'ont.restart'
-                && is_array($result)
-                && ($result['status'] ?? null) === 'verification_timeout'
-            )
-                ? 'Perintah restart diterima OLT, tetapi ONT belum terkonfirmasi online.'
+            $completionMessage = $task->operation === 'ont.restart'
+                ? 'Perintah restart diterima OLT.'
                 : 'Proses OLT berhasil.';
 
             $this->notify($task, 'completed', $completionMessage, $result);
@@ -470,21 +466,8 @@ class ProcessOltServices implements ShouldQueue
             $status = strtolower((string) ($result['status'] ?? ''));
 
             if ($operation === 'ont.restart') {
-                $icon = $status === 'online' ? '✅' : ($ok ? '⚠️' : '❌');
-                $detail = $this->telegramEscape($result['message'] ?? 'Status restart tidak tersedia.');
-                $detail .= "\nVerifikasi: " . $this->telegramEscape(
-                    $status === 'online'
-                        ? 'ONT sudah ONLINE'
-                        : ($status === 'verification_timeout'
-                            ? 'Belum terkonfirmasi ONLINE'
-                            : 'Perintah belum terkonfirmasi')
-                );
-
-                if (!empty($result['verification_attempts'])) {
-                    $detail .= "\nPercobaan cek: " . (int) $result['verification_attempts'] . "/6";
-                }
-
-                return $icon . " <b>{$label} ONT</b>\n" . $detail;
+                return ($ok ? '✅' : '❌') . " <b>{$label} ONT</b>\n"
+                    . $this->telegramEscape($result['message'] ?? ($ok ? 'Perintah restart diterima OLT.' : 'Restart gagal.'));
             }
 
             return ($ok ? '✅' : '❌') . " <b>{$label} ONT</b>\n"
