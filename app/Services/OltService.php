@@ -748,26 +748,23 @@ class OltService
             return null;
         }
 
-        $olt = $snapshot->olt->name;
-        try {
-            $loc = $this->readOntInfo($olt, (string) $snapshot->frame,
-                (string) $snapshot->slot, (string) $snapshot->port, (string) $snapshot->ont_id);
-            if (!$loc) {
-                return null;
-            }
+        // Snapshot is the fast location index; avoid a blocking SSH validation round-trip.
+        $description = (string) ($snapshot->description ?? '-');
+        [$customerId, $customerName] = array_pad(explode('-', $description, 2), 2, '-');
 
-            $matches = $bySerial
-                ? strcasecmp($loc['sn'], trim($value)) === 0
-                : $this->descriptionMatches($loc['description'], $value);
-            return $matches ? $loc : null;
-        } catch (\Throwable $e) {
-            Log::warning('ONT snapshot location validation failed', [
-                'olt' => $olt, 'error' => $e->getMessage(),
-            ]);
-            return null;
-        } finally {
-            $this->close($olt);
-        }
+        return [
+            'olt' => $snapshot->olt->name,
+            'frame' => (string) $snapshot->frame,
+            'slot' => (string) $snapshot->slot,
+            'port' => (string) $snapshot->port,
+            'ontId' => (string) $snapshot->ont_id,
+            'sn' => strtoupper((string) $snapshot->serial_number),
+            'state' => (string) ($snapshot->run_state ?? 'offline'),
+            'description' => $description,
+            'customerId' => trim((string) ($snapshot->customer_id ?: $customerId)),
+            'customerName' => trim((string) ($snapshot->customer_name ?: $customerName)),
+            'descriptionTarget' => trim((string) ($snapshot->customer_id ?: $customerId)),
+        ];
     }
 
     public function byDescription(string $id): ?array
@@ -776,7 +773,7 @@ class OltService
         if ($loc = $this->snapshotLocation($id, false)) {
             $loc['descriptionTarget'] = $id;
             [$loc['customerId'], $loc['customerName']] = array_pad(explode('-', $loc['description'], 2), 2, '-');
-            return $this->details($loc, $loc['info']);
+            return $this->details($loc, $loc['info'] ?? null);
         }
         // Coba cari tanpa kutip, lalu fallback dengan kutip ganda jika mengandung spasi/karakter khusus
         $found = $this->search("display ont info by-desc {$id}")
@@ -1601,6 +1598,36 @@ class OltService
 
     public function lookupAtLocation(string $olt, string $frame, string $slot, string $port, string $ontId): ?array
     {
+        $snapshot = \\App\\Models\\OntSnapshot::query()
+            ->whereHas('olt', fn ($query) => $query->where('name', strtoupper($olt))->where('is_active', true))
+            ->where('frame', $frame)
+            ->where('slot', $slot)
+            ->where('port', $port)
+            ->where('ont_id', $ontId)
+            ->with('olt:id,name')
+            ->first();
+
+        if ($snapshot) {
+            $description = (string) ($snapshot->description ?? '-');
+            [$customerId, $customerName] = array_pad(explode('-', $description, 2), 2, '-');
+            $loc = [
+                'olt' => $snapshot->olt->name,
+                'frame' => (string) $snapshot->frame,
+                'slot' => (string) $snapshot->slot,
+                'port' => (string) $snapshot->port,
+                'ontId' => (string) $snapshot->ont_id,
+                'sn' => strtoupper((string) $snapshot->serial_number),
+                'state' => (string) ($snapshot->run_state ?? 'offline'),
+                'description' => $description,
+                'customerId' => trim((string) ($snapshot->customer_id ?: $customerId)),
+                'customerName' => trim((string) ($snapshot->customer_name ?: $customerName)),
+                'descriptionTarget' => trim((string) ($snapshot->customer_id ?: $customerId)),
+            ];
+
+            return $this->details($loc);
+        }
+
+        // Fallback to live lookup only when the requested location is absent from snapshots.
         try {
             $loc = $this->readOntInfo($olt, $frame, $slot, $port, $ontId);
             if (!$loc) {
