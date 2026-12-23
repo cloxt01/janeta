@@ -960,8 +960,8 @@
                     reverbConnected = connected;
 
                     if (connected) {
-                        log('Reverb connected');
-                        stopFallback();
+                        log('Reverb connected; status reconciliation tetap aktif');
+                        startFallback();
                     } else {
                         log('Reverb state: ' + state);
                         startFallback();
@@ -996,7 +996,7 @@
 
         async function poll() {
 
-            if (finished || reverbConnected || pollRunning || !fallbackActive) {
+            if (finished || pollRunning || !fallbackActive) {
                 return;
             }
 
@@ -1028,8 +1028,8 @@
 
                 pollRunning = false;
 
-                if (fallbackActive && !finished && !reverbConnected) {
-                    pollTimer = setTimeout(poll, 5000);
+                if (fallbackActive && !finished) {
+                    pollTimer = setTimeout(poll, 3000);
                 }
             }
         }
