@@ -98,7 +98,12 @@ class OntController extends Controller
         $data = $request->validate([
             'id' => ['required', 'string', 'max:100'],
             'wifi' => ['nullable', 'boolean'],
-            'mode' => ['nullable', 'in:description,serial'],
+            'mode' => ['nullable', 'in:description,serial,location'],
+            'olt' => ['required_if:mode,location', 'string', 'exists:olts,name'],
+            'frame' => ['required_if:mode,location', 'nullable', 'integer', 'min:0'],
+            'slot' => ['required_if:mode,location', 'nullable', 'integer', 'min:0'],
+            'port' => ['required_if:mode,location', 'nullable', 'integer', 'min:0'],
+            'ont_id' => ['required_if:mode,location', 'nullable', 'integer', 'min:0'],
         ]);
 
         abort_unless(
@@ -123,6 +128,11 @@ class OntController extends Controller
             [
                 'id' => $id,
                 'mode' => $data['mode'] ?? null,
+                'olt' => $data['olt'] ?? null,
+                'frame' => $data['frame'] ?? null,
+                'slot' => $data['slot'] ?? null,
+                'port' => $data['port'] ?? null,
+                'ont_id' => $data['ont_id'] ?? null,
                 'wifi' => $request->boolean('wifi'),
             ],
             $message
