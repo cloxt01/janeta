@@ -1178,7 +1178,7 @@ class OltService
                 ? trim($e[1])
                 : '-';
 
-            $result = array_merge($details, [
+            $result = $this->resolveOntIdentity(array_merge($details, [
                 'olt' => $oltName,
                 'idcust' => $id,
                 'customerId' => $id,
@@ -1190,12 +1190,13 @@ class OltService
                 'slot' => $slot,
                 'port' => $port,
                 'ontId' => $ontId,
-                'brand' => 'Unknown',
-                'type' => $equipment,
+                // Jangan timpa brand hasil deteksi SN dengan nilai Unknown.
+                // Equipment-ID dari OLT menjadi sumber model jika tersedia.
+                'type' => $equipment !== '-' ? $equipment : ($details['type'] ?? null),
                 'wlanType' => 'Unknown',
                 'versionAvailable' => $versionReason === null,
                 'versionReason' => $versionReason,
-            ]);
+            ]));
 
             $this->debug('ssh.ont_version.result', [
                 'olt' => $oltName,
