@@ -703,6 +703,9 @@
                             <div class="break-words text-xs font-semibold text-white">{{ $path['rk_name'] }}</div>
                             <div class="mt-1 text-[11px] text-[#a9b9cc]">{{ $path['rk_location'] ?: 'Lokasi tidak tersedia' }}</div>
                             <div class="mt-1 text-[10px] text-[#71849b]">RK ID: {{ $path['rk_id'] }} · {{ $path['port_description'] ?: 'Tanpa deskripsi port' }}</div>
+                            @if(isset($path['rk_longitude'], $path['rk_latitude']))
+                                <div class="mt-1 text-[10px] text-[#71849b] tabular-nums">Koordinat RK: {{ $path['rk_latitude'] }}, {{ $path['rk_longitude'] }}</div>
+                            @endif
                         @else
                             <div class="text-xs font-semibold text-[#f0c66e]">{{ $path['port_description'] ?? 'Belum ada data RK' }}</div>
                             <div class="mt-1 text-[11px] text-[#a9b9cc]">
@@ -725,8 +728,11 @@
                         </div>
                         <div class="break-words text-xs font-semibold text-white">{{ $path['olt_name'] ?? $olt }}</div>
                         <div class="mt-1 text-[11px] text-[#a9b9cc]">Frame {{ $frame }} · Slot {{ $slot }} · Port {{ $port }}</div>
-                        @if(isset($path['longitude'], $path['latitude']))
-                            <div class="mt-1 text-[10px] text-[#71849b] tabular-nums">{{ $path['latitude'] }}, {{ $path['longitude'] }}</div>
+                        @if(isset($path['olt_latitude'], $path['olt_longitude']))
+                            <div class="mt-1 text-[10px] text-[#71849b]">{{ $path['branch_name'] ?? 'Branch' }} · {{ $path['branch_code'] ?? '-' }}</div>
+                            <div class="mt-1 text-[10px] text-[#71849b] tabular-nums">Koordinat OLT: {{ $path['olt_latitude'] }}, {{ $path['olt_longitude'] }}</div>
+                        @else
+                            <div class="mt-1 text-[10px] text-[#71849b]">Koordinat branch belum tersedia.</div>
                         @endif
                     </div>
                 </div>
