@@ -761,7 +761,10 @@ class OltService
             'sn' => strtoupper((string) $snapshot->serial_number),
             'state' => (string) ($snapshot->run_state ?? 'offline'),
             // Model/vendor sudah tersedia di snapshot hasil sinkronisasi billing.
+            // Snapshot adalah sumber utama identitas perangkat untuk seluruh lookup.
             'type' => trim((string) ($snapshot->ont_model ?? '')) ?: null,
+            'ont_model' => trim((string) ($snapshot->ont_model ?? '')) ?: null,
+            'ont_vendor' => strtoupper(trim((string) ($snapshot->ont_vendor ?? ''))) ?: null,
             'brand' => match (strtoupper(trim((string) ($snapshot->ont_vendor ?? '')))) {
                 'HWTC', 'HUAWEI' => 'Huawei',
                 'CDTC', 'C-DATA', 'CDATA' => 'C-Data',
@@ -1187,7 +1190,13 @@ class OltService
                 'ontId' => $ontId,
                 // Jangan timpa brand hasil deteksi SN dengan nilai Unknown.
                 // Equipment-ID dari OLT menjadi sumber model jika tersedia.
-                'type' => $equipment !== '-' ? $equipment : ($details['type'] ?? null),
+                'type' => !empty($loc['ont_model'] ?? $loc['type'])
+                    ? ($loc['ont_model'] ?? $loc['type'])
+                    : ($equipment !== '-' ? $equipment : ($details['type'] ?? null)),
+                'ont_model' => !empty($loc['ont_model'] ?? $loc['type'])
+                    ? ($loc['ont_model'] ?? $loc['type'])
+                    : ($details['ont_model'] ?? null),
+                'ont_vendor' => $loc['ont_vendor'] ?? $details['ont_vendor'] ?? null,
                 'wlanType' => 'Unknown',
                 'versionAvailable' => $versionReason === null,
                 'versionReason' => $versionReason,
