@@ -59,6 +59,36 @@ class ProcessOltServices implements ShouldQueue
         return now()->addMinutes(5);
     }
 
+    /**
+     * Worker memanggil callback ini ketika job timeout / gagal permanen.
+     * Tanpa callback, row request bisa tertinggal di status "running"
+     * sehingga halaman Reverb terus menunggu walaupun job sudah mati.
+     */
+    public function failed(Throwable $exception): void
+    {
+        $task = OltServiceRequest::find($this->requestId);
+
+        if (! $task || in_array($task->status, ['completed', 'failed'], true)) {
+            return;
+        }
+
+        $message = $this->sanitizeUtf8($exception->getMessage() ?: 'Worker OLT timeout atau berhenti sebelum selesai.');
+
+        $task->update([
+            'status' => 'failed',
+            'error' => $message,
+            'finished_at' => now(),
+        ]);
+
+        Log::error('JANETA OLT job terminated before completion', [
+            'id' => $task->id,
+            'op' => $task->operation,
+            'error' => $message,
+        ]);
+
+        $this->notify($task, 'failed', 'Worker OLT timeout atau terhenti.', null, $message);
+    }
+
     public function middleware(): array
     {
         $task = OltServiceRequest::find($this->requestId);
