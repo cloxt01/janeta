@@ -624,7 +624,12 @@
 
                         @if($brandLogo)
                             <image href="{{ $brandLogo }}" x="625" y="236" width="90" height="36"
-                                preserveAspectRatio="xMidYMid meet" opacity=".98"/>
+                                preserveAspectRatio="xMidYMid meet"
+                                opacity=".98"
+                                @if(in_array($brandKey, ['huawei', 'hwtc'], true))
+                                    style="filter: brightness(0) invert(1);"
+                                @endif
+                            />
                         @else
                             <text x="670" y="260" text-anchor="middle" fill="#fff"
                                 font-size="15" font-weight="800" letter-spacing=".7">{{ $brandInitial }}</text>
