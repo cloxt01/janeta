@@ -13,6 +13,21 @@
     $brand = $ont['brand'] ?? $ont['ont_vendor'] ?? 'Unknown';
     $brandLogo = $ont['brandLogo'] ?? null;
     $brandInitial = strtoupper(substr((string) $brand, 0, 1));
+    $brandKey = strtolower(trim((string) ($ont['ont_vendor'] ?? $brand)));
+    $brandPalette = [
+        'huawei' => ['top' => '#e85b5b', 'bottom' => '#b91f32', 'accent' => '#ffb4b4'],
+        'hwtc' => ['top' => '#e85b5b', 'bottom' => '#b91f32', 'accent' => '#ffb4b4'],
+        'zte' => ['top' => '#68bd83', 'bottom' => '#23834a', 'accent' => '#b9f0cb'],
+        'zxic' => ['top' => '#68bd83', 'bottom' => '#23834a', 'accent' => '#b9f0cb'],
+        'fiberhome' => ['top' => '#e6a34d', 'bottom' => '#a85b20', 'accent' => '#ffdda8'],
+        'fh' => ['top' => '#e6a34d', 'bottom' => '#a85b20', 'accent' => '#ffdda8'],
+        'nokia' => ['top' => '#62a9ed', 'bottom' => '#2456a6', 'accent' => '#b8d9ff'],
+        'tp-link' => ['top' => '#6dbb83', 'bottom' => '#287b49', 'accent' => '#c0f0ce'],
+        'tplg' => ['top' => '#6dbb83', 'bottom' => '#287b49', 'accent' => '#c0f0ce'],
+        'cdata' => ['top' => '#55b9bd', 'bottom' => '#23777e', 'accent' => '#b4eff0'],
+        'cdtc' => ['top' => '#55b9bd', 'bottom' => '#23777e', 'accent' => '#b4eff0'],
+    ];
+    $brandColors = $brandPalette[$brandKey] ?? ['top' => '#6b9bc9', 'bottom' => '#365f91', 'accent' => '#c2ddfb'];
     $dualBand = $ont['dualBand'] ?? $ont['ont_dual_band'] ?? null;
     $bandLabel = $dualBand === null ? '-' : ((bool) $dualBand ? 'Dual Band 2.4 / 5 GHz' : 'Single Band 2.4 GHz');
 
@@ -494,8 +509,8 @@
                 <svg viewBox="0 0 800 520" role="group" aria-label="Diagram ONT {{ $sn }}">
                     <defs>
                         <linearGradient id="ontBody" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#6cbcf2"/>
-                            <stop offset="1" stop-color="#4a9fe0"/>
+                            <stop offset="0" stop-color="{{ $brandColors['top'] }}"/>
+                            <stop offset="1" stop-color="{{ $brandColors['bottom'] }}"/>
                         </linearGradient>
                         <linearGradient id="ontBodyOff" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0" stop-color="#7d8793"/>
@@ -580,8 +595,8 @@
                             <path d="M80 222H90M80 230H90M80 238H90M710 222H720M710 230H720M710 238H720"/>
                         </g>
 
-                        <rect x="150" y="310" width="34" height="9" rx="3" fill="#4a9fe0"/>
-                        <rect x="616" y="310" width="34" height="9" rx="3" fill="#4a9fe0"/>
+                        <rect x="150" y="310" width="34" height="9" rx="3" fill="{{ $brandColors['bottom'] }}"/>
+                        <rect x="616" y="310" width="34" height="9" rx="3" fill="{{ $brandColors['bottom'] }}"/>
 
                         <text x="112" y="240" fill="#fff" font-size="17" font-weight="700">
                             {{ \Illuminate\Support\Str::limit($type ?? 'ONT', 20, '…') }}
@@ -597,7 +612,7 @@
 
                         <circle cx="330" cy="262" r="6" fill="#fff" fill-opacity=".45"/>
                         <rect x="380" y="250" width="30" height="22" rx="3" fill="#fff" fill-opacity=".45"/>
-                        <g stroke="#4a9fe0" stroke-width="2">
+                        <g stroke="{{ $brandColors['bottom'] }}" stroke-width="2">
                             <path d="M386 255v8M391 255v8M396 255v8M401 255v8"/>
                         </g>
 
@@ -606,6 +621,14 @@
                         <rect x="476" y="258" width="34" height="4" fill="#0f2a4a"/>
                         <text x="493" y="287" text-anchor="middle" fill="#0f2a4a"
                             font-size="11" font-weight="700">USB</text>
+
+                        @if($brandLogo)
+                            <image href="{{ $brandLogo }}" x="550" y="222" width="145" height="58"
+                                preserveAspectRatio="xMidYMid meet" opacity=".98"/>
+                        @else
+                            <text x="622" y="263" text-anchor="middle" fill="#fff"
+                                font-size="18" font-weight="800" letter-spacing="1">{{ $brandInitial }}</text>
+                        @endif
                     </g>
 
                     {{-- CONTROL --}}
