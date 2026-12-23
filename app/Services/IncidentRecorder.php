@@ -94,7 +94,8 @@ class IncidentRecorder
                     $parent = Incident::query()
                         ->whereNull('resolved_at')
                         ->where('event_type', 'LOS')
-                        ->where('olt_id', $group['olt_id'])
+                        ->whereHas('ports', fn ($query) => $query
+                            ->where('incident_ports.olt_id', $group['olt_id']))
                         ->where('started_at', '>=', $now->copy()->subMinutes(max(1, (int) config('janeta.alarm_correlation_minutes', 5))))
                         ->whereDoesntHave('ports', fn ($query) => $query
                             ->where('olt_id', $group['olt_id'])
