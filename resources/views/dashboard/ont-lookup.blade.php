@@ -125,6 +125,7 @@
                     try {
                         const url = new URL(form.dataset.searchUrl, window.location.origin);
                         url.searchParams.set('q', q);
+                        url.searchParams.set('mode', mode.value);
                         const response = await fetch(url, {
                             credentials: 'same-origin',
                             headers: { 'Accept': 'application/json' },
