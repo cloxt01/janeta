@@ -597,7 +597,7 @@
                         <rect x="150" y="310" width="34" height="9" rx="3" fill="{{ $brandColors['bottom'] }}"/>
                         <rect x="616" y="310" width="34" height="9" rx="3" fill="{{ $brandColors['bottom'] }}"/>
 
-                                        @if($brandLogo)
+                        @if($brandLogo)
                             <image href="{{ $brandLogo }}" x="105" y="218" width="130" height="40"
                                 preserveAspectRatio="xMidYMid meet"
                                 opacity=".98"
