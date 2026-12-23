@@ -962,10 +962,19 @@ class OltService
 
     private function details(array $data, ?string $info = null): array
     {
-        $data = $this->resolveOntIdentity($data);\n        $info ??= $this->command(
+        $info ??= $this->command(
             $data['olt'],
             "display ont info {$data['frame']} {$data['slot']} {$data['port']} {$data['ontId']}"
         ) ?? '';
+
+        // Huawei may expose the hardware model as Equipment ID in display ont info.
+        if (empty($data['type']) && empty($data['ont_model']) &&
+            preg_match('/(?:Equipment\\s+ID|ONT\\s+(?:type|model))\\s*:\\s*([^\\r\\n]+)/i', $info, $modelMatch)) {
+            $data['type'] = strtoupper(trim($modelMatch[1]));
+        }
+
+        $data = $this->resolveOntIdentity($data);
+
         $infoValue = function (string $pattern, string $default = '-') use ($info): string {
             return preg_match($pattern, $info, $m) ? trim($m[1]) : $default;
         };
