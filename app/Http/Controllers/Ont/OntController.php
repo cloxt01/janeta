@@ -98,6 +98,7 @@ class OntController extends Controller
         $data = $request->validate([
             'id' => ['required', 'string', 'max:100'],
             'wifi' => ['nullable', 'boolean'],
+            'mode' => ['nullable', 'in:description,serial'],
         ]);
 
         abort_unless(
@@ -121,6 +122,7 @@ class OntController extends Controller
             $operation,
             [
                 'id' => $id,
+                'mode' => $data['mode'] ?? null,
                 'wifi' => $request->boolean('wifi'),
             ],
             $message
