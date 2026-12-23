@@ -8,6 +8,7 @@ use App\Models\OltServiceRequest;
 use App\Services\Requests\OntRequestService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class OntController extends Controller
 {
@@ -172,9 +173,101 @@ class OntController extends Controller
             ? 'layouts.partials.ont.result'
             : 'layouts.partials.ont.processing';
 
+        $networkPath = $request->status === 'completed'
+            ? $this->resolveNetworkPath((array) ($request->result ?? []))
+            : [];
+
         return response()->json([
-            'html' => view($view, ['request' => $request])->render(),
+            'html' => view($view, [
+                'request' => $request,
+                'networkPath' => $networkPath,
+            ])->render(),
         ]);
+    }
+
+    /**
+     * Resolve ONT -> OLT port description -> Billing RK.
+     * Uses separate connections because snapshots/port descriptions live in mysql,
+     * while tbl_rk belongs to the billing database.
+     */
+    private function resolveNetworkPath(array $result): array
+    {
+        $ont = is_array($result['data'] ?? null) ? $result['data'] : $result;
+        $oltName = trim((string) ($ont['olt'] ?? ''));
+        $frame = $ont['frame'] ?? null;
+        $slot = $ont['slot'] ?? null;
+        $port = $ont['port'] ?? null;
+
+        if ($oltName === '' || !is_numeric($frame) || !is_numeric($slot) || !is_numeric($port)) {
+            return ['status' => 'incomplete', 'olt_name' => $oltName ?: null];
+        }
+
+        try {
+            $olt = DB::connection('mysql')
+                ->table('olts')
+                ->whereRaw('UPPER(name) = ?', [strtoupper($oltName)])
+                ->first(['id', 'name']);
+
+            if (! $olt) {
+                return ['status' => 'olt_not_found', 'olt_name' => $oltName];
+            }
+
+            $portMapping = DB::connection('mysql')
+                ->table('olt_port_descriptions')
+                ->where('olt_id', $olt->id)
+                ->where('frame', (int) $frame)
+                ->where('slot', (int) $slot)
+                ->where('port', (int) $port)
+                ->first(['rk_id', 'description']);
+
+            if (! $portMapping) {
+                return [
+                    'status' => 'port_unmapped',
+                    'olt_name' => $olt->name,
+                    'port_description' => null,
+                    'rk_id' => null,
+                ];
+            }
+
+            if (! $portMapping->rk_id) {
+                return [
+                    'status' => 'rk_unassigned',
+                    'olt_name' => $olt->name,
+                    'port_description' => $portMapping->description,
+                    'rk_id' => null,
+                ];
+            }
+
+            $rk = DB::connection('billing')
+                ->table('tbl_rk')
+                ->where('id_spop', $portMapping->rk_id)
+                ->where('id_olt', $olt->id)
+                ->first(['id_spop', 'id_olt', 'rk_name', 'lokasi', 'longitude', 'latitude']);
+
+            if (! $rk) {
+                return [
+                    'status' => 'rk_not_found',
+                    'olt_name' => $olt->name,
+                    'port_description' => $portMapping->description,
+                    'rk_id' => $portMapping->rk_id,
+                ];
+            }
+
+            return [
+                'status' => 'mapped',
+                'olt_name' => $olt->name,
+                'port_description' => $portMapping->description,
+                'rk_id' => $rk->id_spop,
+                'rk_name' => $rk->rk_name,
+                'rk_location' => $rk->lokasi,
+                'longitude' => $rk->longitude,
+                'latitude' => $rk->latitude,
+            ];
+        } catch (\\Throwable $e) {
+            report($e);
+
+            return ['status' => 'lookup_error', 'olt_name' => $oltName];
+        }
     }
 
     /**
