@@ -158,7 +158,6 @@
     ];
 
     $deviceItems = [
-        ['label' => 'Serial Number', 'value' => $sn],
         ['label' => 'Brand', 'value' => $brand],
         ['label' => 'Model', 'value' => $type ?? '-'],
         ['label' => 'WLAN Band', 'value' => $bandLabel],
@@ -598,17 +597,29 @@
                         <rect x="150" y="310" width="34" height="9" rx="3" fill="{{ $brandColors['bottom'] }}"/>
                         <rect x="616" y="310" width="34" height="9" rx="3" fill="{{ $brandColors['bottom'] }}"/>
 
-                        <text x="112" y="240" fill="#fff" font-size="17" font-weight="700">
+                                        @if($brandLogo)
+                            <image href="{{ $brandLogo }}" x="105" y="218" width="130" height="40"
+                                preserveAspectRatio="xMidYMid meet"
+                                opacity=".98"
+                                @if(in_array($brandKey, ['huawei', 'hwtc'], true))
+                                    style="filter: brightness(0) invert(1);"
+                                @endif
+                            />
+                        @else
+                            <text x="170" y="246" text-anchor="middle" fill="#fff"
+                                font-size="19" font-weight="800" letter-spacing=".8">{{ $brandInitial }}</text>
+                        @endif
+
+                        <text x="170" y="286" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">
                             {{ \Illuminate\Support\Str::limit($type ?? 'ONT', 20, '…') }}
                         </text>
 
-                        <text x="112" y="260" fill="#fff" fill-opacity=".85"
-                            font-size="11" font-family="ui-monospace,Menlo,monospace">{{ $sn }}</text>
-
-                        <circle cx="116" cy="284" r="5" fill="{{ $isOnline ? '#6cf08a' : '#ef6b6b' }}"/>
-                        <text x="127" y="288" fill="#fff" font-size="12" font-weight="600">
-                            {{ $isOnline ? 'Online' : ucfirst($state) }}
-                        </text>
+                        <rect x="630" y="211" width="86" height="23" rx="11.5"
+                            fill="{{ $isOnline ? '#123b28' : '#4a2020' }}"
+                            stroke="{{ $isOnline ? '#6cf08a' : '#ef6b6b' }}" stroke-opacity=".75"/>
+                        <circle cx="644" cy="222.5" r="4" fill="{{ $isOnline ? '#6cf08a' : '#ef6b6b' }}"/>
+                        <text x="674" y="226.5" text-anchor="middle" fill="#fff"
+                            font-size="10" font-weight="700">{{ strtoupper($state) }}</text>
 
                         <circle cx="330" cy="262" r="6" fill="#fff" fill-opacity=".45"/>
                         <rect x="380" y="250" width="30" height="22" rx="3" fill="#fff" fill-opacity=".45"/>
@@ -835,10 +846,7 @@
                         </div>
                     </div>
 
-                    <button type="button" data-copy="{{ $sn }}"
-                        class="copy-value rounded-full border border-[#3a3a3a] px-4 py-1.5 text-xs font-semibold text-[#c4c4c4] transition hover:bg-[#2a2a2a]">
-                        <span class="copy-label">Salin SN</span>
-                    </button>
+
                 </div>
 
                 <dl class="kv">
