@@ -725,6 +725,24 @@ class OltService
             });
         }
 
+        // Prioritaskan DUTA untuk konsistensi pencarian SN/description,
+        // lalu BATAVIA; OLT lain tetap menjadi fallback.
+        $oltPriority = Olt::query()
+            ->where('is_active', true)
+            ->orderByRaw("CASE UPPER(name) WHEN 'DUTA' THEN 0 WHEN 'BATAVIA' THEN 1 ELSE 2 END")
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->values()
+            ->all();
+
+        if ($oltPriority !== []) {
+            $case = 'CASE olt_id ';
+            foreach ($oltPriority as $priority => $oltId) {
+                $case .= "WHEN {$oltId} THEN {$priority} ";
+            }
+            $query->orderByRaw($case . 'ELSE 999 END');
+        }
+
         $snapshot = $query->with('olt')->orderByDesc('last_scraped_at')->first();
         if (!$snapshot || !$snapshot->olt) {
             return null;
