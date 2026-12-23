@@ -511,220 +511,188 @@
 
             {{-- DIAGRAM --}}
             <div class="ont-stage" id="ontStage">
-                <svg viewBox="0 0 800 520" role="group" aria-label="Diagram ONT {{ $sn }}">
+                <svg viewBox="0 0 960 590" role="group" aria-label="Diagram ONT {{ $type ?? 'ONT' }}" xmlns="http://www.w3.org/2000/svg">
                     <defs>
-                        <linearGradient id="ontBody" x1="0" y1="0" x2="0" y2="1">
+                        <linearGradient id="ontShell" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0" stop-color="{{ $brandColors['top'] }}"/>
+                            <stop offset=".48" stop-color="{{ $brandColors['top'] }}"/>
                             <stop offset="1" stop-color="{{ $brandColors['bottom'] }}"/>
                         </linearGradient>
-                        <linearGradient id="ontBodyOff" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#7d8793"/>
-                            <stop offset="1" stop-color="#5f6872"/>
+                        <linearGradient id="ontFace" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#ffffff" stop-opacity=".18"/>
+                            <stop offset=".55" stop-color="#ffffff" stop-opacity=".035"/>
+                            <stop offset="1" stop-color="#05080d" stop-opacity=".2"/>
                         </linearGradient>
+                        <linearGradient id="ontEdge" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#ffffff" stop-opacity=".45"/>
+                            <stop offset="1" stop-color="#05080d" stop-opacity=".24"/>
+                        </linearGradient>
+                        <filter id="ontShadow" x="-20%" y="-30%" width="140%" height="180%">
+                            <feGaussianBlur in="SourceAlpha" stdDeviation="12"/>
+                            <feOffset dy="12"/>
+                            <feComponentTransfer><feFuncA type="linear" slope=".34"/></feComponentTransfer>
+                            <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        <filter id="ontGlow" x="-100%" y="-100%" width="300%" height="300%">
+                            <feGaussianBlur stdDeviation="4" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
                     </defs>
 
-                    {{-- OLT / OPTICAL --}}
-                    <path d="M150 70 H280 V200" fill="none" stroke="{{ $lineColor }}" stroke-width="2"
-                        {!! $overall === 'na' ? 'stroke-dasharray="5 4"' : '' !!}/>
-
-                    <g data-target="optical" tabindex="0"
-                        data-tip-title="Optik &amp; Link · {{ $isOnline ? $gText[$overall] : 'ONT offline' }}"
-                        data-tip-sub="ONT RX {{ $ontRx !== null ? $fmt($ontRx) . ' dBm' : '-' }} · OLT RX {{ $oltRx !== null ? $fmt($oltRx) . ' dBm' : '-' }}"
-                        role="button" aria-label="Info optik dan link">
-
-                        <rect class="hit" x="60" y="30" width="240" height="180"/>
-                        <circle cx="120" cy="70" r="30" fill="#2f9e4f"/>
-                        <circle class="ring" cx="120" cy="70" r="36"/>
-
-                        <g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round">
-                            <rect x="106" y="55" width="28" height="9" rx="2"/>
-                            <rect x="106" y="66" width="28" height="9" rx="2"/>
-                            <rect x="106" y="77" width="28" height="9" rx="2"/>
+                    <!-- Fiber source -->
+                    <path d="M154 116 H250 Q270 116 270 136 V205" fill="none" stroke="{{ $lineColor }}" stroke-width="2.5" stroke-linecap="round" {!! $overall === 'na' ? 'stroke-dasharray="6 7"' : '' !!}/>
+                    <g data-target="optical" tabindex="0" role="button" aria-label="Info optik dan link"
+                       data-tip-title="Optik &amp; Link · {{ $isOnline ? $gText[$overall] : 'ONT offline' }}"
+                       data-tip-sub="ONT RX {{ $ontRx !== null ? $fmt($ontRx) . ' dBm' : '-' }} · OLT RX {{ $oltRx !== null ? $fmt($oltRx) . ' dBm' : '-' }}">
+                        <rect class="hit" x="28" y="28" width="210" height="165" rx="18"/>
+                        <rect x="52" y="45" width="112" height="74" rx="15" fill="#182b25" stroke="#315d49"/>
+                        <rect x="64" y="58" width="88" height="48" rx="8" fill="#203c30"/>
+                        <g fill="none" stroke="#a6e8c1" stroke-width="2" stroke-linecap="round">
+                            <path d="M77 70h62M77 81h62M77 92h62"/>
                         </g>
-
-                        <g fill="#fff">
-                            <circle cx="111" cy="59.5" r="1.4"/>
-                            <circle cx="111" cy="70.5" r="1.4"/>
-                            <circle cx="111" cy="81.5" r="1.4"/>
-                        </g>
-
-                        <text x="120" y="122" text-anchor="middle" class="t-label">OLT</text>
-                        <text x="120" y="138" text-anchor="middle" class="t-sub">{{ $olt }}</text>
-                        <rect x="273" y="128" width="14" height="26" rx="7" fill="{{ $pillColor }}"/>
-                        <path d="M280 134V148" stroke="#111" stroke-width="2" stroke-linecap="round"/>
-                        <text x="296" y="145" class="t-sub">Optik · {{ $gText[$overall] }}</text>
+                        <circle cx="84" cy="70" r="2" fill="#65dfa0"/><circle cx="84" cy="81" r="2" fill="#65dfa0"/><circle cx="84" cy="92" r="2" fill="#65dfa0"/>
+                        <circle class="ring" cx="108" cy="82" r="49"/>
+                        <text x="108" y="145" text-anchor="middle" class="t-label">OLT</text>
+                        <text x="108" y="162" text-anchor="middle" class="t-sub">{{ $olt }}</text>
+                        <rect x="52" y="174" width="112" height="22" rx="11" fill="#182b25" stroke="#315d49"/>
+                        <circle cx="66" cy="185" r="3.5" fill="{{ $pillColor }}"/>
+                        <text x="109" y="189" text-anchor="middle" class="t-sub">{{ $gText[$overall] }} · OPTICAL</text>
                     </g>
 
-                    {{-- WIFI --}}
-                    <path d="M620 140V200" stroke="#4a7ea8" stroke-width="2" stroke-dasharray="5 4"/>
-
-                    <g data-target="wifi" tabindex="0"
-                        data-tip-title="Wi-Fi"
-                        data-tip-sub="{{ count($ssids) }} SSID · {{ $wifiDevices }} perangkat terhubung"
-                        role="button" aria-label="Info Wi-Fi">
-
-                        <rect class="hit" x="540" y="20" width="160" height="125"/>
-                        <text x="620" y="40" text-anchor="middle" class="t-label">
-                            Wi-Fi ({{ $wifiDevices }} perangkat)
-                        </text>
-
-                        <g fill="none" stroke="{{ $wifiUp ? '#6cbcf2' : '#555b63' }}"
-                            stroke-width="3" stroke-linecap="round">
-                            <path d="M601.6 81.6A26 26 0 0 0 601.6 118.4"/>
-                            <path d="M638.4 81.6A26 26 0 0 1 638.4 118.4"/>
-                            <path d="M591.7 71.7A40 40 0 0 0 591.7 128.3" opacity=".7"/>
-                            <path d="M648.3 71.7A40 40 0 0 1 648.3 128.3" opacity=".7"/>
-                            <path d="M580 62A54 54 0 0 0 580 138" opacity=".4"/>
-                            <path d="M660 62A54 54 0 0 1 660 138" opacity=".4"/>
+                    <!-- Wireless -->
+                    <path d="M710 205 V145 Q710 116 739 116 H790" fill="none" stroke="{{ $wifiUp ? '#63b8f5' : '#626b78' }}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 7"/>
+                    <g data-target="wifi" tabindex="0" role="button" aria-label="Info Wi-Fi"
+                       data-tip-title="Wi-Fi"
+                       data-tip-sub="{{ count($ssids) }} SSID · {{ $wifiDevices }} perangkat terhubung">
+                        <rect class="hit" x="744" y="28" width="190" height="170" rx="18"/>
+                        <rect x="778" y="45" width="112" height="74" rx="15" fill="#17283a" stroke="#315778"/>
+                        <g fill="none" stroke="{{ $wifiUp ? '#83cfff' : '#7c8795' }}" stroke-width="3" stroke-linecap="round">
+                            <path d="M812 91a31 31 0 0 1 44 0"/>
+                            <path d="M821 101a18 18 0 0 1 26 0"/>
                         </g>
-
-                        <circle cx="620" cy="100" r="13" fill="none"
-                            stroke="{{ $wifiUp ? '#4aa3e8' : '#6b7078' }}" stroke-width="2" stroke-dasharray="3 3"/>
-                        <circle cx="620" cy="100" r="7" fill="{{ $wifiUp ? '#4aa3e8' : '#6b7078' }}"/>
-                        <circle class="ring" cx="620" cy="100" r="62"/>
+                        <circle cx="834" cy="108" r="4" fill="{{ $wifiUp ? '#83cfff' : '#7c8795' }}"/>
+                        <circle class="ring" cx="834" cy="82" r="49"/>
+                        <text x="834" y="145" text-anchor="middle" class="t-label">WI-FI</text>
+                        <text x="834" y="162" text-anchor="middle" class="t-sub">{{ $wifiDevices }} perangkat</text>
+                        <rect x="778" y="174" width="112" height="22" rx="11" fill="#17283a" stroke="#315778"/>
+                        <circle cx="792" cy="185" r="3.5" fill="{{ $wifiUp ? '#63b8f5' : '#626b78' }}"/>
+                        <text x="834" y="189" text-anchor="middle" class="t-sub">{{ $wifiUp ? 'ACTIVE' : 'IDLE' }}</text>
                     </g>
 
-                    {{-- BADAN ONT --}}
-                    <g data-target="device" tabindex="0"
-                        data-tip-title="{{ $type ?? 'ONT' }}"
-                        data-tip-sub="{{ $sn }} · {{ strtoupper($state) }}"
-                        role="button" aria-label="Info perangkat ONT">
+                    <!-- ONT chassis -->
+                    <g data-target="device" tabindex="0" role="button" aria-label="Info perangkat ONT"
+                       data-tip-title="{{ $type ?? 'ONT' }}"
+                       data-tip-sub="{{ $brand }} · {{ strtoupper($state) }}">
+                        <rect class="hit" x="120" y="196" width="720" height="190" rx="28"/>
+                        <g filter="url(#ontShadow)">
+                            <rect x="142" y="214" width="676" height="142" rx="22" fill="url(#ontShell)" stroke="url(#ontEdge)" stroke-width="2"/>
+                            <rect x="151" y="222" width="658" height="126" rx="17" fill="url(#ontFace)" stroke="#ffffff" stroke-opacity=".12"/>
+                            <path d="M164 236 Q164 230 174 230 H786" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.5"/>
+                            <path d="M165 337 H795" fill="none" stroke="#080d14" stroke-opacity=".22"/>
+                            <rect x="166" y="356" width="72" height="9" rx="4.5" fill="#101820" opacity=".8"/>
+                            <rect x="722" y="356" width="72" height="9" rx="4.5" fill="#101820" opacity=".8"/>
+                        </g>
+                        <rect class="body-ring" x="138" y="210" width="684" height="150" rx="25"/>
 
-                        <rect x="70" y="200" width="660" height="110" rx="14"
-                            fill="url(#{{ $isOnline ? 'ontBody' : 'ontBodyOff' }})"/>
-                        <rect x="70" y="200" width="660" height="110" rx="14"
-                            fill="none" stroke="#fff" stroke-opacity=".35"/>
-                        <rect class="body-ring" x="68" y="198" width="664" height="114" rx="15"/>
-
-                        <g stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round">
-                            <path d="M80 222H90M80 230H90M80 238H90M710 222H720M710 230H720M710 238H720"/>
+                        <!-- Brand and model: fixed left column -->
+                        <g>
+                            <rect x="178" y="245" width="190" height="72" rx="12" fill="#07111d" fill-opacity=".16" stroke="#fff" stroke-opacity=".13"/>
+                            @if($brandLogo)
+                                <image href="{{ $brandLogo }}" x="207" y="254" width="132" height="34"
+                                    preserveAspectRatio="xMidYMid meet" opacity=".98"
+                                    @if(in_array($brandKey, ['huawei', 'hwtc'], true))
+                                        style="filter: brightness(0) invert(1);"
+                                    @endif
+                                />
+                            @else
+                                <text x="273" y="280" text-anchor="middle" fill="#fff" font-size="25" font-weight="800">{{ $brandInitial }}</text>
+                            @endif
+                            <text x="273" y="305" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="650" letter-spacing=".45">
+                                {{ \Illuminate\Support\Str::limit($type ?? 'ONT', 24, '…') }}
+                            </text>
                         </g>
 
-                        <rect x="150" y="310" width="34" height="9" rx="3" fill="{{ $brandColors['bottom'] }}"/>
-                        <rect x="616" y="310" width="34" height="9" rx="3" fill="{{ $brandColors['bottom'] }}"/>
-
-                        @if($brandLogo)
-                            <image href="{{ $brandLogo }}" x="105" y="218" width="130" height="40"
-                                preserveAspectRatio="xMidYMid meet"
-                                opacity=".98"
-                                @if(in_array($brandKey, ['huawei', 'hwtc'], true))
-                                    style="filter: brightness(0) invert(1);"
-                                @endif
-                            />
-                        @else
-                            <text x="170" y="246" text-anchor="middle" fill="#fff"
-                                font-size="19" font-weight="800" letter-spacing=".8">{{ $brandInitial }}</text>
-                        @endif
-
-                        <text x="170" y="286" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">
-                            {{ \Illuminate\Support\Str::limit($type ?? 'ONT', 20, '…') }}
-                        </text>
-
-                        <rect x="630" y="211" width="86" height="23" rx="11.5"
-                            fill="{{ $isOnline ? '#123b28' : '#4a2020' }}"
-                            stroke="{{ $isOnline ? '#6cf08a' : '#ef6b6b' }}" stroke-opacity=".75"/>
-                        <circle cx="644" cy="222.5" r="4" fill="{{ $isOnline ? '#6cf08a' : '#ef6b6b' }}"/>
-                        <text x="674" y="226.5" text-anchor="middle" fill="#fff"
-                            font-size="10" font-weight="700">{{ strtoupper($state) }}</text>
-
-                        <circle cx="330" cy="262" r="6" fill="#fff" fill-opacity=".45"/>
-                        <rect x="380" y="250" width="30" height="22" rx="3" fill="#fff" fill-opacity=".45"/>
-                        <g stroke="{{ $brandColors['bottom'] }}" stroke-width="2">
-                            <path d="M386 255v8M391 255v8M396 255v8M401 255v8"/>
+                        <!-- Status at the top-right, separated from physical controls -->
+                        <g>
+                            <rect x="674" y="229" width="112" height="27" rx="13.5"
+                                fill="{{ $isOnline ? '#102d21' : '#381c21' }}"
+                                stroke="{{ $isOnline ? '#6cf08a' : '#ef777d' }}" stroke-opacity=".78"/>
+                            <circle cx="691" cy="242.5" r="4" fill="{{ $isOnline ? '#6cf08a' : '#ff777d' }}" {!! $isOnline ? 'filter="url(#ontGlow)"' : '' !!}/>
+                            <text x="738" y="246.5" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="750" letter-spacing=".8">{{ strtoupper($state) }}</text>
                         </g>
 
-                        <rect x="470" y="252" width="46" height="16" rx="2"
-                            fill="#fff" fill-opacity=".92" stroke="#0f2a4a" stroke-width="2"/>
-                        <rect x="476" y="258" width="34" height="4" fill="#0f2a4a"/>
-                        <text x="493" y="287" text-anchor="middle" fill="#0f2a4a"
-                            font-size="11" font-weight="700">USB</text>
+                        <!-- Indicator LEDs -->
+                        <g>
+                            <text x="440" y="258" fill="#fff" fill-opacity=".72" font-size="9" font-weight="700" letter-spacing="1.1">INDICATOR</text>
+                            @foreach([['PWR', $isOnline ? '#7cf0a2' : '#6b7280'], ['PON', $isOnline ? '#7cf0a2' : '#6b7280'], ['LOS', !$isOnline ? '#ff7777' : '#59636e'], ['LAN', $wifiUp ? '#7bc8ff' : '#59636e']] as $ledIndex => $led)
+                                <g>
+                                    <circle cx="{{ 451 + ($ledIndex * 42) }}" cy="284" r="6" fill="#07111a" fill-opacity=".55"/>
+                                    <circle cx="{{ 451 + ($ledIndex * 42) }}" cy="284" r="3.2" fill="{{ $led[1] }}" {!! $led[1] !== '#59636e' && $led[1] !== '#6b7280' ? 'filter="url(#ontGlow)"' : '' !!}/>
+                                    <text x="{{ 451 + ($ledIndex * 42) }}" y="305" text-anchor="middle" fill="#fff" fill-opacity=".72" font-size="8" font-weight="650">{{ $led[0] }}</text>
+                                </g>
+                            @endforeach
+                        </g>
 
+                        <!-- Physical USB port -->
+                        <g>
+                            <rect x="636" y="278" width="43" height="19" rx="3" fill="#0a1118" stroke="#cbd5e1" stroke-opacity=".72" stroke-width="1.2"/>
+                            <rect x="642" y="284" width="31" height="7" rx="1" fill="#b9c7d4"/>
+                            <path d="M647 285v5M653 285v5M659 285v5M665 285v5" stroke="#263342" stroke-width="1"/>
+                            <text x="657" y="315" text-anchor="middle" fill="#fff" fill-opacity=".8" font-size="9" font-weight="700" letter-spacing=".8">USB</text>
+                        </g>
                     </g>
 
-                    {{-- CONTROL --}}
-                    <g data-target="control" tabindex="0"
-                        data-tip-title="Kontrol ONT"
-                        data-tip-sub="Restart, aktifkan, atau nonaktifkan ONT"
-                        role="button" aria-label="Kontrol ONT">
-
-                        <circle cx="600" cy="258" r="17" fill="#ef6b6b"/>
-                        <circle class="ring" cx="600" cy="258" r="22"/>
-                        <g stroke="#fff" stroke-width="2.2" stroke-linecap="round">
-                            <path d="M600 248v20M591 253l18 10M591 263l18-10"/>
-                        </g>
-                        <text x="600" y="291" text-anchor="middle" fill="#0f2a4a"
-                            font-size="11" font-weight="700">RESET</text>
+                    <!-- Reset control remains a distinct clickable target -->
+                    <g data-target="control" tabindex="0" role="button" aria-label="Kontrol ONT"
+                       data-tip-title="Kontrol ONT"
+                       data-tip-sub="Restart, aktifkan, atau nonaktifkan ONT">
+                        <rect class="hit" x="704" y="264" width="92" height="84" rx="14"/>
+                        <circle cx="750" cy="289" r="13" fill="#401e25" stroke="#ff9b9f" stroke-opacity=".8"/>
+                        <path d="M750 280v10m-6-7a9 9 0 1 0 12 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+                        <text x="750" y="320" text-anchor="middle" fill="#fff" fill-opacity=".85" font-size="9" font-weight="750" letter-spacing=".8">RESET</text>
                     </g>
 
-                    {{-- WAN --}}
-                    <path d="M170 319V398" stroke="{{ $wanOk ? '#7fcf8a' : '#5a5f66' }}"
-                        stroke-width="2" {!! $wanOk ? '' : 'stroke-dasharray="5 4"' !!}/>
+                    <!-- Downstream topology -->
+                    <path d="M270 356 V421 H174 V444" fill="none" stroke="{{ $wanOk ? '#7fcf8a' : '#626b78' }}" stroke-width="2.5" stroke-linecap="round" {!! $wanOk ? '' : 'stroke-dasharray="6 7"' !!}/>
+                    <path d="M480 356 V444" fill="none" stroke="#6b9fd4" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M690 356 V421 H786 V444" fill="none" stroke="#7fcf8a" stroke-width="2.5" stroke-linecap="round"/>
 
-                    <g data-target="wan" tabindex="0"
-                        data-tip-title="WAN · {{ $ont['wanStatus'] ?? '-' }}"
-                        data-tip-sub="IP {{ $ont['wanIp'] ?? '-' }}"
-                        role="button" aria-label="Info WAN">
-
-                        <rect class="hit" x="110" y="395" width="120" height="110"/>
-                        @if($wanOk)
-                            <rect x="163" y="344" width="14" height="26" rx="7" fill="#4cd286"/>
-                            <path d="M170 350V364" stroke="#111" stroke-width="2" stroke-linecap="round"/>
-                        @endif
-
-                        <circle cx="170" cy="430" r="30" fill="{{ $wanOk ? '#2f9e4f' : '#555b63' }}"/>
-                        <circle class="ring" cx="170" cy="430" r="36"/>
-                        <g fill="none" stroke="#fff" stroke-width="2">
-                            <circle cx="170" cy="430" r="15"/>
-                            <ellipse cx="170" cy="430" rx="6.5" ry="15"/>
-                            <path d="M155 430H185M157 422H183M157 438H183"/>
+                    <g data-target="wan" tabindex="0" role="button" aria-label="Info WAN"
+                       data-tip-title="WAN · {{ $ont['wanStatus'] ?? '-' }}"
+                       data-tip-sub="IP {{ $ont['wanIp'] ?? '-' }}">
+                        <rect class="hit" x="88" y="430" width="172" height="142" rx="18"/>
+                        <circle cx="174" cy="474" r="29" fill="{{ $wanOk ? '#174b35' : '#303944' }}" stroke="{{ $wanOk ? '#4cd286' : '#687482' }}"/>
+                        <circle class="ring" cx="174" cy="474" r="36"/>
+                        <g fill="none" stroke="#d7f4e4" stroke-width="1.8">
+                            <circle cx="174" cy="474" r="14"/><ellipse cx="174" cy="474" rx="6" ry="14"/>
+                            <path d="M160 474h28M163 467h22M163 481h22"/>
                         </g>
-
-                        <text x="170" y="485" text-anchor="middle" class="t-label">WAN</text>
-                        <text x="170" y="502" text-anchor="middle" class="t-sub">{{ $ont['wanIp'] ?? '-' }}</text>
+                        <text x="174" y="526" text-anchor="middle" class="t-label">WAN</text>
+                        <text x="174" y="544" text-anchor="middle" class="t-sub">{{ $ont['wanIp'] ?? '-' }}</text>
                     </g>
 
-                    {{-- CUSTOMER --}}
-                    <path d="M400 310V398" stroke="#7fcf8a" stroke-width="2"/>
-
-                    <g data-target="customer" tabindex="0"
-                        data-tip-title="Pelanggan"
-                        data-tip-sub="{{ $customerId }} · {{ $customerName }}"
-                        role="button" aria-label="Info pelanggan">
-
-                        <rect class="hit" x="340" y="395" width="120" height="110"/>
-                        <circle cx="400" cy="430" r="30" fill="#3b82c4"/>
-                        <circle class="ring" cx="400" cy="430" r="36"/>
-                        <g fill="#fff">
-                            <circle cx="400" cy="422" r="7"/>
-                            <path d="M386 445c0-8 6-13 14-13s14 5 14 13z"/>
-                        </g>
-
-                        <text x="400" y="485" text-anchor="middle" class="t-label">Pelanggan</text>
-                        <text x="400" y="502" text-anchor="middle" class="t-sub">
-                            {{ \Illuminate\Support\Str::limit($customerId, 22) }}
-                        </text>
+                    <g data-target="customer" tabindex="0" role="button" aria-label="Info pelanggan"
+                       data-tip-title="Pelanggan"
+                       data-tip-sub="{{ $customerId }} · {{ $customerName }}">
+                        <rect class="hit" x="394" y="430" width="172" height="142" rx="18"/>
+                        <circle cx="480" cy="474" r="29" fill="#1d4770" stroke="#69b8ff"/>
+                        <circle class="ring" cx="480" cy="474" r="36"/>
+                        <g fill="#e7f3ff"><circle cx="480" cy="466" r="7"/><path d="M466 489c0-8 6-13 14-13s14 5 14 13z"/></g>
+                        <text x="480" y="526" text-anchor="middle" class="t-label">PELANGGAN</text>
+                        <text x="480" y="544" text-anchor="middle" class="t-sub">{{ \Illuminate\Support\Str::limit($customerId, 22) }}</text>
                     </g>
 
-                    {{-- REQUEST --}}
-                    <path d="M630 319V398" stroke="#7fcf8a" stroke-width="2"/>
-
-                    <g data-target="request" tabindex="0"
-                        data-tip-title="Request"
-                        data-tip-sub="{{ strtoupper(str_replace('.', ' · ', $request->operation)) }} · {{ $request->duration_ms !== null ? number_format($request->duration_ms) . ' ms' : '-' }}"
-                        role="button" aria-label="Info request">
-
-                        <rect class="hit" x="570" y="395" width="120" height="110"/>
-                        <circle cx="630" cy="430" r="30" fill="#2f9e4f"/>
-                        <circle class="ring" cx="630" cy="430" r="36"/>
-                        <g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
-                            <rect x="618" y="416" width="24" height="28" rx="3"/>
-                            <path d="M623 424H637M623 430H637M623 436H631"/>
+                    <g data-target="request" tabindex="0" role="button" aria-label="Info request"
+                       data-tip-title="Request"
+                       data-tip-sub="{{ strtoupper(str_replace('.', ' · ', $request->operation)) }} · {{ $request->duration_ms !== null ? number_format($request->duration_ms) . ' ms' : '-' }}">
+                        <rect class="hit" x="700" y="430" width="172" height="142" rx="18"/>
+                        <circle cx="786" cy="474" r="29" fill="#173f32" stroke="#4cd286"/>
+                        <circle class="ring" cx="786" cy="474" r="36"/>
+                        <g fill="none" stroke="#d9fbe9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M777 474h18M786 465v18"/><path d="M776 464h-3v20h3M796 464h3v20h-3"/>
                         </g>
-
-                        <text x="630" y="485" text-anchor="middle" class="t-label">Request</text>
-                        <text x="630" y="502" text-anchor="middle" class="t-sub">
-                            {{ $request->duration_ms !== null ? number_format($request->duration_ms) . ' ms' : '-' }}
-                        </text>
+                        <text x="786" y="526" text-anchor="middle" class="t-label">REQUEST</text>
+                        <text x="786" y="544" text-anchor="middle" class="t-sub">{{ $request->duration_ms !== null ? number_format($request->duration_ms) . ' ms' : 'OLT operation' }}</text>
                     </g>
                 </svg>
             </div>
