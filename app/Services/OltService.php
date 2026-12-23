@@ -773,7 +773,7 @@ class OltService
         if ($loc = $this->snapshotLocation($id, false)) {
             $loc['descriptionTarget'] = $id;
             [$loc['customerId'], $loc['customerName']] = array_pad(explode('-', $loc['description'], 2), 2, '-');
-            return $this->details($loc, $loc['info'] ?? null);
+            return $this->details($loc, ($loc['info'] ?? null) ?? null);
         }
         // Coba cari tanpa kutip, lalu fallback dengan kutip ganda jika mengandung spasi/karakter khusus
         $found = $this->search("display ont info by-desc {$id}")
@@ -804,7 +804,7 @@ class OltService
         if ($loc = $this->snapshotLocation($sn, true)) {
             [$loc['customerId'], $loc['customerName']] = array_pad(explode('-', $loc['description'], 2), 2, '-');
             $loc['descriptionTarget'] = trim($loc['customerId']);
-            return $this->details($loc, $loc['info']);
+            return $this->details($loc, ($loc['info'] ?? null));
         }
         $command = "display ont info by-sn {$sn}";
         $hintKey = 'olt:sn-olt:' . $sn;
@@ -1088,7 +1088,7 @@ class OltService
                 'customerId' => $id,
                 'customerName' => $customerName,
                 'descriptionTarget' => $id,
-            ], $loc['info']);
+            ], ($loc['info'] ?? null));
 
             $equipment = ($versionReason === null && preg_match('/Equipment-ID\s*:\s*([^\r\n]+)/i', $raw, $e))
                 ? trim($e[1])
@@ -1598,7 +1598,7 @@ class OltService
 
     public function lookupAtLocation(string $olt, string $frame, string $slot, string $port, string $ontId): ?array
     {
-        $snapshot = \\App\\Models\\OntSnapshot::query()
+        $snapshot = \App\Models\OntSnapshot::query()
             ->whereHas('olt', fn ($query) => $query->where('name', strtoupper($olt))->where('is_active', true))
             ->where('frame', $frame)
             ->where('slot', $slot)
@@ -1638,7 +1638,7 @@ class OltService
                 'customerId' => trim($customerId),
                 'customerName' => trim($customerName),
                 'descriptionTarget' => trim($customerId),
-            ], $loc['info']);
+            ], ($loc['info'] ?? null));
         } finally {
             $this->close($olt);
         }
