@@ -39,6 +39,8 @@
 
     $state = strtolower($ont['state'] ?? $ont['runState'] ?? 'unknown');
     $isOnline = $state === 'online';
+    $lastDownCause = trim((string) ($ont['lastDownCause'] ?? ''));
+    $isLoss = !$isOnline && preg_match('/\bLOS\b|loss.?of.?signal/i', $lastDownCause) === 1;
 
     $controlFlag = strtolower(trim((string) ($ont['controlFlag'] ?? '')));
 
@@ -205,6 +207,19 @@
         font-size: 10px;
         font-weight: 500;
         letter-spacing: .01em;
+    }
+
+    @keyframes ponLossBlink {
+        0%, 49% { opacity: 1; filter: drop-shadow(0 0 5px #ff3038); }
+        50%, 100% { opacity: .18; filter: none; }
+    }
+
+    .ont-stage .pon-loss-blink {
+        animation: ponLossBlink .8s steps(1, end) infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ont-stage .pon-loss-blink { animation: none; opacity: 1; }
     }
 
     .ont-stage [data-target] {
@@ -701,10 +716,10 @@
                         <!-- Indicator LEDs -->
                         <g>
                             <text x="440" y="258" fill="#fff" fill-opacity=".72" font-size="9" font-weight="700" letter-spacing="1.1">INDICATOR</text>
-                            @foreach([['PWR', $isOnline ? '#7cf0a2' : '#6b7280'], ['PON', $isOnline ? '#7cf0a2' : '#6b7280'], ['LOS', !$isOnline ? '#ff7777' : '#59636e'], ['LAN', $wifiUp ? '#7bc8ff' : '#59636e']] as $ledIndex => $led)
+                            @foreach([['PWR', $isOnline ? '#7cf0a2' : '#6b7280'], ['PON', $isLoss ? '#ff3038' : ($isOnline ? '#7cf0a2' : '#6b7280')], ['LOS', !$isOnline ? '#ff7777' : '#59636e'], ['LAN', $wifiUp ? '#7bc8ff' : '#59636e']] as $ledIndex => $led)
                                 <g>
                                     <circle cx="{{ 451 + ($ledIndex * 42) }}" cy="284" r="6" fill="#07111a" fill-opacity=".55"/>
-                                    <circle cx="{{ 451 + ($ledIndex * 42) }}" cy="284" r="3.2" fill="{{ $led[1] }}" {!! $led[1] !== '#59636e' && $led[1] !== '#6b7280' ? 'filter="url(#ontGlow)"' : '' !!}/>
+                                    <circle class="{{ $ledIndex === 1 && $isLoss ? 'pon-loss-blink' : '' }}" cx="{{ 451 + ($ledIndex * 42) }}" cy="284" r="3.2" fill="{{ $led[1] }}" {!! $led[1] !== '#59636e' && $led[1] !== '#6b7280' ? 'filter="url(#ontGlow)"' : '' !!}/>
                                     <text x="{{ 451 + ($ledIndex * 42) }}" y="305" text-anchor="middle" fill="#fff" fill-opacity=".72" font-size="8" font-weight="650">{{ $led[0] }}</text>
                                 </g>
                             @endforeach
