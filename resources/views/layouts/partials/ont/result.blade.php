@@ -623,11 +623,11 @@
                             font-size="11" font-weight="700">USB</text>
 
                         @if($brandLogo)
-                            <image href="{{ $brandLogo }}" x="550" y="222" width="145" height="58"
+                            <image href="{{ $brandLogo }}" x="625" y="236" width="90" height="36"
                                 preserveAspectRatio="xMidYMid meet" opacity=".98"/>
                         @else
-                            <text x="622" y="263" text-anchor="middle" fill="#fff"
-                                font-size="18" font-weight="800" letter-spacing="1">{{ $brandInitial }}</text>
+                            <text x="670" y="260" text-anchor="middle" fill="#fff"
+                                font-size="15" font-weight="800" letter-spacing=".7">{{ $brandInitial }}</text>
                         @endif
                     </g>
 
