@@ -25,9 +25,22 @@
         <select id="ontSearchMode" aria-label="Metode pencarian" class="h-11 rounded-full border border-[#3a3a3a] bg-[#1c1c1c] px-4 text-sm text-[#e5e5e5]">
             <option value="description">By Description</option>
             <option value="serial">By Serial Number</option>
+            <option value="location">By OLT / F/S/P / ONT ID</option>
         </select>
 
-        <div class="relative flex-1">
+        <div id="ontLocationFields" class="hidden flex-1 flex-wrap gap-2">
+            <select id="ontLocationOlt" aria-label="OLT" class="h-11 rounded-xl border border-[#3a3a3a] bg-[#1c1c1c] px-3 text-sm text-white">
+                <option value="">Pilih OLT</option>
+                @foreach ($olts as $olt)
+                    <option value="{{ $olt->name }}">{{ $olt->name }}</option>
+                @endforeach
+            </select>
+            @foreach (['frame' => 'Frame', 'slot' => 'Slot', 'port' => 'Port', 'ont_id' => 'ONT ID'] as $key => $label)
+                <input id="ontLocation_{{ $key }}" type="number" min="0" step="1" placeholder="{{ $label }}" aria-label="{{ $label }}" class="h-11 w-20 rounded-xl border border-[#3a3a3a] bg-[#1c1c1c] px-3 text-sm text-white">
+            @endforeach
+        </div>
+
+        <div id="ontTextField" class="relative flex-1">
             <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-[#777]">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -95,6 +108,11 @@
             const host = document.getElementById('ontStageHost');
 
             const mode = document.getElementById('ontSearchMode');
+            const locationFields = document.getElementById('ontLocationFields');
+            const textField = document.getElementById('ontTextField');
+            const locationKeys = ['frame', 'slot', 'port', 'ont_id'];
+            const locationInputs = locationKeys.map(key => document.getElementById('ontLocation_' + key));
+            const locationOlt = document.getElementById('ontLocationOlt');
             const suggestions = document.getElementById('ontSuggestions');
             let searchTimer;
             let searchAbort;
@@ -111,6 +129,13 @@
             function updateMode() {
                 hideSuggestions();
                 input.value = '';
+                const location = mode.value === 'location';
+                textField.classList.toggle('hidden', location);
+                locationFields.classList.toggle('hidden', !location);
+                locationFields.classList.toggle('flex', location);
+                input.required = !location;
+                locationOlt.required = location;
+                locationInputs.forEach(el => el.required = location);
                 input.placeholder = mode.value === 'serial' ? 'Masukkan serial number ONT...' : 'Masukkan description ONT...';
             }
             mode.addEventListener('change', updateMode);
@@ -365,7 +390,8 @@
                     return;
                 }
                 hideSuggestions();
-                const id = input.value.trim();
+                const location = mode.value === 'location';
+                const id = location ? 'location' : input.value.trim();
 
                 if (!id) {
                     input.focus();
@@ -391,6 +417,10 @@
 
                     url.searchParams.set('id', id);
                     url.searchParams.set('mode', mode.value);
+                    if (location) {
+                        url.searchParams.set('olt', locationOlt.value);
+                        locationKeys.forEach((key, i) => url.searchParams.set(key, locationInputs[i].value));
+                    }
                     url.searchParams.set('wifi', '1');
 
                     const response = await fetch(url, {
