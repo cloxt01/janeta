@@ -238,10 +238,14 @@ class OntController extends Controller
                 ];
             }
 
+            // rk_id pada olt_port_descriptions menyimpan nomor RK (contoh 8),
+            // sedangkan tbl_rk.id_spop adalah ID record SPOP (contoh 1).
+            // Hubungkan nomor RK dengan suffix rk_name: RK-JLN-DTI-08.
+            $rkNumber = (int) $portMapping->rk_id;
             $rk = DB::connection('billing')
                 ->table('tbl_rk')
-                ->where('id_spop', $portMapping->rk_id)
                 ->where('id_olt', $olt->id)
+                ->whereRaw('CAST(SUBSTRING_INDEX(rk_name, ?, -1) AS UNSIGNED) = ?', ['-', $rkNumber])
                 ->first(['id_spop', 'id_olt', 'rk_name', 'lokasi', 'longitude', 'latitude']);
 
             if (! $rk) {
