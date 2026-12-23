@@ -1188,8 +1188,7 @@ class OltService
                 'slot' => $slot,
                 'port' => $port,
                 'ontId' => $ontId,
-                // Jangan timpa brand hasil deteksi SN dengan nilai Unknown.
-                // Equipment-ID dari OLT menjadi sumber model jika tersedia.
+                // Identitas dari snapshot tetap utama; Equipment-ID hanya fallback.
                 'type' => !empty($loc['ont_model'] ?? $loc['type'])
                     ? ($loc['ont_model'] ?? $loc['type'])
                     : ($equipment !== '-' ? $equipment : ($details['type'] ?? null)),
