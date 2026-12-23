@@ -206,11 +206,28 @@ class OntController extends Controller
             $olt = DB::connection('mysql')
                 ->table('olts')
                 ->whereRaw('UPPER(name) = ?', [strtoupper($oltName)])
-                ->first(['id', 'name']);
+                ->first(['id', 'name', 'branch_id']);
 
             if (! $olt) {
                 return ['status' => 'olt_not_found', 'olt_name' => $oltName];
             }
+
+            // Koordinat OLT mengikuti branch yang ditautkan pada record olts.
+            // branch_id adalah ID record billing.hris_branch, bukan nomor RK.
+            $branch = $olt->branch_id
+                ? DB::connection('billing')
+                    ->table('hris_branch')
+                    ->where('id', $olt->branch_id)
+                    ->first(['id', 'branch_code', 'branch_name', 'lat', 'lon'])
+                : null;
+
+            $oltLocation = [
+                'branch_id' => $olt->branch_id,
+                'branch_code' => $branch->branch_code ?? null,
+                'branch_name' => $branch->branch_name ?? null,
+                'olt_latitude' => $branch->lat ?? null,
+                'olt_longitude' => $branch->lon ?? null,
+            ];
 
             $portMapping = DB::connection('mysql')
                 ->table('olt_port_descriptions')
@@ -257,16 +274,17 @@ class OntController extends Controller
                 ];
             }
 
-            return [
+            return array_merge([
                 'status' => 'mapped',
                 'olt_name' => $olt->name,
                 'port_description' => $portMapping->description,
+                'rk_number' => $rkNumber,
                 'rk_id' => $rk->id_spop,
                 'rk_name' => $rk->rk_name,
                 'rk_location' => $rk->lokasi,
-                'longitude' => $rk->longitude,
-                'latitude' => $rk->latitude,
-            ];
+                'rk_longitude' => $rk->longitude,
+                'rk_latitude' => $rk->latitude,
+            ], $oltLocation);
         } catch (\Throwable $e) {
             report($e);
 
