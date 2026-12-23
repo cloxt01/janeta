@@ -760,6 +760,16 @@ class OltService
             'ontId' => (string) $snapshot->ont_id,
             'sn' => strtoupper((string) $snapshot->serial_number),
             'state' => (string) ($snapshot->run_state ?? 'offline'),
+            // Model/vendor sudah tersedia di snapshot hasil sinkronisasi billing.
+            'type' => trim((string) ($snapshot->ont_model ?? '')) ?: null,
+            'brand' => match (strtoupper(trim((string) ($snapshot->ont_vendor ?? '')))) {
+                'HWTC', 'HUAWEI' => 'Huawei',
+                'CDTC', 'C-DATA', 'CDATA' => 'C-Data',
+                'TPLG', 'TP-LINK', 'TPLINK' => 'TP-Link',
+                default => trim((string) ($snapshot->ont_vendor ?? '')) ?: 'Unknown',
+            },
+            'ontVendorCode' => strtoupper(trim((string) ($snapshot->ont_vendor ?? ''))),
+            'dualBand' => $snapshot->ont_dual_band,
             'description' => $description,
             'customerId' => trim((string) ($snapshot->customer_id ?: $customerId)),
             'customerName' => trim((string) ($snapshot->customer_name ?: $customerName)),
