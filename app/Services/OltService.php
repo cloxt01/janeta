@@ -904,15 +904,8 @@ class OltService
         $serial = strtoupper(preg_replace('/[^A-F0-9]/', '', (string) ($data['sn'] ?? $data['serial_number'] ?? '')));
         $vendorCode = strtoupper(trim((string) ($data['ontVendorCode'] ?? $data['ont_vendor'] ?? $data['vendorCode'] ?? '')));
 
-        if ($vendorCode === '' || $vendorCode === '-') {
-            $vendorCode = match (true) {
-                str_starts_with($serial, '48575443') => 'HWTC',
-                str_starts_with($serial, '43445443') => 'CDTC',
-                str_starts_with($serial, '54504C47') => 'TPLG',
-                default => '',
-            };
-        }
-
+        // Vendor/model untuk pencarian SN berasal dari ont_snapshots,
+        // bukan ditebak dari prefix serial number.
         $model = strtoupper(trim((string) ($data['type'] ?? $data['ont_model'] ?? '')));
         $ontType = $model !== '' && ! in_array($model, ['-', 'UNKNOWN'], true)
             ? \App\Models\HrisOnt::query()->with('brand')->whereRaw('UPPER(type) = ?', [$model])->first()
@@ -1161,7 +1154,9 @@ class OltService
                 $versionReason = 'Pembacaan versi ONT dilewati.';
             }
 
-            $details = $this->details([
+            // Pertahankan metadata vendor/model dari ont_snapshots saat
+            // detail tambahan dibaca dari OLT.
+            $details = $this->details(array_merge($loc, [
                 'olt' => $oltName,
                 'frame' => $frame,
                 'slot' => $slot,
@@ -1172,7 +1167,7 @@ class OltService
                 'customerId' => $id,
                 'customerName' => $customerName,
                 'descriptionTarget' => $id,
-            ], ($loc['info'] ?? null));
+            ]), ($loc['info'] ?? null));
 
             $equipment = ($versionReason === null && preg_match('/Equipment-ID\s*:\s*([^\r\n]+)/i', $raw, $e))
                 ? trim($e[1])
