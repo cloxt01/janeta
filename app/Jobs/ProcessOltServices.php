@@ -347,7 +347,10 @@ class ProcessOltServices implements ShouldQueue
         if ($id === '') {
             throw new \InvalidArgumentException('ID customer wajib diisi.');
         }
-        $result = preg_match('/^[a-f0-9]{16}$/i', $id)
+        $mode = $params['mode'] ?? null;
+        $bySerial = $mode === 'serial'
+            || ($mode === null && preg_match('/^[a-f0-9]{16}$/i', $id));
+        $result = $bySerial
             ? $service->bySerial(strtoupper($id))
             : $service->apiVersion($id);
         if ($result && !empty($params['wifi'])) {
