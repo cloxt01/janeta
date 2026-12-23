@@ -415,21 +415,49 @@ class ProcessOltServices implements ShouldQueue
      */
     private function applySnapshotIdentity(array $result, string $lookup, bool $bySerial): array
     {
-        $query = OntSnapshot::query();
+        $lookup = strtoupper(trim($lookup));
+        $resultSn = strtoupper(trim((string) ($result['sn'] ?? $result['serial_number'] ?? '')));
 
-        if ($bySerial) {
-            $query->whereRaw('UPPER(serial_number) = ?', [strtoupper(trim($lookup))]);
+        // Mode UI bisa berbeda antar form/versi. Untuk input SN, deteksi juga
+        // dari format 16 karakter agar tidak keliru dicari sebagai customer ID.
+        $lookupIsSerial = $bySerial || preg_match('/^[A-F0-9]{16}$/', $lookup) === 1;
+
+        $snapshot = null;
+
+        if ($lookupIsSerial) {
+            $snapshot = OntSnapshot::query()
+                ->whereRaw('UPPER(TRIM(serial_number)) = ?', [$lookup])
+                ->orderByDesc('last_scraped_at')
+                ->first();
         } else {
             $customerId = trim($lookup);
-            $query->where(function ($q) use ($customerId) {
-                $q->where('customer_id', $customerId)
-                    ->orWhere('description', $customerId);
-            });
+            $snapshot = OntSnapshot::query()
+                ->where(function ($q) use ($customerId) {
+                    $q->where('customer_id', $customerId)
+                        ->orWhere('description', $customerId)
+                        ->orWhere('description', 'like', $customerId . '-%');
+                })
+                ->orderByDesc('last_scraped_at')
+                ->first();
         }
 
-        $snapshot = $query->orderByDesc('last_scraped_at')->first();
+        // Fallback paling akurat: SN yang benar-benar dikembalikan OLT.
+        // Ini juga menutup mismatch jika request mode dari UI tidak sesuai.
+        if (! $snapshot && $resultSn !== '') {
+            $snapshot = OntSnapshot::query()
+                ->whereRaw('UPPER(TRIM(serial_number)) = ?', [$resultSn])
+                ->orderByDesc('last_scraped_at')
+                ->first();
+        }
 
         if (! $snapshot) {
+            Log::warning('ONT snapshot identity tidak ditemukan untuk hasil lookup', [
+                'lookup' => $lookup,
+                'by_serial' => $lookupIsSerial,
+                'result_sn' => $resultSn ?: null,
+                'customer_id' => $result['customerId'] ?? null,
+            ]);
+
             return $result;
         }
 
