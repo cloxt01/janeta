@@ -64,6 +64,7 @@ class OntSearchController extends \App\Http\Controllers\Controller
 
                 $where->where('serial_number', strtoupper($q))
                     ->orWhere('customer_id', $q)
+                    ->orWhere('customer_name', $q)
                     ->orWhere('description', $q);
             })
             ->limit(8)
