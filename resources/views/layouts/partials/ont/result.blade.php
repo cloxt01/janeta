@@ -9,8 +9,12 @@
 
     $sn = $ont['sn'] ?? '-';
     $olt = $ont['olt'] ?? '-';
-    $type = $ont['type'] ?? null;
-    $brand = $ont['brand'] ?? 'Unknown';
+    $type = $ont['type'] ?? $ont['ont_model'] ?? null;
+    $brand = $ont['brand'] ?? $ont['ont_vendor'] ?? 'Unknown';
+    $brandKey = strtolower(preg_replace('/[^a-z0-9]+/i', '', (string) $brand));
+    $brandInitial = strtoupper(substr((string) $brand, 0, 1));
+    $dualBand = $ont['dualBand'] ?? $ont['ont_dual_band'] ?? null;
+    $bandLabel = $dualBand === null ? '-' : ((bool) $dualBand ? 'Dual Band 2.4 / 5 GHz' : 'Single Band 2.4 GHz');
 
     $frame = $ont['frame'] ?? '-';
     $slot = $ont['slot'] ?? '-';
@@ -142,6 +146,7 @@
         ['label' => 'Serial Number', 'value' => $sn],
         ['label' => 'Brand', 'value' => $brand],
         ['label' => 'Model', 'value' => $type ?? '-'],
+        ['label' => 'WLAN Band', 'value' => $bandLabel],
         ['label' => 'OLT', 'value' => $olt],
         ['label' => 'F/S/P', 'value' => $fsp],
         ['label' => 'ONT ID', 'value' => $ontId],
@@ -776,16 +781,23 @@
                 @include('layouts.partials.ont.customer-identity')
 
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-4">
-                        @if($modemImage)
-                            <img src="{{ $modemImage }}"
-                                alt="{{ $type }}"
-                                class="h-16 w-16 rounded-xl bg-[#242424] object-contain p-1"
-                                onerror="this.style.display='none'">
-                        @endif
+                    <div class="flex min-w-0 items-center gap-3">
+                        <div class="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#343434] bg-[#242424]">
+                            @if($modemImage)
+                                <img src="{{ $modemImage }}"
+                                    alt="Modem {{ $type }}"
+                                    class="h-full w-full object-contain p-1"
+                                    onerror="this.style.display='none'; this.nextElementSibling.hidden=false">
+                                <span hidden class="text-lg font-bold tracking-tight text-[#d8e3f5]">{{ $brandInitial }}</span>
+                            @else
+                                <span class="text-lg font-bold tracking-tight text-[#d8e3f5]">{{ $brandInitial }}</span>
+                            @endif
+                        </div>
 
-                        <div>
-                            <h2>Informasi perangkat</h2>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#8a8a8a]">Brand / Manufacturer</p>
+                            <h2 class="mt-0.5 text-base font-semibold text-[#f2f2f2]">{{ $brand !== '' ? $brand : 'Unknown' }}</h2>
+                            <p class="mt-0.5 text-sm font-medium text-[#c4c4c4]">{{ $type ?: 'Model belum tersedia' }}</p>
                             <p class="sub">Identitas ONT dan lokasinya pada OLT.</p>
                         </div>
                     </div>
