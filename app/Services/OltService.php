@@ -739,7 +739,7 @@ class OltService
         $hintKey = 'olt:sn-olt:' . $sn;
 
         $hint = Cache::get($hintKey);
-        $found = ($hint ? $this->search($command, $hint) : null) ?? $this->search($command);
+        $found = ($hint && strtoupper($hint) === 'DUTA' ? $this->search($command, $hint) : null) ?? $this->search($command);
 
         if (!$found) {
             return null;
@@ -1750,7 +1750,7 @@ class OltService
     {
         $key = 'olt:ont-loc:' . md5(strtolower($id));
 
-        if ($hint = Cache::get($key)) {
+        if (($hint = Cache::get($key)) && strtoupper($hint['olt'] ?? '') === 'DUTA') {
             try {
                 $loc = $this->readOntInfo(
                     $hint['olt'], $hint['frame'], $hint['slot'], $hint['port'], $hint['ontId']
