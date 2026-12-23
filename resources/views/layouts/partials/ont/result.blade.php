@@ -616,6 +616,85 @@
 
         <div class="p-5">
 
+            {{-- NETWORK PATH: ONT -> RK -> OLT --}}
+            @php
+                $path = $networkPath ?? [];
+                $pathStatus = $path['status'] ?? 'incomplete';
+                $pathMapped = $pathStatus === 'mapped';
+                $pathStatusText = match ($pathStatus) {
+                    'mapped' => 'MAPPING TERHUBUNG',
+                    'port_unmapped' => 'PORT BELUM DIPETAKAN',
+                    'rk_unassigned' => 'RK BELUM DITENTUKAN',
+                    'rk_not_found' => 'RK TIDAK DITEMUKAN DI BILLING',
+                    'olt_not_found' => 'OLT TIDAK DITEMUKAN',
+                    'lookup_error' => 'GAGAL MEMBACA MAPPING',
+                    default => 'DATA LOKASI BELUM LENGKAP',
+                };
+            @endphp
+            <section class="mb-5 overflow-hidden rounded-2xl border border-[#2d3b4d] bg-[linear-gradient(135deg,#172437,#141c28)]">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#2d3b4d] px-4 py-3">
+                    <div class="flex items-center gap-2">
+                        <span class="grid h-8 w-8 place-items-center rounded-lg bg-[#164194]/25 text-[#8bb8ff]">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h6m4 0h6M7 4v6m10-6v6M4 17h6m4 0h6M7 14v6m10-6v6M10 7h4m-4 10h4"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3 class="text-xs font-bold tracking-wide text-[#edf4ff]">NETWORK PATH</h3>
+                            <p class="text-[10px] text-[#91a2b8]">Pemetaan ONT → RK → OLT</p>
+                        </div>
+                    </div>
+                    <span class="rounded-full border px-2.5 py-1 text-[9px] font-bold tracking-wider {{ $pathMapped ? 'border-[#245b42] bg-[#123326] text-[#73e0a5]' : 'border-[#665026] bg-[#382d17] text-[#f0c66e]' }}">
+                        {{ $pathStatusText }}
+                    </span>
+                </div>
+
+                <div class="grid gap-2 p-3 sm:grid-cols-3">
+                    <div class="rounded-xl border border-[#344255] bg-[#101a28]/75 p-3">
+                        <div class="mb-2 flex items-center gap-2 text-[9px] font-bold tracking-widest text-[#8fa4bd]">
+                            <span class="h-1.5 w-1.5 rounded-full bg-[#69b8ff]"></span> ONT / PORT
+                        </div>
+                        <div class="break-all text-xs font-semibold text-white">{{ $customerId !== '-' ? $customerId : ($sn ?: 'ONT') }}</div>
+                        <div class="mt-1 text-[11px] text-[#a9b9cc]">{{ $olt }} · F/S/P {{ $fsp }} · ONT {{ $ontId }}</div>
+                    </div>
+
+                    <div class="rounded-xl border border-[#344255] bg-[#101a28]/75 p-3">
+                        <div class="mb-2 flex items-center gap-2 text-[9px] font-bold tracking-widest text-[#8fa4bd]">
+                            <span class="h-1.5 w-1.5 rounded-full bg-[#e0b155]"></span> RK / DISTRIBUTION
+                        </div>
+                        @if($pathMapped)
+                            <div class="break-words text-xs font-semibold text-white">{{ $path['rk_name'] }}</div>
+                            <div class="mt-1 text-[11px] text-[#a9b9cc]">{{ $path['rk_location'] ?: 'Lokasi tidak tersedia' }}</div>
+                            <div class="mt-1 text-[10px] text-[#71849b]">RK ID: {{ $path['rk_id'] }} · {{ $path['port_description'] ?: 'Tanpa deskripsi port' }}</div>
+                        @else
+                            <div class="text-xs font-semibold text-[#f0c66e]">{{ $path['port_description'] ?? 'Belum ada data RK' }}</div>
+                            <div class="mt-1 text-[11px] text-[#a9b9cc]">
+                                @if($pathStatus === 'rk_not_found')
+                                    RK ID {{ $path['rk_id'] ?? '-' }} belum memiliki pasangan di billing.
+                                @elseif($pathStatus === 'rk_unassigned')
+                                    Port belum memiliki RK ID.
+                                @elseif($pathStatus === 'port_unmapped')
+                                    Deskripsi dan RK untuk port ini belum tersedia.
+                                @else
+                                    Jalur distribusi belum dapat diverifikasi.
+                                @endif
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="rounded-xl border border-[#344255] bg-[#101a28]/75 p-3">
+                        <div class="mb-2 flex items-center gap-2 text-[9px] font-bold tracking-widest text-[#8fa4bd]">
+                            <span class="h-1.5 w-1.5 rounded-full bg-[#4cd286]"></span> OLT / ACCESS
+                        </div>
+                        <div class="break-words text-xs font-semibold text-white">{{ $path['olt_name'] ?? $olt }}</div>
+                        <div class="mt-1 text-[11px] text-[#a9b9cc]">Frame {{ $frame }} · Slot {{ $slot }} · Port {{ $port }}</div>
+                        @if(isset($path['longitude'], $path['latitude']))
+                            <div class="mt-1 text-[10px] text-[#71849b] tabular-nums">{{ $path['latitude'] }}, {{ $path['longitude'] }}</div>
+                        @endif
+                    </div>
+                </div>
+            </section>
+
             {{-- DIAGRAM --}}
             <div class="ont-stage" id="ontStage">
                 <svg viewBox="0 0 960 590" role="group" aria-label="Diagram ONT {{ $type ?? 'ONT' }}" xmlns="http://www.w3.org/2000/svg">
