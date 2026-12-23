@@ -707,9 +707,59 @@ class OltService
         return compact('olt', 'frame', 'slot', 'port', 'ontId', 'sn', 'state', 'customerId', 'customerName');
     }
 
+    /**
+     * Use the latest snapshot as a location hint, then verify on the OLT.
+     * A stale or missing snapshot must not prevent the normal search.
+     */
+    private function snapshotLocation(string $value, bool $bySerial): ?array
+    {
+        $query = \App\Models\OntSnapshot::query()
+            ->whereHas('olt', fn ($q) => $q->where('is_active', true));
+
+        if ($bySerial) {
+            $query->where('serial_number', strtoupper(trim($value)));
+        } else {
+            $query->where(function ($q) use ($value) {
+                $q->where('customer_id', trim($value))
+                    ->orWhere('description', trim($value));
+            });
+        }
+
+        $snapshot = $query->with('olt')->orderByDesc('last_scraped_at')->first();
+        if (!$snapshot || !$snapshot->olt) {
+            return null;
+        }
+
+        $olt = $snapshot->olt->name;
+        try {
+            $loc = $this->readOntInfo($olt, (string) $snapshot->frame,
+                (string) $snapshot->slot, (string) $snapshot->port, (string) $snapshot->ont_id);
+            if (!$loc) {
+                return null;
+            }
+
+            $matches = $bySerial
+                ? strcasecmp($loc['sn'], trim($value)) === 0
+                : $this->descriptionMatches($loc['description'], $value);
+            return $matches ? $loc : null;
+        } catch (\Throwable $e) {
+            Log::warning('ONT snapshot location validation failed', [
+                'olt' => $olt, 'error' => $e->getMessage(),
+            ]);
+            return null;
+        } finally {
+            $this->close($olt);
+        }
+    }
+
     public function byDescription(string $id): ?array
     {
         $id = trim($id);
+        if ($loc = $this->snapshotLocation($id, false)) {
+            $loc['descriptionTarget'] = $id;
+            [$loc['customerId'], $loc['customerName']] = array_pad(explode('-', $loc['description'], 2), 2, '-');
+            return $this->details($loc, $loc['info']);
+        }
         // Coba cari tanpa kutip, lalu fallback dengan kutip ganda jika mengandung spasi/karakter khusus
         $found = $this->search("display ont info by-desc {$id}")
             ?? $this->search('display ont info by-desc "' . $id . '"');
@@ -735,6 +785,12 @@ class OltService
 
     public function bySerial(string $sn): ?array
     {
+        $sn = strtoupper(trim($sn));
+        if ($loc = $this->snapshotLocation($sn, true)) {
+            [$loc['customerId'], $loc['customerName']] = array_pad(explode('-', $loc['description'], 2), 2, '-');
+            $loc['descriptionTarget'] = trim($loc['customerId']);
+            return $this->details($loc, $loc['info']);
+        }
         $command = "display ont info by-sn {$sn}";
         $hintKey = 'olt:sn-olt:' . $sn;
 
