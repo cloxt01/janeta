@@ -331,9 +331,26 @@ class DashboardController extends Controller
             $requiredDashboardWidgets
         )));
 
+        // Infrastructure points are stored in the JANETA database. Do not infer
+        // physical connectivity from coordinates or missing OLT/PON fields.
+        $infrastructurePoints = collect();
+        if (in_array('port-topology', $dashboardWidgets, true)) {
+            try {
+                $infrastructurePoints = DB::connection('mysql')->table('odps')
+                    ->whereNotNull('latitude')->whereNotNull('longitude')
+                    ->whereBetween('latitude', [-90, 90])
+                    ->whereBetween('longitude', [-180, 180])
+                    ->get(['id', 'kind', 'name', 'code', 'branch', 'rk', 'out_port',
+                        'cluster', 'area_code', 'splitter', 'latitude', 'longitude',
+                        'olt_name', 'pon_port']);
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        }
+
         return view('dashboard.index', [
             'dashboardWidgets' => $dashboardWidgets,
-            'dashboardWidgets' => $dashboardWidgets,
+            'infrastructurePoints' => $infrastructurePoints,
             'olts' => $olts,
             'whitelistCount' => WhitelistEntry::count(),
             'adminCount' => User::whereHas('roles', function ($query) {
