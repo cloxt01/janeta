@@ -10,6 +10,19 @@ class MapInfrastructureTypeController extends Controller
 {
     public const TYPES = ['odp', 'closure', 'handhole', 'hh_rencana', 'rk', 'tiang', 'titik'];
 
+    public function bulkUpdate(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:5000'],
+            'ids.*' => ['required', 'integer', 'distinct'],
+            'kind' => ['required', Rule::in(self::TYPES)],
+        ]);
+        $count = DB::connection('mysql')->table('odps')
+            ->whereIn('id', $data['ids'])->update(['kind' => $data['kind']]);
+
+        return response()->json(['updated' => $count]);
+    }
+
     public function update(Request $request, int $id)
     {
         $data = $request->validate(['kind' => ['required', Rule::in(self::TYPES)]]);
