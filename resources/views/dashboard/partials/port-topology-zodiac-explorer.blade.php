@@ -185,7 +185,7 @@
     </header>
 
     <section class="jn-geo-map-section">
-        <div class="jn-rk-map-heading"><div><div class="jn-zodiac-kicker">GEO NETWORK MAP · CLUSTER + RK</div><h4>Peta Area &amp; RK</h4><p>Polygon cluster dan titik RK digabung dalam satu peta. Klik area atau marker RK untuk melihat port dan daftar pelanggan ONT online/offline.</p></div><strong>{{ $areaCoordinateMap->count() }} Cluster · {{ $rkLocations->count() }} RK</strong></div>
+        <div class="jn-rk-map-heading"><div><div class="jn-zodiac-kicker">GEO NETWORK MAP · CLUSTER + RK</div><h4>Peta Area &amp; RK</h4><p>Layer OLT, RK, area dan infrastruktur dapat ditampilkan atau disembunyikan. Klik objek untuk melihat detail.</p></div><strong>{{ $areaCoordinateMap->count() }} Cluster · {{ $rkLocations->count() }} RK</strong></div>
         <div class="jn-infra-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0">
             <label>Infrastruktur
                 <select data-infra-kind style="padding:7px;border:1px solid var(--jn-border);border-radius:7px;background:var(--jn-panel);color:var(--jn-text)">
@@ -202,11 +202,12 @@
         <script type="application/json" data-geo-map-coverage>@json($zodiacAreaHierarchy)</script>
         <script type="application/json" data-geo-map-ports>@json($topologyPorts)</script>
         <script type="application/json" data-geo-map-infrastructure>@json($infrastructurePoints ?? [])</script>
+        <script type="application/json" data-geo-map-olts>@json($mapOlts ?? [])</script>
         <script type="application/json" data-geo-map-rks>@json($rkLocations)</script>
     </section>
 </section>
 <style>
-.jn-geo-map-section{margin:0 0 16px;padding:16px;border:1px solid var(--jn-border);border-radius:12px;background:var(--jn-surface)}.jn-geo-map-canvas{height:680px;border:1px solid var(--jn-border);border-radius:10px;z-index:0;background:var(--jn-panel)}.jn-geo-map-section .leaflet-popup-content-wrapper,.jn-geo-map-section .leaflet-popup-tip{background:var(--jn-panel);color:var(--jn-text)}.jn-geo-map-section .leaflet-popup-content{margin:13px 15px;line-height:1.5;max-height:440px;overflow:auto}.jn-cluster-map-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:11px;font-size:10px;color:var(--jn-text-muted)}.jn-cluster-map-legend span{display:flex;align-items:center;gap:5px}.jn-cluster-map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#89919d}.jn-cluster-map-legend i.online{background:#16a34a}.jn-cluster-map-legend i.warning{background:#d97706}.jn-cluster-map-legend i.danger{background:#dc2626}.jn-geo-map-note{margin-top:8px;font-size:10px;color:var(--jn-text-muted)}.jn-map-detail-toggle{margin-top:10px;padding:7px 10px;border:1px solid #3976cf;border-radius:7px;background:#164194;color:#fff;font-size:11px;font-weight:750;cursor:pointer}.jn-map-detail{display:none;margin-top:10px;padding-top:9px;border-top:1px solid var(--jn-border)}.jn-map-detail.is-open{display:block}.jn-map-port{padding:8px 0;border-bottom:1px solid var(--jn-border)}.jn-map-port-title{font-weight:800;font-size:11px;color:var(--jn-text-strong)}.jn-map-port-meta{font-size:10px;color:var(--jn-text-muted)}.jn-map-customer-columns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}.jn-map-customer-list{padding:7px;border:1px solid var(--jn-border);border-radius:7px;background:var(--jn-surface)}.jn-map-customer-list strong{display:block;font-size:10px;margin-bottom:4px}.jn-map-customer-list ul{margin:0;padding-left:15px;font-size:10px;max-height:130px;overflow:auto}.jn-map-customer-list li{margin:2px 0;overflow-wrap:anywhere}.jn-map-customer-list.online strong{color:#16a34a}.jn-map-customer-list.offline strong{color:#dc2626}@media(max-width:600px){.jn-geo-map-canvas{height:560px}.jn-geo-map-section{padding:10px}.jn-map-customer-columns{grid-template-columns:1fr}}
+.jn-olt-marker span,.jn-rk-marker span{display:grid;place-items:center;width:100%;height:100%;border:2px solid #fff;box-shadow:0 2px 8px #0006;font:800 10px system-ui;color:white;background:#164194;border-radius:7px}.jn-rk-marker span{background:#2563eb;border-radius:50%;font-size:9px}.jn-geo-map-section .leaflet-control-layers{background:var(--jn-panel);color:var(--jn-text);border:1px solid var(--jn-border);border-radius:10px;font:600 12px system-ui;box-shadow:0 3px 12px #0003}.jn-geo-map-section .leaflet-control-layers label{padding:3px 0}.jn-geo-map-section{margin:0 0 16px;padding:16px;border:1px solid var(--jn-border);border-radius:12px;background:var(--jn-surface)}.jn-geo-map-canvas{height:680px;border:1px solid var(--jn-border);border-radius:10px;z-index:0;background:var(--jn-panel)}.jn-geo-map-section .leaflet-popup-content-wrapper,.jn-geo-map-section .leaflet-popup-tip{background:var(--jn-panel);color:var(--jn-text)}.jn-geo-map-section .leaflet-popup-content{margin:13px 15px;line-height:1.5;max-height:440px;overflow:auto}.jn-cluster-map-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:11px;font-size:10px;color:var(--jn-text-muted)}.jn-cluster-map-legend span{display:flex;align-items:center;gap:5px}.jn-cluster-map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#89919d}.jn-cluster-map-legend i.online{background:#16a34a}.jn-cluster-map-legend i.warning{background:#d97706}.jn-cluster-map-legend i.danger{background:#dc2626}.jn-geo-map-note{margin-top:8px;font-size:10px;color:var(--jn-text-muted)}.jn-map-detail-toggle{margin-top:10px;padding:7px 10px;border:1px solid #3976cf;border-radius:7px;background:#164194;color:#fff;font-size:11px;font-weight:750;cursor:pointer}.jn-map-detail{display:none;margin-top:10px;padding-top:9px;border-top:1px solid var(--jn-border)}.jn-map-detail.is-open{display:block}.jn-map-port{padding:8px 0;border-bottom:1px solid var(--jn-border)}.jn-map-port-title{font-weight:800;font-size:11px;color:var(--jn-text-strong)}.jn-map-port-meta{font-size:10px;color:var(--jn-text-muted)}.jn-map-customer-columns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}.jn-map-customer-list{padding:7px;border:1px solid var(--jn-border);border-radius:7px;background:var(--jn-surface)}.jn-map-customer-list strong{display:block;font-size:10px;margin-bottom:4px}.jn-map-customer-list ul{margin:0;padding-left:15px;font-size:10px;max-height:130px;overflow:auto}.jn-map-customer-list li{margin:2px 0;overflow-wrap:anywhere}.jn-map-customer-list.online strong{color:#16a34a}.jn-map-customer-list.offline strong{color:#dc2626}@media(max-width:600px){.jn-geo-map-canvas{height:560px}.jn-geo-map-section{padding:10px}.jn-map-customer-columns{grid-template-columns:1fr}}
 .jn-zodiac-explorer{position:relative;margin:18px 0 22px;padding:20px;border:1px solid var(--jn-border);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(22,65,148,.18),transparent 62%),var(--jn-panel)}
 .jn-zodiac-explorer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}.jn-zodiac-kicker,.jn-zodiac-inspector-kicker{font-size:9px;letter-spacing:.16em;font-weight:800;color:var(--jn-text-muted)}.jn-zodiac-title{margin-top:5px;font-size:18px;font-weight:850;color:var(--jn-text-strong)}.jn-zodiac-title span{font-size:12px;font-weight:500;color:var(--jn-text-muted)}.jn-zodiac-subtitle{margin-top:5px;font-size:11px;color:var(--jn-text-muted)}
 .jn-zodiac-actions{display:flex;align-items:center;gap:14px}.jn-zodiac-total{display:flex;flex-direction:column;align-items:flex-end}.jn-zodiac-total strong{font:800 23px ui-monospace,monospace;color:var(--jn-text-strong)}.jn-zodiac-total span{font-size:8px;letter-spacing:.12em;color:var(--jn-text-muted)}.jn-zodiac-fullscreen{border:1px solid var(--jn-border);border-radius:8px;padding:8px 11px;background:var(--jn-surface);color:var(--jn-text);font-size:10px;font-weight:750}
@@ -303,10 +304,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const areaLayer=L.layerGroup().addTo(map);
   const rkLayer=L.layerGroup().addTo(map);
   const infrastructure=JSON.parse(parent.querySelector('[data-geo-map-infrastructure]')?.textContent||'[]');
-  const infraLayer=(L.markerClusterGroup ? L.markerClusterGroup({chunkedLoading:true, maxClusterRadius:45, disableClusteringAtZoom:18}) : L.layerGroup()).addTo(map);
+  const infraLayer=L.layerGroup().addTo(map);
   const kindSelect=parent.querySelector('[data-infra-kind]');
   const searchInput=parent.querySelector('[data-infra-search]');
   const countLabel=parent.querySelector('[data-infra-count]');
+  const oltLayer=L.layerGroup().addTo(map);
+  const infraLayers={odp:L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:40,disableClusteringAtZoom:18}).addTo(map),closure:L.layerGroup().addTo(map),handhole:L.layerGroup().addTo(map)};
   const colors={odp:'#0d9488',closure:'#d97706',handhole:'#8b5cf6'};
   const kinds=[...new Set(infrastructure.map(p=>String(p.kind||'odp').toLowerCase()))].sort();
   kinds.forEach(kind=>{const option=document.createElement('option');option.value=kind;option.textContent=kind.toUpperCase();kindSelect?.appendChild(option);});
@@ -323,11 +326,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const renderInfra=()=>{
    const kind=kindSelect?.value||'',term=(searchInput?.value||'').trim().toLowerCase();
    infraLayer.clearLayers();
+   Object.values(infraLayers).forEach(layer=>layer.clearLayers());
    let count=0;
    infraMarkers.forEach(item=>{
     if(kind&&item.kind!==kind)return;
     if(term&&!['name','code','branch','rk','cluster','area_code','olt_name','pon_port'].some(k=>String(item.p[k]??'').toLowerCase().includes(term)))return;
-    item.marker.addTo(infraLayer);count++;
+    item.marker.addTo(infraLayers[item.kind] || infraLayer);count++;
    });
    if(countLabel)countLabel.textContent=fmt(count)+' titik infrastruktur';
   };
@@ -350,11 +354,20 @@ document.addEventListener('DOMContentLoaded', () => {
    if(!Number.isFinite(pos[0])||!Number.isFinite(pos[1]))return;
    bounds.push(pos);
    const ports=uniquePorts(rk.ports||[]);
-   const marker=L.circleMarker(pos,{radius:7,color:'#164194',weight:2,fillColor:'#60a5fa',fillOpacity:.95}).addTo(rkLayer);
+   const marker=L.marker(pos,{icon:L.divIcon({className:'jn-rk-marker',html:'<span>RK</span>',iconSize:[27,23],iconAnchor:[13,11]})}).addTo(rkLayer);
    marker.bindTooltip(esc(rk.name||'RK'));
    marker.bindPopup(popupHtml(rk.name||'RK',rk.location||'Lokasi RK','Radius · RK ID '+rk.id,ports),{maxWidth:480,minWidth:300,autoPan:true});
   });
-  L.control.layers(null, {'Cluster / area':areaLayer,'Titik RK':rkLayer,'Infrastruktur':infraLayer}, {collapsed:false,position:'topright'}).addTo(map);
+  const olts=JSON.parse(parent.querySelector('[data-geo-map-olts]')?.textContent||'[]');
+  olts.forEach(olt=>{
+   const pos=[Number(olt.latitude),Number(olt.longitude)];
+   if(!pos.every(Number.isFinite))return;
+   const marker=L.marker(pos,{icon:L.divIcon({className:'jn-olt-marker',html:'<span>OLT</span>',iconSize:[42,26],iconAnchor:[21,13]})}).addTo(oltLayer);
+   marker.bindTooltip(esc(olt.name));
+   marker.bindPopup('<strong>OLT '+esc(olt.name)+'</strong><br>Lokasi branch · ID '+esc(olt.branch_id));
+   bounds.push(pos);
+  });
+  const layerControl=L.control.layers(null, {'OLT · Branch':oltLayer,'RK':rkLayer,'Cluster / Area':areaLayer,'ODP':infraLayers.odp,'Closure':infraLayers.closure,'Handhole':infraLayers.handhole,'Jenis lainnya':infraLayer}, {collapsed:false,position:'topright'}).addTo(map);
   map.on('popupopen',event=>{
    const popup=event.popup.getElement();
    popup?.querySelectorAll('[data-detail-toggle]').forEach(button=>button.addEventListener('click',()=>{
