@@ -175,11 +175,11 @@
     <header class="jn-zodiac-explorer-head">
         <div>
             <div class="jn-zodiac-kicker">GEOGRAPHIC NETWORK TOPOLOGY · {{ $selectedOlt?->name ?? $monitorScan['olt'] }}</div>
-            <h3 class="jn-zodiac-title">Topology Zodiac <span>· Geographic constellation</span></h3>
-            <p class="jn-zodiac-subtitle">Peta hubungan OLT dengan area, kelurahan, dan sub-area. Pilih node untuk memperdalam wilayah.</p>
+            <h3 class="jn-zodiac-title">Topologi Geografis <span>· Network Map</span></h3>
+            <p class="jn-zodiac-subtitle">Peta cakupan OLT, cluster, RK dan infrastruktur jaringan.</p>
         </div>
         <div class="jn-zodiac-actions">
-            <div class="jn-zodiac-total"><strong>{{ $zodiacAreaHierarchy->count() }}</strong><span>AREA TERPETAKAN</span></div>
+            <div class="jn-zodiac-total"><strong>{{ $zodiacAreaHierarchy->count() }}</strong><span>AREA CAKUPAN</span></div>
             <button type="button" class="jn-zodiac-fullscreen" data-zodiac-fullscreen>⛶ <span>Fullscreen</span></button>
         </div>
     </header>
@@ -204,19 +204,6 @@
         <script type="application/json" data-geo-map-infrastructure>@json($infrastructurePoints ?? [])</script>
         <script type="application/json" data-geo-map-rks>@json($rkLocations)</script>
     </section>
-    <nav class="jn-zodiac-breadcrumb" data-zodiac-breadcrumb aria-label="Navigasi wilayah"></nav>
-    <div class="jn-zodiac-map-shell">
-        <div class="jn-zodiac-map" data-zodiac-map>
-            <svg data-zodiac-svg viewBox="0 0 1100 560" role="img" aria-label="Topologi geografis OLT"></svg>
-        </div>
-        <aside class="jn-zodiac-inspector" data-zodiac-inspector>
-            <div class="jn-zodiac-inspector-kicker">NETWORK INSPECTOR</div>
-            <strong class="jn-zodiac-inspector-name" data-zodiac-inspector-name>{{ $selectedOlt?->name ?? $monitorScan['olt'] }}</strong>
-            <p class="jn-zodiac-inspector-hint" data-zodiac-inspector-hint>Pilih node pada peta untuk melihat ringkasan wilayah.</p>
-            <div class="jn-zodiac-inspector-stats" data-zodiac-inspector-stats></div>
-        </aside>
-    </div>
-    <script type="application/json" data-zodiac-data>@json($zodiacAreaHierarchy)</script>
 </section>
 <style>
 .jn-geo-map-section{margin:0 0 16px;padding:16px;border:1px solid var(--jn-border);border-radius:12px;background:var(--jn-surface)}.jn-geo-map-canvas{height:680px;border:1px solid var(--jn-border);border-radius:10px;z-index:0;background:var(--jn-panel)}.jn-geo-map-section .leaflet-popup-content-wrapper,.jn-geo-map-section .leaflet-popup-tip{background:var(--jn-panel);color:var(--jn-text)}.jn-geo-map-section .leaflet-popup-content{margin:13px 15px;line-height:1.5;max-height:440px;overflow:auto}.jn-cluster-map-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:11px;font-size:10px;color:var(--jn-text-muted)}.jn-cluster-map-legend span{display:flex;align-items:center;gap:5px}.jn-cluster-map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#89919d}.jn-cluster-map-legend i.online{background:#16a34a}.jn-cluster-map-legend i.warning{background:#d97706}.jn-cluster-map-legend i.danger{background:#dc2626}.jn-geo-map-note{margin-top:8px;font-size:10px;color:var(--jn-text-muted)}.jn-map-detail-toggle{margin-top:10px;padding:7px 10px;border:1px solid #3976cf;border-radius:7px;background:#164194;color:#fff;font-size:11px;font-weight:750;cursor:pointer}.jn-map-detail{display:none;margin-top:10px;padding-top:9px;border-top:1px solid var(--jn-border)}.jn-map-detail.is-open{display:block}.jn-map-port{padding:8px 0;border-bottom:1px solid var(--jn-border)}.jn-map-port-title{font-weight:800;font-size:11px;color:var(--jn-text-strong)}.jn-map-port-meta{font-size:10px;color:var(--jn-text-muted)}.jn-map-customer-columns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}.jn-map-customer-list{padding:7px;border:1px solid var(--jn-border);border-radius:7px;background:var(--jn-surface)}.jn-map-customer-list strong{display:block;font-size:10px;margin-bottom:4px}.jn-map-customer-list ul{margin:0;padding-left:15px;font-size:10px;max-height:130px;overflow:auto}.jn-map-customer-list li{margin:2px 0;overflow-wrap:anywhere}.jn-map-customer-list.online strong{color:#16a34a}.jn-map-customer-list.offline strong{color:#dc2626}@media(max-width:600px){.jn-geo-map-canvas{height:560px}.jn-geo-map-section{padding:10px}.jn-map-customer-columns{grid-template-columns:1fr}}
@@ -290,7 +277,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const sum=ports=>uniquePorts(ports).reduce((s,p)=>{s.ont+=Number(p.totalOnt||0);s.online+=Number(p.online||0);s.offline+=Number(p.offline||0);s.los+=Number(p.los||0);return s;},{ont:0,online:0,offline:0,los:0});
   const customerList=(onts,status)=>onts.filter(o=>o.status===status).map(o=>'<li>'+esc((o.customerName||'Nama belum tersedia')+' · '+(o.customerId||'Tanpa ID'))+' <small>ONT '+esc(o.ontId||'-')+'</small></li>').join('')||'<li>- Tidak ada pelanggan</li>';
   const portDetails=(ports,subAreaId=null)=>uniquePorts(ports).map(p=>{
-   const onts=(p.onts||[]).filter(o=>subAreaId!==null&&Number(o.billingSubAreaId||0)===Number(subAreaId)),on=onts.filter(o=>o.status==='online'),off=onts.filter(o=>o.status!=='online');
+   const onts=(p.onts||[]).filter(o=>subAreaId===null||Number(o.billingSubAreaId||0)===Number(subAreaId)),on=onts.filter(o=>o.status==='online'),off=onts.filter(o=>o.status!=='online');
    if(!onts.length)return '';
    return '<div class="jn-map-port"><div class="jn-map-port-title">Slot '+fmt(p.slot)+' / Port '+fmt(p.port)+(p.description?' · '+esc(p.description):'')+'</div>'
     +'<div class="jn-map-port-meta">'+fmt(onts.length)+' ONT · '+fmt(on.length)+' online · '+fmt(off.length)+' offline · '+fmt(onts.filter(o=>String(o.lastDownCause||'').toLowerCase().includes('los')).length)+' LOS</div>'
@@ -313,6 +300,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const map=L.map(element,{scrollWheelZoom:true,doubleClickZoom:true,zoomControl:true,zoomSnap:.25,minZoom:10,maxZoom:19});
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
   const bounds=[];
+  const areaLayer=L.layerGroup().addTo(map);
+  const rkLayer=L.layerGroup().addTo(map);
   const infrastructure=JSON.parse(parent.querySelector('[data-geo-map-infrastructure]')?.textContent||'[]');
   const infraLayer=(L.markerClusterGroup ? L.markerClusterGroup({chunkedLoading:true, maxClusterRadius:45, disableClusteringAtZoom:18}) : L.layerGroup()).addTo(map);
   const kindSelect=parent.querySelector('[data-infra-kind]');
@@ -350,7 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
    if(points.length<3)return;
    points.forEach(p=>bounds.push(p));
    const ports=clusterPorts(area),s=sum(ports),color=!ports.length?'#89919d':s.los?'#dc2626':s.offline?'#d97706':'#16a34a';
-   const polygon=L.polygon(points,{color,weight:2,opacity:.95,fillColor:color,fillOpacity:ports.length?.28:.10}).addTo(map);
+   const polygon=L.polygon(points,{color,weight:2,opacity:.95,fillColor:color,fillOpacity:ports.length?.28:.10}).addTo(areaLayer);
    polygon.bindTooltip(esc(area.name),{sticky:true});
    polygon.bindPopup(popupHtml(area.name,area.billingSubAreaName?'Sub-area: '+area.billingSubAreaName+' · Area: '+(area.billingAreaName||'-')+' (ID '+area.billingAreaId+')':'Belum dipetakan ke sub-area Billing',area.source||'Area coordinates',ports,area.billingSubAreaId||null),{maxWidth:480,minWidth:300,autoPan:true});
    polygon.on('mouseover',()=>polygon.setStyle({weight:3,fillOpacity:.4}));
@@ -361,10 +350,11 @@ document.addEventListener('DOMContentLoaded', () => {
    if(!Number.isFinite(pos[0])||!Number.isFinite(pos[1]))return;
    bounds.push(pos);
    const ports=uniquePorts(rk.ports||[]);
-   const marker=L.circleMarker(pos,{radius:7,color:'#164194',weight:2,fillColor:'#60a5fa',fillOpacity:.95}).addTo(map);
+   const marker=L.circleMarker(pos,{radius:7,color:'#164194',weight:2,fillColor:'#60a5fa',fillOpacity:.95}).addTo(rkLayer);
    marker.bindTooltip(esc(rk.name||'RK'));
    marker.bindPopup(popupHtml(rk.name||'RK',rk.location||'Lokasi RK','Radius · RK ID '+rk.id,ports),{maxWidth:480,minWidth:300,autoPan:true});
   });
+  L.control.layers(null, {'Cluster / area':areaLayer,'Titik RK':rkLayer,'Infrastruktur':infraLayer}, {collapsed:false,position:'topright'}).addTo(map);
   map.on('popupopen',event=>{
    const popup=event.popup.getElement();
    popup?.querySelectorAll('[data-detail-toggle]').forEach(button=>button.addEventListener('click',()=>{
@@ -382,76 +372,13 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-zodiac-explorer]').forEach(root => {
-        if(root.dataset.initialized)return;root.dataset.initialized='1';
-        const svg=root.querySelector('[data-zodiac-svg]'),crumbs=root.querySelector('[data-zodiac-breadcrumb]');
-        const inspectorName=root.querySelector('[data-zodiac-inspector-name]'),inspectorHint=root.querySelector('[data-zodiac-inspector-hint]'),inspectorStats=root.querySelector('[data-zodiac-inspector-stats]');
-        const data=JSON.parse(root.querySelector('[data-zodiac-data]')?.textContent||'[]'),path=[];
-        const NS='http://www.w3.org/2000/svg',fmt=n=>new Intl.NumberFormat('id-ID').format(n||0);
-        const portsOf=n=>n?.ports||[];
-        const uniq=ports=>[...new Map(ports.map(p=>[String(p.slot)+'/'+String(p.port),p])).values()];
-        const descendants=nodes=>uniq(nodes.flatMap(n=>portsOf(n)));
-        const stats=ports=>ports.reduce((s,p)=>{s.ont+=Number(p.totalOnt||0);s.online+=Number(p.online||0);s.offline+=Number(p.offline||0);s.los+=Number(p.los||0);s.customers+=Number(p.coverage?.totalCustomer||0);return s;},{ont:0,online:0,offline:0,los:0,customers:0});
-        const el=(tag,attrs={},txt)=>{const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(txt!==undefined)n.textContent=txt;return n;};
-        const html=(tag,cls,txt)=>{const n=document.createElement(tag);n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
-        const statBox=(label,value)=>{const n=html('div','jn-zodiac-stat');n.append(html('strong','',fmt(value)),html('span','',label));return n;};
-        function updateInspector(node,label,ports){
-            const s=stats(ports);inspectorName.textContent=node?.name||'{{ addslashes($selectedOlt?->name ?? $monitorScan['olt']) }}';
-            inspectorHint.textContent=node?'Ringkasan cakupan '+label.toLowerCase()+'. Klik node berikutnya untuk memperdalam topologi.':'Pilih node pada peta untuk melihat ringkasan wilayah.';
-            inspectorStats.replaceChildren(statBox('Pelanggan',s.customers),statBox('Total ONT',s.ont),statBox('Online',s.online),statBox('Offline',s.offline),statBox('LOS',s.los),statBox('Port',ports.length));
-        }
-        function renderCrumbs(){
-            crumbs.replaceChildren();
-            [{name:'Semua Area',index:-1},...path.map((n,i)=>({name:n.name,index:i}))].forEach((item,i,arr)=>{
-                if(i)crumbs.append(html('span','jn-zodiac-crumb-sep','/'));
-                const b=html('button','jn-zodiac-crumb',item.name);b.type='button';if(i===arr.length-1)b.setAttribute('aria-current','page');
-                b.addEventListener('click',()=>{if(item.index<0)path.splice(0);else path.splice(item.index+1);render(true);});crumbs.append(b);
-            });
-        }
-        function render(animate=false){
-            renderCrumbs();svg.replaceChildren();
-            const depth=path.length,oltName='{{ addslashes($selectedOlt?->name ?? $monitorScan['olt']) }}';
-            const bg=el('g',{'class':'map-links'+(animate?' enter':'')});svg.append(bg);
-            const core=el('g');core.append(el('circle',{cx:550,cy:68,r:43,'class':'olt-ring'}),el('circle',{cx:550,cy:68,r:30,'class':'olt-core'}),el('text',{x:550,y:64,'text-anchor':'middle','class':'olt-label'},'OLT'),el('text',{x:550,y:82,'text-anchor':'middle','class':'olt-name'},oltName));svg.append(core);
-            let nodes=data,label='AREA',parentName=oltName;
-            if(depth===1){nodes=path[0].kelurahans||[];label='KELURAHAN';parentName=path[0].name;}
-            if(depth===2){nodes=path[1].subAreas||[];label='SUB-AREA';parentName=path[1].name;}
-            const parentX=550,parentY=depth===0?112:92;
-            if(depth>0){
-                const parent=path[depth-1],parentPorts=uniq(portsOf(parent));
-                const group=el('g');group.append(el('rect',{x:410,y:parentY-35,width:280,height:70,rx:13,'class':'map-node-parent',fill:'var(--jn-panel)',stroke:'#4388e8','stroke-width':1.7}),el('text',{x:550,y:parentY-5,'text-anchor':'middle',fill:'var(--jn-text-strong)','font-size':14,'font-weight':800},parent.name),el('text',{x:550,y:parentY+16,'text-anchor':'middle',fill:'var(--jn-text-muted)','font-size':10},label+' TERPILIH · '+fmt(parentPorts.length)+' PORT'));svg.append(group);
-            }
-            if(depth>=3){updateInspector(path[2],'Sub-area',uniq(portsOf(path[2])));return;}
-            if(!nodes.length){
-                svg.append(el('text',{x:550,y:280,'text-anchor':'middle',fill:'var(--jn-text-muted)','font-size':14},'Belum ada data wilayah pada tingkat ini.'));
-                updateInspector(path[depth-1],label,uniq(portsOf(path[depth-1])));return;
-            }
-            const cols=Math.min(4,Math.max(1,nodes.length)),cardW=220,cardH=104,gap=28,totalW=cols*cardW+(cols-1)*gap,startX=(1100-totalW)/2;
-            const rows=Math.ceil(nodes.length/cols),mapHeight=Math.max(560,350+rows*145);
-            svg.setAttribute('viewBox','0 0 1100 '+mapHeight);svg.style.height=mapHeight+'px';
-            nodes.forEach((node,index)=>{
-                const row=Math.floor(index/cols),col=index%cols,x=startX+col*(cardW+gap),y=(depth===0?220:205)+row*145;
-                const nodePorts=uniq(portsOf(node)),s=stats(depth<2?descendants(depth===0?(node.kelurahans||[]):(node.subAreas||[])):nodePorts);
-                const cx=x+cardW/2,cy=y;
-                const fromY=depth===0?110:parentY+35;
-                bg.append(el('path',{d:'M 550 '+fromY+' C 550 '+(fromY+55)+', '+cx+' '+(y-55)+', '+cx+' '+y}));
-                const g=el('g',{'class':'map-node'+(animate?' enter':''),tabindex:0,role:'button','aria-label':label+' '+node.name});
-                g.append(el('rect',{x,y:y+10,width:cardW,height:cardH,rx:13}));
-                g.append(el('circle',{cx:x+cardW-18,cy:y+29,r:5,'class':'node-dot'+(s.los?' bad':s.offline?' warn':'')}));
-                g.append(el('text',{x:x+17,y:y+32,'class':'node-kicker'},label+' · '+String(index+1).padStart(2,'0')));
-                g.append(el('text',{x:x+17,y:y+59,'class':'node-title'},node.name.length>23?node.name.slice(0,21)+'…':node.name));
-                g.append(el('text',{x:x+17,y:y+84,'class':'node-meta'},fmt(s.customers)+' pelanggan  ·  '+fmt(s.ont)+' ONT'));
-                g.append(el('text',{x:x+17,y:y+101,'class':'node-meta'},fmt(nodePorts.length)+' port  ·  '+fmt(s.online)+' online'));
-                const go=()=>{path.push(node);render(true);updateInspector(node,label,nodePorts);};
-                g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
-                svg.append(g);
-            });
-            const current=depth?path[depth-1]:null;updateInspector(current,depth===0?'Area':depth===1?'Kelurahan':'Sub-area',depth===0?descendants(data):uniq(portsOf(current)));
-        }
-        root.querySelector('[data-zodiac-fullscreen]')?.addEventListener('click',async()=>{try{if(document.fullscreenElement===root)await document.exitFullscreen();else await root.requestFullscreen();}catch(e){console.error('Zodiac fullscreen failed',e);}});
-        document.addEventListener('fullscreenchange',()=>{const span=root.querySelector('[data-zodiac-fullscreen] span');if(span)span.textContent=document.fullscreenElement===root?'Keluar Fullscreen':'Fullscreen';});
-        render();
-    });
+ document.querySelectorAll('[data-zodiac-fullscreen]').forEach(button => {
+  const root=button.closest('[data-zodiac-explorer]');
+  button.addEventListener('click', async () => {
+   try { if(document.fullscreenElement===root) await document.exitFullscreen(); else await root.requestFullscreen(); } catch(e) { console.error(e); }
+  });
+  document.addEventListener('fullscreenchange',()=>{const label=button.querySelector('span');if(label)label.textContent=document.fullscreenElement===root?'Keluar Fullscreen':'Fullscreen';});
+ });
 });
 </script>
 @endpush
