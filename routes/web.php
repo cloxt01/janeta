@@ -83,6 +83,8 @@ Route::middleware('auth')->group(function () {
         ->name('api.v1.tv.summary');
 
     // Customer Intelligence
+    Route::get('/dashboard/customer-health', [\App\Http\Controllers\CustomerHealthController::class, 'index'])
+        ->middleware('permission:customer.intelligence.view')->name('customers.health');
     Route::get('/dashboard/customers', [CustomerIntelligenceController::class, 'index'])
         ->middleware('permission:customer.intelligence.view')
         ->name('customers.index');
