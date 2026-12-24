@@ -7,6 +7,15 @@ use Illuminate\View\View;
 
 class CustomerHealthController extends Controller
 {
+    public function detail(string $customerId): View
+    {
+        $query = DB::connection('mysql')->table('customer_health_scores')->where('customer_id', $customerId);
+        $healthScore = (clone $query)->orderByDesc('score_date')->first();
+        $healthTrend = (clone $query)->orderByDesc('score_date')->limit(30)->get()->reverse()->values();
+
+        return view('dashboard.customers.health-detail', compact('customerId', 'healthScore', 'healthTrend'));
+    }
+
     public function index(): View
     {
         $date = DB::connection('mysql')->table('customer_health_scores')->max('score_date');
