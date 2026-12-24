@@ -50,7 +50,7 @@
     $controlFlag = strtolower(trim((string) ($ont['controlFlag'] ?? '')));
 
     $customerId = $ont['customerId'] ?? $ont['idcust'] ?? '-';
-    $customerName = $ont['customerName'] ?? '-';
+    $customerName = filled($billingCustomerName ?? null) ? $billingCustomerName : 'Nama tidak ditemukan di billing';
 
     $modemImagePath = $type
         ? public_path('images/modem/' . basename($type) . '.png')
