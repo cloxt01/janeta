@@ -48,7 +48,7 @@
         <section class="cs-card">
             <div class="cs-card-head">
                 <div class="cs-card-title">Customer Health Score</div>
-                <a href="{{ route('customers.health.detail', $customerId) }}">Lihat detail →</a>
+                <a href="{{ route('customers.health.detail', $customer->customer_id) }}">Lihat detail →</a>
             </div>
             <div class="cs-body">
                 @if($healthScore)
