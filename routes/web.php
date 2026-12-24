@@ -60,6 +60,8 @@ Route::middleware('auth')->group(function () {
         ->name('dashboard');
 
     // Atlas is a role-restricted view; its data endpoint uses the same access rule.
+    Route::put('/dashboard/map/infrastructure/bulk-type', [\App\Http\Controllers\MapInfrastructureTypeController::class, 'bulkUpdate'])
+        ->middleware('permission:access.manage')->name('map.infrastructure.bulk-type');
     Route::put('/dashboard/map/infrastructure/{id}/type', [\App\Http\Controllers\MapInfrastructureTypeController::class, 'update'])
         ->whereNumber('id')->middleware('permission:access.manage')->name('map.infrastructure.type');
 
