@@ -145,36 +145,11 @@
         ];
     })->filter(fn ($area) => count($area['coordinates']) >= 3)->values();
 
-    $rkLocations = $topologyPorts
-        ->filter(fn ($port) => filled($port['rk']['id'] ?? null)
-            && is_numeric($port['rk']['latitude'] ?? null)
-            && is_numeric($port['rk']['longitude'] ?? null))
-        ->groupBy(fn ($port) => (string) $port['rk']['id'])
-        ->map(function ($ports) {
-            $first = $ports->first();
-            return [
-                'id' => $first['rk']['id'],
-                'name' => $first['rk']['name'],
-                'location' => $first['rk']['location'],
-                'latitude' => (float) $first['rk']['latitude'],
-                'longitude' => (float) $first['rk']['longitude'],
-                'ports' => $ports->map(fn ($port) => [
-                    'slot' => $port['slot'],
-                    'port' => $port['port'],
-                    'description' => $port['description'] ?? null,
-                    'totalOnt' => (int) ($port['totalOnt'] ?? 0),
-                    'online' => (int) ($port['online'] ?? 0),
-                    'offline' => (int) ($port['offline'] ?? 0),
-                    'los' => (int) ($port['los'] ?? 0),
-                    'onts' => $port['onts'] ?? [],
-                ])->values(),
-            ];
-        })->values();
 @endphp
 <section class="jn-zodiac-explorer" data-zodiac-explorer>
     <header class="jn-zodiac-explorer-head">
         <div>
-            <div class="jn-zodiac-kicker">GEOGRAPHIC NETWORK TOPOLOGY · {{ $selectedOlt?->name ?? $monitorScan['olt'] }}</div>
+            <div class="jn-zodiac-kicker">PON PORT TOPOLOGY · {{ $selectedOlt?->name }} · Frame {{ $monitorFrame }}</div>
             <h3 class="jn-zodiac-title">Topologi Geografis <span>· Network Map</span></h3>
             <p class="jn-zodiac-subtitle">Peta cakupan OLT, cluster, RK dan infrastruktur jaringan.</p>
         </div>
@@ -184,6 +159,7 @@
         </div>
     </header>
 
+    @once
     <section class="jn-geo-map-section">
         <div class="jn-rk-map-heading"><div><div class="jn-zodiac-kicker">GEO NETWORK MAP · CLUSTER + RK</div><h4>Peta Area &amp; RK</h4><p>Layer OLT, RK, area dan infrastruktur dapat ditampilkan atau disembunyikan. Klik objek untuk melihat detail.</p></div><strong>{{ $areaCoordinateMap->count() }} Cluster · {{ $rkLocations->count() }} RK</strong></div>
         <div class="jn-infra-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0">
@@ -200,11 +176,12 @@
         <p class="jn-geo-map-note">Polygon merupakan area estimasi dari sumber KML, bukan batas administrasi resmi. Gunakan tombol “Tampilkan port terhubung” pada popup untuk membuka rincian port dan pelanggan.</p>
         <script type="application/json" data-geo-map-areas>@json($areaCoordinateMap)</script>
         <script type="application/json" data-geo-map-coverage>@json($zodiacAreaHierarchy)</script>
-        <script type="application/json" data-geo-map-ports>@json($topologyPorts)</script>
+        <script type="application/json" data-geo-map-ports>@json(collect($monitorPanels)->flatMap(fn ($panel) => collect(data_get($panel['scan'], 'slots', []))->flatMap(fn ($slot) => collect($slot['ports'] ?? [])->map(fn ($port) => array_merge($port, ['slot' => $slot['slot'], 'olt_id' => $panel['olt']->id, 'olt_name' => $panel['olt']->name, 'frame' => $panel['frame']]))))->values())</script>
         <script type="application/json" data-geo-map-infrastructure>@json($infrastructurePoints ?? [])</script>
         <script type="application/json" data-geo-map-olts>@json($mapOlts ?? [])</script>
         <script type="application/json" data-geo-map-rks>@json($rkLocations)</script>
     </section>
+    @endonce
 </section>
 <style>
 .jn-infra-pin{display:grid;place-items:center;width:22px;height:22px;border:2px solid white;border-radius:6px;background:var(--pin-color);color:white;box-shadow:0 2px 6px #0006;font:800 10px system-ui}.jn-olt-marker span,.jn-rk-marker span{display:grid;place-items:center;width:100%;height:100%;border:2px solid #fff;box-shadow:0 2px 8px #0006;font:800 10px system-ui;color:white;background:#164194;border-radius:7px}.jn-rk-marker span{background:#2563eb;border-radius:50%;font-size:9px}.jn-geo-map-section .leaflet-control-layers{background:var(--jn-panel);color:var(--jn-text);border:1px solid var(--jn-border);border-radius:10px;font:600 12px system-ui;box-shadow:0 3px 12px #0003}.jn-geo-map-section .leaflet-control-layers label{padding:3px 0}.jn-geo-map-section{margin:0 0 16px;padding:16px;border:1px solid var(--jn-border);border-radius:12px;background:var(--jn-surface)}.jn-geo-map-canvas{height:680px;border:1px solid var(--jn-border);border-radius:10px;z-index:0;background:var(--jn-panel)}.jn-geo-map-section .leaflet-popup-content-wrapper,.jn-geo-map-section .leaflet-popup-tip{background:var(--jn-panel);color:var(--jn-text)}.jn-geo-map-section .leaflet-popup-content{margin:13px 15px;line-height:1.5;max-height:440px;overflow:auto}.jn-cluster-map-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:11px;font-size:10px;color:var(--jn-text-muted)}.jn-cluster-map-legend span{display:flex;align-items:center;gap:5px}.jn-cluster-map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#89919d}.jn-cluster-map-legend i.online{background:#16a34a}.jn-cluster-map-legend i.warning{background:#d97706}.jn-cluster-map-legend i.danger{background:#dc2626}.jn-geo-map-note{margin-top:8px;font-size:10px;color:var(--jn-text-muted)}.jn-map-detail-toggle{margin-top:10px;padding:7px 10px;border:1px solid #3976cf;border-radius:7px;background:#164194;color:#fff;font-size:11px;font-weight:750;cursor:pointer}.jn-map-detail{display:none;margin-top:10px;padding-top:9px;border-top:1px solid var(--jn-border)}.jn-map-detail.is-open{display:block}.jn-map-port{padding:8px 0;border-bottom:1px solid var(--jn-border)}.jn-map-port-title{font-weight:800;font-size:11px;color:var(--jn-text-strong)}.jn-map-port-meta{font-size:10px;color:var(--jn-text-muted)}.jn-map-customer-columns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}.jn-map-customer-list{padding:7px;border:1px solid var(--jn-border);border-radius:7px;background:var(--jn-surface)}.jn-map-customer-list strong{display:block;font-size:10px;margin-bottom:4px}.jn-map-customer-list ul{margin:0;padding-left:15px;font-size:10px;max-height:130px;overflow:auto}.jn-map-customer-list li{margin:2px 0;overflow-wrap:anywhere}.jn-map-customer-list.online strong{color:#16a34a}.jn-map-customer-list.offline strong{color:#dc2626}@media(max-width:600px){.jn-geo-map-canvas{height:560px}.jn-geo-map-section{padding:10px}.jn-map-customer-columns{grid-template-columns:1fr}}
@@ -238,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\s+/,'').replace(/[^A-Z0-9]/g,'');
   const esc=v=>String(v??'-').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
   const fmt=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
-  const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[String(p.slot)+'/'+String(p.port),p])).values()];
+  const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[String(p.olt_id??'')+'/'+String(p.frame??'')+'/'+String(p.slot)+'/'+String(p.port),p])).values()];
   const clusterPorts=polygon=>{
    const key=Number(polygon.billingSubAreaId||0);
    const nameKey=norm(polygon.billingSubAreaName||polygon.name);
@@ -248,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
    const linkedKeys=Array.isArray(polygon.portKeys)?polygon.portKeys.map(String):[];
    if(linkedKeys.length){
     const linkedSet=new Set(linkedKeys);
-    const linkedMatches=coveragePorts.filter(port=>linkedSet.has(String(port.slot)+'/'+String(port.port)));
+    const linkedMatches=[]; // Slot/port keys alone are not unique across OLTs; match coverage metadata below.
     if(linkedMatches.length)return uniquePorts(linkedMatches);
    }
    const directMatches=coveragePorts.filter(port=>{
