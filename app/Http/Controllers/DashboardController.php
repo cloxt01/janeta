@@ -331,6 +331,48 @@ class DashboardController extends Controller
             $requiredDashboardWidgets
         )));
 
+        // Map geometry for the selected OLT panel; keep Billing IDs as the join key.
+        $areaCoordinateMap = collect();
+        $rkLocations = collect();
+        if (in_array('port-topology', $dashboardWidgets, true)) {
+            try {
+                $subAreas = DB::connection('billing')->table('tbl_area_sub as sa')
+                    ->leftJoin('tbl_area as a', 'a.id', '=', 'sa.area_id')
+                    ->get(['sa.id', 'sa.sub_area_name', 'sa.area_id', 'a.area_name'])->keyBy('id');
+                $areaCoordinateMap = DB::table('area_coordinates')->get()->map(function ($row) use ($subAreas) {
+                    $sub = $subAreas->get($row->billing_sub_area_id);
+                    return [
+                        'name' => $row->cluster_name,
+                        'billingSubAreaId' => $sub?->id,
+                        'billingSubAreaName' => $sub?->sub_area_name,
+                        'billingAreaId' => $sub?->area_id,
+                        'billingAreaName' => $sub?->area_name,
+                        'coordinates' => json_decode($row->polygon_coordinates ?: '[]', true) ?: [],
+                        'source' => 'Area coordinates',
+                    ];
+                })->values();
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+            foreach (data_get($monitorScan, 'slots', []) as $slotScan) {
+                foreach ($slotScan['ports'] ?? [] as $port) {
+                    $rk = $port['rk'] ?? null;
+                    if (! $rk || ! isset($rk['latitude'], $rk['longitude'])) {
+                        continue;
+                    }
+                    $key = (string) $rk['id'];
+                    if (! $rkLocations->has($key)) {
+                        $rk['ports'] = [];
+                        $rkLocations->put($key, $rk);
+                    }
+                    $entry = $rkLocations->get($key);
+                    $entry['ports'][] = array_merge($port, ['slot' => $slotScan['slot']]);
+                    $rkLocations->put($key, $entry);
+                }
+            }
+            $rkLocations = $rkLocations->values();
+        }
+
         // Infrastructure points are stored in the JANETA database. Do not infer
         // physical connectivity from coordinates or missing OLT/PON fields.
         $infrastructurePoints = collect();
@@ -351,6 +393,8 @@ class DashboardController extends Controller
         return view('dashboard.index', [
             'dashboardWidgets' => $dashboardWidgets,
             'infrastructurePoints' => $infrastructurePoints,
+            'areaCoordinateMap' => $areaCoordinateMap,
+            'rkLocations' => $rkLocations,
             'olts' => $olts,
             'whitelistCount' => WhitelistEntry::count(),
             'adminCount' => User::whereHas('roles', function ($query) {
