@@ -410,7 +410,7 @@ class DashboardController extends Controller
                             'latitude' => $lat, 'longitude' => $lng];
                     })->filter()->values();
                 }
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 report($exception);
             }
         }
