@@ -233,6 +233,9 @@
 @push('scripts')
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
  document.querySelectorAll('[data-geo-map]').forEach(element => {
@@ -311,7 +314,7 @@ document.addEventListener('DOMContentLoaded', () => {
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
   const bounds=[];
   const infrastructure=JSON.parse(parent.querySelector('[data-geo-map-infrastructure]')?.textContent||'[]');
-  const infraLayer=L.layerGroup().addTo(map);
+  const infraLayer=(L.markerClusterGroup ? L.markerClusterGroup({chunkedLoading:true, maxClusterRadius:45, disableClusteringAtZoom:18}) : L.layerGroup()).addTo(map);
   const kindSelect=parent.querySelector('[data-infra-kind]');
   const searchInput=parent.querySelector('[data-infra-search]');
   const countLabel=parent.querySelector('[data-infra-count]');
@@ -322,7 +325,7 @@ document.addEventListener('DOMContentLoaded', () => {
    const lat=Number(p.latitude),lng=Number(p.longitude),kind=String(p.kind||'odp').toLowerCase();
    if(p.latitude===null||p.longitude===null||!Number.isFinite(lat)||!Number.isFinite(lng))return null;
    const color=colors[kind]||'#64748b';
-   const marker=L.circleMarker([lat,lng],{radius:6,color:'#fff',weight:1.5,fillColor:color,fillOpacity:.95});
+   const marker=L.marker([lat,lng],{icon:L.divIcon({className:'jn-infra-marker',html:'<span style="display:block;width:12px;height:12px;border:2px solid white;border-radius:50%;background:'+color+';box-shadow:0 1px 4px #0006"></span>',iconSize:[12,12],iconAnchor:[6,6]})});
    marker.bindTooltip(esc(p.name||p.code||kind));
    const fields=[['Jenis',kind.toUpperCase()],['Kode',p.code],['Branch',p.branch],['RK',p.rk],['Cluster',p.cluster],['Area',p.area_code],['Out port',p.out_port],['Splitter',p.splitter],['OLT',p.olt_name],['PON',p.pon_port]];
    marker.bindPopup('<strong>'+esc(p.name||p.code||kind)+'</strong><div style="font-size:11px;margin-top:6px">'+fields.filter(f=>f[1]!==null&&f[1]!==undefined&&f[1]!=='').map(f=>'<div>'+esc(f[0])+': '+esc(f[1])+'</div>').join('')+'</div>');
