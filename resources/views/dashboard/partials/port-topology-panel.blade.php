@@ -6,7 +6,6 @@
     @endif
     @if($monitorScan)
         @php $slots = collect($monitorScan['slots']); $activeSlots = $slots->filter(fn ($sl) => count($sl['ports']) > 0); $totalPorts = $activeSlots->sum(fn ($sl) => count($sl['ports'])); @endphp
-        @include('dashboard.partials.port-topology-zodiac-explorer')
         @include('dashboard.partials.port-topology-device-summary')
     @endif
 </section>
