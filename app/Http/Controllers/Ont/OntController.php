@@ -177,9 +177,21 @@ class OntController extends Controller
             ? $this->resolveNetworkPath((array) ($request->result ?? []))
             : [];
 
+        $billingCustomerName = null;
+        if ($request->status === 'completed') {
+            $result = (array) ($request->result ?? []);
+            $ont = is_array($result['data'] ?? null) ? $result['data'] : $result;
+            $customerId = trim((string) ($ont['customerId'] ?? $ont['idcust'] ?? ''));
+            if ($customerId !== '' && $customerId !== '-') {
+                $billingCustomerName = DB::connection('billing')->table('tbl_customers')
+                    ->where('customer_id', $customerId)->value('fullname');
+            }
+        }
+
         return response()->json([
             'html' => view($view, [
                 'request' => $request,
+                'billingCustomerName' => $billingCustomerName,
                 'networkPath' => $networkPath,
             ])->render(),
         ]);
