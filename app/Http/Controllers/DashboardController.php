@@ -370,6 +370,26 @@ class DashboardController extends Controller
                     $rkLocations->put($key, $entry);
                 }
             }
+            // Display every geocoded Billing RK, including those without mapped ports.
+            try {
+                $allRks = DB::connection('billing')->table('tbl_rk')
+                    ->get(['id', 'rk_name', 'longitude', 'latitude', 'lokasi']);
+                foreach ($allRks as $rk) {
+                    if (! is_numeric($rk->latitude) || ! is_numeric($rk->longitude)) continue;
+                    $lat = (float) $rk->latitude;
+                    $lng = (float) $rk->longitude;
+                    if (abs($lat) > 90 || abs($lng) > 180 || ($lat == 0 && $lng == 0)) continue;
+                    if (! $rkLocations->has((string) $rk->id)) {
+                        $rkLocations->put((string) $rk->id, [
+                            'id' => (int) $rk->id, 'name' => $rk->rk_name,
+                            'location' => $rk->lokasi, 'latitude' => $lat,
+                            'longitude' => $lng, 'ports' => [],
+                        ]);
+                    }
+                }
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
             $rkLocations = $rkLocations->values();
         }
 
