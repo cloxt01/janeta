@@ -164,6 +164,23 @@
             <input data-infra-search placeholder="Cari kode / nama / cluster" aria-label="Cari infrastruktur" style="padding:7px;border:1px solid var(--jn-border);border-radius:7px;background:var(--jn-panel);color:var(--jn-text)">
             <span data-infra-count style="font-size:11px;color:var(--jn-text-muted)"></span>
         </div>
+        @if(auth()->user()?->hasPermission('access.manage'))
+        <div data-bulk-panel style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;padding:10px;border:1px solid var(--jn-border);border-radius:8px">
+            <button type="button" class="jn-map-detail-toggle" data-bulk-start="rectangle">▧ Blok persegi</button>
+            <button type="button" class="jn-map-detail-toggle" data-bulk-start="polygon">⬡ Gambar polygon</button>
+            <button type="button" class="jn-map-detail-toggle" data-bulk-finish hidden>Selesai polygon</button>
+            <button type="button" class="jn-map-detail-toggle" data-bulk-clear>Batal / reset</button>
+            <span data-bulk-count>0 titik dipilih</span>
+            <select data-bulk-kind aria-label="Tipe baru" style="padding:7px;background:var(--jn-panel);color:var(--jn-text);border:1px solid var(--jn-border);border-radius:7px">
+                <option value="">Pilih tipe baru</option>
+                @foreach(\App\Http\Controllers\MapInfrastructureTypeController::TYPES as $type)
+                <option value="{{ $type }}">{{ strtoupper($type) }}</option>
+                @endforeach
+            </select>
+            <button type="button" class="jn-map-detail-toggle" data-bulk-save disabled>Update terpilih</button>
+            <small data-bulk-status role="status" style="flex-basis:100%;color:var(--jn-text-muted)">Pilih metode blok untuk menyeleksi titik infrastruktur.</small>
+        </div>
+        @endif
         <div class="jn-geo-map-canvas" data-geo-map></div>
         <div class="jn-cluster-map-legend"><span><i class="online"></i> ONT online</span><span><i class="warning"></i> Ada ONT offline</span><span><i class="danger"></i> Ada LOS</span><span><i></i> Belum ada port cocok</span><span>● Marker RK</span></div>
         <p class="jn-geo-map-note">Polygon merupakan area estimasi dari sumber KML, bukan batas administrasi resmi. Gunakan tombol “Tampilkan port terhubung” pada popup untuk membuka rincian port dan pelanggan.</p>
@@ -314,6 +331,74 @@ document.addEventListener('DOMContentLoaded', () => {
   kindSelect?.addEventListener('change',renderInfra);
   searchInput?.addEventListener('input',renderInfra);
   renderInfra();
+  const bulk=parent.querySelector('[data-bulk-panel]');
+  if(bulk){
+   const count=bulk.querySelector('[data-bulk-count]'),status=bulk.querySelector('[data-bulk-status]'),kind=bulk.querySelector('[data-bulk-kind]'),save=bulk.querySelector('[data-bulk-save]'),finish=bulk.querySelector('[data-bulk-finish]');
+   const overlay=L.layerGroup().addTo(map), highlights=L.layerGroup().addTo(map);
+   let mode=null,points=[],selected=[],drawing=false,shape=null;
+   const update=()=>{
+    count.textContent=fmt(selected.length)+' titik dipilih';
+    save.disabled=!selected.length||!kind.value||!!mode;
+   };
+   const visibleItems=()=>infraMarkers.filter(item=>map.hasLayer(infraLayers[item.kind]||infraLayer) && (infraLayers[item.kind]||infraLayer).hasLayer(item.marker));
+   const inside=(p,ring)=>{
+    let hit=false;
+    for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+     const a=ring[i],b=ring[j];
+     if(((a.lat>p.lat)!==(b.lat>p.lat))&&(p.lng<(b.lng-a.lng)*(p.lat-a.lat)/(b.lat-a.lat)+a.lng))hit=!hit;
+    }
+    return hit;
+   };
+   const select=predicate=>{
+    selected=visibleItems().filter(item=>predicate(L.latLng(item.pos)));
+    highlights.clearLayers();
+    selected.forEach(item=>L.circleMarker(item.pos,{radius:15,color:'#2563eb',weight:3,fill:false,interactive:false}).addTo(highlights));
+    mode=null;drawing=false;finish.hidden=true;map.dragging.enable();map.doubleClickZoom.enable();update();
+    status.textContent=selected.length?'Periksa pilihan dan tentukan tipe baru sebelum menyimpan.':'Tidak ada titik pada blok ini.';
+   };
+   const reset=()=>{
+    mode=null;points=[];selected=[];drawing=false;shape=null;overlay.clearLayers();highlights.clearLayers();finish.hidden=true;map.dragging.enable();map.doubleClickZoom.enable();update();
+    status.textContent='Pilih metode blok untuk menyeleksi titik infrastruktur.';
+   };
+   const style={color:'#2563eb',weight:2,fillOpacity:.12,interactive:false};
+   bulk.querySelectorAll('[data-bulk-start]').forEach(button=>button.addEventListener('click',()=>{
+    reset();mode=button.dataset.bulkStart;map.doubleClickZoom.disable();
+    if(mode==='rectangle'){map.dragging.disable();status.textContent='Klik dan tarik pada peta untuk membuat blok persegi.';}
+    else{finish.hidden=false;status.textContent='Klik minimal 3 titik batas polygon, lalu tekan Selesai polygon.';}
+    update();
+   }));
+   bulk.querySelector('[data-bulk-clear]').addEventListener('click',reset);
+   map.on('mousedown',e=>{
+    if(mode!=='rectangle')return;
+    drawing=true;points=[e.latlng];overlay.clearLayers();shape=L.rectangle([e.latlng,e.latlng],style).addTo(overlay);
+   });
+   map.on('mousemove',e=>{if(mode==='rectangle'&&drawing)shape?.setBounds(L.latLngBounds(points[0],e.latlng));});
+   map.on('mouseup',e=>{
+    if(mode!=='rectangle'||!drawing)return;
+    const bounds=L.latLngBounds(points[0],e.latlng);shape?.setBounds(bounds);select(p=>bounds.contains(p));
+   });
+   map.on('click',e=>{
+    if(mode!=='polygon')return;
+    points.push(e.latlng);overlay.clearLayers();
+    if(points.length>1)shape=L.polygon(points,style).addTo(overlay);
+    points.forEach(p=>L.circleMarker(p,{radius:4,color:'#2563eb',interactive:false}).addTo(overlay));
+   });
+   finish.addEventListener('click',()=>{
+    if(points.length<3){status.textContent='Polygon membutuhkan minimal 3 titik.';return;}
+    select(p=>inside(p,points));
+   });
+   kind.addEventListener('change',update);
+   save.addEventListener('click',async()=>{
+    if(!selected.length||!kind.value||mode)return;
+    if(!window.confirm('Ubah '+selected.length+' titik menjadi '+kind.value.toUpperCase()+'?'))return;
+    save.disabled=true;status.textContent='Menyimpan perubahan...';
+    try{
+     const response=await fetch(@json(url('/dashboard/map/infrastructure/bulk-type')),{method:'PUT',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':@json(csrf_token())},body:JSON.stringify({ids:selected.map(item=>item.p.id),kind:kind.value})});
+     if(!response.ok)throw new Error('Gagal update ('+response.status+').');
+     const result=await response.json();status.textContent='Berhasil memperbarui '+result.updated+' titik. Memuat ulang...';window.location.reload();
+    }catch(error){status.textContent=error.message;update();}
+   });
+  }
   areas.forEach(area=>{
    const points=(area.coordinates||[]).map(p=>[Number(p[1]),Number(p[0])]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
    if(points.length<3)return;
