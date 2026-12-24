@@ -125,7 +125,6 @@ class DashboardController extends Controller
                     ->where('is_active', true)
                     ->where('ssh_enabled', true)),
             ],
-            'olt2' => ['nullable', 'string', 'max:100', Rule::exists('olts', 'name')->where(fn ($query) => $query->where('is_active', true)->where('ssh_enabled', true))],
             'frame' => ['sometimes', 'required', 'integer', 'min:0', 'max:15'],
         ]);
         $olts = Olt::latest()->get();
@@ -275,29 +274,11 @@ class DashboardController extends Controller
         }
 
 
-        $monitorOlt2Name = $request->query('olt2');
-        $selectedMonitorOlt2 = $monitorOlts->firstWhere('name', $monitorOlt2Name);
-        if ($selectedMonitorOlt2 && $selectedMonitorOlt2->id === $selectedMonitorOlt?->id) {
-            $selectedMonitorOlt2 = null;
-        }
-        $monitorScan2 = null;
-        $monitorError2 = null;
-        if ($selectedMonitorOlt2) {
-            [$monitorScan2, $monitorError2] = $this->buildPortMonitorScan($selectedMonitorOlt2, $monitorFrame, $snapshotBuilder);
-        }
-
         $monitorPanels = [[
             'olt' => $selectedMonitorOlt,
             'scan' => $monitorScan,
             'error' => $monitorError,
         ]];
-        if ($selectedMonitorOlt2) {
-            $monitorPanels[] = [
-                'olt' => $selectedMonitorOlt2,
-                'scan' => $monitorScan2,
-                'error' => $monitorError2,
-            ];
-        }
 
         $dashboardPreference = DB::table('user_dashboard_preferences')
             ->where('user_id', $request->user()->id)
@@ -464,7 +445,6 @@ class DashboardController extends Controller
             'monitorScan' => $monitorScan,
             'monitorError' => $monitorError,
             'selectedMonitorOlt' => $selectedMonitorOlt,
-            'monitorOlt2Name' => $selectedMonitorOlt2?->name,
             'monitorPanels' => $monitorPanels,
             'ontHealthByPort' => $ontHealthByPort,
         ]);
