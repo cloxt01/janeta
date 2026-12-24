@@ -40,6 +40,7 @@
                 <h1 class="ci-title">Customer Inspector</h1>
                 <p class="ci-subtitle">Satu tempat untuk menelusuri identitas pelanggan, perangkat ONT, dan riwayat layanan.</p>
             </div>
+            <a class="ci-button" href="{{ route('customers.health') }}">Prioritas cek pelanggan →</a>
         </header>
 
         <section class="ci-stats">
