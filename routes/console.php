@@ -66,3 +66,8 @@ Schedule::command('janeta:olt-autofind')
     ->everyMinute()
     ->withoutOverlapping(2)
     ->appendOutputTo(storage_path('logs/olt-autofind.log'));
+
+// Daily rolling customer health snapshot.
+Schedule::command('janeta:customer-health --days=30')
+    ->dailyAt('02:00')->withoutOverlapping()
+    ->appendOutputTo(storage_path('logs/customer-health.log'));
