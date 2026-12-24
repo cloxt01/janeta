@@ -160,6 +160,16 @@
     </header>
 
     @once
+    @php
+        $allTopologyPorts = collect($monitorPanels)->flatMap(fn ($panel) =>
+            collect(data_get($panel['scan'], 'slots', []))->flatMap(fn ($slot) =>
+                collect($slot['ports'] ?? [])->map(fn ($port) => array_merge($port, [
+                    'slot' => $slot['slot'], 'olt_id' => $panel['olt']->id,
+                    'olt_name' => $panel['olt']->name, 'frame' => $panel['frame'],
+                ]))
+            )
+        )->values();
+    @endphp
     <section class="jn-geo-map-section">
         <div class="jn-rk-map-heading"><div><div class="jn-zodiac-kicker">GEO NETWORK MAP · CLUSTER + RK</div><h4>Peta Area &amp; RK</h4><p>Layer OLT, RK, area dan infrastruktur dapat ditampilkan atau disembunyikan. Klik objek untuk melihat detail.</p></div><strong>{{ $areaCoordinateMap->count() }} Cluster · {{ $rkLocations->count() }} RK</strong></div>
         <div class="jn-infra-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0">
@@ -176,7 +186,7 @@
         <p class="jn-geo-map-note">Polygon merupakan area estimasi dari sumber KML, bukan batas administrasi resmi. Gunakan tombol “Tampilkan port terhubung” pada popup untuk membuka rincian port dan pelanggan.</p>
         <script type="application/json" data-geo-map-areas>@json($areaCoordinateMap)</script>
         <script type="application/json" data-geo-map-coverage>@json($zodiacAreaHierarchy)</script>
-        <script type="application/json" data-geo-map-ports>@json(collect($monitorPanels)->flatMap(fn ($panel) => collect(data_get($panel['scan'], 'slots', []))->flatMap(fn ($slot) => collect($slot['ports'] ?? [])->map(fn ($port) => array_merge($port, ['slot' => $slot['slot'], 'olt_id' => $panel['olt']->id, 'olt_name' => $panel['olt']->name, 'frame' => $panel['frame']]))))->values())</script>
+        <script type="application/json" data-geo-map-ports>@json($allTopologyPorts)</script>
         <script type="application/json" data-geo-map-infrastructure>@json($infrastructurePoints ?? [])</script>
         <script type="application/json" data-geo-map-olts>@json($mapOlts ?? [])</script>
         <script type="application/json" data-geo-map-rks>@json($rkLocations)</script>
