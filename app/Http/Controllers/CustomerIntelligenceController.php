@@ -288,7 +288,13 @@ class CustomerIntelligenceController extends Controller
 
         $lifecycle = $lifecycleBySerial->values()->sortByDesc('last_seen_at')->values();
 
+        $healthScore = DB::connection('mysql')->table('customer_health_scores')
+            ->where('customer_id', $customerId)->orderByDesc('score_date')->first();
+        $healthTrend = DB::connection('mysql')->table('customer_health_scores')
+            ->where('customer_id', $customerId)->orderByDesc('score_date')->limit(30)->get()->reverse()->values();
+
         return view('dashboard.customers.show', [
+            'healthScore' => $healthScore, 'healthTrend' => $healthTrend,
             'customer' => $customer,
             'billingOnts' => $billingOnts,
             'currentOnts' => $currentOnts,
