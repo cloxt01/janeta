@@ -22,7 +22,7 @@
         '2xl:grid-cols-2' => count($monitorPanels) > 1,
     ])>
         @foreach($monitorPanels as $panel)
-            @php $selectedMonitorOlt = $panel['olt']; $monitorScan = $panel['scan']; $monitorError = $panel['error']; @endphp
+            @php $monitorFrame = $panel['frame']; $selectedMonitorOlt = $panel['olt']; $monitorScan = $panel['scan']; $monitorError = $panel['error']; @endphp
             @include('dashboard.partials.port-topology-panel')
         @endforeach
     </div>
