@@ -293,7 +293,10 @@ document.addEventListener('DOMContentLoaded', () => {
    const marker=L.marker([lat,lng],{icon:L.divIcon({className:'jn-infra-marker',html:'<span class="jn-infra-pin" style="--pin-color:'+color+'">'+(kind==='odp'?'D':kind==='closure'?'C':kind==='handhole'?'H':'•')+'</span>',iconSize:[22,22],iconAnchor:[11,11]})});
    marker.bindTooltip(esc(p.name||p.code||kind));
    const fields=[['Jenis',kind.toUpperCase()],['Kode',p.code],['Branch',p.branch],['RK',p.rk],['Cluster',p.cluster],['Area',p.area_code],['Out port',p.out_port],['Splitter',p.splitter],['OLT',p.olt_name],['PON',p.pon_port]];
-   marker.bindPopup('<strong>'+esc(p.name||p.code||kind)+'</strong><div style="font-size:11px;margin-top:6px">'+fields.filter(f=>f[1]!==null&&f[1]!==undefined&&f[1]!=='').map(f=>'<div>'+esc(f[0])+': '+esc(f[1])+'</div>').join('')+'</div>');
+   const editType=@json(\App\Http\Controllers\MapInfrastructureTypeController::TYPES);
+   const canEditType=@json(auth()->user()?->hasPermission('access.manage') ?? false);
+   const editForm=canEditType?'<form data-edit-infra-type="'+esc(p.id)+'" style="margin-top:10px;display:grid;gap:6px"><label>Ubah tipe infrastruktur<select name="kind" style="display:block;width:100%;padding:6px">'+editType.map(k=>'<option value="'+esc(k)+'"'+(k===kind?' selected':'')+'>'+esc(k.toUpperCase())+'</option>').join('')+'</select></label><button type="submit" class="jn-map-detail-toggle">Simpan tipe</button><small data-edit-status></small></form>':'';
+   marker.bindPopup('<strong>'+esc(p.name||p.code||kind)+'</strong><div style="font-size:11px;margin-top:6px">'+fields.filter(f=>f[1]!==null&&f[1]!==undefined&&f[1]!=='').map(f=>'<div>'+esc(f[0])+': '+esc(f[1])+'</div>').join('')+'</div>'+editForm);
    return {p,kind,marker,pos:[lat,lng]};
   }).filter(Boolean);
   const renderInfra=()=>{
@@ -343,6 +346,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const layerControl=L.control.layers({'Jalan':street,'Satelit':satellite,'Topografi':terrain}, {'OLT · Branch':oltLayer,'RK':rkLayer,'Cluster / Area':areaLayer,'ODP':infraLayers.odp,'Closure':infraLayers.closure,'Handhole':infraLayers.handhole,'Jenis lainnya':infraLayer}, {collapsed:false,position:'topright'}).addTo(map);
   map.on('popupopen',event=>{
    const popup=event.popup.getElement();
+   popup?.querySelectorAll('[data-edit-infra-type]').forEach(form=>form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const button=form.querySelector('button'),status=form.querySelector('[data-edit-status]');
+    button.disabled=true;status.textContent='Menyimpan...';
+    try{
+     const url=@json(url('/dashboard/map/infrastructure'))+'/'+encodeURIComponent(form.dataset.editInfraType)+'/type';
+     const response=await fetch(url,{method:'PUT',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':@json(csrf_token())},body:JSON.stringify({kind:form.elements.kind.value})});
+     if(!response.ok)throw new Error('Gagal menyimpan tipe ('+response.status+').');
+     status.textContent='Tersimpan. Memuat ulang...';window.location.reload();
+    }catch(error){status.textContent=error.message;button.disabled=false;}
+   }));
    popup?.querySelectorAll('[data-detail-toggle]').forEach(button=>button.addEventListener('click',()=>{
     const detail=popup.querySelector('#'+button.dataset.detailToggle);
     const open=detail?.classList.toggle('is-open');
