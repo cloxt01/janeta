@@ -17,6 +17,9 @@
 </style>
 <div id="port-topology" class="space-y-4">
     @include('dashboard.partials.port-topology-toolbar')
+    @if(count($monitorPanels))
+        @include('dashboard.partials.port-topology-zodiac-explorer')
+    @endif
     <div @class([
         'grid grid-cols-1 gap-4 items-start',
         '2xl:grid-cols-2' => count($monitorPanels) > 1,
