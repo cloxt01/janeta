@@ -1,14 +1,13 @@
 @php
     // The explorer owns its data preparation so it does not depend on the old constellation partial.
-    $topologySlots = collect(data_get($monitorScan ?? [], 'slots', $activeSlots ?? []));
-    $topologyPorts = $topologySlots
-        ->flatMap(fn ($slotScan) => collect($slotScan['ports'] ?? [])->map(fn ($port) => [
-            ...$port,
-            'slot' => $slotScan['slot'] ?? $port['slot'] ?? null,
-        ]))
-        ->filter(fn ($port) => isset($port['slot'], $port['port']))
-        ->unique(fn ($port) => (int) $port['slot'].'/'.(int) $port['port'])
-        ->values();
+    $topologyPorts = collect($monitorPanels)->flatMap(fn ($panel) =>
+        collect(data_get($panel['scan'], 'slots', []))->flatMap(fn ($slot) =>
+            collect($slot['ports'] ?? [])->map(fn ($port) => array_merge($port, [
+                'slot' => $slot['slot'], 'olt_id' => $panel['olt']->id,
+                'olt_name' => $panel['olt']->name, 'frame' => $panel['frame'],
+            ]))
+        )
+    )->values();
 
     $zodiacSplit = fn ($value, $fallback) => collect(explode(',', (string) ($value ?? '')))
         ->map(fn ($item) => trim($item))->filter()->values()->all() ?: [$fallback];
@@ -20,12 +19,12 @@
         })
         ->groupBy('name')
         ->map(function ($areaItems, $areaName) use ($zodiacSplit) {
-            $areaPorts = $areaItems->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''));
+            $areaPorts = $areaItems->pluck('port')->unique(fn ($port) => ($port['olt_id'] ?? '').'/'.($port['frame'] ?? '').'/'.($port['slot'] ?? '').'/'.($port['port'] ?? ''));
             $kelurahans = $areaPorts->flatMap(function ($port) use ($zodiacSplit) {
                 return collect($zodiacSplit($port['coverage']['kelurahans'] ?? null, 'Tanpa Kelurahan'))
                     ->map(fn ($name) => ['name' => $name, 'port' => $port]);
             })->groupBy('name')->map(function ($kelurahanItems, $kelurahanName) use ($zodiacSplit, $areaName) {
-                $kelurahanPorts = $kelurahanItems->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''));
+                $kelurahanPorts = $kelurahanItems->pluck('port')->unique(fn ($port) => ($port['olt_id'] ?? '').'/'.($port['frame'] ?? '').'/'.($port['slot'] ?? '').'/'.($port['port'] ?? ''));
                 $subAreas = $kelurahanPorts->flatMap(function ($port) use ($zodiacSplit, $areaName) {
                     $allItems = collect($port['coverage']['subAreaItems'] ?? []);
                     $items = $allItems->filter(fn ($subArea) => empty($subArea['areaName']) || mb_strtoupper(trim($subArea['areaName'])) === mb_strtoupper(trim((string) $areaName)));
@@ -44,7 +43,7 @@
                     ->map(fn ($items) => [
                         'id' => $items->first()['id'],
                         'name' => $items->first()['name'],
-                        'ports' => $items->pluck('port')->unique(fn ($port) => ($port['slot'] ?? '').'/'.($port['port'] ?? ''))->values(),
+                        'ports' => $items->pluck('port')->unique(fn ($port) => ($port['olt_id'] ?? '').'/'.($port['frame'] ?? '').'/'.($port['slot'] ?? '').'/'.($port['port'] ?? ''))->values(),
                     ])->values();
 
                 return ['name' => $kelurahanName, 'ports' => $kelurahanPorts->values(), 'subAreas' => $subAreas];
@@ -79,26 +78,20 @@
         $clusterSubAreaIds = $areaCoordinateRows->pluck('billing_sub_area_id')
             ->filter()->map(fn ($id) => (int) $id)->unique()->values();
 
-        $clusterOltId = (int) ($selectedMonitorOlt?->id ?? data_get($monitorScan ?? [], 'olt_id', 0));
-        $clusterFrame = (int) ($monitorFrame ?? data_get($monitorScan ?? [], 'frame', 0));
 
-        if ($clusterSubAreaIds->isNotEmpty() && $clusterOltId > 0) {
+        if ($clusterSubAreaIds->isNotEmpty()) {
             $pivotRows = \Illuminate\Support\Facades\DB::table('olt_port_coverage_sub_areas as link')
                 ->join('olt_port_coverage_snapshots as coverage', 'coverage.id', '=', 'link.olt_port_coverage_snapshot_id')
-                ->where('coverage.olt_id', $clusterOltId)
-                ->where('coverage.frame', $clusterFrame)
                 ->whereIn('link.billing_sub_area_id', $clusterSubAreaIds)
-                ->get(['link.billing_sub_area_id', 'coverage.slot', 'coverage.port']);
+                ->get(['link.billing_sub_area_id', 'coverage.olt_id', 'coverage.frame', 'coverage.slot', 'coverage.port']);
 
             $clusterPortKeys = $pivotRows
                 ->groupBy(fn ($row) => (int) $row->billing_sub_area_id)
-                ->map(fn ($rows) => $rows->map(fn ($row) => (int) $row->slot.'/'.(int) $row->port)->unique()->values()->all());
+                ->map(fn ($rows) => $rows->map(fn ($row) => (int) $row->olt_id.'/'.(int) $row->frame.'/'.(int) $row->slot.'/'.(int) $row->port)->unique()->values()->all());
 
             // Fallback: older coverage rows may have textual sub_areas but no pivot.
             $coverageTextRows = \Illuminate\Support\Facades\DB::table('olt_port_coverage_snapshots')
-                ->where('olt_id', $clusterOltId)
-                ->where('frame', $clusterFrame)
-                ->get(['slot', 'port', 'sub_areas', 'areas']);
+                ->get(['olt_id', 'frame', 'slot', 'port', 'sub_areas', 'areas']);
 
             $normalizeCoverageName = static fn ($value) => preg_replace('/[^A-Z0-9]/', '', mb_strtoupper(trim((string) $value)));
 
@@ -149,7 +142,7 @@
 <section class="jn-zodiac-explorer" data-zodiac-explorer>
     <header class="jn-zodiac-explorer-head">
         <div>
-            <div class="jn-zodiac-kicker">PON PORT TOPOLOGY · {{ $selectedOlt?->name }} · Frame {{ $monitorFrame }}</div>
+            <div class="jn-zodiac-kicker">PON PORT TOPOLOGY · ALL OLT</div>
             <h3 class="jn-zodiac-title">Topologi Geografis <span>· Network Map</span></h3>
             <p class="jn-zodiac-subtitle">Peta cakupan OLT, cluster, RK dan infrastruktur jaringan.</p>
         </div>
@@ -160,16 +153,6 @@
     </header>
 
     @once
-    @php
-        $allTopologyPorts = collect($monitorPanels)->flatMap(fn ($panel) =>
-            collect(data_get($panel['scan'], 'slots', []))->flatMap(fn ($slot) =>
-                collect($slot['ports'] ?? [])->map(fn ($port) => array_merge($port, [
-                    'slot' => $slot['slot'], 'olt_id' => $panel['olt']->id,
-                    'olt_name' => $panel['olt']->name, 'frame' => $panel['frame'],
-                ]))
-            )
-        )->values();
-    @endphp
     <section class="jn-geo-map-section">
         <div class="jn-rk-map-heading"><div><div class="jn-zodiac-kicker">GEO NETWORK MAP · CLUSTER + RK</div><h4>Peta Area &amp; RK</h4><p>Layer OLT, RK, area dan infrastruktur dapat ditampilkan atau disembunyikan. Klik objek untuk melihat detail.</p></div><strong>{{ $areaCoordinateMap->count() }} Cluster · {{ $rkLocations->count() }} RK</strong></div>
         <div class="jn-infra-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0">
@@ -186,7 +169,7 @@
         <p class="jn-geo-map-note">Polygon merupakan area estimasi dari sumber KML, bukan batas administrasi resmi. Gunakan tombol “Tampilkan port terhubung” pada popup untuk membuka rincian port dan pelanggan.</p>
         <script type="application/json" data-geo-map-areas>@json($areaCoordinateMap)</script>
         <script type="application/json" data-geo-map-coverage>@json($zodiacAreaHierarchy)</script>
-        <script type="application/json" data-geo-map-ports>@json($allTopologyPorts)</script>
+        <script type="application/json" data-geo-map-ports>@json($topologyPorts)</script>
         <script type="application/json" data-geo-map-infrastructure>@json($infrastructurePoints ?? [])</script>
         <script type="application/json" data-geo-map-olts>@json($mapOlts ?? [])</script>
         <script type="application/json" data-geo-map-rks>@json($rkLocations)</script>
@@ -235,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
    const linkedKeys=Array.isArray(polygon.portKeys)?polygon.portKeys.map(String):[];
    if(linkedKeys.length){
     const linkedSet=new Set(linkedKeys);
-    const linkedMatches=[]; // Slot/port keys alone are not unique across OLTs; match coverage metadata below.
+    const linkedMatches=coveragePorts.filter(p=>linkedSet.has([p.olt_id,p.frame,p.slot,p.port].join('/')));
     if(linkedMatches.length)return uniquePorts(linkedMatches);
    }
    const directMatches=coveragePorts.filter(port=>{
