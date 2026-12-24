@@ -390,9 +390,35 @@ class DashboardController extends Controller
             }
         }
 
+        // Geographic OLT locations come from the billing branch, never from device hosts.
+        $mapOlts = collect();
+        if (in_array('port-topology', $dashboardWidgets, true)) {
+            try {
+                $billing = DB::connection('billing');
+                $schema = $billing->getSchemaBuilder();
+                if ($schema->hasTable('tbl_branch') && $schema->hasColumns('tbl_branch', ['id', 'latitude', 'longitude'])) {
+                    $branches = $billing->table('tbl_branch')
+                        ->whereIn('id', $olts->pluck('branch_id')->filter()->unique())
+                        ->get()->keyBy('id');
+                    $mapOlts = $olts->map(function ($olt) use ($branches) {
+                        $branch = $branches->get($olt->branch_id);
+                        if (! $branch || ! is_numeric($branch->latitude) || ! is_numeric($branch->longitude)) return null;
+                        $lat = (float) $branch->latitude;
+                        $lng = (float) $branch->longitude;
+                        if (abs($lat) > 90 || abs($lng) > 180 || ($lat == 0 && $lng == 0)) return null;
+                        return ['id' => $olt->id, 'name' => $olt->name, 'branch_id' => $olt->branch_id,
+                            'latitude' => $lat, 'longitude' => $lng];
+                    })->filter()->values();
+                }
+            } catch (\\Throwable $exception) {
+                report($exception);
+            }
+        }
+
         return view('dashboard.index', [
             'dashboardWidgets' => $dashboardWidgets,
             'infrastructurePoints' => $infrastructurePoints,
+            'mapOlts' => $mapOlts,
             'areaCoordinateMap' => $areaCoordinateMap,
             'rkLocations' => $rkLocations,
             'olts' => $olts,
