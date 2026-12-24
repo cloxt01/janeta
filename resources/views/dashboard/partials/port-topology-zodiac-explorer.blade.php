@@ -186,12 +186,22 @@
 
     <section class="jn-geo-map-section">
         <div class="jn-rk-map-heading"><div><div class="jn-zodiac-kicker">GEO NETWORK MAP · CLUSTER + RK</div><h4>Peta Area &amp; RK</h4><p>Polygon cluster dan titik RK digabung dalam satu peta. Klik area atau marker RK untuk melihat port dan daftar pelanggan ONT online/offline.</p></div><strong>{{ $areaCoordinateMap->count() }} Cluster · {{ $rkLocations->count() }} RK</strong></div>
+        <div class="jn-infra-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0">
+            <label>Infrastruktur
+                <select data-infra-kind style="padding:7px;border:1px solid var(--jn-border);border-radius:7px;background:var(--jn-panel);color:var(--jn-text)">
+                    <option value="">Semua jenis</option>
+                </select>
+            </label>
+            <input data-infra-search placeholder="Cari kode / nama / cluster" aria-label="Cari infrastruktur" style="padding:7px;border:1px solid var(--jn-border);border-radius:7px;background:var(--jn-panel);color:var(--jn-text)">
+            <span data-infra-count style="font-size:11px;color:var(--jn-text-muted)"></span>
+        </div>
         <div class="jn-geo-map-canvas" data-geo-map></div>
         <div class="jn-cluster-map-legend"><span><i class="online"></i> ONT online</span><span><i class="warning"></i> Ada ONT offline</span><span><i class="danger"></i> Ada LOS</span><span><i></i> Belum ada port cocok</span><span>● Marker RK</span></div>
         <p class="jn-geo-map-note">Polygon merupakan area estimasi dari sumber KML, bukan batas administrasi resmi. Gunakan tombol “Tampilkan port terhubung” pada popup untuk membuka rincian port dan pelanggan.</p>
         <script type="application/json" data-geo-map-areas>@json($areaCoordinateMap)</script>
         <script type="application/json" data-geo-map-coverage>@json($zodiacAreaHierarchy)</script>
         <script type="application/json" data-geo-map-ports>@json($topologyPorts)</script>
+        <script type="application/json" data-geo-map-infrastructure>@json($infrastructurePoints ?? [])</script>
         <script type="application/json" data-geo-map-rks>@json($rkLocations)</script>
     </section>
     <nav class="jn-zodiac-breadcrumb" data-zodiac-breadcrumb aria-label="Navigasi wilayah"></nav>
@@ -300,6 +310,38 @@ document.addEventListener('DOMContentLoaded', () => {
   const map=L.map(element,{scrollWheelZoom:true,doubleClickZoom:true,zoomControl:true,zoomSnap:.25,minZoom:10,maxZoom:19});
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
   const bounds=[];
+  const infrastructure=JSON.parse(parent.querySelector('[data-geo-map-infrastructure]')?.textContent||'[]');
+  const infraLayer=L.layerGroup().addTo(map);
+  const kindSelect=parent.querySelector('[data-infra-kind]');
+  const searchInput=parent.querySelector('[data-infra-search]');
+  const countLabel=parent.querySelector('[data-infra-count]');
+  const colors={odp:'#0d9488',closure:'#d97706',handhole:'#8b5cf6'};
+  const kinds=[...new Set(infrastructure.map(p=>String(p.kind||'odp').toLowerCase()))].sort();
+  kinds.forEach(kind=>{const option=document.createElement('option');option.value=kind;option.textContent=kind.toUpperCase();kindSelect?.appendChild(option);});
+  const infraMarkers=infrastructure.map(p=>{
+   const lat=Number(p.latitude),lng=Number(p.longitude),kind=String(p.kind||'odp').toLowerCase();
+   if(p.latitude===null||p.longitude===null||!Number.isFinite(lat)||!Number.isFinite(lng))return null;
+   const color=colors[kind]||'#64748b';
+   const marker=L.circleMarker([lat,lng],{radius:6,color:'#fff',weight:1.5,fillColor:color,fillOpacity:.95});
+   marker.bindTooltip(esc(p.name||p.code||kind));
+   const fields=[['Jenis',kind.toUpperCase()],['Kode',p.code],['Branch',p.branch],['RK',p.rk],['Cluster',p.cluster],['Area',p.area_code],['Out port',p.out_port],['Splitter',p.splitter],['OLT',p.olt_name],['PON',p.pon_port]];
+   marker.bindPopup('<strong>'+esc(p.name||p.code||kind)+'</strong><div style="font-size:11px;margin-top:6px">'+fields.filter(f=>f[1]!==null&&f[1]!==undefined&&f[1]!=='').map(f=>'<div>'+esc(f[0])+': '+esc(f[1])+'</div>').join('')+'</div>');
+   return {p,kind,marker,pos:[lat,lng]};
+  }).filter(Boolean);
+  const renderInfra=()=>{
+   const kind=kindSelect?.value||'',term=(searchInput?.value||'').trim().toLowerCase();
+   infraLayer.clearLayers();
+   let count=0;
+   infraMarkers.forEach(item=>{
+    if(kind&&item.kind!==kind)return;
+    if(term&&!['name','code','branch','rk','cluster','area_code','olt_name','pon_port'].some(k=>String(item.p[k]??'').toLowerCase().includes(term)))return;
+    item.marker.addTo(infraLayer);count++;
+   });
+   if(countLabel)countLabel.textContent=fmt(count)+' titik infrastruktur';
+  };
+  kindSelect?.addEventListener('change',renderInfra);
+  searchInput?.addEventListener('input',renderInfra);
+  renderInfra();
   areas.forEach(area=>{
    const points=(area.coordinates||[]).map(p=>[Number(p[1]),Number(p[0])]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
    if(points.length<3)return;
@@ -328,6 +370,7 @@ document.addEventListener('DOMContentLoaded', () => {
     button.textContent=open?'Sembunyikan rincian port':'Tampilkan port terhubung';
    }));
   });
+  if(!bounds.length)infraMarkers.forEach(item=>bounds.push(item.pos));
   if(bounds.length)map.fitBounds(bounds,{padding:[42,42],maxZoom:17});
   else map.setView([-6.2,106.7],12);
   setTimeout(()=>{map.invalidateSize();if(bounds.length&&map.getZoom()<12)map.setZoom(12);},150);
