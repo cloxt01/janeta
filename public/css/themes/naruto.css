@@ -2645,3 +2645,60 @@
     :root[data-ui-theme="naruto"] :where(.jn-main .jn-card,.jn-main .jn-section,[data-chakra-surface])::after { display:none; }
     :root[data-ui-theme="naruto"] .jn-chakra-ripple { display:none; }
 }
+
+
+/* Dropdown visibility fix: keep search popovers above chakra cards and overlays. */
+:root[data-ui-theme="naruto"] .jn-topbar {
+    position: sticky;
+    z-index: 500 !important;
+    overflow: visible !important;
+    isolation: isolate;
+}
+:root[data-ui-theme="naruto"] .jn-topbar-right,
+:root[data-ui-theme="naruto"] .jn-global-search {
+    position: relative;
+    overflow: visible !important;
+}
+:root[data-ui-theme="naruto"] .jn-global-search {
+    z-index: 510;
+}
+:root[data-ui-theme="naruto"] .jn-sr,
+:root[data-ui-theme="naruto"] #jnSearchResults {
+    position: absolute !important;
+    z-index: 1200 !important;
+    top: calc(100% + 7px);
+    max-height: min(70vh, 620px);
+    overflow-y: auto !important;
+    isolation: isolate;
+}
+:root[data-ui-theme="naruto"] .jn-main .jn-card:has(#ontSearchForm),
+:root[data-ui-theme="naruto"] .jn-main .jn-section:has(#ontSearchForm),
+:root[data-ui-theme="naruto"] #ontSearchForm {
+    overflow: visible !important;
+}
+:root[data-ui-theme="naruto"] #ontSearchForm {
+    position: relative;
+    z-index: 40;
+    isolation: isolate;
+}
+:root[data-ui-theme="naruto"] #ontTextField {
+    position: relative;
+    z-index: 60;
+    overflow: visible !important;
+}
+:root[data-ui-theme="naruto"] #ontSuggestions {
+    position: absolute !important;
+    z-index: 1300 !important;
+    max-height: min(18rem, 55vh);
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    background: #111b2b !important;
+    border-color: rgba(232,93,36,.42) !important;
+    box-shadow: 0 18px 48px rgba(0,0,0,.55), 0 0 22px rgba(232,93,36,.08);
+}
+:root[data-ui-theme="naruto"] #ontSuggestions [role="option"],
+:root[data-ui-theme="naruto"] #ontSuggestions button,
+:root[data-ui-theme="naruto"] #ontSuggestions a {
+    position: relative;
+    z-index: 1;
+}
