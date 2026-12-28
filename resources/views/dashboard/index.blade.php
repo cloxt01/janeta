@@ -3,15 +3,6 @@
     @php
             $sections = [
                 [
-                    'key' => 'port-topology',
-                    'title' => ($atlasOnly ?? false) ? 'Atlas' : 'PON Port Topology',
-                    'description' => 'Status port, statistik ONT, dan pembaruan snapshot realtime.',
-                    'icon' => 'map',
-                    'view' => 'dashboard.partials.port-topology',
-                    'realtime' => true,
-                    'open' => true,
-                ],
-                [
                     'key' => 'olt-fleet',
                     'title' => 'OLT Fleet Status',
                     'description' => 'Distribusi ONT dari snapshot terakhir per OLT.',
