@@ -1,6 +1,6 @@
 
 @php
-    $layoutPreference = \\Illuminate\\Support\\Facades\\DB::table('user_dashboard_preferences')->where('user_id', auth()->id())->value('settings');
+    $layoutPreference = \Illuminate\Support\Facades\DB::table('user_dashboard_preferences')->where('user_id', auth()->id())->value('settings');
     $layoutSettings = json_decode($layoutPreference ?? '{}', true) ?: [];
     $activeUiTheme = ($layoutSettings['ui_theme'] ?? 'default') === 'naruto' ? 'naruto' : 'default';
 @endphp
