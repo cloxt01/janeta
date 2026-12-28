@@ -3391,8 +3391,8 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 
     </script>
 
-        // Desktop flame cursor: ember trail follows the pointer and ignites on click.
-        (() => {
+    <script>
+(() => {
             const root = document.documentElement;
             const cursor = document.getElementById('jnFireCursor');
             if (root.dataset.uiTheme !== 'naruto' || !cursor) return;
@@ -3451,6 +3451,7 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
             document.addEventListener('pointerleave', () => cursor.classList.remove('is-visible'));
             document.addEventListener('pointerenter', () => cursor.classList.add('is-visible'));
         })();
+    </script>
 @endif
 
 </body>
