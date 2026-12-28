@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Dashboard' }} · JANETA</title>
+    <title>{{ $activeUiTheme === 'naruto' ? 'Shinobi Command · ' . ($title ?? 'Dashboard') : (($title ?? 'Dashboard') . ' · JANETA') }}</title>
 
     <meta name="description" content="JANETA - JangkauNet NetOps Assistant">
     <meta name="robots" content="noindex, nofollow">
@@ -27,7 +27,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @if($activeUiTheme === 'naruto')
-        <link rel="stylesheet" href="{{ asset('css/themes/naruto.css') }}?v=6">
+        <link rel="stylesheet" href="{{ asset('css/themes/naruto.css') }}?v=7">
     @endif
 
     <script>
@@ -2992,7 +2992,7 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
                 <section class="jn-shinobi-worldbar" aria-label="Shinobi Network Operations">
                     <div class="jn-world-brand">
                         <img src="{{ asset('images/themes/naruto/sharingan.svg') }}?v=2" alt="" loading="eager">
-                        <div><div class="jn-world-kicker">HIDDEN LEAF NETWORK DEFENSE</div><div class="jn-world-title">SHINOBI NETWORK OPERATIONS</div><div class="jn-world-subtitle">CHAKRA · INTELLIGENCE · CONNECTIVITY</div></div>
+                        <div><div class="jn-world-kicker">KONOHA SHINOBI COMMAND</div><div class="jn-world-title">SHINOBI WORLD OPERATIONS</div><div class="jn-world-subtitle">WILL OF FIRE · CHAKRA · CONNECTIVITY</div></div>
                     </div>
                     <div class="jn-world-roster" aria-label="Shinobi roster">
                         <span class="jn-world-character naruto"><b>火</b>NARUTO</span>
@@ -3356,7 +3356,7 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
                 <img src="{{ asset('images/themes/naruto/sharingan.svg') }}" alt="">
             </div>
             <div class="jn-loader-title">CHAKRA FLOW</div>
-            <div class="jn-loader-caption">JANETA · SHINOBI NETWORK OPERATIONS</div>
+            <div class="jn-loader-caption">HIDDEN LEAF VILLAGE · NINJA NETWORK DEFENSE</div>
             <div class="jn-loader-seal"><span></span><span></span><span></span></div>
         </div>
     </div>
