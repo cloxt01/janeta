@@ -2986,6 +2986,21 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 
         {{-- MAIN CONTENT --}}
         <main class="jn-main">
+            @if($activeUiTheme === 'naruto')
+                <section class="jn-shinobi-worldbar" aria-label="Shinobi Network Operations">
+                    <div class="jn-world-brand">
+                        <img src="{{ asset('images/themes/naruto/sharingan.svg') }}?v=2" alt="" loading="eager">
+                        <div><div class="jn-world-kicker">HIDDEN LEAF NETWORK DEFENSE</div><div class="jn-world-title">SHINOBI NETWORK OPERATIONS</div><div class="jn-world-subtitle">CHAKRA · INTELLIGENCE · CONNECTIVITY</div></div>
+                    </div>
+                    <div class="jn-world-roster" aria-label="Shinobi roster">
+                        <span class="jn-world-character naruto"><b>火</b>NARUTO</span>
+                        <span class="jn-world-character sasuke"><b>写</b>SASUKE</span>
+                        <span class="jn-world-character itachi"><b>暁</b>ITACHI</span>
+                        <span class="jn-world-character kakashi"><b>忍</b>KAKASHI</span>
+                        <span class="jn-world-character akatsuki"><b>雲</b>AKATSUKI</span>
+                    </div>
+                </section>
+            @endif
 
             @if(session('success'))
                 <div class="jn-alert jn-alert-success">
