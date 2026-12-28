@@ -114,20 +114,8 @@ class DashboardController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function index(Request $request, PortMonitorSnapshotBuilder $snapshotBuilder): View
+    public function index(Request $request): View
     {
-        $request->validate([
-            'olt' => [
-                'nullable',
-                'string',
-                'max:100',
-                Rule::exists('olts', 'name')->where(fn ($query) => $query
-                    ->where('is_active', true)
-                    ->where('ssh_enabled', true)),
-            ],
-            'olt2' => ['nullable', 'string', 'max:100', Rule::exists('olts', 'name')->where(fn ($query) => $query->where('is_active', true)->where('ssh_enabled', true))],
-            'frame' => ['sometimes', 'required', 'integer', 'min:0', 'max:15'],
-        ]);
         $olts = Olt::latest()->get();
         $snapshots = OntSnapshot::query();
 
@@ -196,109 +184,6 @@ class DashboardController extends Controller
         });
 
         $oltNames = $olts->keyBy('id');
-        $monitorOlts = Olt::query()
-            ->where('is_active', true)
-            ->where('ssh_enabled', true)
-            ->orderBy('name')
-            ->get();
-        $monitorOltName = $request->query('olt', $monitorOlts->first()?->name);
-        $monitorFrame = (int) $request->query('frame', 0);
-        $monitorError = null;
-        $monitorScan = null;
-        $ontHealthByPort = collect();
-        $selectedMonitorOlt = $monitorOlts->firstWhere('name', $monitorOltName);
-
-        if (! $selectedMonitorOlt) {
-            $monitorError = 'Belum ada OLT aktif dengan SSH yang diaktifkan.';
-        } else {
-            $portSnapshots = OltPortSnapshot::query()
-                ->where('olt_id', $selectedMonitorOlt->id)
-                ->where('frame', $monitorFrame)
-                ->orderBy('slot')
-                ->orderBy('port')
-                ->get();
-
-            if ($portSnapshots->isEmpty()) {
-                $monitorError = 'Belum ada snapshot port untuk OLT dan frame ini. Jalankan scheduler scraper terlebih dahulu.';
-            } else {
-                $monitorScan = $snapshotBuilder->build($selectedMonitorOlt->name, $monitorFrame, $portSnapshots);
-                $monitorScan['olt_id'] = (int) $selectedMonitorOlt->id;
-                $monitorScan['frame'] = $monitorFrame;
-                $monitorScan['scanned_at'] = $portSnapshots->max('scanned_at');
-
-                $ontHealthByPort = OntSnapshot::query()
-                    ->where('olt_id', $selectedMonitorOlt->id)
-                    ->where('frame', $monitorFrame)
-                    ->get(['slot', 'port', 'ont_id', 'run_state', 'last_down_time', 'last_down_cause'])
-                    ->groupBy(fn ($ont) => $ont->slot.':'.$ont->port)
-                    ->map(function ($onts): array {
-                        $latestDown = $onts->filter(fn ($ont) => strtolower((string) $ont->run_state) === 'offline')
-                            ->sortByDesc(function ($ont): int {
-                                try {
-                                    return $ont->last_down_time
-                                        ? (\Carbon\Carbon::createFromFormat('d-m-Y H:i:s', $ont->last_down_time)?->timestamp ?? 0)
-                                        : 0;
-                                } catch (\Throwable) {
-                                    return 0;
-                                }
-                            })->first();
-                        return [
-                            'last_down_ont' => $latestDown?->ont_id,
-                            'last_down_time' => $latestDown?->last_down_time,
-                            'last_down_cause' => $latestDown?->last_down_cause,
-                        ];
-                    });
-
-                $positions = collect($monitorScan['slots'])->flatMap(fn (array $slotScan) =>
-                    collect($slotScan['ports'])->map(fn (array $port) => [
-                        'olt_id' => $selectedMonitorOlt->id,
-                        'frame' => $monitorFrame,
-                        'slot' => $slotScan['slot'],
-                        'port' => $port['port'],
-                    ])
-                );
-                $descriptions = OltPortDescription::forPositions($positions);
-                foreach ($monitorScan['slots'] as &$slotScan) {
-                    foreach ($slotScan['ports'] as &$port) {
-                        $port['description'] = $descriptions->get(OltPortDescription::positionKey(
-                            $selectedMonitorOlt->id, $monitorFrame, $slotScan['slot'], $port['port']
-                        ));
-                    }
-                    unset($port);
-                }
-                unset($slotScan);
-
-                $monitorScan = $this->attachPortCoverage($monitorScan, $selectedMonitorOlt->id, $monitorFrame);
-                $monitorScan = $this->attachPortRkLocations($monitorScan, $selectedMonitorOlt->id, $monitorFrame);
-                $monitorScan = $this->attachPortOntDetails($monitorScan, $selectedMonitorOlt->id, $monitorFrame);
-            }
-        }
-
-
-        $monitorOlt2Name = $request->query('olt2');
-        $selectedMonitorOlt2 = $monitorOlts->firstWhere('name', $monitorOlt2Name);
-        if ($selectedMonitorOlt2 && $selectedMonitorOlt2->id === $selectedMonitorOlt?->id) {
-            $selectedMonitorOlt2 = null;
-        }
-        $monitorScan2 = null;
-        $monitorError2 = null;
-        if ($selectedMonitorOlt2) {
-            [$monitorScan2, $monitorError2] = $this->buildPortMonitorScan($selectedMonitorOlt2, $monitorFrame, $snapshotBuilder);
-        }
-
-        $monitorPanels = [[
-            'olt' => $selectedMonitorOlt,
-            'scan' => $monitorScan,
-            'error' => $monitorError,
-        ]];
-        if ($selectedMonitorOlt2) {
-            $monitorPanels[] = [
-                'olt' => $selectedMonitorOlt2,
-                'scan' => $monitorScan2,
-                'error' => $monitorError2,
-            ];
-        }
-
         $dashboardPreference = DB::table('user_dashboard_preferences')
             ->where('user_id', $request->user()->id)
             ->first();
@@ -331,36 +216,6 @@ class DashboardController extends Controller
             $requiredDashboardWidgets
         )));
 
-        // Atlas is a network-wide map, independent of the selected monitor OLT.
-        // Reuse the selected scan and build other positions from persisted snapshots only.
-        $atlasPorts = collect();
-        $atlasPositions = OltPortSnapshot::query()
-            ->whereIn('olt_id', $monitorOlts->pluck('id'))
-            ->select(['olt_id', 'frame'])->distinct()->get()
-            ->concat(OntSnapshot::query()
-                ->whereIn('olt_id', $monitorOlts->pluck('id'))
-                ->select(['olt_id', 'frame'])->distinct()->get())
-            ->unique(fn ($row) => $row->olt_id.':'.$row->frame);
-        foreach ($atlasPositions as $position) {
-            $atlasOlt = $monitorOlts->firstWhere('id', $position->olt_id);
-            if (! $atlasOlt) continue;
-            $atlasFrame = (int) $position->frame;
-            if ($monitorScan && (int) $selectedMonitorOlt?->id === (int) $atlasOlt->id && $monitorFrame === $atlasFrame) {
-                $atlasScan = $monitorScan;
-            } else {
-                [$atlasScan] = $this->buildPortMonitorScan($atlasOlt, $atlasFrame, $snapshotBuilder);
-            }
-            foreach (($atlasScan['slots'] ?? []) as $atlasSlot) {
-                foreach (($atlasSlot['ports'] ?? []) as $atlasPort) {
-                    $atlasPort['olt_id'] = (int) $atlasOlt->id;
-                    $atlasPort['olt_name'] = $atlasOlt->name;
-                    $atlasPort['frame'] = $atlasFrame;
-                    $atlasPort['slot'] = (int) $atlasSlot['slot'];
-                    $atlasPorts->push($atlasPort);
-                }
-            }
-        }
-
         return view('dashboard.index', [
             'dashboardWidgets' => $dashboardWidgets,
             'dashboardWidgets' => $dashboardWidgets,
@@ -381,23 +236,13 @@ class DashboardController extends Controller
             'oltIntelligence' => $oltIntelligence,
             'recentDownOnts' => $recentDownOnts,
             'oltNames' => $oltNames,
-            'monitorOlts' => $monitorOlts,
-            'monitorOltName' => $monitorOltName,
-            'monitorFrame' => $monitorFrame,
-            'monitorScan' => $monitorScan,
-            'atlasPorts' => $atlasPorts,
-            'monitorError' => $monitorError,
-            'selectedMonitorOlt' => $selectedMonitorOlt,
-            'monitorOlt2Name' => $selectedMonitorOlt2?->name,
-            'monitorPanels' => $monitorPanels,
-            'ontHealthByPort' => $ontHealthByPort,
         ]);
     }
 
     /**
      * Build a second OLT panel from persisted port snapshots.
      */
-    private function buildPortMonitorScan(Olt $olt, int $frame, PortMonitorSnapshotBuilder $snapshotBuilder): array
+    protected function buildPortMonitorScan(Olt $olt, int $frame, PortMonitorSnapshotBuilder $snapshotBuilder): array
     {
         $snapshots = OltPortSnapshot::query()
             ->where('olt_id', $olt->id)
@@ -465,7 +310,7 @@ class DashboardController extends Controller
     /**
      * Attach the persisted unique geographic coverage to each port in a topology scan.
      */
-    private function attachPortCoverage(array $scan, int $oltId, int $frame): array
+    protected function attachPortCoverage(array $scan, int $oltId, int $frame): array
     {
         $coverage = OltPortCoverageSnapshot::query()
             ->where('olt_id', $oltId)
@@ -522,7 +367,7 @@ class DashboardController extends Controller
      * Attach RK coordinates from the external radius schema to each OLT port.
      * The radius database is queried through Laravel's existing billing connection.
      */
-    private function attachPortRkLocations(array $scan, int $oltId, int $frame): array
+    protected function attachPortRkLocations(array $scan, int $oltId, int $frame): array
     {
         try {
             $portRks = DB::table('olt_port_descriptions')
@@ -576,7 +421,7 @@ class DashboardController extends Controller
      * Attach ONT/customer details for the combined geographic map popups.
      * Customer names are resolved from the existing Billing connection in one batch.
      */
-    private function attachPortOntDetails(array $scan, int $oltId, int $frame): array
+    protected function attachPortOntDetails(array $scan, int $oltId, int $frame): array
     {
         $onts = OntSnapshot::query()
             ->where('olt_id', $oltId)
