@@ -338,7 +338,7 @@ class DashboardController extends Controller
                         'longitude' => $validCoordinates ? $longitude : null,
                     ];
                 }
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 report($exception);
             }
         }
