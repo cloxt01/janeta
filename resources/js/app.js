@@ -189,3 +189,74 @@ document.addEventListener('submit', async (event) => {
         return Promise.reject(e);
     });
 })();
+
+
+/* JANETA NARUTO FIRE POINTER — mounted from the shared Vite bundle */
+(() => {
+    const root = document.documentElement;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+    let cursor = null;
+    let lastX = 0;
+    let lastY = 0;
+    let lastSpark = 0;
+
+    const enabled = () => root.dataset.uiTheme === 'naruto';
+
+    const mount = () => {
+        if (!enabled()) {
+            cursor?.remove();
+            cursor = null;
+            return;
+        }
+        if (cursor?.isConnected) return;
+        cursor = document.createElement('div');
+        cursor.className = 'jn-fire-cursor is-visible';
+        cursor.setAttribute('aria-hidden', 'true');
+        document.body.append(cursor);
+    };
+
+    const particle = (x, y, burst = false) => {
+        if (!enabled()) return;
+        const el = document.createElement('i');
+        el.className = burst ? 'jn-fire-burst' : 'jn-fire-spark';
+        const angle = Math.random() * Math.PI * 2;
+        const distance = burst ? 34 + Math.random() * 76 : 10 + Math.random() * 30;
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        el.style.setProperty('--dx', Math.cos(angle) * distance + 'px');
+        el.style.setProperty('--dy', Math.sin(angle) * distance - (burst ? 12 : 8) + 'px');
+        el.style.setProperty('--life', (320 + Math.random() * 360) + 'ms');
+        document.body.append(el);
+        el.addEventListener('animationend', () => el.remove(), { once: true });
+    };
+
+    document.addEventListener('pointermove', event => {
+        mount();
+        if (!enabled() || !cursor) return;
+        cursor.style.transform = `translate3d(${event.clientX - 17}px,${event.clientY - 17}px,0)`;
+        const now = performance.now();
+        const dx = event.clientX - lastX;
+        const dy = event.clientY - lastY;
+        if (now - lastSpark > 24 && (Math.abs(dx) + Math.abs(dy) > 2)) {
+            particle(event.clientX, event.clientY);
+            if (Math.random() > .48) particle(event.clientX, event.clientY);
+            lastSpark = now;
+        }
+        lastX = event.clientX;
+        lastY = event.clientY;
+    }, { passive: true });
+
+    document.addEventListener('pointerdown', event => {
+        if (!enabled() || event.button !== 0) return;
+        mount();
+        if (!cursor) return;
+        cursor.classList.add('is-ignited');
+        window.setTimeout(() => cursor?.classList.remove('is-ignited'), 260);
+        for (let i = 0; i < 18; i++) particle(event.clientX, event.clientY, true);
+    }, { passive: true });
+
+    const observer = new MutationObserver(mount);
+    observer.observe(root, { attributes: true, attributeFilter: ['data-ui-theme'] });
+    mount();
+})();
