@@ -7,6 +7,7 @@ use App\Models\OltPortSnapshot;
 use App\Models\OntSnapshot;
 use App\Services\AtlasPortTopologyService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AtlasController extends Controller
@@ -18,6 +19,49 @@ class AtlasController extends Controller
             ->where('ssh_enabled', true)
             ->orderBy('name')
             ->get();
+
+        // Resolve OLT -> Billing branch coordinates from radius.hris_branch.
+        // hris_branch stores coordinates in lat/lon (varchar) fields, not latitude/longitude.
+        $branchLocations = collect();
+        $branchIds = $monitorOlts->pluck('branch_id')->filter()->unique()->values();
+        if ($branchIds->isNotEmpty()) {
+            try {
+                $billingBranches = DB::connection('billing')
+                    ->table('hris_branch')
+                    ->whereIn('id', $branchIds)
+                    ->get(['id', 'branch_code', 'branch_name', 'lat', 'lon'])
+                    ->keyBy(fn ($branch) => (int) $branch->id);
+
+                $branchLocations = $monitorOlts
+                    ->filter(fn ($olt) => filled($olt->branch_id))
+                    ->groupBy(fn ($olt) => (int) $olt->branch_id)
+                    ->map(function ($olts, $branchId) use ($billingBranches): ?array {
+                        $branch = $billingBranches->get((int) $branchId);
+                        if (! $branch || ! is_numeric($branch->lat) || ! is_numeric($branch->lon)) {
+                            return null;
+                        }
+
+                        $latitude = (float) $branch->lat;
+                        $longitude = (float) $branch->lon;
+                        if ($latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180) {
+                            return null;
+                        }
+
+                        return [
+                            'id' => (int) $branch->id,
+                            'code' => $branch->branch_code,
+                            'name' => $branch->branch_name,
+                            'latitude' => $latitude,
+                            'longitude' => $longitude,
+                            'olts' => $olts->pluck('name')->values()->all(),
+                        ];
+                    })
+                    ->filter()
+                    ->values();
+            } catch (\\Throwable $exception) {
+                report($exception);
+            }
+        }
 
         $positions = OltPortSnapshot::query()
             ->whereIn('olt_id', $monitorOlts->pluck('id'))
@@ -74,6 +118,7 @@ class AtlasController extends Controller
         return view('atlas.index', [
             'monitorOlts' => $monitorOlts,
             'topologyPanels' => $topologyPanels,
+            'branchLocations' => $branchLocations,
             'monitorScan' => $monitorScan,
             'atlasPorts' => $atlasPorts->values(),
             'selectedMonitorOlt' => $selectedMonitorOlt,
