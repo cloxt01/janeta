@@ -2988,25 +2988,6 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 
         {{-- MAIN CONTENT --}}
         <main class="jn-main">
-            @if($activeUiTheme === 'naruto')
-                <section class="jn-shinobi-worldbar" aria-label="JANETA Network Operations">
-                    <div class="jn-world-brand">
-                        <span class="jn-world-emblem">
-                            <img src="{{ asset('images/themes/naruto/sharingan.svg') }}?v=3" alt="" loading="eager">
-                        </span>
-                        <div class="jn-world-copy">
-                            <span class="jn-world-eyebrow">JANGKAUNET · NETWORK INTELLIGENCE</span>
-                            <span class="jn-world-title">JANETA</span>
-                            <span class="jn-world-subtitle">NETWORK OPERATIONS CENTER</span>
-                        </div>
-                    </div>
-                    <div class="jn-world-mark" aria-hidden="true">
-                        <span class="jn-world-mark-ring"></span>
-                        <img src="{{ asset('images/themes/naruto/konoha-mark.svg') }}?v=2" alt="">
-                    </div>
-                </section>
-            @endif
-
             @if(session('success'))
                 <div class="jn-alert jn-alert-success">
                     <i data-lucide="check-circle" class="inline-block w-4 h-4 mr-2"></i>
