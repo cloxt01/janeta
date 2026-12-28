@@ -203,7 +203,7 @@
                                 <option value="default" @selected(($userThemes[$user->id] ?? 'default') === 'default')>JANETA Default</option>
                                 <option value="naruto" @selected(($userThemes[$user->id] ?? 'default') === 'naruto')>Naruto — Shinobi Edition</option>
                             </select>
-                            @if(($user->ui_theme ?? 'default') === 'naruto')
+                            @if(($userThemes[$user->id] ?? 'default') === 'naruto')
                                 <span class="mt-1 inline-flex text-[10px] font-semibold text-orange-400">● Naruto aktif</span>
                             @endif
                         </td>
