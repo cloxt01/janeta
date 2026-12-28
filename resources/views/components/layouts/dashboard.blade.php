@@ -1,6 +1,11 @@
 
+@php
+    $layoutPreference = \Illuminate\Support\Facades\DB::table('user_dashboard_preferences')->where('user_id', auth()->id())->value('settings');
+    $layoutSettings = json_decode($layoutPreference ?? '{}', true) ?: [];
+    $activeUiTheme = ($layoutSettings['ui_theme'] ?? 'default') === 'naruto' ? 'naruto' : 'default';
+@endphp
 <!DOCTYPE html>
-<html lang="id" data-ui-theme="{{ auth()->user()?->ui_theme ?? 'default' }}">
+<html lang="id" data-ui-theme="{{ $activeUiTheme }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,8 +19,8 @@
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @if(auth()->user()?->ui_theme === 'naruto')
-        <link rel="stylesheet" href="{{ asset('css/themes/naruto.css') }}?v=1">
+    @if($activeUiTheme === 'naruto')
+        <link rel="stylesheet" href="{{ asset('css/themes/naruto.css') }}?v=2">
     @endif
 
     <script>

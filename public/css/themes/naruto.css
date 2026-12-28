@@ -1,32 +1,80 @@
-/* JANETA Naruto — Shinobi Edition. Loaded only for administrator-assigned accounts. */
+/* JANETA · SHINOBI EDITION
+   Isolated visual skin. Default JANETA users are not affected.
+   Brand blue remains the JANETA identity; orange is the chakra accent. */
 :root[data-ui-theme="naruto"] {
-    --jn-primary: #f07818; --jn-primary-hover: #ff922e; --jn-primary-pressed: #d85f08;
-    --jn-primary-soft: rgba(240,120,24,.16); --jn-accent: #f07818; --jn-accent-hover: #ff922e;
-    --jn-accent-soft: rgba(240,120,24,.14); --jn-bg: #0b0d12; --jn-sidebar: #10131b;
-    --jn-panel: #151a24; --jn-panel-hover: #1d2431; --jn-surface: #111722; --jn-surface-2: #192131;
-    --jn-active: rgba(240,120,24,.13); --jn-border: #303747; --jn-border-soft: rgba(255,255,255,.08);
-    --jn-line: #293142; --jn-line-soft: #222a39;
+    --jn-primary:#164194; --jn-primary-hover:#1d50ad; --jn-primary-pressed:#103477;
+    --jn-primary-soft:rgba(22,65,148,.22); --jn-accent:#f07818; --jn-accent-hover:#ff963d;
+    --jn-accent-soft:rgba(240,120,24,.15); --jn-bg:#080b12; --jn-sidebar:#0c111b;
+    --jn-panel:#111a29; --jn-panel-hover:#19263a; --jn-surface:#0e1725; --jn-surface-2:#162236;
+    --jn-active:rgba(240,120,24,.14); --jn-border:rgba(133,157,194,.2);
+    --jn-border-soft:rgba(255,255,255,.075); --jn-line:rgba(125,151,190,.18);
+    --jn-line-soft:rgba(125,151,190,.1); --jn-text:#edf3ff; --jn-muted:#94a4bd;
+    --jn-subtle:#66758d; --jn-green:#16a36a; --jn-green-soft:rgba(22,163,106,.15);
 }
 :root[data-ui-theme="naruto"] body {
-    background: radial-gradient(ellipse at 82% 0%,rgba(240,120,24,.10),transparent 34rem),
-                radial-gradient(ellipse at 0% 100%,rgba(190,45,35,.08),transparent 28rem),var(--jn-bg);
+    background:radial-gradient(ellipse at 78% 0%,rgba(240,120,24,.12),transparent 34rem),
+      radial-gradient(ellipse at 5% 75%,rgba(22,65,148,.18),transparent 32rem),
+      linear-gradient(135deg,#080b12 0%,#0b1220 55%,#090d16 100%);
 }
-:root[data-ui-theme="naruto"] .jn-sidebar,:root[data-ui-theme="naruto"] aside {
-    background-color: rgba(13,17,25,.97); border-color: rgba(240,120,24,.18);
+:root[data-ui-theme="naruto"] .jn-sidebar {
+    background:linear-gradient(180deg,rgba(13,22,37,.98),rgba(8,13,23,.99));
+    border-right-color:rgba(240,120,24,.24); box-shadow:12px 0 38px rgba(0,0,0,.18);
 }
-:root[data-ui-theme="naruto"] .jn-main button[class~="bg-[#164194]"],
-:root[data-ui-theme="naruto"] .jn-main a[class~="bg-[#164194]"],
-:root[data-ui-theme="naruto"] .jn-main [class~="jn-btn-primary"] {
-    background:#e96f16!important;border-color:#f28a2b!important;color:#fff!important;
+:root[data-ui-theme="naruto"] .jn-sidebar-brand {
+    border-bottom-color:rgba(240,120,24,.18);
+    background:linear-gradient(90deg,rgba(22,65,148,.13),transparent 75%);
 }
-:root[data-ui-theme="naruto"] .jn-main button[class~="bg-[#164194]"]:hover,
-:root[data-ui-theme="naruto"] .jn-main a[class~="bg-[#164194]"]:hover,
-:root[data-ui-theme="naruto"] .jn-main [class~="jn-btn-primary"]:hover { background:#ff8b2b!important; }
-:root[data-ui-theme="naruto"] .jn-main a[aria-current="page"],
-:root[data-ui-theme="naruto"] .jn-sidebar a[aria-current="page"] {
-    color:#ffad62!important;background:rgba(240,120,24,.13)!important;border-color:rgba(240,120,24,.25)!important;
+:root[data-ui-theme="naruto"] .jn-brand-mark {
+    background:#164194; box-shadow:0 0 0 3px rgba(22,65,148,.16),0 0 24px rgba(22,65,148,.3);
 }
-:root[data-ui-theme="naruto"] ::selection { background:rgba(240,120,24,.35);color:#fff; }
+:root[data-ui-theme="naruto"] .jn-brand-name {color:#f3f6ff;letter-spacing:.04em}
+:root[data-ui-theme="naruto"] .jn-section-label {
+    color:#e18a4b;text-transform:uppercase;letter-spacing:.14em;font-size:9px;font-weight:750;
+}
+:root[data-ui-theme="naruto"] .jn-nav-item,
+:root[data-ui-theme="naruto"] .jn-nav-group>summary {color:#9cabc2}
+:root[data-ui-theme="naruto"] .jn-nav-item:hover,
+:root[data-ui-theme="naruto"] .jn-nav-group>summary:hover {color:#fff;background:rgba(240,120,24,.09)}
+:root[data-ui-theme="naruto"] .jn-nav-item.active,
+:root[data-ui-theme="naruto"] .jn-nav-group.active>summary {
+    color:#ffbd83;background:linear-gradient(90deg,rgba(240,120,24,.17),rgba(22,65,148,.12));
+    box-shadow:inset 0 0 0 1px rgba(240,120,24,.12);
+}
+:root[data-ui-theme="naruto"] .jn-nav-item.active::before {
+    background:linear-gradient(180deg,#ffb56e,#e45c18);box-shadow:0 0 12px rgba(240,120,24,.5);
+}
+:root[data-ui-theme="naruto"] .jn-topbar {background:rgba(8,12,20,.88);border-bottom-color:rgba(133,157,194,.16)}
+:root[data-ui-theme="naruto"] .jn-page-heading {color:#f1f5ff}
+:root[data-ui-theme="naruto"] .jn-global-search,
+:root[data-ui-theme="naruto"] .jn-sr {background:#101a29;border-color:rgba(133,157,194,.22)}
+:root[data-ui-theme="naruto"] .jn-sr-item:hover,
+:root[data-ui-theme="naruto"] .jn-sr-item.active {background:#1b2a40}
+:root[data-ui-theme="naruto"] .jn-main {position:relative}
+:root[data-ui-theme="naruto"] .jn-main::before {
+    content:"";position:fixed;pointer-events:none;z-index:0;right:24px;bottom:18px;
+    width:210px;height:210px;opacity:.065;background:url("/images/themes/naruto/leaf-crest.svg") center/contain no-repeat;
+    filter:drop-shadow(0 0 22px rgba(240,120,24,.22));
+}
+:root[data-ui-theme="naruto"] .jn-main>* {position:relative;z-index:1}
+:root[data-ui-theme="naruto"] .jn-main [class*="rounded-xl"],
+:root[data-ui-theme="naruto"] .jn-main [class*="rounded-2xl"] {border-color:rgba(133,157,194,.18)}
+:root[data-ui-theme="naruto"] .jn-main [class*="bg-[#164194]"],
+:root[data-ui-theme="naruto"] .jn-main [class*="hover:bg-[#1d50ad]"]:hover {
+    background-color:#164194!important;color:#fff!important;
+}
 :root[data-ui-theme="naruto"] .jn-main input:focus,
 :root[data-ui-theme="naruto"] .jn-main select:focus,
-:root[data-ui-theme="naruto"] .jn-main textarea:focus { border-color:#f07818!important;box-shadow:0 0 0 3px rgba(240,120,24,.12); }
+:root[data-ui-theme="naruto"] .jn-main textarea:focus {
+    border-color:#f07818!important;box-shadow:0 0 0 3px rgba(240,120,24,.13);
+}
+:root[data-ui-theme="naruto"] .jn-main h1,
+:root[data-ui-theme="naruto"] .jn-main h2,
+:root[data-ui-theme="naruto"] .jn-main h3 {letter-spacing:-.025em}
+:root[data-ui-theme="naruto"] .jn-main [class*="text-[#8a8a8a]"],
+:root[data-ui-theme="naruto"] .jn-main [class*="text-[#777]"] {color:#91a0b8!important}
+:root[data-ui-theme="naruto"] .jn-sidebar-footer {border-top-color:rgba(240,120,24,.16)}
+:root[data-ui-theme="naruto"] ::selection {background:rgba(240,120,24,.38);color:#fff}
+@media(prefers-reduced-motion:no-preference) {
+    :root[data-ui-theme="naruto"] .jn-nav-item.active::before {animation:jnChakraPulse 2.8s ease-in-out infinite}
+    @keyframes jnChakraPulse {50%{opacity:.58;box-shadow:0 0 5px rgba(240,120,24,.22)}}
+}

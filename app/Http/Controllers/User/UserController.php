@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -25,6 +26,10 @@ class UserController extends Controller
     {
         return view('dashboard.management.users', [
             'users' => User::with('roles')->latest()->paginate(15),
+            'userThemes' => DB::table('user_dashboard_preferences')->get(['user_id', 'settings'])->mapWithKeys(function ($preference) {
+                $settings = json_decode($preference->settings ?? '{}', true) ?: [];
+                return [$preference->user_id => ($settings['ui_theme'] ?? 'default')];
+            }),
             'roles' => Role::orderBy('display_name')->get(),
             'themes' => ['default' => 'JANETA Default', 'naruto' => 'Naruto — Shinobi Edition'],
         ]);
@@ -58,9 +63,9 @@ class UserController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => $data['password'],
-            'ui_theme' => $data['ui_theme'] ?? 'default',
         ]);
 
+        $this->saveUiTheme($user, $data['ui_theme'] ?? 'default');
         $user->roles()->sync([$request->role_id]);
         $this->auditController->audit(
             $request,
@@ -97,7 +102,6 @@ class UserController extends Controller
                 'min:8',
             ],
             'role_id' => ['required', 'exists:roles,id'],
-            'ui_theme' => ['required', Rule::in(['default', 'naruto'])]
         ]);
 
         if (
@@ -108,7 +112,9 @@ class UserController extends Controller
             unset($data['password']);
         }
 
+        $theme = $request->validate(['ui_theme' => ['required', Rule::in(['default', 'naruto'])]])['ui_theme'];
         $user->update($data);
+        $this->saveUiTheme($user, $theme);
         $user->roles()->sync([$request->role_id]);
 
         $this->auditController->audit($request,
@@ -145,4 +151,14 @@ class UserController extends Controller
         );
     }
 
+    private function saveUiTheme(User $user, string $theme): void
+    {
+        $preference = DB::table('user_dashboard_preferences')->where('user_id', $user->id)->first();
+        $settings = json_decode($preference->settings ?? '{}', true) ?: [];
+        $settings['ui_theme'] = $theme;
+        DB::table('user_dashboard_preferences')->updateOrInsert(
+            ['user_id' => $user->id],
+            ['settings' => json_encode($settings), 'updated_at' => now(), 'created_at' => $preference?->created_at ?? now()]
+        );
+    }
 }

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs><linearGradient id="leaf" x1="30" y1="25" x2="210" y2="220" gradientUnits="userSpaceOnUse"><stop stop-color="#FFB36B"/><stop offset="1" stop-color="#D94F16"/></linearGradient></defs>
+  <circle cx="120" cy="120" r="103" stroke="url(#leaf)" stroke-width="5" opacity=".72"/>
+  <path d="M57 151c30-7 52-24 66-51 10 23 31 38 62 43-22 20-48 31-77 31-19 0-36-7-51-23Z" stroke="url(#leaf)" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M120 100c-2-29 13-52 45-67-1 30-14 52-39 66 24-2 43 8 57 30-29 6-50-2-63-23Z" stroke="url(#leaf)" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M119 112c-29-17-57-13-82 13 29 12 55 8 78-11-10 22-6 43 12 63 17-24 17-46-8-65Z" stroke="url(#leaf)" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M91 164c18-20 29-40 32-64" stroke="url(#leaf)" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="120" cy="120" r="8" fill="#F07818"/>
+</svg>
