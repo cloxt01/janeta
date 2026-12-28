@@ -2228,3 +2228,35 @@
 @media(prefers-reduced-motion:reduce) {
     :root[data-ui-theme="naruto"] .jn-loader-naruto {animation:none}
 }
+
+
+/* Seamless, compact Naruto runner — shared proportions for global + ONT lookup. */
+:root[data-ui-theme="naruto"] .jn-loader-runner {
+    width:min(300px,68vw)!important;
+    height:clamp(112px,18vw,158px)!important;
+    min-height:112px!important;
+    margin-left:auto;
+    margin-right:auto;
+    background:transparent!important;
+}
+:root[data-ui-theme="naruto"] .jn-loader-naruto {
+    display:block;
+    background:transparent!important;
+    mix-blend-mode:screen;
+    -webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 58%,rgba(0,0,0,.82) 76%,transparent 100%);
+    mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 58%,rgba(0,0,0,.82) 76%,transparent 100%);
+    filter:drop-shadow(0 8px 16px rgba(241,112,48,.10));
+}
+:root[data-ui-theme="naruto"] .jn-shinobi-loader .jn-loader-backdrop {
+    background:
+      radial-gradient(ellipse at 50% 58%,rgba(232,93,36,.10),transparent 34%),
+      radial-gradient(ellipse at 50% 100%,rgba(23,48,68,.30),transparent 60%),
+      rgba(8,9,13,.96)!important;
+}
+@media(max-width:600px) {
+    :root[data-ui-theme="naruto"] .jn-loader-runner {
+        width:min(260px,72vw)!important;
+        height:clamp(104px,34vw,138px)!important;
+        min-height:104px!important;
+    }
+}
