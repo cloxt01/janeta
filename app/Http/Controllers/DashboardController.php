@@ -331,6 +331,32 @@ class DashboardController extends Controller
             $requiredDashboardWidgets
         )));
 
+        // Atlas is a network-wide map, independent of the selected monitor OLT.
+        // Reuse the selected scan and build other positions from persisted snapshots only.
+        $atlasPorts = collect();
+        $atlasPositions = OltPortSnapshot::query()
+            ->whereIn('olt_id', $monitorOlts->pluck('id'))
+            ->select(['olt_id', 'frame'])->distinct()->get();
+        foreach ($atlasPositions as $position) {
+            $atlasOlt = $monitorOlts->firstWhere('id', $position->olt_id);
+            if (! $atlasOlt) continue;
+            $atlasFrame = (int) $position->frame;
+            if ($monitorScan && (int) $selectedMonitorOlt?->id === (int) $atlasOlt->id && $monitorFrame === $atlasFrame) {
+                $atlasScan = $monitorScan;
+            } else {
+                [$atlasScan] = $this->buildPortMonitorScan($atlasOlt, $atlasFrame, $snapshotBuilder);
+            }
+            foreach (($atlasScan['slots'] ?? []) as $atlasSlot) {
+                foreach (($atlasSlot['ports'] ?? []) as $atlasPort) {
+                    $atlasPort['olt_id'] = (int) $atlasOlt->id;
+                    $atlasPort['olt_name'] = $atlasOlt->name;
+                    $atlasPort['frame'] = $atlasFrame;
+                    $atlasPort['slot'] = (int) $atlasSlot['slot'];
+                    $atlasPorts->push($atlasPort);
+                }
+            }
+        }
+
         return view('dashboard.index', [
             'dashboardWidgets' => $dashboardWidgets,
             'dashboardWidgets' => $dashboardWidgets,
@@ -355,6 +381,7 @@ class DashboardController extends Controller
             'monitorOltName' => $monitorOltName,
             'monitorFrame' => $monitorFrame,
             'monitorScan' => $monitorScan,
+            'atlasPorts' => $atlasPorts,
             'monitorError' => $monitorError,
             'selectedMonitorOlt' => $selectedMonitorOlt,
             'monitorOlt2Name' => $selectedMonitorOlt2?->name,
