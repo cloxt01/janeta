@@ -277,7 +277,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const names=String(meta.subAreas??meta.sub_areas??'').split(',').map(norm);
     const areas=String(meta.areas||'').split(',').map(norm);
     const legacyMatch=names.includes(nameKey)&&(!parentKey||!areas.length||areas.includes(parentKey));
-    return itemMatch||legacyMatch;
+    // Last-resort authoritative match: inspect the actual ONTs attached to each
+    // current-frame port. This covers stale/missing coverage pivot snapshots.
+    const ontMatch=key>0&&(port.onts||[]).some(ont=>Number(ont.billingSubAreaId||0)===key);
+    return itemMatch||legacyMatch||ontMatch;
    });
    if(directMatches.length)return uniquePorts(directMatches);
    const parentAreas=parentKey?coverage.filter(a=>norm(a.name)===parentKey):coverage;
