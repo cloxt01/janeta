@@ -1879,3 +1879,60 @@
         scroll-behavior:auto!important;
     }
 }
+
+
+/* FIRE STYLE POINTER — desktop-only chakra flame and click ignition */
+:root[data-ui-theme="naruto"] .jn-fire-cursor {
+    position:fixed;left:0;top:0;width:34px;height:34px;z-index:99990;
+    pointer-events:none;opacity:0;transform:translate3d(-100px,-100px,0);
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(255,245,190,.95) 0 5%,rgba(255,145,40,.68) 18%,rgba(239,66,20,.24) 42%,transparent 72%);
+    filter:blur(1px) drop-shadow(0 0 9px rgba(255,112,25,.85));
+    mix-blend-mode:screen;will-change:transform;
+}
+:root[data-ui-theme="naruto"] .jn-fire-cursor::before,
+:root[data-ui-theme="naruto"] .jn-fire-cursor::after {
+    content:"";position:absolute;inset:4px;border-radius:58% 42% 62% 38%;
+    background:radial-gradient(ellipse at 50% 72%,#fff0b3 0 8%,#ff9a32 25%,rgba(237,57,19,.62) 48%,transparent 72%);
+    transform:rotate(45deg) scale(.86);
+    filter:blur(2px);
+}
+:root[data-ui-theme="naruto"] .jn-fire-cursor::after {
+    inset:-5px;border:1px solid rgba(255,147,58,.35);background:transparent;
+    filter:blur(1px);transform:rotate(0);border-radius:50%;
+}
+:root[data-ui-theme="naruto"] .jn-fire-cursor.is-visible {opacity:.96}
+:root[data-ui-theme="naruto"] .jn-fire-cursor.is-ignited {
+    filter:blur(.5px) drop-shadow(0 0 16px rgba(255,82,20,1)) drop-shadow(0 0 28px rgba(255,173,52,.75));
+}
+:root[data-ui-theme="naruto"] .jn-fire-cursor.is-ignited::before {
+    transform:rotate(135deg) scale(1.28);
+}
+:root[data-ui-theme="naruto"] .jn-fire-spark {
+    position:fixed;left:0;top:0;width:5px;height:5px;z-index:99989;
+    pointer-events:none;border-radius:50%;
+    background:radial-gradient(circle,#fff9cf 0 12%,#ffb13e 35%,#ed4c1c 68%,transparent 75%);
+    box-shadow:0 0 8px rgba(255,111,25,.9),0 0 15px rgba(255,65,20,.4);
+    animation:jnFireSparkFly var(--life,560ms) ease-out forwards;
+}
+:root[data-ui-theme="naruto"] .jn-fire-burst {
+    position:fixed;left:0;top:0;width:8px;height:8px;z-index:99988;
+    pointer-events:none;border-radius:50%;
+    background:radial-gradient(circle,#fff 0 8%,#ffe7a0 20%,#ff8a24 48%,rgba(231,53,17,.12) 72%,transparent 76%);
+    box-shadow:0 0 12px rgba(255,104,24,.95),0 0 25px rgba(245,55,17,.42);
+    animation:jnFireBurstFly 620ms cubic-bezier(.12,.72,.28,1) forwards;
+}
+@keyframes jnFireSparkFly {
+    from {opacity:.95;transform:translate3d(0,0,0) scale(1)}
+    to {opacity:0;transform:translate3d(var(--dx),var(--dy),0) scale(.08)}
+}
+@keyframes jnFireBurstFly {
+    0% {opacity:1;transform:translate3d(0,0,0) scale(1)}
+    65% {opacity:.9}
+    100% {opacity:0;transform:translate3d(var(--dx),var(--dy),0) scale(.05)}
+}
+@media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce) {
+    :root[data-ui-theme="naruto"] .jn-fire-cursor,
+    :root[data-ui-theme="naruto"] .jn-fire-spark,
+    :root[data-ui-theme="naruto"] .jn-fire-burst {display:none!important}
+}
