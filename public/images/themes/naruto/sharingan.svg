@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Sharingan">
+  <defs>
+    <radialGradient id="iris" cx="50%" cy="42%" r="62%">
+      <stop offset="0" stop-color="#ff786d"/>
+      <stop offset=".42" stop-color="#d91524"/>
+      <stop offset="1" stop-color="#650714"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffb3a6"/>
+      <stop offset=".45" stop-color="#ed2938"/>
+      <stop offset="1" stop-color="#790d20"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <circle cx="64" cy="64" r="61" fill="#08090d" stroke="url(#ring)" stroke-width="4"/>
+  <circle cx="64" cy="64" r="49" fill="url(#iris)" stroke="#ffaaa0" stroke-opacity=".72" stroke-width="1.5"/>
+  <circle cx="64" cy="64" r="39" fill="none" stroke="#650714" stroke-opacity=".8" stroke-width="2"/>
+  <g fill="#16080d" stroke="#16080d" stroke-linejoin="round">
+    <path d="M64 23c-9 0-15 6-15 14 0 6 5 11 12 12-2-5-1-9 3-13 4 4 5 8 3 13 7-1 12-6 12-12 0-8-6-14-15-14Z"/>
+    <path d="M98 83c-4-8-12-10-19-6-5 3-7 9-4 16 4-3 8-4 13-2-1 5-4 8-9 9 5 5 12 5 17 2 7-4 8-12 2-19Z"/>
+    <path d="M30 83c4-8 12-10 19-6 5 3 7 9 4 16-4-3-8-4-13-2 1 5 4 8 9 9-5 5-12 5-17 2-7-4-8-12-2-19Z"/>
+  </g>
+  <circle cx="64" cy="64" r="12" fill="#16080d"/>
+  <circle cx="64" cy="64" r="5" fill="#ff6b61" filter="url(#glow)"/>
+</svg>
