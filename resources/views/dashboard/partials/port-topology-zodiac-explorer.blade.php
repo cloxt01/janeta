@@ -322,12 +322,12 @@ document.addEventListener('DOMContentLoaded', () => {
    terrain:L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'Map data &copy; OpenStreetMap contributors, SRTM | Map style &copy; OpenTopoMap'})
   };
   let activeBasemap='street';tileSources.street.addTo(map);
-  const areaLayer=L.featureGroup().addTo(map),rkLayer=L.featureGroup().addTo(map),bounds=[];
+  const areaLayer=L.featureGroup().addTo(map),rkLayer=L.featureGroup().addTo(map);
   const fitNetwork=()=>{const points=[];[areaLayer,rkLayer].forEach(layer=>layer.eachLayer(item=>{if(item.getBounds){const b=item.getBounds();if(b.isValid())points.push(b);}else if(item.getLatLng)points.push(L.latLngBounds(item.getLatLng(),item.getLatLng()));}));if(points.length){const all=L.latLngBounds(points.flatMap(b=>[b.getSouthWest(),b.getNorthEast()]));map.fitBounds(all,{padding:[36,36],maxZoom:16});}};
   parent.querySelectorAll('[data-atlas-basemap]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.atlasBasemap;if(!tileSources[key]||key===activeBasemap)return;map.removeLayer(tileSources[activeBasemap]);tileSources[key].addTo(map);activeBasemap=key;parent.querySelectorAll('[data-atlas-basemap]').forEach(b=>b.classList.toggle('is-active',b===button));}));
   parent.querySelectorAll('[data-atlas-layer]').forEach(button=>button.addEventListener('click',()=>{const layer=button.dataset.atlasLayer==='areas'?areaLayer:rkLayer;const visible=map.hasLayer(layer);if(visible)map.removeLayer(layer);else layer.addTo(map);button.classList.toggle('is-active',!visible);button.setAttribute('aria-pressed',String(!visible));}));
   parent.querySelector('[data-atlas-fit]')?.addEventListener('click',fitNetwork);
-  parent.querySelector('[data-atlas-fullscreen]')?.addEventListener('click',async()=>{try{if(!document.fullscreenElement)await element.requestFullscreen();else await document.exitFullscreen();setTimeout(()=>map.invalidateSize(),180);}catch(error){console.warn('Atlas fullscreen unavailable',error);}});
+  parent.querySelector('[data-atlas-fullscreen]')?.addEventListener('click',async()=>{try{if(!document.fullscreenElement)await parent.requestFullscreen();else await document.exitFullscreen();setTimeout(()=>map.invalidateSize(),180);}catch(error){console.warn('Atlas fullscreen unavailable',error);}});
   document.addEventListener('fullscreenchange',()=>setTimeout(()=>map.invalidateSize(),180));
   const bounds=[];
   areas.forEach(area=>{
