@@ -114,7 +114,7 @@ class DashboardController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function index(Request $request, PortMonitorSnapshotBuilder $snapshotBuilder): View
+    public function index(Request $request): View
     {
         $olts = Olt::latest()->get();
         $snapshots = OntSnapshot::query();
@@ -184,31 +184,6 @@ class DashboardController extends Controller
         });
 
         $oltNames = $olts->keyBy('id');
-        $monitorOlts = Olt::query()
-            ->where('is_active', true)
-            ->where('ssh_enabled', true)
-            ->orderBy('name')
-            ->get();
-        $monitorPanels = [];
-        $monitorOltName = null;
-        $monitorFrame = 0;
-        $monitorError = null;
-        $monitorScan = null;
-        $selectedMonitorOlt = null;
-        $ontHealthByPort = collect();
-        foreach ($monitorOlts as $olt) {
-            $frames = OltPortSnapshot::query()->where('olt_id', $olt->id)
-                ->distinct()->orderBy('frame')->pluck('frame');
-            if ($frames->isEmpty()) {
-                $monitorPanels[] = ['olt' => $olt, 'frame' => 0, 'scan' => null, 'error' => 'Belum ada snapshot port.'];
-                continue;
-            }
-            foreach ($frames as $frame) {
-                [$scan, $error] = $this->buildPortMonitorScan($olt, (int) $frame, $snapshotBuilder);
-                $monitorPanels[] = ['olt' => $olt, 'frame' => (int) $frame, 'scan' => $scan, 'error' => $error];
-            }
-        }
-
         $dashboardPreference = DB::table('user_dashboard_preferences')
             ->where('user_id', $request->user()->id)
             ->first();
@@ -236,208 +211,14 @@ class DashboardController extends Controller
             : $allowedDashboardWidgets;
 
         // A saved preference can never expose a widget denied by the user's role.
-        // Atlas map data
-$dashboardWidgets = collect($savedDashboardWidgets)
-    ->intersect($allowedDashboardWidgets)
-    ->merge($requiredDashboardWidgets)
-    ->unique()
-    ->values()
-    ->all();
-$areaCoordinateMap = collect();
-$rkLocations = collect();
-$infrastructurePoints = collect();
-$mapOlts = collect();
-$atlasPorts = collect();
-
-if (in_array('port-topology', $dashboardWidgets, true)) {
-    // Cluster geometry
-    try {
-        $subAreas = DB::connection('billing')
-            ->table('tbl_area_sub as sa')
-            ->leftJoin('tbl_area as a', 'a.id', '=', 'sa.area_id')
-            ->get([
-                'sa.id',
-                'sa.sub_area_name',
-                'sa.area_id',
-                'a.area_name',
-            ])
-            ->keyBy('id');
-
-        $areaCoordinateMap = DB::table('area_coordinates')
-            ->get()
-            ->map(function ($row) use ($subAreas) {
-                $sub = $subAreas->get($row->billing_sub_area_id);
-
-                return [
-                    'name' => $row->cluster_name,
-                    'billingSubAreaId' => $sub?->id,
-                    'billingSubAreaName' => $sub?->sub_area_name,
-                    'billingAreaId' => $sub?->area_id,
-                    'billingAreaName' => $sub?->area_name,
-                    'coordinates' => json_decode(
-                        $row->polygon_coordinates ?: '[]',
-                        true
-                    ) ?: [],
-                    'source' => 'Area coordinates',
-                ];
-            })
-            ->values();
-    } catch (\Throwable $exception) {
-        report($exception);
-    }
-
-    // RK locations from Billing
-    try {
-        $allRks = DB::connection('billing')
-            ->table('tbl_rk')
-            ->get(['id', 'rk_name', 'longitude', 'latitude', 'lokasi']);
-
-        foreach ($allRks as $rk) {
-            if (!is_numeric($rk->latitude) || !is_numeric($rk->longitude)) {
-                continue;
-            }
-
-            $lat = (float) $rk->latitude;
-            $lng = (float) $rk->longitude;
-
-            if (abs($lat) > 90 || abs($lng) > 180 || ($lat == 0 && $lng == 0)) {
-                continue;
-            }
-
-            $rkLocations->put((string) $rk->id, [
-                'id' => (int) $rk->id,
-                'name' => $rk->rk_name,
-                'location' => $rk->lokasi,
-                'latitude' => $lat,
-                'longitude' => $lng,
-                'ports' => [],
-            ]);
-        }
-    } catch (\Throwable $exception) {
-        report($exception);
-    }
-
-    $rkLocations = $rkLocations->values();
-
-    // Infrastructure points
-    try {
-        $infrastructurePoints = DB::connection('mysql')
-            ->table('odps')
-            ->whereNotNull('latitude')
-            ->whereNotNull('longitude')
-            ->whereBetween('latitude', [-90, 90])
-            ->whereBetween('longitude', [-180, 180])
-            ->get([
-                'id', 'kind', 'name', 'code', 'branch', 'rk',
-                'out_port', 'cluster', 'area_code', 'splitter',
-                'latitude', 'longitude', 'olt_name', 'pon_port',
-            ]);
-    } catch (\Throwable $exception) {
-        report($exception);
-    }
-
-    // Geographic OLT locations
-    try {
-        $billing = DB::connection('billing');
-        $schema = $billing->getSchemaBuilder();
-
-        if (
-            $schema->hasTable('tbl_branch') &&
-            $schema->hasColumns('tbl_branch', ['id', 'latitude', 'longitude'])
-        ) {
-            $branches = $billing->table('tbl_branch')
-                ->whereIn(
-                    'id',
-                    $olts->pluck('branch_id')->filter()->unique()
-                )
-                ->get()
-                ->keyBy('id');
-
-            $mapOlts = $olts->map(function ($olt) use ($branches) {
-                $branch = $branches->get($olt->branch_id);
-
-                if (
-                    !$branch ||
-                    !is_numeric($branch->latitude) ||
-                    !is_numeric($branch->longitude)
-                ) {
-                    return null;
-                }
-
-                $lat = (float) $branch->latitude;
-                $lng = (float) $branch->longitude;
-
-                if (abs($lat) > 90 || abs($lng) > 180 || ($lat == 0 && $lng == 0)) {
-                    return null;
-                }
-
-                return [
-                    'id' => $olt->id,
-                    'name' => $olt->name,
-                    'branch_id' => $olt->branch_id,
-                    'latitude' => $lat,
-                    'longitude' => $lng,
-                ];
-            })->filter()->values();
-        }
-    } catch (\Throwable $exception) {
-        report($exception);
-    }
-
-    // Atlas ports from persisted snapshots.
-    // No SSH scan is triggered.
-    $atlasPositions = OltPortSnapshot::query()
-        ->whereIn('olt_id', $monitorOlts->pluck('id'))
-        ->select(['olt_id', 'frame'])
-        ->distinct()
-        ->get()
-        ->concat(
-            OntSnapshot::query()
-                ->whereIn('olt_id', $monitorOlts->pluck('id'))
-                ->select(['olt_id', 'frame'])
-                ->distinct()
-                ->get()
-        )
-        ->unique(fn ($row) => $row->olt_id.':'.$row->frame);
-
-    foreach ($atlasPositions as $position) {
-        $atlasOlt = $monitorOlts->firstWhere('id', $position->olt_id);
-
-        if (!$atlasOlt) {
-            continue;
-        }
-
-        $atlasFrame = (int) $position->frame;
-
-        [$atlasScan] = $this->buildPortMonitorScan(
-            $atlasOlt,
-            $atlasFrame,
-            $snapshotBuilder
-        );
-
-        if (!is_array($atlasScan)) {
-            continue;
-        }
-
-        foreach (($atlasScan['slots'] ?? []) as $atlasSlot) {
-            foreach (($atlasSlot['ports'] ?? []) as $atlasPort) {
-                $atlasPort['olt_id'] = (int) $atlasOlt->id;
-                $atlasPort['olt_name'] = $atlasOlt->name;
-                $atlasPort['frame'] = $atlasFrame;
-                $atlasPort['slot'] = (int) $atlasSlot['slot'];
-
-                $atlasPorts->push($atlasPort);
-            }
-        }
-    }
-}
+        $dashboardWidgets = array_values(array_unique(array_merge(
+            array_intersect($savedDashboardWidgets, $allowedDashboardWidgets),
+            $requiredDashboardWidgets
+        )));
 
         return view('dashboard.index', [
             'dashboardWidgets' => $dashboardWidgets,
-            'infrastructurePoints' => $infrastructurePoints,
-            'mapOlts' => $mapOlts,
-            'areaCoordinateMap' => $areaCoordinateMap,
-            'rkLocations' => $rkLocations,
+            'dashboardWidgets' => $dashboardWidgets,
             'olts' => $olts,
             'whitelistCount' => WhitelistEntry::count(),
             'adminCount' => User::whereHas('roles', function ($query) {
@@ -455,22 +236,13 @@ if (in_array('port-topology', $dashboardWidgets, true)) {
             'oltIntelligence' => $oltIntelligence,
             'recentDownOnts' => $recentDownOnts,
             'oltNames' => $oltNames,
-            'monitorOlts' => $monitorOlts,
-            'monitorOltName' => $monitorOltName,
-            'monitorFrame' => $monitorFrame,
-            'monitorScan' => $monitorScan,
-            'atlasPorts' => $atlasPorts,
-            'monitorError' => $monitorError,
-            'selectedMonitorOlt' => $selectedMonitorOlt,
-            'monitorPanels' => $monitorPanels,
-            'ontHealthByPort' => $ontHealthByPort,
         ]);
     }
 
     /**
      * Build a second OLT panel from persisted port snapshots.
      */
-    private function buildPortMonitorScan(Olt $olt, int $frame, PortMonitorSnapshotBuilder $snapshotBuilder): array
+    protected function buildPortMonitorScan(Olt $olt, int $frame, PortMonitorSnapshotBuilder $snapshotBuilder): array
     {
         $snapshots = OltPortSnapshot::query()
             ->where('olt_id', $olt->id)
@@ -538,7 +310,7 @@ if (in_array('port-topology', $dashboardWidgets, true)) {
     /**
      * Attach the persisted unique geographic coverage to each port in a topology scan.
      */
-    private function attachPortCoverage(array $scan, int $oltId, int $frame): array
+    protected function attachPortCoverage(array $scan, int $oltId, int $frame): array
     {
         $coverage = OltPortCoverageSnapshot::query()
             ->where('olt_id', $oltId)
@@ -595,7 +367,7 @@ if (in_array('port-topology', $dashboardWidgets, true)) {
      * Attach RK coordinates from the external radius schema to each OLT port.
      * The radius database is queried through Laravel's existing billing connection.
      */
-    private function attachPortRkLocations(array $scan, int $oltId, int $frame): array
+    protected function attachPortRkLocations(array $scan, int $oltId, int $frame): array
     {
         try {
             $portRks = DB::table('olt_port_descriptions')
@@ -649,7 +421,7 @@ if (in_array('port-topology', $dashboardWidgets, true)) {
      * Attach ONT/customer details for the combined geographic map popups.
      * Customer names are resolved from the existing Billing connection in one batch.
      */
-    private function attachPortOntDetails(array $scan, int $oltId, int $frame): array
+    protected function attachPortOntDetails(array $scan, int $oltId, int $frame): array
     {
         $onts = OntSnapshot::query()
             ->where('olt_id', $oltId)

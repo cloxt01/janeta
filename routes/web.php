@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccessControlController;
 use App\Http\Controllers\AreaCoordinateMappingController;
+use App\Http\Controllers\AtlasController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CustomerDowntimeController;
 use App\Http\Controllers\DashboardConfigurationController;
@@ -60,12 +61,7 @@ Route::middleware('auth')->group(function () {
         ->name('dashboard');
 
     // Atlas is a role-restricted view; its data endpoint uses the same access rule.
-    Route::put('/dashboard/map/infrastructure/bulk-type', [\App\Http\Controllers\MapInfrastructureTypeController::class, 'bulkUpdate'])
-        ->middleware('permission:access.manage')->name('map.infrastructure.bulk-type');
-    Route::put('/dashboard/map/infrastructure/{id}/type', [\App\Http\Controllers\MapInfrastructureTypeController::class, 'update'])
-        ->whereNumber('id')->middleware('permission:access.manage')->name('map.infrastructure.type');
-
-    Route::get('/dashboard/atlas', [DashboardController::class, 'index'])
+    Route::get('/dashboard/atlas', [AtlasController::class, 'index'])
         ->middleware('atlas.access')
         ->name('dashboard.atlas');
 
@@ -83,11 +79,6 @@ Route::middleware('auth')->group(function () {
         ->name('api.v1.tv.summary');
 
     // Customer Intelligence
-    Route::get('/dashboard/customer-health/{customerId}', [\App\Http\Controllers\CustomerHealthController::class, 'detail'])
-        ->where('customerId', '[A-Za-z0-9_-]+')
-        ->middleware('permission:customer.intelligence.view')->name('customers.health.detail');
-    Route::get('/dashboard/customer-health', [\App\Http\Controllers\CustomerHealthController::class, 'index'])
-        ->middleware('permission:customer.intelligence.view')->name('customers.health');
     Route::get('/dashboard/customers', [CustomerIntelligenceController::class, 'index'])
         ->middleware('permission:customer.intelligence.view')
         ->name('customers.index');

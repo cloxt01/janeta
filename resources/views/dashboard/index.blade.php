@@ -1,16 +1,7 @@
 {{-- Dashboard page composition: markup is maintained in focused partials. --}}
-<x-layouts.dashboard :title="($atlasOnly ?? false) ? 'Atlas' : 'Network Intelligence'">
+<x-layouts.dashboard :title="'Network Intelligence'">
     @php
             $sections = [
-                [
-                    'key' => 'port-topology',
-                    'title' => ($atlasOnly ?? false) ? 'Atlas' : 'PON Port Topology',
-                    'description' => 'Status port, statistik ONT, dan pembaruan snapshot realtime.',
-                    'icon' => 'map',
-                    'view' => 'dashboard.partials.port-topology',
-                    'realtime' => true,
-                    'open' => true,
-                ],
                 [
                     'key' => 'olt-fleet',
                     'title' => 'OLT Fleet Status',
@@ -35,7 +26,7 @@
                 ->filter(fn ($key) => $sectionMap->has($key))
                 ->map(fn ($key) => $sectionMap->get($key))
                 ->values();
-            $showMetrics = !($atlasOnly ?? false) && in_array('network-metrics', $dashboardWidgets ?? ['network-metrics'], true);
+            $showMetrics = in_array('network-metrics', $dashboardWidgets ?? ['network-metrics'], true);
         @endphp
 
     <div class="mx-auto max-w-[1600px]">
