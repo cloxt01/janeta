@@ -25,10 +25,6 @@
         <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
     @endif
 
-    @if($activeUiTheme === 'naruto')
-        <script defer src="https://cdn.jsdelivr.net/npm/@tsparticles/engine@4/tsparticles.engine.min.js"></script>
-        <script defer src="https://cdn.jsdelivr.net/npm/tsparticles@4/tsparticles.bundle.min.js"></script>
-    @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @if($activeUiTheme === 'naruto')
         <link rel="stylesheet" href="{{ asset('css/themes/naruto.css') }}?v=7">
@@ -3352,7 +3348,6 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 
 
 @if($activeUiTheme === 'naruto')
-    <div class="jn-fire-cursor" id="jnFireCursor" aria-hidden="true"></div>
     <div class="jn-shinobi-loader" id="jnShinobiLoader" aria-hidden="true">
         <div class="jn-loader-backdrop"></div>
         <div class="jn-loader-core">
@@ -3390,115 +3385,6 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
             window.addEventListener('pagehide', hide);
         })();
 
-        // Card ignition: flame starts exactly where the pointer enters/moves,
-        // so entering at bottom-right makes the burn travel toward top-left.
-        (() => {
-            const root = document.documentElement;
-            if (root.dataset.uiTheme !== 'naruto') return;
-            if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-            const selector = '.jn-main .jn-card, .jn-main .jn-section, .jn-main .ci-card, .jn-main .ci-stat, .jn-main .ia-card, .jn-main .ia-metric, .jn-main .stat-card, .jn-main .dashboard-stat-card, .jn-main .metric-card, .jn-main [data-stat-card], .jn-main [class*="statistic-card"], .jn-main [class*="summary-card"]';
-            let activeCard = null;
-            const setOrigin = (card, event) => {
-                const rect = card.getBoundingClientRect();
-                const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
-                const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
-                card.style.setProperty('--jn-fire-x', x + '%');
-                card.style.setProperty('--jn-fire-y', y + '%');
-            };
-            document.addEventListener('pointerover', event => {
-                const card = event.target.closest(selector);
-                if (!card || card.contains(event.relatedTarget)) return;
-                if (activeCard && activeCard !== card) activeCard.classList.remove('jn-fire-active');
-                activeCard = card;
-                setOrigin(card, event);
-                card.classList.remove('jn-fire-active');
-                void card.offsetWidth;
-                card.classList.add('jn-fire-active');
-            }, { passive: true });
-            document.addEventListener('pointermove', event => {
-                const card = event.target.closest(selector);
-                if (!card) return;
-                if (activeCard !== card) {
-                    if (activeCard) activeCard.classList.remove('jn-fire-active');
-                    activeCard = card;
-                    card.classList.remove('jn-fire-active');
-                    void card.offsetWidth;
-                    card.classList.add('jn-fire-active');
-                }
-                setOrigin(card, event);
-            }, { passive: true });
-            document.addEventListener('pointerout', event => {
-                const card = event.target.closest(selector);
-                if (!card || card.contains(event.relatedTarget)) return;
-                card.classList.remove('jn-fire-active');
-                if (activeCard === card) activeCard = null;
-            }, { passive: true });
-        })();
-
-        // Desktop pointer aura: a small flame follows the pointer; clicks ignite a burst.
-        (() => {
-            const root = document.documentElement;
-            const cursor = document.getElementById('jnFireCursor');
-            if (root.dataset.uiTheme !== 'naruto' || !cursor) return;
-            if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-            let x = -100, y = -100, frame = 0, lastSpark = 0;
-            const move = (event) => {
-                x = event.clientX;
-                y = event.clientY;
-                if (!cursor.classList.contains('is-visible')) cursor.classList.add('is-visible');
-                if (!frame) frame = requestAnimationFrame(() => {
-                    cursor.style.transform = `translate3d(${x - 17}px,${y - 17}px,0)`;
-                    frame = 0;
-                });
-
-                const now = performance.now();
-                if (now - lastSpark > 38) {
-                    lastSpark = now;
-                    spark(x + (Math.random() - .5) * 12, y + (Math.random() - .5) * 12, 14);
-                }
-            };
-            const spark = (sx, sy, spread) => {
-                const particle = document.createElement('i');
-                particle.className = 'jn-fire-spark';
-                particle.style.left = `${sx}px`;
-                particle.style.top = `${sy}px`;
-                particle.style.setProperty('--dx', `${(Math.random() - .5) * spread}px`);
-                particle.style.setProperty('--dy', `${-6 - Math.random() * spread}px`);
-                particle.style.setProperty('--life', `${380 + Math.random() * 240}ms`);
-                document.body.appendChild(particle);
-                particle.addEventListener('animationend', () => particle.remove(), { once: true });
-            };
-            const ignite = (event) => {
-                cursor.classList.remove('is-ignited');
-                void cursor.offsetWidth;
-                cursor.classList.add('is-ignited');
-                window.setTimeout(() => cursor.classList.remove('is-ignited'), 260);
-
-                for (let i = 0; i < 11; i++) {
-                    const angle = (Math.PI * 2 * i / 11) + Math.random() * .24;
-                    const distance = 22 + Math.random() * 42;
-                    const particle = document.createElement('i');
-                    particle.className = 'jn-fire-burst';
-                    particle.style.left = `${event.clientX - 4}px`;
-                    particle.style.top = `${event.clientY - 4}px`;
-                    particle.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
-                    particle.style.setProperty('--dy', `${Math.sin(angle) * distance}px`);
-                    document.body.appendChild(particle);
-                    particle.addEventListener('animationend', () => particle.remove(), { once: true });
-                }
-            };
-            document.addEventListener('pointermove', move, { passive: true });
-            document.addEventListener('click', event => {
-                if (event.target.closest('#jnShinobiLoader')) return;
-                ignite(event);
-            }, { passive: true });
-            document.addEventListener('pointerleave', () => cursor.classList.remove('is-visible'));
-            document.addEventListener('pointerenter', () => cursor.classList.add('is-visible'));
-        })();
     </script>
 @endif
 
