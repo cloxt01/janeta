@@ -2019,3 +2019,127 @@
     :root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active::after,
     :root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary::after {animation:none!important;transition:none!important}
 }
+
+
+/* COMMAND HEADER REDESIGN — restrained Naruto identity, real JANETA branding. */
+:root[data-ui-theme="naruto"] .jn-shinobi-worldbar {
+    min-height:108px;
+    margin:0 0 24px;
+    padding:17px 26px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    border:1px solid rgba(240,120,24,.22)!important;
+    border-radius:14px;
+    background:
+      radial-gradient(ellipse at 7% 50%,rgba(240,120,24,.12),transparent 34%),
+      radial-gradient(ellipse at 88% 50%,rgba(22,65,148,.16),transparent 38%),
+      linear-gradient(112deg,#0d1523 0%,#111b2c 54%,#0b1422 100%)!important;
+    box-shadow:0 14px 34px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035);
+}
+:root[data-ui-theme="naruto"] .jn-shinobi-worldbar::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    opacity:.22;
+    pointer-events:none;
+    background:linear-gradient(115deg,transparent 0 42%,rgba(255,255,255,.035) 42.2%,transparent 42.5% 100%);
+}
+:root[data-ui-theme="naruto"] .jn-shinobi-worldbar::after {
+    content:"";
+    position:absolute;
+    z-index:-1;
+    width:250px;height:250px;
+    right:7%;top:50%;
+    transform:translateY(-50%);
+    border:1px solid rgba(240,120,24,.12);
+    border-radius:50%;
+    box-shadow:0 0 0 14px rgba(240,120,24,.025),0 0 0 30px rgba(22,65,148,.025);
+    pointer-events:none;
+}
+:root[data-ui-theme="naruto"] .jn-world-brand {
+    display:flex;
+    align-items:center;
+    gap:20px;
+    min-width:0;
+    position:relative;
+    z-index:1;
+}
+:root[data-ui-theme="naruto"] .jn-world-emblem {
+    width:72px;height:72px;flex:0 0 72px;
+    display:grid;place-items:center;
+    border-radius:50%;
+    border:1px solid rgba(240,120,24,.38);
+    background:radial-gradient(circle at 50% 45%,rgba(122,28,34,.42),rgba(7,12,21,.96) 72%);
+    box-shadow:0 0 0 5px rgba(240,120,24,.045),0 0 30px rgba(240,120,24,.12),inset 0 0 18px rgba(22,65,148,.16);
+}
+:root[data-ui-theme="naruto"] .jn-world-emblem img {
+    display:block;width:58px;height:58px;object-fit:contain;
+    filter:drop-shadow(0 0 9px rgba(235,42,42,.42));
+}
+:root[data-ui-theme="naruto"] .jn-world-copy {
+    display:flex;flex-direction:column;align-items:flex-start;min-width:0;
+}
+:root[data-ui-theme="naruto"] .jn-world-eyebrow {
+    color:#e5a16e;
+    font:700 9px 'Rajdhani',sans-serif;
+    letter-spacing:.23em;
+    line-height:1.2;
+}
+:root[data-ui-theme="naruto"] .jn-world-title {
+    margin-top:1px;
+    color:#f5f7fc;
+    font:800 34px 'Rajdhani',sans-serif;
+    letter-spacing:.13em;
+    line-height:1;
+    text-shadow:0 0 24px rgba(240,120,24,.13);
+}
+:root[data-ui-theme="naruto"] .jn-world-subtitle {
+    margin-top:5px;
+    color:#93a4bd;
+    font:600 10px 'Rajdhani',sans-serif;
+    letter-spacing:.2em;
+    line-height:1.2;
+}
+:root[data-ui-theme="naruto"] .jn-world-mark {
+    width:116px;height:76px;flex:0 0 116px;
+    display:grid;place-items:center;
+    position:relative;
+    opacity:.74;
+}
+:root[data-ui-theme="naruto"] .jn-world-mark-ring {
+    position:absolute;
+    width:66px;height:66px;
+    border:1px solid rgba(240,120,24,.22);
+    border-radius:50%;
+    box-shadow:0 0 0 8px rgba(240,120,24,.025),inset 0 0 18px rgba(240,120,24,.04);
+}
+:root[data-ui-theme="naruto"] .jn-world-mark img {
+    width:48px;height:48px;object-fit:contain;
+    filter:drop-shadow(0 0 10px rgba(240,120,24,.18));
+}
+@media(max-width:900px) {
+    :root[data-ui-theme="naruto"] .jn-shinobi-worldbar {min-height:94px;padding:14px 17px}
+    :root[data-ui-theme="naruto"] .jn-world-emblem {width:60px;height:60px;flex-basis:60px}
+    :root[data-ui-theme="naruto"] .jn-world-emblem img {width:49px;height:49px}
+    :root[data-ui-theme="naruto"] .jn-world-title {font-size:29px}
+    :root[data-ui-theme="naruto"] .jn-world-mark {width:76px;flex-basis:76px}
+}
+@media(max-width:600px) {
+    :root[data-ui-theme="naruto"] .jn-shinobi-worldbar {min-height:82px;padding:12px;margin-bottom:18px}
+    :root[data-ui-theme="naruto"] .jn-world-brand {gap:12px}
+    :root[data-ui-theme="naruto"] .jn-world-emblem {width:48px;height:48px;flex-basis:48px}
+    :root[data-ui-theme="naruto"] .jn-world-emblem img {width:40px;height:40px}
+    :root[data-ui-theme="naruto"] .jn-world-eyebrow {font-size:8px;letter-spacing:.12em}
+    :root[data-ui-theme="naruto"] .jn-world-title {font-size:25px;letter-spacing:.1em}
+    :root[data-ui-theme="naruto"] .jn-world-subtitle {font-size:8px;letter-spacing:.12em}
+    :root[data-ui-theme="naruto"] .jn-world-mark {display:none}
+}
+@media(prefers-reduced-motion:no-preference) {
+    :root[data-ui-theme="naruto"] .jn-world-emblem img {animation:jnSharinganAwaken 6s ease-in-out infinite}
+}
