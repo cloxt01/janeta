@@ -132,6 +132,7 @@
                     'online' => (int) ($port['online'] ?? 0),
                     'offline' => (int) ($port['offline'] ?? 0),
                     'los' => (int) ($port['los'] ?? 0),
+                    'branch' => $port['branch'] ?? null,
                     'onts' => $port['onts'] ?? [],
                 ])->values(),
             ];
