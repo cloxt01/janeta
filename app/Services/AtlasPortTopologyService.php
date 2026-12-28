@@ -173,17 +173,10 @@ class AtlasPortTopologyService
                     ->get([
                         'id',
                         'rk_name',
-                        'lon',
-                        'lat',
+                        'longitude',
+                        'latitude',
                         'lokasi',
                     ])
-                    ->map(function ($rk) {
-                        // radius.tbl_rk stores coordinates as lon/lat.
-                        $rk->longitude = $rk->lon;
-                        $rk->latitude = $rk->lat;
-
-                        return $rk;
-                    })
                     ->keyBy('id');
 
             foreach ($scan['slots'] as &$slotScan) {
