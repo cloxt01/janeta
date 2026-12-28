@@ -1,7 +1,7 @@
 {{-- ONT Processing --}}
 @php
     // Resolve the theme here as well: this partial can be rendered from async lookup views.
-    $processingThemeSettings = json_decode(\\Illuminate\\Support\\Facades\\DB::table('user_dashboard_preferences')->where('user_id', auth()->id())->value('settings') ?? '{}', true) ?: [];
+    $processingThemeSettings = json_decode(\Illuminate\Support\Facades\DB::table('user_dashboard_preferences')->where('user_id', auth()->id())->value('settings') ?? '{}', true) ?: [];
     $processingUiTheme = ($processingThemeSettings['ui_theme'] ?? ($activeUiTheme ?? 'default')) === 'naruto' ? 'naruto' : 'default';
 @endphp
 
