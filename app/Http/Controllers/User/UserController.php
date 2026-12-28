@@ -26,6 +26,7 @@ class UserController extends Controller
         return view('dashboard.management.users', [
             'users' => User::with('roles')->latest()->paginate(15),
             'roles' => Role::orderBy('display_name')->get(),
+            'themes' => ['default' => 'JANETA Default', 'naruto' => 'Naruto — Shinobi Edition'],
         ]);
     }
 
@@ -48,16 +49,16 @@ class UserController extends Controller
                 'string',
                 'min:8',
             ],
-            'role_id' => [
-                'exists:roles,id',
-            ],
+            'role_id' => ['required', 'exists:roles,id'],
+            'ui_theme' => ['nullable', Rule::in(['default', 'naruto'])],
         ]);
 
 
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
-            'password' => $data['password']
+            'password' => $data['password'],
+            'ui_theme' => $data['ui_theme'] ?? 'default',
         ]);
 
         $user->roles()->sync([$request->role_id]);
@@ -95,10 +96,8 @@ class UserController extends Controller
                 'string',
                 'min:8',
             ],
-            'role_id' => [
-                'exists:roles,id',
-                'required',
-            ]
+            'role_id' => ['required', 'exists:roles,id'],
+            'ui_theme' => ['required', Rule::in(['default', 'naruto'])]
         ]);
 
         if (

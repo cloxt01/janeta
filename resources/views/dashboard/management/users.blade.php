@@ -145,13 +145,14 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[1000px] text-left text-sm">
+            <table class="w-full min-w-[1120px] text-left text-sm">
 
                 <thead class="border-b border-[#2e2e2e] text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8a8a8a]">
                 <tr>
                     <th class="px-5 py-3.5">Nama</th>
                     <th class="px-5 py-3.5">Email</th>
                     <th class="px-5 py-3.5">Role &amp; akses</th>
+                    <th class="px-5 py-3.5">Tema UI</th>
                     <th class="px-5 py-3.5 text-right">Aksi</th>
                 </tr>
                 </thead>
@@ -194,6 +195,17 @@
                                     </option>
                                 @endforeach
                             </select>
+                        </td>
+
+                        {{-- UI THEME --}}
+                        <td class="min-w-[190px] px-5 py-3">
+                            <select form="update-user-{{ $user->id }}" name="ui_theme" required class="{{ $field }}">
+                                <option value="default" @selected(($user->ui_theme ?? 'default') === 'default')>JANETA Default</option>
+                                <option value="naruto" @selected(($user->ui_theme ?? 'default') === 'naruto')>Naruto — Shinobi Edition</option>
+                            </select>
+                            @if(($user->ui_theme ?? 'default') === 'naruto')
+                                <span class="mt-1 inline-flex text-[10px] font-semibold text-orange-400">● Naruto aktif</span>
+                            @endif
                         </td>
 
                         {{-- ACTIONS --}}
@@ -239,7 +251,7 @@
                 @empty
 
                     <tr>
-                        <td colspan="4" class="px-5 py-16 text-center">
+                        <td colspan="5" class="px-5 py-16 text-center">
                             <div class="flex flex-col items-center">
                                 <div class="mb-3 grid h-11 w-11 place-items-center rounded-full border border-[#3a3a3a] bg-[#242424] text-[#777]">
                                     <i data-lucide="users" class="h-5 w-5"></i>
