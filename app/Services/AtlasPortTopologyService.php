@@ -170,7 +170,20 @@ class AtlasPortTopologyService
                 ? collect()
                 : DB::connection('billing')->table('tbl_rk')
                     ->whereIn('id', $rkIds)
-                    ->get(['id', 'rk_name', 'longitude', 'latitude', 'lokasi'])
+                    ->get([
+                        'id',
+                        'rk_name',
+                        'lon',
+                        'lat',
+                        'lokasi',
+                    ])
+                    ->map(function ($rk) {
+                        // radius.tbl_rk stores coordinates as lon/lat.
+                        $rk->longitude = $rk->lon;
+                        $rk->latitude = $rk->lat;
+
+                        return $rk;
+                    })
                     ->keyBy('id');
 
             foreach ($scan['slots'] as &$slotScan) {
