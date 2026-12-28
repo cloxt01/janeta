@@ -189,3 +189,68 @@ document.addEventListener('submit', async (event) => {
         return Promise.reject(e);
     });
 })();
+
+
+// Universal Chakra Interaction Engine — only active for the Naruto theme.
+(() => {
+    if (window.JanetaChakraEngine) return;
+    const root = document.documentElement;
+    const isNaruto = () => root.dataset.uiTheme === 'naruto';
+    const finePointer = window.matchMedia?.('(pointer: fine)').matches;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!finePointer || reducedMotion) return;
+
+    const surfaceSelector = '.jn-main .jn-card, .jn-main .jn-section, .jn-main [class*="stat-card"], .jn-main [class*="metric-card"], .jn-main [data-chakra-surface]';
+    let cursor, lastMove = 0, hideTimer;
+    const ensureCursor = () => {
+        if (cursor?.isConnected) return cursor;
+        cursor = document.createElement('span');
+        cursor.id = 'jn-chakra-cursor';
+        cursor.setAttribute('aria-hidden', 'true');
+        document.body.append(cursor);
+        return cursor;
+    };
+    const move = (event) => {
+        if (!isNaruto()) { cursor?.classList.remove('is-visible'); return; }
+        const now = performance.now();
+        if (now - lastMove < 24) return;
+        lastMove = now;
+        const target = event.target instanceof Element ? event.target.closest(surfaceSelector) : null;
+        if (target) {
+            const rect = target.getBoundingClientRect();
+            target.style.setProperty('--jn-pointer-x', ((event.clientX - rect.left) / rect.width * 100) + '%');
+            target.style.setProperty('--jn-pointer-y', ((event.clientY - rect.top) / rect.height * 100) + '%');
+        }
+        const el = ensureCursor();
+        el.style.transform = `translate3d(${event.clientX}px,${event.clientY}px,0) translate(-50%,-50%)`;
+        el.classList.add('is-visible');
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => el.classList.remove('is-visible'), 900);
+    };
+    document.addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('pointerdown', (event) => {
+        if (!isNaruto() || event.button !== 0) return;
+        cursor?.classList.add('is-pressed');
+        const target = event.target instanceof Element ? event.target.closest('button:not(:disabled),a,[role="button"],.jn-nav-item') : null;
+        if (!target || target.closest('[data-no-chakra-ripple]')) return;
+        const rect = target.getBoundingClientRect();
+        const ripple = document.createElement('span');
+        ripple.className = 'jn-chakra-ripple';
+        ripple.setAttribute('aria-hidden', 'true');
+        ripple.style.setProperty('--ripple-x', (event.clientX - rect.left) + 'px');
+        ripple.style.setProperty('--ripple-y', (event.clientY - rect.top) + 'px');
+        if (getComputedStyle(target).position === 'static') target.style.position = 'relative';
+        target.style.overflow = 'hidden';
+        target.append(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+    }, { passive: true });
+    const release = () => cursor?.classList.remove('is-pressed');
+    document.addEventListener('pointerup', release, { passive: true });
+    document.addEventListener('pointercancel', release, { passive: true });
+    document.addEventListener('pointerleave', () => cursor?.classList.remove('is-visible'), { passive: true });
+    const observer = new MutationObserver(() => {
+        if (!isNaruto()) cursor?.classList.remove('is-visible', 'is-pressed');
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['data-ui-theme'] });
+    window.JanetaChakraEngine = { enabled: true };
+})();
