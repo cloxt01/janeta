@@ -72,61 +72,18 @@
     } catch (\Throwable $exception) {
         report($exception);
     }
-    // Resolve polygon-to-port membership using the persisted pivot first.
-    // Legacy coverage rows without pivot links are matched by Billing sub-area name.
+    // Use network-wide, fully qualified port identities. Never conflate equal
+    // slot/port numbers on different OLTs or frames.
+    $atlasPorts = collect($atlasPorts ?? $topologyPorts)->values();
     $clusterPortKeys = collect();
-    try {
-        $clusterSubAreaIds = $areaCoordinateRows->pluck('billing_sub_area_id')
-            ->filter()->map(fn ($id) => (int) $id)->unique()->values();
-
-        $clusterOltId = (int) ($selectedMonitorOlt?->id ?? data_get($monitorScan ?? [], 'olt_id', 0));
-        $clusterFrame = (int) ($monitorFrame ?? data_get($monitorScan ?? [], 'frame', 0));
-
-        if ($clusterSubAreaIds->isNotEmpty() && $clusterOltId > 0) {
-            $pivotRows = \Illuminate\Support\Facades\DB::table('olt_port_coverage_sub_areas as link')
-                ->join('olt_port_coverage_snapshots as coverage', 'coverage.id', '=', 'link.olt_port_coverage_snapshot_id')
-                ->where('coverage.olt_id', $clusterOltId)
-                ->where('coverage.frame', $clusterFrame)
-                ->whereIn('link.billing_sub_area_id', $clusterSubAreaIds)
-                ->get(['link.billing_sub_area_id', 'coverage.slot', 'coverage.port']);
-
-            $clusterPortKeys = $pivotRows
-                ->groupBy(fn ($row) => (int) $row->billing_sub_area_id)
-                ->map(fn ($rows) => $rows->map(fn ($row) => (int) $row->slot.'/'.(int) $row->port)->unique()->values()->all());
-
-            // Fallback: older coverage rows may have textual sub_areas but no pivot.
-            $coverageTextRows = \Illuminate\Support\Facades\DB::table('olt_port_coverage_snapshots')
-                ->where('olt_id', $clusterOltId)
-                ->where('frame', $clusterFrame)
-                ->get(['slot', 'port', 'sub_areas', 'areas']);
-
-            $normalizeCoverageName = static fn ($value) => preg_replace('/[^A-Z0-9]/', '', mb_strtoupper(trim((string) $value)));
-
-            foreach ($areaCoordinateRows as $areaRow) {
-                $subAreaId = (int) ($areaRow->billing_sub_area_id ?? 0);
-                if ($subAreaId <= 0) continue;
-
-                $billingSubArea = $billingSubAreas->get($subAreaId);
-                $subAreaName = $billingSubArea?->sub_area_name;
-                if (! filled($subAreaName)) continue;
-
-                $wantedSubArea = $normalizeCoverageName($subAreaName);
-                $wantedArea = $normalizeCoverageName($billingSubArea?->area_name);
-
-                $textMatches = $coverageTextRows->filter(function ($row) use ($normalizeCoverageName, $wantedSubArea, $wantedArea) {
-                    $subAreaNames = collect(explode(',', (string) ($row->sub_areas ?? '')))->map($normalizeCoverageName);
-                    if (! $subAreaNames->contains($wantedSubArea)) return false;
-                    if ($wantedArea === '') return true;
-                    $areaNames = collect(explode(',', (string) ($row->areas ?? '')))->map($normalizeCoverageName);
-                    return $areaNames->isEmpty() || $areaNames->contains($wantedArea);
-                })->map(fn ($row) => (int) $row->slot.'/'.(int) $row->port);
-
-                $clusterPortKeys->put($subAreaId, collect($clusterPortKeys->get($subAreaId, []))
-                    ->merge($textMatches)->unique()->values()->all());
-            }
+    foreach ($atlasPorts as $port) {
+        $portKey = implode('/', [(int) ($port['olt_id'] ?? $selectedMonitorOlt?->id ?? 0),
+            (int) ($port['frame'] ?? $monitorFrame ?? 0), (int) $port['slot'], (int) $port['port']]);
+        $ids = collect($port['coverage']['subAreaItems'] ?? [])->pluck('id')
+            ->merge(collect($port['onts'] ?? [])->pluck('billingSubAreaId'))->filter()->unique();
+        foreach ($ids as $id) {
+            $clusterPortKeys->put((int) $id, collect($clusterPortKeys->get((int) $id, []))->push($portKey)->unique()->values()->all());
         }
-    } catch (\Throwable $exception) {
-        report($exception);
     }
 
     $areaCoordinateMap = $areaCoordinateRows->map(function ($area) use ($billingSubAreas, $clusterPortKeys) {
@@ -209,7 +166,7 @@
         <p class="jn-geo-map-note">Batas cluster mengikuti polygon estimasi dari sumber KML, bukan batas administrasi resmi. Detail port dan pelanggan tersedia melalui popup objek.</p>
         <script type="application/json" data-geo-map-areas>@json($areaCoordinateMap)</script>
         <script type="application/json" data-geo-map-coverage>@json($zodiacAreaHierarchy)</script>
-        <script type="application/json" data-geo-map-ports>@json($topologyPorts)</script>
+        <script type="application/json" data-geo-map-ports>@json($atlasPorts)</script>
         <script type="application/json" data-geo-map-rks>@json($rkLocations)</script>
     </section>
 </section>
@@ -251,7 +208,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\s+/,'').replace(/[^A-Z0-9]/g,'');
   const esc=v=>String(v??'-').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
   const fmt=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
-  const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[String(p.slot)+'/'+String(p.port),p])).values()];
+  const portKey=p=>[p.olt_id??0,p.frame??0,p.slot,p.port].join('/');
+  const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[portKey(p),p])).values()];
   const clusterPorts=polygon=>{
    const key=Number(polygon.billingSubAreaId||0);
    const nameKey=norm(polygon.billingSubAreaName||polygon.name);
@@ -261,7 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
    const linkedKeys=Array.isArray(polygon.portKeys)?polygon.portKeys.map(String):[];
    if(linkedKeys.length){
     const linkedSet=new Set(linkedKeys);
-    const linkedMatches=coveragePorts.filter(port=>linkedSet.has(String(port.slot)+'/'+String(port.port)));
+    const linkedMatches=coveragePorts.filter(port=>linkedSet.has(portKey(port)));
     if(linkedMatches.length)return uniquePorts(linkedMatches);
    }
    const directMatches=coveragePorts.filter(port=>{
@@ -296,7 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const portDetails=(ports,subAreaId=null)=>uniquePorts(ports).map(p=>{
    const onts=(p.onts||[]).filter(o=>subAreaId!==null&&Number(o.billingSubAreaId||0)===Number(subAreaId)),on=onts.filter(o=>o.status==='online'),off=onts.filter(o=>o.status!=='online');
    if(!onts.length)return '';
-   return '<div class="jn-map-port"><div class="jn-map-port-title">Slot '+fmt(p.slot)+' / Port '+fmt(p.port)+(p.description?' · '+esc(p.description):'')+'</div>'
+   return '<div class="jn-map-port"><div class="jn-map-port-title">'+esc(p.olt_name||('OLT '+(p.olt_id??'-')))+' · Frame '+fmt(p.frame)+' / Slot '+fmt(p.slot)+' / Port '+fmt(p.port)+(p.description?' · '+esc(p.description):'')+'</div>'
     +'<div class="jn-map-port-meta">'+fmt(onts.length)+' ONT · '+fmt(on.length)+' online · '+fmt(off.length)+' offline · '+fmt(onts.filter(o=>String(o.lastDownCause||'').toLowerCase().includes('los')).length)+' LOS</div>'
     +'<div class="jn-map-customer-columns"><div class="jn-map-customer-list online"><strong>ONLINE ('+fmt(on.length)+')</strong><ul>'+customerList(onts,'online')+'</ul></div>'
     +'<div class="jn-map-customer-list offline"><strong>OFFLINE ('+fmt(off.length)+')</strong><ul>'+customerList(onts,'offline')+'</ul></div></div></div>';
