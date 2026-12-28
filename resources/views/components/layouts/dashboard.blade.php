@@ -27,7 +27,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @if($activeUiTheme === 'naruto')
-        <link rel="stylesheet" href="{{ asset('css/themes/naruto.css') }}?v=7">
+        <link rel="stylesheet" href="{{ asset('css/themes/naruto.css') }}?v=8">
     @endif
 
     <script>
@@ -3360,7 +3360,7 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
         <div class="jn-loader-core">
             <div class="jn-loader-runner">
                 <video class="jn-loader-naruto" autoplay muted loop playsinline preload="auto">
-                    <source src="{{ asset('videos/naruto-run-loader.mp4') }}" type="video/mp4">
+                    <source src="{{ asset('videos/naruto-run-loader.mp4') }}?v=2" type="video/mp4">
                 </video>
                 <span class="jn-loader-chakra"></span>
             </div>
