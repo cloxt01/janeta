@@ -46,7 +46,6 @@ POST /api/v1/provisioning/requests
 | Field | Wajib | Validasi |
 | --- | --- | --- |
 | serial_number | Ya | String 8–32 karakter, huruf dan angka |
-| customer_id | Tidak | Nullable, maksimal 50 karakter; huruf, angka, titik, underscore, tanda hubung |
 | description | Ya | Maksimal 100 karakter; huruf, angka, spasi, titik, underscore, tanda hubung |
 | package_id | Ya | Integer, ID paket layanan yang tersedia |
 
@@ -55,7 +54,6 @@ Contoh:
 ```json
 {
   "serial_number": "485754432A50C3AC",
-  "customer_id": "1JN202506001971",
   "description": "1JN202506001971-VERA",
   "package_id": 1
 }
@@ -66,7 +64,7 @@ curl -X POST 'https://janeta.jangkaunet.com/api/v1/provisioning/requests' \\
   -H 'Accept: application/json' \\
   -H 'Content-Type: application/json' \\
   -H 'X-API-Key: <API_KEY>' \\
-  -d '{"serial_number":"485754432A50C3AC","customer_id":"1JN202506001971","description":"1JN202506001971-VERA","package_id":1}'
+  -d '{"serial_number":"485754432A50C3AC","description":"1JN202506001971-VERA","package_id":1}'
 ```
 
 Gunakan ID paket yang benar dari endpoint packages. Contoh di atas bukan data paket aktual.
