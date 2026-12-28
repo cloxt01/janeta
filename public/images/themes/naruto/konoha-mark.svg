@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="title">
+<title id="title">Konoha Leaf Symbol</title>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe1a0"/><stop offset=".55" stop-color="#f18a43"/><stop offset="1" stop-color="#c93632"/></linearGradient></defs>
+<circle cx="40" cy="40" r="35" fill="#101018" stroke="#d98b50" stroke-opacity=".7" stroke-width="2"/>
+<path d="M38 10C20 10 9 24 11 41c2 18 19 30 36 26 15-4 23-17 20-31-2-9-8-16-17-19" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round"/>
+<path d="M24 27c7-8 19-8 26-1 6 7 5 17-2 23-6 6-15 5-20-1-4-5-3-12 3-15 4-3 10-1 12 3" fill="none" stroke="#fff0d5" stroke-width="4" stroke-linecap="round"/>
+<path d="M56 13l13-4-4 14" fill="none" stroke="#f4a354" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
