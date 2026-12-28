@@ -3386,6 +3386,53 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
             window.addEventListener('pagehide', hide);
         })();
 
+        // Card ignition: flame starts exactly where the pointer enters/moves,
+        // so entering at bottom-right makes the burn travel toward top-left.
+        (() => {
+            const root = document.documentElement;
+            if (root.dataset.uiTheme !== 'naruto') return;
+            if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            const selector = '.jn-main .jn-card, .jn-main .jn-section, .jn-main .ci-card, .jn-main .ci-stat, .jn-main .ia-card, .jn-main .ia-metric, .jn-main .stat-card, .jn-main .dashboard-stat-card, .jn-main .metric-card, .jn-main [data-stat-card], .jn-main [class*="statistic-card"], .jn-main [class*="summary-card"]';
+            let activeCard = null;
+            const setOrigin = (card, event) => {
+                const rect = card.getBoundingClientRect();
+                const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+                const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+                card.style.setProperty('--jn-fire-x', x + '%');
+                card.style.setProperty('--jn-fire-y', y + '%');
+            };
+            document.addEventListener('pointerover', event => {
+                const card = event.target.closest(selector);
+                if (!card || card.contains(event.relatedTarget)) return;
+                if (activeCard && activeCard !== card) activeCard.classList.remove('jn-fire-active');
+                activeCard = card;
+                setOrigin(card, event);
+                card.classList.remove('jn-fire-active');
+                void card.offsetWidth;
+                card.classList.add('jn-fire-active');
+            }, { passive: true });
+            document.addEventListener('pointermove', event => {
+                const card = event.target.closest(selector);
+                if (!card) return;
+                if (activeCard !== card) {
+                    if (activeCard) activeCard.classList.remove('jn-fire-active');
+                    activeCard = card;
+                    card.classList.remove('jn-fire-active');
+                    void card.offsetWidth;
+                    card.classList.add('jn-fire-active');
+                }
+                setOrigin(card, event);
+            }, { passive: true });
+            document.addEventListener('pointerout', event => {
+                const card = event.target.closest(selector);
+                if (!card || card.contains(event.relatedTarget)) return;
+                card.classList.remove('jn-fire-active');
+                if (activeCard === card) activeCard = null;
+            }, { passive: true });
+        })();
+
         // Desktop pointer aura: a small flame follows the pointer; clicks ignite a burst.
         (() => {
             const root = document.documentElement;
