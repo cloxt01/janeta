@@ -2143,3 +2143,88 @@
 @media(prefers-reduced-motion:no-preference) {
     :root[data-ui-theme="naruto"] .jn-world-emblem img {animation:jnSharinganAwaken 6s ease-in-out infinite}
 }
+
+
+/* Naruto Run loader — cinematic Hidden Leaf atmosphere. */
+:root[data-ui-theme="naruto"] .jn-shinobi-loader {
+    background:#08090d;
+    isolation:isolate;
+}
+:root[data-ui-theme="naruto"] .jn-loader-backdrop {
+    position:absolute;inset:0;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 50% 68%,rgba(232,93,36,.16),transparent 33%),
+      radial-gradient(ellipse at 50% 100%,rgba(23,48,68,.55),transparent 58%),
+      linear-gradient(180deg,#090a10 0%,#10121a 56%,#080b11 100%);
+    animation:none;
+}
+:root[data-ui-theme="naruto"] .jn-loader-backdrop::before {
+    content:"";position:absolute;inset:0;opacity:.34;
+    background:
+      linear-gradient(180deg,transparent 0 54%,rgba(7,9,14,.25) 72%,#08090d 100%),
+      radial-gradient(ellipse at 50% 75%,rgba(244,126,58,.13),transparent 42%);
+}
+:root[data-ui-theme="naruto"] .jn-loader-village {
+    position:absolute;left:-4%;right:-4%;bottom:-2%;height:43%;
+    opacity:.42;
+    background:
+      linear-gradient(180deg,transparent 0 28%,rgba(8,10,15,.82) 29%),
+      repeating-linear-gradient(90deg,transparent 0 5.5%,rgba(5,8,13,.95) 5.6% 7.2%,transparent 7.3% 10.5%),
+      linear-gradient(165deg,transparent 0 25%,#111722 25.2% 48%,transparent 48.2%),
+      linear-gradient(195deg,transparent 0 21%,#171923 21.2% 48%,transparent 48.2%);
+    clip-path:polygon(0 38%,5% 38%,8% 24%,13% 36%,18% 16%,23% 34%,29% 25%,34% 39%,40% 19%,46% 36%,52% 23%,58% 39%,64% 17%,70% 35%,76% 22%,82% 39%,88% 18%,93% 35%,100% 24%,100% 100%,0 100%);
+    filter:drop-shadow(0 -10px 22px rgba(232,91,39,.12));
+}
+:root[data-ui-theme="naruto"] .jn-loader-emblem {
+    position:absolute;width:min(64vw,560px);aspect-ratio:1;left:50%;top:46%;
+    transform:translate(-50%,-50%);
+    background:url("/images/themes/naruto/leaf-crest.svg") center/contain no-repeat;
+    opacity:.055;filter:sepia(1) saturate(2) hue-rotate(330deg);
+}
+:root[data-ui-theme="naruto"] .jn-loader-core {
+    width:min(100%,760px);padding:0 22px 8vh;
+    gap:0;
+}
+:root[data-ui-theme="naruto"] .jn-loader-runner {
+    position:relative;width:min(72vw,570px);height:min(42vw,300px);
+    min-height:190px;display:grid;place-items:center;margin:0 auto 2px;
+}
+:root[data-ui-theme="naruto"] .jn-loader-naruto {
+    position:relative;z-index:2;width:100%;height:100%;
+    object-fit:contain;mix-blend-mode:screen;
+    filter:drop-shadow(0 12px 24px rgba(241,112,48,.12));
+}
+:root[data-ui-theme="naruto"] .jn-loader-chakra {
+    position:absolute;left:50%;bottom:13%;width:48%;height:12%;
+    transform:translateX(-50%);border-radius:50%;
+    background:radial-gradient(ellipse,rgba(238,100,38,.34),rgba(224,54,33,.1) 48%,transparent 72%);
+    filter:blur(12px);animation:jnLoaderChakra 1.4s ease-in-out infinite alternate;
+}
+:root[data-ui-theme="naruto"] .jn-loader-title {
+    margin-top:-2px;color:#f4e7d5;font-family:'Bangers','Impact',fantasy;
+    font-size:clamp(34px,5vw,52px);letter-spacing:.24em;
+    text-shadow:0 0 24px rgba(225,91,44,.35);
+    animation:jnTextFlare 1.8s ease-in-out infinite;
+}
+:root[data-ui-theme="naruto"] .jn-loader-caption {
+    margin-top:8px;color:#c3a58d;font-size:10px;letter-spacing:.28em;
+}
+:root[data-ui-theme="naruto"] .jn-loader-status {
+    display:flex;align-items:center;gap:9px;margin-top:23px;
+    color:rgba(238,190,151,.68);font:700 9px 'Rajdhani',sans-serif;letter-spacing:.2em;
+}
+:root[data-ui-theme="naruto"] .jn-loader-status span {
+    width:6px;height:6px;border-radius:50%;background:#f07835;
+    box-shadow:0 0 12px #f07835;animation:jnSealBeat .9s ease-in-out infinite;
+}
+@keyframes jnLoaderChakra {
+    from{opacity:.55;transform:translateX(-50%) scaleX(.82)}
+    to{opacity:1;transform:translateX(-50%) scaleX(1.12)}
+}
+@media(max-width:600px) {
+    :root[data-ui-theme="naruto"] .jn-loader-runner {width:94vw;height:54vw;min-height:160px}
+    :root[data-ui-theme="naruto"] .jn-loader-caption {font-size:8px;letter-spacing:.16em}
+}
+@media(prefers-reduced-motion:reduce) {
+    :root[data-ui-theme="naruto"] .jn-loader-naruto {animation:none}
+}
