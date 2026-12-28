@@ -78,3 +78,93 @@
     :root[data-ui-theme="naruto"] .jn-nav-item.active::before {animation:jnChakraPulse 2.8s ease-in-out infinite}
     @keyframes jnChakraPulse {50%{opacity:.58;box-shadow:0 0 5px rgba(240,120,24,.22)}}
 }
+
+/* Visible Shinobi Edition layer */
+:root[data-ui-theme="naruto"] {
+    color-scheme: dark;
+    --jn-bg:#080b12;
+    --jn-sidebar:#0b1220;
+    --jn-panel:#111b2b;
+    --jn-panel-hover:#19283d;
+    --jn-border:rgba(143,166,202,.2);
+    --jn-primary:#164194;
+    --jn-primary-hover:#1d50ad;
+}
+:root[data-ui-theme="naruto"] .jn-app {
+    background:
+      radial-gradient(ellipse at 84% 4%,rgba(232,103,31,.12),transparent 520px),
+      radial-gradient(ellipse at 45% 90%,rgba(22,65,148,.12),transparent 640px),
+      #080b12;
+}
+:root[data-ui-theme="naruto"] .jn-sidebar {
+    background:
+      linear-gradient(180deg,rgba(13,23,39,.99),rgba(7,12,21,.99)),
+      url("/images/themes/naruto/leaf-crest.svg") no-repeat 50% 88%/190px;
+    border-right:1px solid rgba(240,120,24,.26);
+}
+:root[data-ui-theme="naruto"] .jn-sidebar-brand {
+    height:72px;min-height:72px;position:relative;
+    background:linear-gradient(105deg,rgba(22,65,148,.28),rgba(240,120,24,.09) 70%,transparent);
+    border-bottom:1px solid rgba(240,120,24,.28);
+}
+:root[data-ui-theme="naruto"] .jn-sidebar-brand::after {
+    content:"SHINOBI EDITION  •  NETOPS";
+    position:absolute;left:58px;bottom:7px;
+    color:#e9945b;font-size:8px;font-weight:800;letter-spacing:.2em;
+}
+:root[data-ui-theme="naruto"] .jn-brand-mark {
+    width:31px;height:31px;border-radius:9px;
+    background:#164194;border:1px solid rgba(255,255,255,.22);
+    box-shadow:0 0 0 3px rgba(22,65,148,.2),0 0 22px rgba(22,65,148,.38);
+}
+:root[data-ui-theme="naruto"] .jn-brand-name {color:#fff;font-weight:800;letter-spacing:.12em}
+:root[data-ui-theme="naruto"] .jn-topbar {
+    background:rgba(8,13,23,.94);
+    border-bottom:1px solid rgba(240,120,24,.18);
+    box-shadow:0 8px 28px rgba(0,0,0,.16);
+}
+:root[data-ui-theme="naruto"] .jn-main {
+    background:
+      radial-gradient(circle at 96% 8%,rgba(240,120,24,.055),transparent 260px);
+}
+:root[data-ui-theme="naruto"] .jn-main .jn-card,
+:root[data-ui-theme="naruto"] .jn-main .jn-section {
+    background:linear-gradient(145deg,rgba(19,31,49,.96),rgba(12,21,35,.98));
+    border:1px solid rgba(135,161,202,.19);
+    box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.025);
+}
+:root[data-ui-theme="naruto"] .jn-main button[type="submit"],
+:root[data-ui-theme="naruto"] .jn-main .jn-btn-primary {
+    background:linear-gradient(110deg,#164194,#2056ad);
+    border:1px solid rgba(111,157,237,.36);
+    box-shadow:0 5px 16px rgba(22,65,148,.22);
+}
+:root[data-ui-theme="naruto"] .jn-main button[type="submit"]:hover,
+:root[data-ui-theme="naruto"] .jn-main .jn-btn-primary:hover {
+    background:linear-gradient(110deg,#1d50ad,#f07818);
+}
+:root[data-ui-theme="naruto"] .jn-main input,
+:root[data-ui-theme="naruto"] .jn-main select,
+:root[data-ui-theme="naruto"] .jn-main textarea {
+    background:#0b1422!important;color:#eaf1ff!important;
+    border-color:rgba(137,163,204,.24)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main table thead {
+    background:rgba(22,65,148,.16);
+    color:#f2f6ff;
+}
+:root[data-ui-theme="naruto"] .jn-main tbody tr:hover {
+    background:rgba(240,120,24,.055);
+}
+:root[data-ui-theme="naruto"] .jn-nav-item.active,
+:root[data-ui-theme="naruto"] .jn-nav-group[open]>summary {
+    background:linear-gradient(90deg,rgba(240,120,24,.16),rgba(22,65,148,.13));
+    color:#ffc18f;
+}
+:root[data-ui-theme="naruto"] .jn-nav-item.active::before {
+    width:3px;background:linear-gradient(#ffb36b,#e65a1b);
+    box-shadow:0 0 14px rgba(240,120,24,.55);
+}
+:root[data-ui-theme="naruto"] .jn-breadcrumb {color:#a2b2ca}
+:root[data-ui-theme="naruto"] .jn-card-title {color:#f1f5ff}
+:root[data-ui-theme="naruto"] .jn-card-description {color:#9aaac1}
