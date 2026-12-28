@@ -190,7 +190,7 @@ class AtlasPortTopologyService
                 unset($port);
             }
             unset($slotScan);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
             foreach ($scan['slots'] as &$slotScan) {
                 foreach ($slotScan['ports'] as &$port) {
@@ -230,7 +230,7 @@ class AtlasPortTopologyService
                         'sa.sub_area_name as billing_sub_area_name',
                     ])
                     ->keyBy(fn ($customer) => (string) $customer->customer_id);
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 report($exception);
             }
         }
