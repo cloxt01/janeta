@@ -236,146 +236,201 @@ class DashboardController extends Controller
             : $allowedDashboardWidgets;
 
         // A saved preference can never expose a widget denied by the user's role.
-        $dashboardWidgets = array_values(array_unique(array_merge(
-            array_intersect($savedDashboardWidgets, $allowedDashboardWidgets),
-            $requiredDashboardWidgets
-        )));
+        // Atlas map data
+$dashboardWidgets = collect($savedDashboardWidgets)
+    ->intersect($allowedDashboardWidgets)
+    ->merge($requiredDashboardWidgets)
+    ->unique()
+    ->values()
+    ->all();
+$areaCoordinateMap = collect();
+$rkLocations = collect();
+$infrastructurePoints = collect();
+$mapOlts = collect();
+$atlasPorts = collect();
 
-<<<<<<< HEAD
-        // Map geometry for the selected OLT panel; keep Billing IDs as the join key.
-        $areaCoordinateMap = collect();
-        $rkLocations = collect();
-        if (in_array('port-topology', $dashboardWidgets, true)) {
-            try {
-                $subAreas = DB::connection('billing')->table('tbl_area_sub as sa')
-                    ->leftJoin('tbl_area as a', 'a.id', '=', 'sa.area_id')
-                    ->get(['sa.id', 'sa.sub_area_name', 'sa.area_id', 'a.area_name'])->keyBy('id');
-                $areaCoordinateMap = DB::table('area_coordinates')->get()->map(function ($row) use ($subAreas) {
-                    $sub = $subAreas->get($row->billing_sub_area_id);
-                    return [
-                        'name' => $row->cluster_name,
-                        'billingSubAreaId' => $sub?->id,
-                        'billingSubAreaName' => $sub?->sub_area_name,
-                        'billingAreaId' => $sub?->area_id,
-                        'billingAreaName' => $sub?->area_name,
-                        'coordinates' => json_decode($row->polygon_coordinates ?: '[]', true) ?: [],
-                        'source' => 'Area coordinates',
-                    ];
-                })->values();
-            } catch (\Throwable $exception) {
-                report($exception);
+if (in_array('port-topology', $dashboardWidgets, true)) {
+    // Cluster geometry
+    try {
+        $subAreas = DB::connection('billing')
+            ->table('tbl_area_sub as sa')
+            ->leftJoin('tbl_area as a', 'a.id', '=', 'sa.area_id')
+            ->get([
+                'sa.id',
+                'sa.sub_area_name',
+                'sa.area_id',
+                'a.area_name',
+            ])
+            ->keyBy('id');
+
+        $areaCoordinateMap = DB::table('area_coordinates')
+            ->get()
+            ->map(function ($row) use ($subAreas) {
+                $sub = $subAreas->get($row->billing_sub_area_id);
+
+                return [
+                    'name' => $row->cluster_name,
+                    'billingSubAreaId' => $sub?->id,
+                    'billingSubAreaName' => $sub?->sub_area_name,
+                    'billingAreaId' => $sub?->area_id,
+                    'billingAreaName' => $sub?->area_name,
+                    'coordinates' => json_decode(
+                        $row->polygon_coordinates ?: '[]',
+                        true
+                    ) ?: [],
+                    'source' => 'Area coordinates',
+                ];
+            })
+            ->values();
+    } catch (\Throwable $exception) {
+        report($exception);
+    }
+
+    // RK locations from Billing
+    try {
+        $allRks = DB::connection('billing')
+            ->table('tbl_rk')
+            ->get(['id', 'rk_name', 'longitude', 'latitude', 'lokasi']);
+
+        foreach ($allRks as $rk) {
+            if (!is_numeric($rk->latitude) || !is_numeric($rk->longitude)) {
+                continue;
             }
-            foreach ($monitorPanels as $panel) {
-                foreach (data_get($panel['scan'], 'slots', []) as $slotScan) {
-                    foreach ($slotScan['ports'] ?? [] as $port) {
-                        $rk = $port['rk'] ?? null;
-                        if (! $rk || ! isset($rk['latitude'], $rk['longitude'])) continue;
-                        $key = (string) $rk['id'];
-                        if (! $rkLocations->has($key)) {
-                            $rk['ports'] = [];
-                            $rkLocations->put($key, $rk);
-                        }
-                        $entry = $rkLocations->get($key);
-                        $entry['ports'][] = array_merge($port, ['slot' => $slotScan['slot'],
-                            'olt_id' => $panel['olt']->id, 'olt_name' => $panel['olt']->name, 'frame' => $panel['frame']]);
-                        $rkLocations->put($key, $entry);
-                    }
-                }
+
+            $lat = (float) $rk->latitude;
+            $lng = (float) $rk->longitude;
+
+            if (abs($lat) > 90 || abs($lng) > 180 || ($lat == 0 && $lng == 0)) {
+                continue;
             }
-            // Display every geocoded Billing RK, including those without mapped ports.
-            try {
-                $allRks = DB::connection('billing')->table('tbl_rk')
-                    ->get(['id', 'rk_name', 'longitude', 'latitude', 'lokasi']);
-                foreach ($allRks as $rk) {
-                    if (! is_numeric($rk->latitude) || ! is_numeric($rk->longitude)) continue;
-                    $lat = (float) $rk->latitude;
-                    $lng = (float) $rk->longitude;
-                    if (abs($lat) > 90 || abs($lng) > 180 || ($lat == 0 && $lng == 0)) continue;
-                    if (! $rkLocations->has((string) $rk->id)) {
-                        $rkLocations->put((string) $rk->id, [
-                            'id' => (int) $rk->id, 'name' => $rk->rk_name,
-                            'location' => $rk->lokasi, 'latitude' => $lat,
-                            'longitude' => $lng, 'ports' => [],
-                        ]);
-                    }
-                }
-            } catch (\Throwable $exception) {
-                report($exception);
-            }
-            $rkLocations = $rkLocations->values();
+
+            $rkLocations->put((string) $rk->id, [
+                'id' => (int) $rk->id,
+                'name' => $rk->rk_name,
+                'location' => $rk->lokasi,
+                'latitude' => $lat,
+                'longitude' => $lng,
+                'ports' => [],
+            ]);
         }
+    } catch (\Throwable $exception) {
+        report($exception);
+    }
 
-        // Infrastructure points are stored in the JANETA database. Do not infer
-        // physical connectivity from coordinates or missing OLT/PON fields.
-        $infrastructurePoints = collect();
-        if (in_array('port-topology', $dashboardWidgets, true)) {
-            try {
-                $infrastructurePoints = DB::connection('mysql')->table('odps')
-                    ->whereNotNull('latitude')->whereNotNull('longitude')
-                    ->whereBetween('latitude', [-90, 90])
-                    ->whereBetween('longitude', [-180, 180])
-                    ->get(['id', 'kind', 'name', 'code', 'branch', 'rk', 'out_port',
-                        'cluster', 'area_code', 'splitter', 'latitude', 'longitude',
-                        'olt_name', 'pon_port']);
-            } catch (\Throwable $exception) {
-                report($exception);
-            }
-        }
+    $rkLocations = $rkLocations->values();
 
-        // Geographic OLT locations come from the billing branch, never from device hosts.
-        $mapOlts = collect();
-        if (in_array('port-topology', $dashboardWidgets, true)) {
-            try {
-                $billing = DB::connection('billing');
-                $schema = $billing->getSchemaBuilder();
-                if ($schema->hasTable('tbl_branch') && $schema->hasColumns('tbl_branch', ['id', 'latitude', 'longitude'])) {
-                    $branches = $billing->table('tbl_branch')
-                        ->whereIn('id', $olts->pluck('branch_id')->filter()->unique())
-                        ->get()->keyBy('id');
-                    $mapOlts = $olts->map(function ($olt) use ($branches) {
-                        $branch = $branches->get($olt->branch_id);
-                        if (! $branch || ! is_numeric($branch->latitude) || ! is_numeric($branch->longitude)) return null;
-                        $lat = (float) $branch->latitude;
-                        $lng = (float) $branch->longitude;
-                        if (abs($lat) > 90 || abs($lng) > 180 || ($lat == 0 && $lng == 0)) return null;
-                        return ['id' => $olt->id, 'name' => $olt->name, 'branch_id' => $olt->branch_id,
-                            'latitude' => $lat, 'longitude' => $lng];
-                    })->filter()->values();
+    // Infrastructure points
+    try {
+        $infrastructurePoints = DB::connection('mysql')
+            ->table('odps')
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->whereBetween('latitude', [-90, 90])
+            ->whereBetween('longitude', [-180, 180])
+            ->get([
+                'id', 'kind', 'name', 'code', 'branch', 'rk',
+                'out_port', 'cluster', 'area_code', 'splitter',
+                'latitude', 'longitude', 'olt_name', 'pon_port',
+            ]);
+    } catch (\Throwable $exception) {
+        report($exception);
+    }
+
+    // Geographic OLT locations
+    try {
+        $billing = DB::connection('billing');
+        $schema = $billing->getSchemaBuilder();
+
+        if (
+            $schema->hasTable('tbl_branch') &&
+            $schema->hasColumns('tbl_branch', ['id', 'latitude', 'longitude'])
+        ) {
+            $branches = $billing->table('tbl_branch')
+                ->whereIn(
+                    'id',
+                    $olts->pluck('branch_id')->filter()->unique()
+                )
+                ->get()
+                ->keyBy('id');
+
+            $mapOlts = $olts->map(function ($olt) use ($branches) {
+                $branch = $branches->get($olt->branch_id);
+
+                if (
+                    !$branch ||
+                    !is_numeric($branch->latitude) ||
+                    !is_numeric($branch->longitude)
+                ) {
+                    return null;
                 }
-            } catch (\Throwable $exception) {
-                report($exception);
-            }
-=======
-        // Atlas is a network-wide map, independent of the selected monitor OLT.
-        // Reuse the selected scan and build other positions from persisted snapshots only.
-        $atlasPorts = collect();
-        $atlasPositions = OltPortSnapshot::query()
-            ->whereIn('olt_id', $monitorOlts->pluck('id'))
-            ->select(['olt_id', 'frame'])->distinct()->get()
-            ->concat(OntSnapshot::query()
+
+                $lat = (float) $branch->latitude;
+                $lng = (float) $branch->longitude;
+
+                if (abs($lat) > 90 || abs($lng) > 180 || ($lat == 0 && $lng == 0)) {
+                    return null;
+                }
+
+                return [
+                    'id' => $olt->id,
+                    'name' => $olt->name,
+                    'branch_id' => $olt->branch_id,
+                    'latitude' => $lat,
+                    'longitude' => $lng,
+                ];
+            })->filter()->values();
+        }
+    } catch (\Throwable $exception) {
+        report($exception);
+    }
+
+    // Atlas ports from persisted snapshots.
+    // No SSH scan is triggered.
+    $atlasPositions = OltPortSnapshot::query()
+        ->whereIn('olt_id', $monitorOlts->pluck('id'))
+        ->select(['olt_id', 'frame'])
+        ->distinct()
+        ->get()
+        ->concat(
+            OntSnapshot::query()
                 ->whereIn('olt_id', $monitorOlts->pluck('id'))
-                ->select(['olt_id', 'frame'])->distinct()->get())
-            ->unique(fn ($row) => $row->olt_id.':'.$row->frame);
-        foreach ($atlasPositions as $position) {
-            $atlasOlt = $monitorOlts->firstWhere('id', $position->olt_id);
-            if (! $atlasOlt) continue;
-            $atlasFrame = (int) $position->frame;
-            if ($monitorScan && (int) $selectedMonitorOlt?->id === (int) $atlasOlt->id && $monitorFrame === $atlasFrame) {
-                $atlasScan = $monitorScan;
-            } else {
-                [$atlasScan] = $this->buildPortMonitorScan($atlasOlt, $atlasFrame, $snapshotBuilder);
-            }
-            foreach (($atlasScan['slots'] ?? []) as $atlasSlot) {
-                foreach (($atlasSlot['ports'] ?? []) as $atlasPort) {
-                    $atlasPort['olt_id'] = (int) $atlasOlt->id;
-                    $atlasPort['olt_name'] = $atlasOlt->name;
-                    $atlasPort['frame'] = $atlasFrame;
-                    $atlasPort['slot'] = (int) $atlasSlot['slot'];
-                    $atlasPorts->push($atlasPort);
-                }
-            }
->>>>>>> 8fffc626046d0655a62e4f0db6c2f68427003e22
+                ->select(['olt_id', 'frame'])
+                ->distinct()
+                ->get()
+        )
+        ->unique(fn ($row) => $row->olt_id.':'.$row->frame);
+
+    foreach ($atlasPositions as $position) {
+        $atlasOlt = $monitorOlts->firstWhere('id', $position->olt_id);
+
+        if (!$atlasOlt) {
+            continue;
         }
+
+        $atlasFrame = (int) $position->frame;
+
+        [$atlasScan] = $this->buildPortMonitorScan(
+            $atlasOlt,
+            $atlasFrame,
+            $snapshotBuilder
+        );
+
+        if (!is_array($atlasScan)) {
+            continue;
+        }
+
+        foreach (($atlasScan['slots'] ?? []) as $atlasSlot) {
+            foreach (($atlasSlot['ports'] ?? []) as $atlasPort) {
+                $atlasPort['olt_id'] = (int) $atlasOlt->id;
+                $atlasPort['olt_name'] = $atlasOlt->name;
+                $atlasPort['frame'] = $atlasFrame;
+                $atlasPort['slot'] = (int) $atlasSlot['slot'];
+
+                $atlasPorts->push($atlasPort);
+            }
+        }
+    }
+}
 
         return view('dashboard.index', [
             'dashboardWidgets' => $dashboardWidgets,
