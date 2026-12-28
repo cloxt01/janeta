@@ -1,14 +1,13 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\Olt;
-use App\\Models\\OltPortSnapshot;
-use App\\Models\\OntSnapshot;
-use App\\Services\\PortMonitorSnapshotBuilder;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Collection;
-use Illuminate\\View\\View;
+use App\Models\Olt;
+use App\Models\OltPortSnapshot;
+use App\Models\OntSnapshot;
+use App\Services\PortMonitorSnapshotBuilder;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class AtlasController extends DashboardController
 {
