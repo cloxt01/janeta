@@ -200,7 +200,7 @@
                         {{-- UI THEME --}}
                         <td class="min-w-[190px] px-5 py-3">
                             <select form="update-user-{{ $user->id }}" name="ui_theme" required class="{{ $field }}">
-                                <option value="default" @selected(($user->ui_theme ?? 'default') === 'default')>JANETA Default</option>
+                                <option value="default" @selected(($userThemes[$user->id] ?? 'default') === 'default')>JANETA Default</option>
                                 <option value="naruto" @selected(($user->ui_theme ?? 'default') === 'naruto')>Naruto — Shinobi Edition</option>
                             </select>
                             @if(($user->ui_theme ?? 'default') === 'naruto')
