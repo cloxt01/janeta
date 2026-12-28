@@ -3353,15 +3353,20 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 @if($activeUiTheme === 'naruto')
     <div class="jn-fire-cursor" id="jnFireCursor" aria-hidden="true"></div>
     <div class="jn-shinobi-loader" id="jnShinobiLoader" aria-hidden="true">
-        <div class="jn-loader-backdrop"></div>
+        <div class="jn-loader-backdrop">
+            <div class="jn-loader-village" aria-hidden="true"></div>
+            <div class="jn-loader-emblem" aria-hidden="true"></div>
+        </div>
         <div class="jn-loader-core">
-            <div class="jn-loader-eye">
-                <span class="jn-loader-orbit"></span>
-                <img src="{{ asset('images/themes/naruto/sharingan.svg') }}" alt="">
+            <div class="jn-loader-runner">
+                <video class="jn-loader-naruto" autoplay muted loop playsinline preload="auto">
+                    <source src="{{ asset('videos/naruto-run-loader.mp4') }}" type="video/mp4">
+                </video>
+                <span class="jn-loader-chakra"></span>
             </div>
-            <div class="jn-loader-title">CHAKRA FLOW</div>
-            <div class="jn-loader-caption">HIDDEN LEAF VILLAGE · NINJA NETWORK DEFENSE</div>
-            <div class="jn-loader-seal"><span></span><span></span><span></span></div>
+            <div class="jn-loader-title">JANETA</div>
+            <div class="jn-loader-caption">HIDDEN LEAF NETWORK · SHINOBI OPERATIONS</div>
+            <div class="jn-loader-status"><span></span> CHAKRA SYNCHRONIZATION IN PROGRESS</div>
         </div>
     </div>
     <script>
