@@ -16,11 +16,18 @@
     <meta name="description" content="JANETA - JangkauNet NetOps Assistant">
     <meta name="robots" content="noindex, nofollow">
 
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    @if($activeUiTheme === 'naruto')
+        <link rel="icon" type="image/svg+xml" href="{{ asset('images/themes/naruto/sharingan.svg') }}?v=1">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @else
+        <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
+    @endif
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @if($activeUiTheme === 'naruto')
-        <link rel="stylesheet" href="{{ asset('css/themes/naruto.css') }}?v=4">
+        <link rel="stylesheet" href="{{ asset('css/themes/naruto.css') }}?v=5">
     @endif
 
     <script>
@@ -2852,6 +2859,11 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
     <aside class="jn-sidebar" id="jnSidebar">
 
         <div class="jn-sidebar-brand">
+            @if($activeUiTheme === 'naruto')
+                <span class="jn-sharingan-mark" aria-label="Sharingan" title="Shinobi Edition">
+                    <img src="{{ asset('images/themes/naruto/sharingan.svg') }}" alt="">
+                </span>
+            @endif
             <a href="{{ route('dashboard') }}" class="jn-brand-logo" aria-label="JANETA Dashboard">
                 <img class="jn-logo jn-logo--for-dark"
                     src="{{ asset('images/jangkau-logo-light.png') }}" alt="JANETA">
@@ -3316,6 +3328,68 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 
 
 
+
+
+@if($activeUiTheme === 'naruto')
+    <div class="jn-shinobi-loader" id="jnShinobiLoader" aria-hidden="true">
+        <div class="jn-loader-backdrop"></div>
+        <div class="jn-loader-core">
+            <div class="jn-loader-eye">
+                <span class="jn-loader-orbit"></span>
+                <img src="{{ asset('images/themes/naruto/sharingan.svg') }}" alt="">
+            </div>
+            <div class="jn-loader-title">CHAKRA FLOW</div>
+            <div class="jn-loader-caption">JANETA · SHINOBI NETWORK OPERATIONS</div>
+            <div class="jn-loader-seal"><span></span><span></span><span></span></div>
+        </div>
+    </div>
+    <script>
+        (() => {
+            const root = document.documentElement;
+            if (root.dataset.uiTheme !== 'naruto') return;
+            const loader = document.getElementById('jnShinobiLoader');
+            if (!loader) return;
+
+            const show = () => {
+                loader.classList.add('is-active');
+                loader.setAttribute('aria-hidden', 'false');
+            };
+            const hide = () => {
+                loader.classList.remove('is-active');
+                loader.setAttribute('aria-hidden', 'true');
+            };
+
+            document.addEventListener('click', (event) => {
+                const link = event.target.closest('a[href]');
+                if (!link || event.defaultPrevented || event.button !== 0) return;
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                if (link.target === '_blank' || link.hasAttribute('download') || link.dataset.noThemeLoader !== undefined) return;
+
+                const href = link.getAttribute('href') || '';
+                if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+                try {
+                    const destination = new URL(href, window.location.href);
+                    if (destination.origin !== window.location.origin) return;
+                    if (destination.pathname === window.location.pathname && destination.search === window.location.search && destination.hash) return;
+                    show();
+                } catch (_) {}
+            }, true);
+
+            document.addEventListener('submit', (event) => {
+                const form = event.target;
+                if (!(form instanceof HTMLFormElement) || event.defaultPrevented) return;
+                if (form.target === '_blank' || form.dataset.noThemeLoader !== undefined) return;
+                const action = new URL(form.action || window.location.href, window.location.href);
+                // API forms are handled asynchronously by JANETA's existing form bridge.
+                if (action.pathname.startsWith('/api/v1/')) return;
+                show();
+            }, true);
+
+            window.addEventListener('pageshow', hide);
+            window.addEventListener('pagehide', () => loader.classList.remove('is-active'));
+        })();
+    </script>
+@endif
 
 </body>
 </html>
