@@ -15,7 +15,7 @@
     if ($allAtlasPorts->isNotEmpty()) {
         $topologyPorts = $allAtlasPorts
             ->filter(fn ($port) => isset($port['slot'], $port['port']))
-            ->unique(fn ($port) => (int) ($port['olt_id'] ?? 0).'/'.(int) ($port['frame'] ?? 0).'/'.(int) ($port['olt_id'] ?? 0).'/'.(int) ($port['frame'] ?? 0).'/'.(int) $port['slot'].'/'.(int) $port['port'])
+            ->unique(fn ($port) => (int) ($port['olt_id'] ?? 0).'/'.(int) ($port['frame'] ?? 0).'/'.(int) $port['slot'].'/'.(int) $port['port'])
             ->values();
     }
 
