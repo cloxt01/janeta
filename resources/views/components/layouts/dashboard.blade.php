@@ -2989,17 +2989,20 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
         {{-- MAIN CONTENT --}}
         <main class="jn-main">
             @if($activeUiTheme === 'naruto')
-                <section class="jn-shinobi-worldbar" aria-label="Shinobi Network Operations">
+                <section class="jn-shinobi-worldbar" aria-label="JANETA Network Operations">
                     <div class="jn-world-brand">
-                        <img src="{{ asset('images/themes/naruto/sharingan.svg') }}?v=2" alt="" loading="eager">
-                        <div><div class="jn-world-kicker">KONOHA SHINOBI COMMAND</div><div class="jn-world-title">SHINOBI WORLD OPERATIONS</div><div class="jn-world-subtitle">WILL OF FIRE · CHAKRA · CONNECTIVITY</div></div>
+                        <span class="jn-world-emblem">
+                            <img src="{{ asset('images/themes/naruto/sharingan.svg') }}?v=3" alt="" loading="eager">
+                        </span>
+                        <div class="jn-world-copy">
+                            <span class="jn-world-eyebrow">JANGKAUNET · NETWORK INTELLIGENCE</span>
+                            <span class="jn-world-title">JANETA</span>
+                            <span class="jn-world-subtitle">NETWORK OPERATIONS CENTER</span>
+                        </div>
                     </div>
-                    <div class="jn-world-roster" aria-label="Shinobi roster">
-                        <span class="jn-world-character naruto"><b>火</b>NARUTO</span>
-                        <span class="jn-world-character sasuke"><b>写</b>SASUKE</span>
-                        <span class="jn-world-character itachi"><b>暁</b>ITACHI</span>
-                        <span class="jn-world-character kakashi"><b>忍</b>KAKASHI</span>
-                        <span class="jn-world-character akatsuki"><b>雲</b>AKATSUKI</span>
+                    <div class="jn-world-mark" aria-hidden="true">
+                        <span class="jn-world-mark-ring"></span>
+                        <img src="{{ asset('images/themes/naruto/konoha-mark.svg') }}?v=2" alt="">
                     </div>
                 </section>
             @endif
