@@ -168,3 +168,192 @@
 :root[data-ui-theme="naruto"] .jn-breadcrumb {color:#a2b2ca}
 :root[data-ui-theme="naruto"] .jn-card-title {color:#f1f5ff}
 :root[data-ui-theme="naruto"] .jn-card-description {color:#9aaac1}
+
+
+/* -------------------------------------------------------------------------
+   FULL CONTENT SKIN — applies to every authenticated JANETA page.
+   Keep the default theme untouched; scope every rule to Naruto mode.
+   ------------------------------------------------------------------------- */
+:root[data-ui-theme="naruto"] {
+    --jn-text-strong:#f1f5ff;
+    --jn-text-muted:#9aabc4;
+    --jn-muted:#9aabc4;
+    --jn-subtle:#71829c;
+    --jn-surface:#0d1726;
+    --jn-surface-2:#142238;
+    --jn-panel:#111c2d;
+    --jn-panel-hover:#192941;
+    --jn-primary:#164194;
+    --jn-primary-hover:#1d50ad;
+    --jn-accent:#f07818;
+    --jn-accent-soft:rgba(240,120,24,.14);
+    --jn-border:rgba(139,163,202,.22);
+    --jn-line-soft:rgba(139,163,202,.12);
+    --jn-focus:rgba(240,120,24,.42);
+    --jn-ok:#27c58b;
+    --jn-warn:#f0b44c;
+}
+:root[data-ui-theme="naruto"] .jn-main {
+    isolation:isolate;
+    min-height:calc(100vh - var(--jn-topbar-height));
+    padding-bottom:32px;
+    background:
+      radial-gradient(ellipse at 92% 2%,rgba(240,120,24,.075),transparent 34rem),
+      radial-gradient(ellipse at 8% 42%,rgba(22,65,148,.09),transparent 38rem);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(h1,h2,h3,h4) {
+    color:#f1f5ff;
+    text-shadow:0 1px 0 rgba(255,255,255,.025);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(p,label,small,th,td,span,div) {
+    scrollbar-color:#344966 transparent;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ci-page,.ia-page) {
+    color:#eaf1ff;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ci-stat,.ci-card,.ia-card,.ia-metric,.jn-card,.jn-section) {
+    background:linear-gradient(145deg,rgba(19,31,50,.97),rgba(11,20,34,.98))!important;
+    border-color:rgba(139,163,202,.2)!important;
+    box-shadow:0 10px 28px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.025);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ci-stat,.ia-metric,.jn-card) {
+    position:relative;
+    overflow:hidden;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ci-stat,.ia-metric,.jn-card)::before {
+    content:"";
+    position:absolute;
+    inset:0 auto 0 0;
+    width:2px;
+    background:linear-gradient(180deg,rgba(240,120,24,.8),rgba(22,65,148,.45));
+    opacity:.75;
+    pointer-events:none;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ci-title,.ia-title,.ci-stat-value,.ia-metric-value) {
+    color:#f4f7ff!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ci-kicker,.ia-kicker,.ci-subtitle,.ia-subtitle,.ci-stat-label,.ia-metric-label,.ia-metric-foot) {
+    color:#9aabc4!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ci-toolbar,.ia-toolbar,.ia-card-head,.ci-pagination) {
+    border-color:rgba(139,163,202,.17)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ci-table,.ia-table,table) {
+    color:#dce7f8;
+    border-color:rgba(139,163,202,.16);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ci-table th,.ia-table th,table thead th) {
+    background:rgba(22,65,148,.17)!important;
+    color:#aebfda!important;
+    border-color:rgba(139,163,202,.2)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ci-table td,.ia-table td,table tbody td) {
+    border-color:rgba(139,163,202,.12)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ci-table tbody tr:hover,.ia-table tbody tr:hover,table tbody tr:hover) {
+    background:rgba(240,120,24,.055)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(input,select,textarea,.ci-input,.ia-search input) {
+    background:#0a1423!important;
+    color:#edf3ff!important;
+    border-color:rgba(139,163,202,.26)!important;
+    accent-color:#f07818;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(input,select,textarea)::placeholder {
+    color:#71829c!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(input:focus,select:focus,textarea:focus,.ci-input:focus,.ia-search input:focus) {
+    outline:none!important;
+    border-color:#f07818!important;
+    box-shadow:0 0 0 3px rgba(240,120,24,.14)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(button,.ci-button,.ci-open,.ia-period button,.ia-search button) {
+    transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(button[type="submit"],.ci-button,.jn-btn-primary) {
+    background:linear-gradient(110deg,#164194,#2056ad)!important;
+    color:#fff!important;
+    border:1px solid rgba(113,157,232,.42)!important;
+    box-shadow:0 5px 16px rgba(22,65,148,.2);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(button[type="submit"],.ci-button,.jn-btn-primary):hover {
+    background:linear-gradient(110deg,#1d50ad,#245bb3)!important;
+    border-color:rgba(240,120,24,.55)!important;
+    box-shadow:0 0 0 2px rgba(240,120,24,.1),0 7px 20px rgba(0,0,0,.22);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ci-open,.ia-period button,.ia-search button) {
+    background:#142238!important;
+    color:#dce7f8!important;
+    border-color:rgba(139,163,202,.24)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ci-open:hover,.ia-period button:hover,.ia-search button:hover,.ia-period button.active) {
+    background:rgba(240,120,24,.13)!important;
+    color:#ffc18f!important;
+    border-color:rgba(240,120,24,.55)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(a:not([class*="bg-"])) {
+    text-decoration-color:rgba(240,120,24,.35);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.rounded-xl,.rounded-2xl,.rounded-lg) {
+    border-color:rgba(139,163,202,.19);
+}
+:root[data-ui-theme="naruto"] .jn-main :where([class*="bg-[#1c1c1c]"],[class*="bg-[#202020]"],[class*="bg-[#222222]"],[class*="bg-[#242424]"],[class*="bg-[#252525]"]) {
+    background-color:#111c2d!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where([class*="border-[#2e2e2e]"],[class*="border-[#363636]"],[class*="border-[#3a3a3a]"]) {
+    border-color:rgba(139,163,202,.2)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where([class*="text-[#f2f2f2]"],[class*="text-[#ededed]"],[class*="text-[#d0d0d0]"]) {
+    color:#edf3ff!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where([class*="text-[#8a8a8a]"],[class*="text-[#777]"],[class*="text-[#999]"]) {
+    color:#91a3be!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ia-track) {
+    background-color:#0a1423;
+    border-color:rgba(139,163,202,.24);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ia-segment) {
+    box-shadow:0 0 12px rgba(227,93,104,.25);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ia-segment.ongoing) {
+    box-shadow:0 0 12px rgba(240,180,76,.22);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ia-segment.recovered) {
+    box-shadow:0 0 12px rgba(39,197,139,.22);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ci-status,.badge,.jn-badge) {
+    border-color:rgba(139,163,202,.24);
+    background:#142238;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.shadow-xl,.shadow-2xl) {
+    box-shadow:0 24px 70px rgba(0,0,0,.48)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.bg-black\/65,.bg-black\/70) {
+    background-color:rgba(2,6,14,.82)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.jn-pagination a,.pagination a) {
+    color:#c6d5eb;
+    border-color:rgba(139,163,202,.2);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.jn-pagination a:hover,.pagination a:hover) {
+    color:#ffc18f;
+    border-color:#f07818;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.ci-empty,.ia-empty-timeline) {
+    color:#9aabc4;
+    border-color:rgba(139,163,202,.24);
+    background:rgba(13,23,38,.55);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(svg) {
+    flex-shrink:0;
+}
+:root[data-ui-theme="naruto"] ::-webkit-scrollbar-thumb {
+    background:linear-gradient(180deg,#344e73,#1b2b43);
+    border:2px solid transparent;
+    background-clip:padding-box;
+    border-radius:20px;
+}
+@media(max-width:760px) {
+    :root[data-ui-theme="naruto"] .jn-main {padding-left:12px;padding-right:12px}
+}
