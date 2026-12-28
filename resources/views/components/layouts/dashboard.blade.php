@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-ui-theme="{{ auth()->user()?->ui_theme ?? 'default' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,6 +14,9 @@
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if(auth()->user()?->ui_theme === 'naruto')
+        <link rel="stylesheet" href="{{ asset('css/themes/naruto.css') }}?v=1">
+    @endif
 
     <script>
         (() => {
