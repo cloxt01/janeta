@@ -69,8 +69,19 @@ document.querySelectorAll('[data-network-intelligence]').forEach(root => {
         // Read it first so the inspector still works if SVG data attributes are stale.
         const directoryRow = rows.get(key(node.dataset.slot, node.dataset.port));
         const coverageSource = directoryRow || node;
+        const branchName = String(coverageSource.dataset.branchName || '').trim();
+        const branchCode = String(coverageSource.dataset.branchCode || '').trim();
+        const latitude = coverageSource.dataset.branchLatitude;
+        const longitude = coverageSource.dataset.branchLongitude;
+        const hasBranchCoordinates = latitude !== undefined && latitude !== '' && longitude !== undefined && longitude !== '';
+        const branchLocation = hasBranchCoordinates
+            ? Number(latitude).toFixed(7) + ', ' + Number(longitude).toFixed(7)
+            : 'Koordinat belum tersedia di Billing';
+        const oltBranch = branchName
+            ? branchName + (branchCode ? ' · ' + branchCode : '') + ' · ' + branchLocation
+            : '';
         const coverage = {
-            branches: coverageSource.dataset.coverageBranches,
+            branches: [coverageSource.dataset.coverageBranches, oltBranch ? 'OLT Branch: ' + oltBranch : ''].filter(Boolean).join(' | '),
             cities: coverageSource.dataset.coverageCities,
             kelurahans: coverageSource.dataset.coverageKelurahans,
             areas: coverageSource.dataset.coverageAreas,

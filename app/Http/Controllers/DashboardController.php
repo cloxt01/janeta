@@ -303,8 +303,56 @@ class DashboardController extends Controller
         $scan = $this->attachPortCoverage($scan, $olt->id, $frame);
         $scan = $this->attachPortRkLocations($scan, $olt->id, $frame);
         $scan = $this->attachPortOntDetails($scan, $olt->id, $frame);
+        $scan = $this->attachOltBranchLocation($scan, $olt);
 
         return [$scan, null];
+    }
+
+    /**
+     * Attach the OLT's own Billing branch location to every port.
+     * Branch coordinates come from radius.hris_branch.lat/lon, never from tbl_rk.
+     */
+    protected function attachOltBranchLocation(array $scan, Olt $olt): array
+    {
+        $branch = null;
+
+        if (filled($olt->branch_id)) {
+            try {
+                $record = DB::connection('billing')
+                    ->table('hris_branch')
+                    ->where('id', (int) $olt->branch_id)
+                    ->first(['id', 'branch_code', 'branch_name', 'lat', 'lon']);
+
+                if ($record) {
+                    $latitude = is_numeric($record->lat) ? (float) $record->lat : null;
+                    $longitude = is_numeric($record->lon) ? (float) $record->lon : null;
+                    $validCoordinates = $latitude !== null && $longitude !== null
+                        && $latitude >= -90 && $latitude <= 90
+                        && $longitude >= -180 && $longitude <= 180;
+
+                    $branch = [
+                        'id' => (int) $record->id,
+                        'code' => $record->branch_code,
+                        'name' => $record->branch_name,
+                        'latitude' => $validCoordinates ? $latitude : null,
+                        'longitude' => $validCoordinates ? $longitude : null,
+                    ];
+                }
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        $scan['branch'] = $branch;
+        foreach ($scan['slots'] as &$slotScan) {
+            foreach ($slotScan['ports'] as &$port) {
+                $port['branch'] = $branch;
+            }
+            unset($port);
+        }
+        unset($slotScan);
+
+        return $scan;
     }
 
     /**

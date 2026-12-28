@@ -23,6 +23,7 @@ class AtlasController extends Controller
         // Resolve OLT -> Billing branch coordinates from radius.hris_branch.
         // hris_branch stores coordinates in lat/lon (varchar) fields, not latitude/longitude.
         $branchLocations = collect();
+        $billingBranches = collect();
         $branchIds = $monitorOlts->pluck('branch_id')->filter()->unique()->values();
         if ($branchIds->isNotEmpty()) {
             try {
@@ -97,12 +98,30 @@ class AtlasController extends Controller
                 'error' => $error,
             ];
 
+            $branchRecord = filled($olt->branch_id)
+                ? ($billingBranches->get((int) $olt->branch_id) ?? null)
+                : null;
+            $branchInfo = $branchRecord ? [
+                'id' => (int) $branchRecord->id,
+                'code' => $branchRecord->branch_code,
+                'name' => $branchRecord->branch_name,
+                'latitude' => is_numeric($branchRecord->lat) ? (float) $branchRecord->lat : null,
+                'longitude' => is_numeric($branchRecord->lon) ? (float) $branchRecord->lon : null,
+            ] : null;
+
+            if (is_array($scan)) {
+                $scan['branch'] = $branchInfo;
+            }
+
+            $topologyPanels[count($topologyPanels) - 1]['scan'] = $scan;
+
             foreach (($scan['slots'] ?? []) as $slotScan) {
                 foreach (($slotScan['ports'] ?? []) as $port) {
                     $atlasPorts->push([
                         ...$port,
                         'olt_id' => (int) $olt->id,
                         'olt_name' => (string) $olt->name,
+                        'branch' => $branchInfo,
                         'frame' => $frame,
                         'slot' => (int) ($slotScan['slot'] ?? $port['slot'] ?? 0),
                     ]);
