@@ -52,9 +52,8 @@
 :root[data-ui-theme="naruto"] .jn-main {position:relative}
 :root[data-ui-theme="naruto"] .jn-main::before {
     content:"";position:fixed;pointer-events:none;z-index:0;right:24px;bottom:18px;
-    width:180px;height:180px;opacity:.045;border:2px solid #f07818;border-radius:50%;
-    box-shadow:inset 0 0 0 14px #f07818;
-    mask-image:linear-gradient(135deg,transparent 8%,#000 48%,transparent 92%);
+    width:210px;height:210px;opacity:.065;background:url("/images/themes/naruto/leaf-crest.svg") center/contain no-repeat;
+    filter:drop-shadow(0 0 22px rgba(240,120,24,.22));
 }
 :root[data-ui-theme="naruto"] .jn-main>* {position:relative;z-index:1}
 :root[data-ui-theme="naruto"] .jn-main [class*="rounded-xl"],
