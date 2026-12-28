@@ -26,6 +26,14 @@
     $customerId = $ont['customerId'] ?? $ont['idcust'] ?? '-';
     $customerName = $ont['customerName'] ?? '-';
 
+    // Shared persisted topology: ONT -> port -> Billing RK -> OLT -> branch.
+    $topology = is_array($ont['topology'] ?? null) ? $ont['topology'] : [];
+    $topologyStatus = $topology['mapping_status'] ?? 'unavailable';
+    $distributionName = $topology['distribution'] ?? null;
+    $rk = is_array($topology['rk'] ?? null) ? $topology['rk'] : null;
+    $branch = is_array($topology['branch'] ?? null) ? $topology['branch'] : null;
+
+
     $modemImagePath = $type
         ? public_path('images/modem/' . basename($type) . '.png')
         : null;
@@ -483,6 +491,48 @@
         </div>
 
         <div class="p-5">
+
+            {{-- PERSISTED NETWORK TOPOLOGY --}}
+            <section class="mb-5 rounded-xl border border-[#303744] bg-[#171d27] p-4">
+                <div class="mb-3 flex items-center justify-between gap-3">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-[#dbe5f5]">Jalur Distribusi Jaringan</h3>
+                    <span class="rounded-full px-2.5 py-1 text-[10px] font-semibold
+                        {{ $topologyStatus === 'connected' ? 'bg-[#14281d] text-[#4cd286]' : 'bg-[#2a2417] text-[#e0b155]' }}">
+                        {{ $topologyStatus === 'connected' ? 'MAPPING TERHUBUNG' : 'MAPPING PERLU DIPERIKSA' }}
+                    </span>
+                </div>
+
+                <div class="grid gap-3 md:grid-cols-3">
+                    <div class="rounded-lg border border-[#303744] bg-[#202936] p-3">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider text-[#8998ad]">RK / Distribution</div>
+                        <div class="mt-1 text-sm font-semibold text-white">{{ $distributionName ?: 'Deskripsi port belum tersedia' }}</div>
+                        @if($rk)
+                            <div class="mt-1 text-[11px] text-[#aab8ca]">{{ $rk['name'] }} · RK ID {{ $rk['id'] }}</div>
+                            <div class="mt-1 text-[10px] text-[#8998ad]">{{ $rk['location'] ?: 'Lokasi tidak dicantumkan' }}</div>
+                            <div class="mt-2 font-mono text-[10px] text-[#8fb6e8]">{{ number_format($rk['latitude'], 7) }}, {{ number_format($rk['longitude'], 7) }}</div>
+                        @elseif($topologyStatus === 'billing_rk_missing')
+                            <div class="mt-1 text-[11px] text-[#e0b155]">RK ID {{ $topology['rk_id'] ?? '-' }} tidak ditemukan di Billing.</div>
+                        @elseif($topologyStatus === 'olt_mismatch')
+                            <div class="mt-1 text-[11px] text-[#e0b155]">RK ditemukan, tetapi relasi id_olt tidak cocok dengan OLT ini.</div>
+                        @else
+                            <div class="mt-1 text-[11px] text-[#8998ad]">Mapping RK untuk port ini belum tersedia.</div>
+                        @endif
+                    </div>
+
+                    <div class="rounded-lg border border-[#303744] bg-[#202936] p-3">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider text-[#8998ad]">OLT / Access</div>
+                        <div class="mt-1 text-sm font-semibold text-white">{{ $topology['olt']['name'] ?? $olt }}</div>
+                        <div class="mt-1 text-[11px] text-[#aab8ca]">Frame {{ $frame }} · Slot {{ $slot }} · Port {{ $port }}</div>
+                        <div class="mt-1 text-[11px] text-[#8998ad]">Branch ID {{ $branch['id'] ?? '—' }}</div>
+                    </div>
+
+                    <div class="rounded-lg border border-[#303744] bg-[#202936] p-3">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider text-[#8998ad]">Branch / Area</div>
+                        <div class="mt-1 text-sm font-semibold text-white">{{ $branch['name'] ?? 'Branch belum terhubung' }}</div>
+                        <div class="mt-1 text-[11px] text-[#8998ad]">Koordinat branch tidak ditampilkan jika belum tersedia pada sumber data.</div>
+                    </div>
+                </div>
+            </section>
 
             {{-- DIAGRAM --}}
             <div class="ont-stage" id="ontStage">
