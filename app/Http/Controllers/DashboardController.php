@@ -550,9 +550,11 @@ class DashboardController extends Controller
             try {
                 $customers = DB::connection('billing')
                     ->table('tbl_customers as c')
+                    // Billing sub-area IDs are globally unique. Do not require the
+                    // customer's area_id to match: legacy customer rows can have a
+                    // stale/missing area_id while sub_area_id is still correct.
                     ->leftJoin('tbl_area_sub as sa', function ($join): void {
-                        $join->on(DB::raw('CAST(c.sub_area_id AS UNSIGNED)'), '=', 'sa.id')
-                            ->on(DB::raw('CAST(c.area_id AS UNSIGNED)'), '=', 'sa.area_id');
+                        $join->on(DB::raw('CAST(c.sub_area_id AS UNSIGNED)'), '=', 'sa.id');
                     })
                     ->whereIn('c.customer_id', $customerIds)
                     ->get([
