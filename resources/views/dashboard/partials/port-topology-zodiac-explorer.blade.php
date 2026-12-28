@@ -175,7 +175,7 @@
     <header class="jn-zodiac-explorer-head">
         <div>
             <div class="jn-zodiac-kicker">GEOGRAPHIC NETWORK TOPOLOGY · {{ $selectedOlt?->name ?? $monitorScan['olt'] }}</div>
-            <h3 class="jn-zodiac-title">Topology Zodiac <span>· Geographic constellation</span></h3>
+            <h3 class="jn-zodiac-title">Atlas <span>· Geographic network intelligence</span></h3>
             <p class="jn-zodiac-subtitle">Peta hubungan OLT dengan area, kelurahan, dan sub-area. Pilih node untuk memperdalam wilayah.</p>
         </div>
         <div class="jn-zodiac-actions">
@@ -347,6 +347,7 @@ document.addEventListener('DOMContentLoaded', () => {
    const polygon=L.polygon(points,{color,weight:2,opacity:.95,fillColor:color,fillOpacity:ports.length?.28:.10}).addTo(areaLayer);
    polygon.bindTooltip(esc(area.name),{sticky:true});
    polygon.bindPopup(popupHtml(area.name,area.billingSubAreaName?'Sub-area: '+area.billingSubAreaName+' · Area: '+(area.billingAreaName||'-')+' (ID '+area.billingAreaId+')':'Belum dipetakan ke sub-area Billing',area.source||'Area coordinates',ports,area.billingSubAreaId||null),{maxWidth:480,minWidth:300,autoPan:true});
+   polygon.on('click',()=>map.fitBounds(polygon.getBounds(),{padding:[56,56],maxZoom:17}));
    polygon.on('mouseover',()=>polygon.setStyle({weight:3,fillOpacity:.4}));
    polygon.on('mouseout',()=>polygon.setStyle({weight:2,fillOpacity:ports.length?.28:.10}));
   });
