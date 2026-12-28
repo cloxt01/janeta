@@ -1936,3 +1936,92 @@
     :root[data-ui-theme="naruto"] .jn-fire-spark,
     :root[data-ui-theme="naruto"] .jn-fire-burst {display:none!important}
 }
+
+
+/* STAT CARD IGNITION — flame spreads across a metric card on hover */
+:root[data-ui-theme="naruto"] .jn-main :where(
+    .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
+) {
+    isolation:isolate;
+    overflow:hidden;
+    transition:transform .28s ease,border-color .3s ease,box-shadow .3s ease,background .3s ease;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(
+    .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
+)::before {
+    content:"";
+    position:absolute;
+    z-index:0;
+    inset:auto -18% -75% -18%;
+    height:125%;
+    pointer-events:none;
+    opacity:0;
+    transform:scale(.28, .18) rotate(-5deg);
+    transform-origin:50% 100%;
+    border-radius:48% 52% 0 0;
+    background:
+      radial-gradient(ellipse at 50% 100%,rgba(255,244,190,.94) 0%,rgba(255,174,65,.82) 13%,rgba(255,91,27,.58) 34%,rgba(194,39,24,.26) 56%,transparent 76%),
+      linear-gradient(0deg,rgba(225,54,25,.2),transparent 72%);
+    filter:blur(9px);
+    mix-blend-mode:screen;
+    transition:opacity .22s ease;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(
+    .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
+)::after {
+    content:"";
+    position:absolute;
+    z-index:0;
+    inset:0;
+    pointer-events:none;
+    opacity:0;
+    background:
+      radial-gradient(ellipse at 8% 100%,rgba(255,119,36,.22),transparent 54%),
+      radial-gradient(ellipse at 92% 100%,rgba(222,49,26,.16),transparent 48%);
+    transition:opacity .28s ease;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(
+    .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
+)>* {
+    position:relative;
+    z-index:1;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(
+    .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
+):hover {
+    transform:translateY(-3px);
+    border-color:rgba(255,125,53,.72)!important;
+    background:linear-gradient(145deg,rgba(47,29,31,.98),rgba(22,20,29,.98))!important;
+    box-shadow:0 0 0 1px rgba(255,115,42,.12),0 10px 34px rgba(216,57,25,.2),0 0 28px rgba(255,103,36,.13),inset 0 0 24px rgba(255,102,36,.07)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(
+    .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
+):hover::before {
+    opacity:.95;
+    animation:jnStatFlameSpread .72s cubic-bezier(.2,.72,.25,1) forwards,jnStatFlameFlicker 1.35s ease-in-out .72s infinite alternate;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(
+    .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
+):hover::after {opacity:1}
+:root[data-ui-theme="naruto"] .jn-main :where(
+    .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
+):hover :where(h1,h2,h3,strong,b,.ci-stat-value,.ia-metric-value) {
+    text-shadow:0 0 12px rgba(255,132,62,.24);
+}
+@keyframes jnStatFlameSpread {
+    0% {transform:scale(.22,.12) rotate(-7deg);filter:blur(13px)}
+    58% {transform:scale(1.08,.9) rotate(2deg);filter:blur(8px)}
+    100% {transform:scale(1,1) rotate(0);filter:blur(9px)}
+}
+@keyframes jnStatFlameFlicker {
+    0% {filter:blur(9px) brightness(.9);transform:scale(1,1) skewX(-1deg)}
+    100% {filter:blur(7px) brightness(1.22);transform:scale(1.03,1.06) skewX(1deg)}
+}
+@media(prefers-reduced-motion:reduce) {
+    :root[data-ui-theme="naruto"] .jn-main :where(.ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]) {
+        transition:none!important;
+    }
+    :root[data-ui-theme="naruto"] .jn-main :where(.ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]):hover::before {
+        animation:none!important;transform:scale(1);opacity:.55;
+    }
+}
