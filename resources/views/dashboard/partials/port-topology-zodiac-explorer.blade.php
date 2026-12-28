@@ -174,7 +174,7 @@
 <section class="jn-zodiac-explorer" data-zodiac-explorer>
     <header class="jn-zodiac-explorer-head">
         <div>
-            <div class="jn-zodiac-kicker">GEOGRAPHIC NETWORK TOPOLOGY · {{ $selectedOlt?->name ?? $monitorScan['olt'] }}</div>
+            <div class="jn-zodiac-kicker">GEOGRAPHIC NETWORK TOPOLOGY · {{ $selectedOlt?->name ?? data_get($monitorScan ?? [], 'olt', 'OLT') }}</div>
             <h3 class="jn-zodiac-title">Atlas <span>· Geographic network intelligence</span></h3>
             <p class="jn-zodiac-subtitle">Peta hubungan OLT dengan area, kelurahan, dan sub-area. Pilih node untuk memperdalam wilayah.</p>
         </div>
@@ -219,7 +219,7 @@
         </div>
         <aside class="jn-zodiac-inspector" data-zodiac-inspector>
             <div class="jn-zodiac-inspector-kicker">NETWORK INSPECTOR</div>
-            <strong class="jn-zodiac-inspector-name" data-zodiac-inspector-name>{{ $selectedOlt?->name ?? $monitorScan['olt'] }}</strong>
+            <strong class="jn-zodiac-inspector-name" data-zodiac-inspector-name>{{ $selectedOlt?->name ?? data_get($monitorScan ?? [], 'olt', 'OLT') }}</strong>
             <p class="jn-zodiac-inspector-hint" data-zodiac-inspector-hint>Pilih node pada peta untuk melihat ringkasan wilayah.</p>
             <div class="jn-zodiac-inspector-stats" data-zodiac-inspector-stats></div>
         </aside>
@@ -391,7 +391,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const html=(tag,cls,txt)=>{const n=document.createElement(tag);n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
         const statBox=(label,value)=>{const n=html('div','jn-zodiac-stat');n.append(html('strong','',fmt(value)),html('span','',label));return n;};
         function updateInspector(node,label,ports){
-            const s=stats(ports);inspectorName.textContent=node?.name||'{{ addslashes($selectedOlt?->name ?? $monitorScan['olt']) }}';
+            const s=stats(ports);inspectorName.textContent=node?.name||'{{ addslashes($selectedOlt?->name ?? data_get($monitorScan ?? [], 'olt', 'OLT')) }}';
             inspectorHint.textContent=node?'Ringkasan cakupan '+label.toLowerCase()+'. Klik node berikutnya untuk memperdalam topologi.':'Pilih node pada peta untuk melihat ringkasan wilayah.';
             inspectorStats.replaceChildren(statBox('Pelanggan',s.customers),statBox('Total ONT',s.ont),statBox('Online',s.online),statBox('Offline',s.offline),statBox('LOS',s.los),statBox('Port',ports.length));
         }
@@ -405,7 +405,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         function render(animate=false){
             renderCrumbs();svg.replaceChildren();
-            const depth=path.length,oltName='{{ addslashes($selectedOlt?->name ?? $monitorScan['olt']) }}';
+            const depth=path.length,oltName='{{ addslashes($selectedOlt?->name ?? data_get($monitorScan ?? [], 'olt', 'OLT')) }}';
             const bg=el('g',{'class':'map-links'+(animate?' enter':'')});svg.append(bg);
             const core=el('g');core.append(el('circle',{cx:550,cy:68,r:43,'class':'olt-ring'}),el('circle',{cx:550,cy:68,r:30,'class':'olt-core'}),el('text',{x:550,y:64,'text-anchor':'middle','class':'olt-label'},'OLT'),el('text',{x:550,y:82,'text-anchor':'middle','class':'olt-name'},oltName));svg.append(core);
             let nodes=data,label='AREA',parentName=oltName;
