@@ -27,7 +27,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @if($activeUiTheme === 'naruto')
-        <link rel="stylesheet" href="{{ asset('css/themes/naruto.css') }}?v=6">
+        <link rel="stylesheet" href="{{ asset('css/themes/naruto.css') }}?v=5">
     @endif
 
     <script>
