@@ -1020,3 +1020,26 @@
     :root[data-ui-theme="naruto"] .jn-loader-eye {width:88px;height:88px}
     :root[data-ui-theme="naruto"] .jn-loader-eye img {width:80px;height:80px}
 }
+
+
+/* Slow ember field: a restrained flame-like pulse across the full workspace. */
+:root[data-ui-theme="naruto"] body::after {
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    opacity:.16;
+    mix-blend-mode:screen;
+    background-image:
+      radial-gradient(circle,rgba(255,147,82,.9) 0 1px,transparent 2px),
+      radial-gradient(circle,rgba(228,49,37,.75) 0 1px,transparent 2px),
+      radial-gradient(circle,rgba(255,189,112,.62) 0 1px,transparent 2px);
+    background-size:190px 230px,270px 310px,340px 280px;
+    background-position:15px 25px,80px 110px,170px 60px;
+    animation:jnEmberRise 18s ease-in-out infinite;
+}
+@keyframes jnEmberRise {
+    0%,100% {transform:translate3d(0,0,0);opacity:.1}
+    50% {transform:translate3d(2px,-34px,0);opacity:.24}
+}
