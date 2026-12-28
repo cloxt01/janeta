@@ -2374,3 +2374,161 @@
     radial-gradient(ellipse at 92% 2%,rgba(233,120,45,.045),transparent 34rem),
     radial-gradient(ellipse at 8% 42%,rgba(22,65,148,.085),transparent 38rem)!important;
 }
+
+
+/* ==========================================================================
+   PAGE PARITY PASS — Dashboard, Downtime History, Atlas / topology widgets.
+   Normalize local Blade/Tailwind styles that bypass the shared theme tokens.
+   ========================================================================== */
+:root[data-ui-theme="naruto"] {
+  --jn-amber:#e9782d;
+  --jn-amber-soft:rgba(233,120,45,.14);
+  --jn-red:#ef626c;
+  --jn-red-soft:rgba(239,98,108,.14);
+}
+/* Shared hover language: cool blue surfaces with a restrained chakra edge. */
+:root[data-ui-theme="naruto"] .jn-main :where(
+  a,button,[role="button"],summary,
+  .cd-stat,.cd-panel,.jn-constellation-area-node,.jn-zodiac-area,
+  .jn-zodiac-subarea,.jn-constellation-detail
+) {
+  transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(
+  a,button,[role="button"],summary
+):focus-visible {
+  outline:2px solid rgba(233,120,45,.75)!important;
+  outline-offset:2px!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(
+  .cd-stat,.cd-panel,.jn-zodiac-area,.jn-zodiac-subarea,.jn-constellation-detail
+) {
+  background:linear-gradient(145deg,#131f32 0%,#0e1929 100%)!important;
+  border-color:var(--jn-border)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.025);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.cd-stat,.jn-zodiac-area,.jn-zodiac-subarea):hover {
+  border-color:rgba(233,120,45,.42)!important;
+  box-shadow:0 0 0 1px rgba(233,120,45,.08),0 9px 24px rgba(0,0,0,.22),0 0 18px rgba(233,120,45,.07)!important;
+  transform:translateY(-1px);
+}
+/* Dashboard heading and metrics: remove stray emerald/gray utility accents. */
+:root[data-ui-theme="naruto"] .jn-main :where(.text-emerald-400,.text-emerald-300) {
+  color:#e9a06e!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.text-slate-100,.text-slate-200,.text-slate-300) {
+  color:#dce7f8!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.text-slate-400,.text-slate-500,.text-slate-600) {
+  color:#91a3be!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where([class*="border-white/"],[class*="border-slate-"]) {
+  border-color:rgba(143,166,202,.2)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where([class*="hover:border-blue-"]:hover,[class*="hover:border-slate-"]:hover,[class*="hover:border-white/"]:hover) {
+  border-color:rgba(233,120,45,.52)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where([class*="hover:bg-blue-"]:hover,[class*="hover:bg-slate-"]:hover,[class*="hover:bg-white/"]:hover) {
+  background-color:rgba(233,120,45,.09)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where([class*="hover:text-white"]:hover,[class*="hover:text-slate-"]:hover) {
+  color:#fff0df!important;
+}
+/* Dashboard controls and action links retain JANETA blue; chakra is hover-only. */
+:root[data-ui-theme="naruto"] .jn-main :where(.jn-panel button,.jn-panel a,.jn-main header a) {
+  border-color:rgba(143,166,202,.22);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.jn-panel button:hover,.jn-panel a:hover,.jn-main header a:hover) {
+  border-color:rgba(233,120,45,.48)!important;
+  box-shadow:0 0 0 2px rgba(233,120,45,.07);
+}
+/* Customer Downtime History local component skin. */
+:root[data-ui-theme="naruto"] .jn-main .cd-page {color:var(--jn-text)!important}
+:root[data-ui-theme="naruto"] .jn-main .cd-stat,
+:root[data-ui-theme="naruto"] .jn-main .cd-panel {
+  background:linear-gradient(145deg,#131f32,#0e1929)!important;
+  border:1px solid var(--jn-border)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main .cd-filters {
+  background:rgba(10,20,35,.72)!important;
+  border-bottom:1px solid var(--jn-border)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main .cd-filters :where(input,select) {
+  background:#0a1423!important;color:var(--jn-text)!important;
+  border:1px solid rgba(143,166,202,.24)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main .cd-filters :where(input,select):hover {
+  border-color:rgba(233,120,45,.48)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main .cd-filters button {
+  background:linear-gradient(110deg,#164194,#1d50ad)!important;
+  border:1px solid rgba(111,157,237,.36)!important;
+  color:#fff!important;
+}
+:root[data-ui-theme="naruto"] .jn-main .cd-filters button:hover {
+  background:linear-gradient(110deg,#1d50ad,#245bb3)!important;
+  border-color:rgba(233,120,45,.6)!important;
+  box-shadow:0 0 0 2px rgba(233,120,45,.09);
+}
+:root[data-ui-theme="naruto"] .jn-main .cd-table thead {
+  background:rgba(22,65,148,.16)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main .cd-table th {
+  color:#aebfda!important;border-color:var(--jn-border)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main .cd-table td {
+  border-color:rgba(143,166,202,.12)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main .cd-table tbody tr {
+  transition:background-color .18s ease;
+}
+:root[data-ui-theme="naruto"] .jn-main .cd-table tbody tr:hover {
+  background:rgba(233,120,45,.065)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main .cd-pill {
+  border:1px solid transparent;
+}
+:root[data-ui-theme="naruto"] .jn-main .cd-open {
+  color:#ff9aa1!important;background:rgba(239,98,108,.12)!important;
+  border-color:rgba(239,98,108,.22)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main .cd-done {
+  color:#54d9a5!important;background:rgba(39,197,139,.12)!important;
+  border-color:rgba(39,197,139,.22)!important;
+}
+/* Atlas / topology: replace hardcoded default-blue accents with chakra focus.
+   Operational status dots remain green / amber / red by design. */
+:root[data-ui-theme="naruto"] .jn-main .jn-constellation {
+  background:radial-gradient(ellipse at 50% 45%,rgba(22,65,148,.12),transparent 66%),#101a2a!important;
+  border-color:var(--jn-border)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.jn-constellation-area-link) {
+  stroke:#d98a55!important;stroke-opacity:.52!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.jn-constellation-area-box) {
+  stroke:rgba(143,166,202,.52)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.jn-constellation-area-node:hover .jn-constellation-area-box,.jn-constellation-area-node:focus .jn-constellation-area-box,.jn-constellation-area-node.selected .jn-constellation-area-box) {
+  stroke:#f09a5b!important;stroke-width:2.4!important;
+  filter:drop-shadow(0 0 5px rgba(233,120,45,.35));
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.jn-constellation-node.selected .jn-constellation-hit,.jn-constellation-node:focus .jn-constellation-hit) {
+  stroke:#f09a5b!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.jn-constellation-open-directory:hover) {
+  color:#ffb77f!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.jn-constellation-core) {
+  fill:#164194!important;stroke:#79a8f5!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.jn-constellation-core-ring) {
+  stroke:#4b83d5!important;stroke-opacity:.45!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.jn-zodiac-kelurahan) {
+  border-left-color:var(--jn-accent)!important;
+}
+@media(prefers-reduced-motion:reduce) {
+  :root[data-ui-theme="naruto"] .jn-main :where(.cd-stat,.cd-panel,.jn-zodiac-area,.jn-zodiac-subarea,.jn-constellation-detail) {
+    transition:none!important;
+  }
+}
