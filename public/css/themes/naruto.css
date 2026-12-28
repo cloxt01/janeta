@@ -2190,3 +2190,9 @@
 @media(prefers-reduced-motion:reduce) {
     :root[data-ui-theme="naruto"] .jn-fire-particles {display:none!important}
 }
+
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active::after,
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary::after {
+    content:none!important;
+    display:none!important;
+}
