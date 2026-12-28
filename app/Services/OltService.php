@@ -1028,6 +1028,7 @@ class OltService
             'lastDownCause' => $infoValue('/Last\s+down\s+cause\s*:\s*([^\r\n]+)/i'),
             'lastDownTime' => $this->normalizeDateTime($infoValue('/Last\s+down\s+time\s*:\s*([^\r\n]+)/i')),
             'lastUpTime' => $this->normalizeDateTime($infoValue('/Last\s+up\s+time\s*:\s*([^\r\n]+)/i')),
+            'topology' => app(\App\Services\OntTopologyResolver::class)->resolve($data),
         ]);
     }
 
