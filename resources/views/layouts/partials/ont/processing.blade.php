@@ -19,25 +19,49 @@
     </div>
 
     <section class="ont-processing__stage" aria-live="polite">
-        <div id="videoWrap" class="ont-processing__video-wrap{{ ($activeUiTheme ?? 'default') === 'naruto' ? ' ont-processing__video-wrap--naruto' : '' }}">
-            <video
-                id="processingVideo"
-                class="ont-processing__video"
-                autoplay
-                muted
-                loop
-                playsinline
-                preload="metadata"
-                disablepictureinpicture
-                aria-label="Animasi loading JANETA"
-            >
-                <source src="{{ asset(($activeUiTheme ?? 'default') === 'naruto' ? 'videos/naruto-run-loader.mp4' : 'videos/jangkau-loading.mp4') }}" type="video/mp4">
-            </video>
-            <div id="processingVideoFallback" class="ont-processing__video-fallback" hidden>
-                <i data-lucide="loader-circle" class="h-8 w-8"></i>
-                <span>Memproses permintaan…</span>
+        @if(($activeUiTheme ?? 'default') === 'naruto')
+            {{-- Gunakan runner/video/chakra yang sama dengan global Naruto loader. --}}
+            <div id="videoWrap" class="jn-loader-runner ont-processing__video-wrap--naruto">
+                <video
+                    id="processingVideo"
+                    class="jn-loader-naruto"
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    preload="auto"
+                    disablepictureinpicture
+                    aria-label="Animasi Naruto JANETA"
+                >
+                    <source src="{{ asset('videos/naruto-run-loader.mp4') }}" type="video/mp4">
+                </video>
+                <span class="jn-loader-chakra" aria-hidden="true"></span>
+                <div id="processingVideoFallback" class="ont-processing__video-fallback" hidden>
+                    <i data-lucide="loader-circle" class="h-8 w-8"></i>
+                    <span>Memproses permintaan…</span>
+                </div>
             </div>
-        </div>
+        @else
+            <div id="videoWrap" class="ont-processing__video-wrap">
+                <video
+                    id="processingVideo"
+                    class="ont-processing__video"
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                    disablepictureinpicture
+                    aria-label="Animasi loading JANETA"
+                >
+                    <source src="{{ asset('videos/jangkau-loading.mp4') }}" type="video/mp4">
+                </video>
+                <div id="processingVideoFallback" class="ont-processing__video-fallback" hidden>
+                    <i data-lucide="loader-circle" class="h-8 w-8"></i>
+                    <span>Memproses permintaan…</span>
+                </div>
+            </div>
+        @endif
 
         <h2 id="stageTitle" class="ont-processing__title">Mengirim request ke JANETA</h2>
         <p id="stageMessage" class="ont-processing__message">Request sedang dikirim dan divalidasi.</p>
@@ -223,25 +247,24 @@
         background:transparent;
     }
 
+    /* ONT lookup reuses the exact runner/video/chakra classes from global Naruto loader. */
     :root[data-ui-theme="naruto"] #processingApp .ont-processing__video-wrap--naruto {
-        width:min(520px,88vw);
-        aspect-ratio:16/9;
-        margin:0 auto 14px;
-        overflow:hidden;
-        background:
-            radial-gradient(ellipse at 50% 78%,rgba(245,104,42,.22),transparent 48%),
-            linear-gradient(180deg,rgba(9,13,22,.12),rgba(9,13,22,.72));
-        -webkit-mask-image:none;
-        mask-image:none;
-        mix-blend-mode:normal;
-        filter:drop-shadow(0 14px 28px rgba(226,75,35,.18));
-        border-radius:18px;
+        width:min(390px,76vw);
+        height:clamp(130px,28vw,205px);
+        min-height:130px;
+        margin:0 auto 8px;
+        overflow:visible;
+        background:transparent;
+        filter:none;
+        border-radius:0;
     }
-    :root[data-ui-theme="naruto"] #processingApp .ont-processing__video-wrap--naruto .ont-processing__video {
+    :root[data-ui-theme="naruto"] #processingApp .ont-processing__video-wrap--naruto .jn-loader-naruto {
         width:100%;
         height:100%;
         object-fit:contain;
-        mix-blend-mode:screen;
+    }
+    :root[data-ui-theme="naruto"] #processingApp .ont-processing__video-wrap--naruto .jn-loader-chakra {
+        bottom:13%;
     }
     :root[data-ui-theme="naruto"] #processingApp .ont-processing__title {
         color:#ffb27a;
