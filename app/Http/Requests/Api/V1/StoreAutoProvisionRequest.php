@@ -15,7 +15,8 @@ class StoreAutoProvisionRequest extends FormRequest
     {
         return [
             'serial_number' => ['required', 'string', 'min:8', 'max:32', 'regex:/^[A-Za-z0-9]+$/'],
-            'description' => ['required', 'string', 'min:1', 'max:32', 'regex:/^[A-Za-z0-9_. -]+$/'],
+            'customer_id' => ['sometimes', 'nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9_.-]+$/'],
+            'description' => ['required', 'string', 'min:1', 'max:100', 'regex:/^[A-Za-z0-9_. -]+$/'],
             'package_id' => ['required', 'integer', 'exists:olt_service_packages,id'],
         ];
     }
