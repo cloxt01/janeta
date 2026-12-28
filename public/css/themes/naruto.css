@@ -2132,3 +2132,93 @@
         animation:none!important;transform:scale(1);opacity:.55;
     }
 }
+
+
+/* ACTIVE SHINOBI MENU — flame escapes the nav pill with flying embers */
+:root[data-ui-theme="naruto"] .jn-sidebar {
+    overflow:visible!important;
+}
+:root[data-ui-theme="naruto"] .jn-sidebar nav,
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-sidebar-nav,
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-list {
+    overflow:visible!important;
+}
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item,
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group>summary {
+    position:relative;
+    isolation:isolate;
+    overflow:visible!important;
+    z-index:0;
+}
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active,
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary {
+    z-index:2;
+    border-color:rgba(255,139,61,.55)!important;
+    box-shadow:
+      inset 0 0 0 1px rgba(255,155,73,.22),
+      0 0 12px rgba(255,91,27,.22),
+      0 0 25px rgba(255,62,20,.13)!important;
+    text-shadow:0 0 10px rgba(255,170,104,.38);
+}
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active::before,
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary::before {
+    z-index:3;
+    width:3px;
+    border-radius:8px;
+    background:linear-gradient(180deg,#fff0b2 0%,#ff9c35 34%,#f0441d 72%,#a91d16 100%)!important;
+    box-shadow:0 0 8px #ffb34f,0 0 17px rgba(255,83,24,.95),0 0 29px rgba(239,47,18,.55)!important;
+}
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active::after,
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary::after {
+    content:"";
+    position:absolute;
+    z-index:0;
+    pointer-events:none;
+    left:-13px;
+    right:-18px;
+    top:-13px;
+    bottom:-13px;
+    border-radius:12px;
+    opacity:.95;
+    background:
+      radial-gradient(ellipse at 8% 50%,rgba(255,239,174,.96) 0 2%,rgba(255,137,43,.8) 5%,transparent 19%),
+      radial-gradient(ellipse at 18% 0%,rgba(255,110,35,.72),transparent 24%),
+      radial-gradient(ellipse at 55% 110%,rgba(235,53,22,.55),transparent 30%),
+      radial-gradient(ellipse at 96% 48%,rgba(255,155,53,.45),transparent 24%);
+    filter:blur(5px) drop-shadow(0 0 8px rgba(255,79,23,.9));
+    animation:jnMenuFlameLick .72s ease-in-out infinite alternate;
+}
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active,
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary {
+    animation:jnMenuFireGlow 1.25s ease-in-out infinite alternate;
+}
+@keyframes jnMenuFlameLick {
+    0% {transform:scaleY(.78) skewX(-2deg);opacity:.62;filter:blur(6px) drop-shadow(0 0 5px rgba(255,79,23,.65))}
+    100% {transform:scaleY(1.16) skewX(2deg);opacity:1;filter:blur(3px) drop-shadow(0 0 12px rgba(255,111,30,1))}
+}
+@keyframes jnMenuFireGlow {
+    0% {box-shadow:inset 0 0 0 1px rgba(255,155,73,.12),0 0 8px rgba(255,91,27,.16),0 0 17px rgba(255,62,20,.08)}
+    100% {box-shadow:inset 0 0 0 1px rgba(255,190,112,.3),0 0 15px rgba(255,91,27,.32),0 0 30px rgba(255,62,20,.17)}
+}
+
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active>*,
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary>* {
+    position:relative;
+    z-index:1;
+}
+
+/* tiny embers float beyond the active menu boundary */
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active,
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary { --jn-ember:1; }
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active .jn-nav-icon,
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary .jn-nav-icon {
+    filter:drop-shadow(0 0 5px rgba(255,157,69,.9));
+}
+@media(prefers-reduced-motion:reduce) {
+    :root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active,
+    :root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary,
+    :root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active::after,
+    :root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary::after {
+        animation:none!important;
+    }
+}
