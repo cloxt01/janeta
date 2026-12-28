@@ -3351,6 +3351,7 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 
 
 @if($activeUiTheme === 'naruto')
+    <div class="jn-fire-cursor" id="jnFireCursor" aria-hidden="true"></div>
     <div class="jn-shinobi-loader" id="jnShinobiLoader" aria-hidden="true">
         <div class="jn-loader-backdrop"></div>
         <div class="jn-loader-core">
@@ -3389,6 +3390,67 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
         })();
 
     </script>
+
+        // Desktop flame cursor: ember trail follows the pointer and ignites on click.
+        (() => {
+            const root = document.documentElement;
+            const cursor = document.getElementById('jnFireCursor');
+            if (root.dataset.uiTheme !== 'naruto' || !cursor) return;
+            if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            let x = -100, y = -100, frame = 0, lastSpark = 0;
+            const spark = (sx, sy, spread) => {
+                const particle = document.createElement('i');
+                particle.className = 'jn-fire-spark';
+                particle.style.left = `${sx}px`;
+                particle.style.top = `${sy}px`;
+                particle.style.setProperty('--dx', `${(Math.random() - .5) * spread}px`);
+                particle.style.setProperty('--dy', `${-6 - Math.random() * spread}px`);
+                particle.style.setProperty('--life', `${380 + Math.random() * 240}ms`);
+                document.body.appendChild(particle);
+                particle.addEventListener('animationend', () => particle.remove(), { once: true });
+            };
+            const move = (event) => {
+                x = event.clientX;
+                y = event.clientY;
+                if (!cursor.classList.contains('is-visible')) cursor.classList.add('is-visible');
+                if (!frame) frame = requestAnimationFrame(() => {
+                    cursor.style.transform = `translate3d(${x - 17}px,${y - 17}px,0)`;
+                    frame = 0;
+                });
+                const now = performance.now();
+                if (now - lastSpark > 38) {
+                    lastSpark = now;
+                    spark(x + (Math.random() - .5) * 12, y + (Math.random() - .5) * 12, 14);
+                }
+            };
+            const ignite = (event) => {
+                cursor.classList.remove('is-ignited');
+                void cursor.offsetWidth;
+                cursor.classList.add('is-ignited');
+                window.setTimeout(() => cursor.classList.remove('is-ignited'), 260);
+                for (let i = 0; i < 11; i++) {
+                    const angle = (Math.PI * 2 * i / 11) + Math.random() * .24;
+                    const distance = 22 + Math.random() * 42;
+                    const particle = document.createElement('i');
+                    particle.className = 'jn-fire-burst';
+                    particle.style.left = `${event.clientX - 4}px`;
+                    particle.style.top = `${event.clientY - 4}px`;
+                    particle.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
+                    particle.style.setProperty('--dy', `${Math.sin(angle) * distance}px`);
+                    document.body.appendChild(particle);
+                    particle.addEventListener('animationend', () => particle.remove(), { once: true });
+                }
+            };
+            document.addEventListener('pointermove', move, { passive: true });
+            document.addEventListener('click', event => {
+                if (event.target.closest('#jnShinobiLoader')) return;
+                ignite(event);
+            }, { passive: true });
+            document.addEventListener('pointerleave', () => cursor.classList.remove('is-visible'));
+            document.addEventListener('pointerenter', () => cursor.classList.add('is-visible'));
+        })();
 @endif
 
 </body>
