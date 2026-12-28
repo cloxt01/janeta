@@ -1938,261 +1938,84 @@
 }
 
 
-/* STAT CARD IGNITION — flame spreads across a metric card on hover */
+
+/* NARUTO CHAKRA LIGHT — polished orange-gold illumination, contained inside surfaces */
 :root[data-ui-theme="naruto"] .jn-main :where(
-    .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
+    .jn-card,.jn-section,.ci-card,.ci-stat,.ia-card,.ia-metric,
+    .jn-stat-card,.stat-card,.dashboard-stat-card,.metric-card,[data-stat-card],
+    [class*="statistic-card"],[class*="summary-card"]
 ) {
-    isolation:isolate;
-    overflow:hidden;
-    transition:transform .28s ease,border-color .3s ease,box-shadow .3s ease,background .3s ease;
+    position:relative; isolation:isolate; overflow:hidden;
+    border-color:rgba(255,145,67,.18);
+    transition:transform .28s ease,border-color .32s ease,box-shadow .32s ease,background-color .32s ease;
 }
 :root[data-ui-theme="naruto"] .jn-main :where(
-    .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
+    .jn-card,.jn-section,.ci-card,.ci-stat,.ia-card,.ia-metric,
+    .jn-stat-card,.stat-card,.dashboard-stat-card,.metric-card,[data-stat-card],
+    [class*="statistic-card"],[class*="summary-card"]
 )::before {
-    content:"";
-    position:absolute;
-    z-index:0;
-    inset:auto -18% -75% -18%;
-    height:125%;
-    pointer-events:none;
-    opacity:0;
-    transform:scale(.28, .18) rotate(-5deg);
-    transform-origin:50% 100%;
-    border-radius:48% 52% 0 0;
+    content:""; position:absolute; z-index:0; inset:0; pointer-events:none;
+    opacity:0; border-radius:inherit;
     background:
-      radial-gradient(ellipse at 50% 100%,rgba(255,244,190,.94) 0%,rgba(255,174,65,.82) 13%,rgba(255,91,27,.58) 34%,rgba(194,39,24,.26) 56%,transparent 76%),
-      linear-gradient(0deg,rgba(225,54,25,.2),transparent 72%);
-    filter:blur(9px);
-    mix-blend-mode:screen;
-    transition:opacity .22s ease;
+      radial-gradient(ellipse at 50% 0%,rgba(255,183,104,.17),transparent 58%),
+      linear-gradient(118deg,transparent 20%,rgba(255,157,75,.09) 48%,rgba(255,211,145,.16) 52%,transparent 74%);
+    background-size:100% 100%,230% 100%;
+    background-position:center,-140% 0;
+    transition:opacity .3s ease;
 }
 :root[data-ui-theme="naruto"] .jn-main :where(
-    .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
-)::after {
-    content:"";
-    position:absolute;
-    z-index:0;
-    inset:0;
-    pointer-events:none;
-    opacity:0;
-    background:
-      radial-gradient(ellipse at 8% 100%,rgba(255,119,36,.22),transparent 54%),
-      radial-gradient(ellipse at 92% 100%,rgba(222,49,26,.16),transparent 48%);
-    transition:opacity .28s ease;
-}
+    .jn-card,.jn-section,.ci-card,.ci-stat,.ia-card,.ia-metric,
+    .jn-stat-card,.stat-card,.dashboard-stat-card,.metric-card,[data-stat-card],
+    [class*="statistic-card"],[class*="summary-card"]
+)>* {position:relative;z-index:1}
 :root[data-ui-theme="naruto"] .jn-main :where(
-    .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
-)>* {
-    position:relative;
-    z-index:1;
-}
-:root[data-ui-theme="naruto"] .jn-main :where(
-    .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
+    .jn-card,.jn-section,.ci-card,.ci-stat,.ia-card,.ia-metric,
+    .jn-stat-card,.stat-card,.dashboard-stat-card,.metric-card,[data-stat-card],
+    [class*="statistic-card"],[class*="summary-card"]
 ):hover {
-    transform:translateY(-3px);
-    border-color:rgba(255,125,53,.72)!important;
-    background:linear-gradient(145deg,rgba(47,29,31,.98),rgba(22,20,29,.98))!important;
-    box-shadow:0 0 0 1px rgba(255,115,42,.12),0 10px 34px rgba(216,57,25,.2),0 0 28px rgba(255,103,36,.13),inset 0 0 24px rgba(255,102,36,.07)!important;
+    transform:translateY(-2px);
+    border-color:rgba(255,157,82,.52)!important;
+    box-shadow:0 0 0 1px rgba(255,150,72,.12),0 8px 26px rgba(255,112,42,.10),0 0 22px rgba(255,139,66,.13),inset 0 0 24px rgba(255,143,68,.055)!important;
 }
 :root[data-ui-theme="naruto"] .jn-main :where(
-    .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
-):hover::before {
-    opacity:.95;
-    animation:jnStatFlameSpread .72s cubic-bezier(.2,.72,.25,1) forwards,jnStatFlameFlicker 1.35s ease-in-out .72s infinite alternate;
-}
-:root[data-ui-theme="naruto"] .jn-main :where(
-    .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
-):hover::after {opacity:1}
+    .jn-card,.jn-section,.ci-card,.ci-stat,.ia-card,.ia-metric,
+    .jn-stat-card,.stat-card,.dashboard-stat-card,.metric-card,[data-stat-card],
+    [class*="statistic-card"],[class*="summary-card"]
+):hover::before {opacity:1;animation:jnChakraSheen 2.8s ease-in-out infinite}
 :root[data-ui-theme="naruto"] .jn-main :where(
     .ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]
 ):hover :where(h1,h2,h3,strong,b,.ci-stat-value,.ia-metric-value) {
-    text-shadow:0 0 12px rgba(255,132,62,.24);
+    color:#ffd09b;text-shadow:0 0 10px rgba(255,143,65,.28);
 }
-@keyframes jnStatFlameSpread {
-    0% {transform:scale(.22,.12) rotate(-7deg);filter:blur(13px)}
-    58% {transform:scale(1.08,.9) rotate(2deg);filter:blur(8px)}
-    100% {transform:scale(1,1) rotate(0);filter:blur(9px)}
+@keyframes jnChakraSheen {
+    0%,100% {background-position:center,-140% 0;filter:brightness(.96)}
+    50% {background-position:center,140% 0;filter:brightness(1.12)}
 }
-@keyframes jnStatFlameFlicker {
-    0% {filter:blur(9px) brightness(.9);transform:scale(1,1) skewX(-1deg)}
-    100% {filter:blur(7px) brightness(1.22);transform:scale(1.03,1.06) skewX(1deg)}
-}
-@media(prefers-reduced-motion:reduce) {
-    :root[data-ui-theme="naruto"] .jn-main :where(.ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]) {
-        transition:none!important;
-    }
-    :root[data-ui-theme="naruto"] .jn-main :where(.ci-stat,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,[data-stat-card]):hover::before {
-        animation:none!important;transform:scale(1);opacity:.55;
-    }
-}
-
-
-/* GLOBAL CARD IGNITION — pointer-origin flame spreads diagonally across cards
-   Active only in Naruto theme; coordinates are supplied by the layout pointer handler. */
-:root[data-ui-theme="naruto"] .jn-main :where(
-    .jn-card,.jn-section,.ci-card,.ci-stat,.ia-card,.ia-metric,
-    .stat-card,.dashboard-stat-card,.metric-card,[data-stat-card],
-    [class*="statistic-card"],[class*="summary-card"]
-) {
-    --jn-fire-x:50%;
-    --jn-fire-y:50%;
-    isolation:isolate;
-    overflow:hidden;
-    transition:transform .28s ease,border-color .3s ease,box-shadow .3s ease,background .3s ease;
-}
-:root[data-ui-theme="naruto"] .jn-main :where(
-    .jn-card,.jn-section,.ci-card,.ci-stat,.ia-card,.ia-metric,
-    .stat-card,.dashboard-stat-card,.metric-card,[data-stat-card],
-    [class*="statistic-card"],[class*="summary-card"]
-)::before {
-    content:"";
-    position:absolute;
-    z-index:0;
-    inset:0;
-    pointer-events:none;
-    opacity:0;
-    transform:scale(.08);
-    transform-origin:var(--jn-fire-x) var(--jn-fire-y);
-    background:
-      radial-gradient(ellipse at var(--jn-fire-x) var(--jn-fire-y),
-        rgba(255,248,205,.96) 0%,
-        rgba(255,174,65,.84) 9%,
-        rgba(255,91,27,.64) 23%,
-        rgba(205,45,24,.34) 43%,
-        rgba(150,35,26,.12) 61%,
-        transparent 76%);
-    filter:blur(9px);
-    mix-blend-mode:screen;
-}
-:root[data-ui-theme="naruto"] .jn-main :where(
-    .jn-card,.jn-section,.ci-card,.ci-stat,.ia-card,.ia-metric,
-    .stat-card,.dashboard-stat-card,.metric-card,[data-stat-card],
-    [class*="statistic-card"],[class*="summary-card"]
-)::after {
-    content:"";
-    position:absolute;
-    z-index:0;
-    inset:0;
-    pointer-events:none;
-    opacity:0;
-    background:
-      radial-gradient(ellipse at var(--jn-fire-x) var(--jn-fire-y),rgba(255,112,35,.24),transparent 66%),
-      linear-gradient(135deg,rgba(209,54,28,.12),transparent 62%);
-    transition:opacity .25s ease;
-}
-:root[data-ui-theme="naruto"] .jn-main :where(
-    .jn-card,.jn-section,.ci-card,.ci-stat,.ia-card,.ia-metric,
-    .stat-card,.dashboard-stat-card,.metric-card,[data-stat-card],
-    [class*="statistic-card"],[class*="summary-card"]
-)>* {
-    position:relative;
-    z-index:1;
-}
-:root[data-ui-theme="naruto"] .jn-main .jn-card.jn-fire-active,
-:root[data-ui-theme="naruto"] .jn-main .jn-section.jn-fire-active,
-:root[data-ui-theme="naruto"] .jn-main .ci-card.jn-fire-active,
-:root[data-ui-theme="naruto"] .jn-main .ci-stat.jn-fire-active,
-:root[data-ui-theme="naruto"] .jn-main .ia-card.jn-fire-active,
-:root[data-ui-theme="naruto"] .jn-main .ia-metric.jn-fire-active,
-:root[data-ui-theme="naruto"] .jn-main .stat-card.jn-fire-active,
-:root[data-ui-theme="naruto"] .jn-main .dashboard-stat-card.jn-fire-active,
-:root[data-ui-theme="naruto"] .jn-main .metric-card.jn-fire-active,
-:root[data-ui-theme="naruto"] .jn-main [data-stat-card].jn-fire-active,
-:root[data-ui-theme="naruto"] .jn-main [class*="statistic-card"].jn-fire-active,
-:root[data-ui-theme="naruto"] .jn-main [class*="summary-card"].jn-fire-active {
-    transform:translateY(-2px);
-    border-color:rgba(255,125,53,.72)!important;
-    background:linear-gradient(145deg,rgba(43,29,31,.98),rgba(19,20,29,.98))!important;
-    box-shadow:0 0 0 1px rgba(255,115,42,.12),0 10px 34px rgba(216,57,25,.2),0 0 28px rgba(255,103,36,.13),inset 0 0 24px rgba(255,102,36,.07)!important;
-}
-:root[data-ui-theme="naruto"] .jn-main :where(
-    .jn-card,.jn-section,.ci-card,.ci-stat,.ia-card,.ia-metric,
-    .stat-card,.dashboard-stat-card,.metric-card,[data-stat-card],
-    [class*="statistic-card"],[class*="summary-card"]
-).jn-fire-active::before {
-    opacity:.96;
-    animation:jnGlobalFireSpread .78s cubic-bezier(.18,.72,.24,1) forwards,jnGlobalFireFlicker 1.35s ease-in-out .78s infinite alternate;
-}
-:root[data-ui-theme="naruto"] .jn-main :where(
-    .jn-card,.jn-section,.ci-card,.ci-stat,.ia-card,.ia-metric,
-    .stat-card,.dashboard-stat-card,.metric-card,[data-stat-card],
-    [class*="statistic-card"],[class*="summary-card"]
-).jn-fire-active::after {opacity:1}
-@keyframes jnGlobalFireSpread {
-    0% {transform:scale(.06);filter:blur(14px);opacity:.25}
-    55% {transform:scale(1.12);filter:blur(8px);opacity:1}
-    100% {transform:scale(1);filter:blur(9px);opacity:.96}
-}
-@keyframes jnGlobalFireFlicker {
-    0% {filter:blur(9px) brightness(.9)}
-    100% {filter:blur(7px) brightness(1.2)}
-}
-@media(prefers-reduced-motion:reduce) {
-    :root[data-ui-theme="naruto"] .jn-main :where(.jn-card,.jn-section,.ci-card,.ci-stat,.ia-card,.ia-metric,.stat-card,.dashboard-stat-card,.metric-card,[data-stat-card],[class*="statistic-card"],[class*="summary-card"]).jn-fire-active::before {
-        animation:none!important;transform:scale(1);opacity:.55;
-    }
-}
-
-
-/* ACTIVE SHINOBI MENU — tsParticles ember/flame simulation */
-:root[data-ui-theme="naruto"] .jn-sidebar,
-:root[data-ui-theme="naruto"] .jn-sidebar-scroll,
-:root[data-ui-theme="naruto"] .jn-sidebar-section,
-:root[data-ui-theme="naruto"] .jn-nav-group,
-:root[data-ui-theme="naruto"] .jn-nav-item,
-:root[data-ui-theme="naruto"] .jn-nav-group>summary {
-    overflow:visible!important;
-}
+/* Active navigation: warm chakra edge-light, fully clipped to the menu box. */
 :root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active,
 :root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary {
-    position:relative;
-    isolation:isolate;
-    z-index:2;
-    color:#fff0d9!important;
-    border-color:rgba(255,139,61,.62)!important;
-    background:linear-gradient(90deg,rgba(91,31,18,.48),rgba(43,25,27,.22))!important;
-    box-shadow:inset 0 0 0 1px rgba(255,155,73,.15),0 0 17px rgba(255,74,24,.2)!important;
+    position:relative;isolation:isolate;overflow:hidden!important;
+    color:#fff0dc!important;border-color:rgba(255,161,91,.55)!important;
+    background:linear-gradient(105deg,rgba(255,128,48,.15),rgba(255,183,105,.07),rgba(255,128,48,.12))!important;
+    box-shadow:inset 0 0 0 1px rgba(255,177,111,.12),inset 0 0 18px rgba(255,139,65,.12),0 0 15px rgba(255,126,48,.13)!important;
     animation:none!important;
 }
-:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active::before,
-:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary::before {
-    z-index:4;
-    background:linear-gradient(180deg,#fff8cf,#ffb13e 35%,#f0441d 78%,#a91d16)!important;
-    box-shadow:0 0 8px #ffdf83,0 0 18px rgba(255,83,24,.98),0 0 30px rgba(239,47,18,.62)!important;
-}
-:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active>.jn-fire-particles,
-:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary>.jn-fire-particles {
-    position:absolute;
-    z-index:0;
-    pointer-events:none;
-    left:-28px;
-    right:-28px;
-    top:-34px;
-    bottom:-24px;
-    overflow:visible;
-}
-:root[data-ui-theme="naruto"] .jn-fire-particles canvas {
-    position:absolute!important;
-    inset:0!important;
-    width:100%!important;
-    height:100%!important;
-    pointer-events:none!important;
-}
-:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active>*:not(.jn-fire-particles),
-:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary>*:not(.jn-fire-particles) {
-    position:relative;
-    z-index:2;
-}
-:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active svg,
-:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary svg {
-    filter:drop-shadow(0 0 5px rgba(255,205,112,.95)) drop-shadow(0 0 12px rgba(255,83,24,.8));
-}
-@media(prefers-reduced-motion:reduce) {
-    :root[data-ui-theme="naruto"] .jn-fire-particles {display:none!important}
-}
-
 :root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active::after,
 :root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary::after {
-    content:none!important;
-    display:none!important;
+    content:"";position:absolute;z-index:0;inset:0;display:block!important;pointer-events:none;
+    border-radius:inherit;opacity:.72;
+    background:linear-gradient(110deg,transparent 15%,rgba(255,180,111,.04) 38%,rgba(255,211,160,.18) 50%,rgba(255,147,68,.08) 58%,transparent 82%);
+    background-size:220% 100%;animation:jnNavChakraSheen 4s ease-in-out infinite;
+}
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active>*,
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary>* {position:relative;z-index:1}
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active svg,
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary svg {
+    filter:drop-shadow(0 0 4px rgba(255,177,105,.72)) drop-shadow(0 0 9px rgba(255,123,48,.34));
+}
+@keyframes jnNavChakraSheen {0%,100%{background-position:180% 0}50%{background-position:-80% 0}}
+@media(prefers-reduced-motion:reduce) {
+    :root[data-ui-theme="naruto"] .jn-main :where(.jn-card,.jn-section,.ci-card,.ci-stat,.ia-card,.ia-metric,.jn-stat-card,.stat-card,.dashboard-stat-card,.metric-card,[data-stat-card],[class*="statistic-card"],[class*="summary-card"]),
+    :root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active::after,
+    :root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary::after {animation:none!important;transition:none!important}
 }
