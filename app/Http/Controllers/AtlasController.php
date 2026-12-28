@@ -5,13 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Olt;
 use App\Models\OltPortSnapshot;
 use App\Models\OntSnapshot;
-use App\Services\PortMonitorSnapshotBuilder;
+use App\Services\AtlasPortTopologyService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-class AtlasController extends DashboardController
+class AtlasController extends Controller
 {
-    public function index(Request $request, PortMonitorSnapshotBuilder $snapshotBuilder): View
+    public function index(Request $request, AtlasPortTopologyService $topologyService): View
     {
         $monitorOlts = Olt::query()
             ->where('is_active', true)
@@ -44,7 +44,7 @@ class AtlasController extends DashboardController
             }
 
             $frame = (int) $position->frame;
-            [$scan, $error] = $this->buildPortMonitorScan($olt, $frame, $snapshotBuilder);
+            [$scan, $error] = $topologyService->build($olt, $frame);
 
             $topologyPanels[] = [
                 'olt' => $olt,
