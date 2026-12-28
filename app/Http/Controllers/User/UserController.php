@@ -55,6 +55,7 @@ class UserController extends Controller
                 'min:8',
             ],
             'role_id' => ['required', 'exists:roles,id'],
+            'ui_theme' => ['nullable', Rule::in(['default', 'naruto'])],
         ]);
 
 
@@ -64,7 +65,7 @@ class UserController extends Controller
             'password' => $data['password'],
         ]);
 
-        $this->saveUiTheme($user, $request->input('ui_theme', 'default'));
+        $this->saveUiTheme($user, $data['ui_theme'] ?? 'default');
         $user->roles()->sync([$request->role_id]);
         $this->auditController->audit(
             $request,
