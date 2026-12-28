@@ -963,6 +963,15 @@ class OltService
             "display ont info {$data['frame']} {$data['slot']} {$data['port']} {$data['ontId']}"
         ) ?? '';
 
+        // Status operasional berasal dari ONT live; snapshot hanya indeks dan metadata.
+        if (preg_match('/Run\s*state\s*:\s*([a-zA-Z0-9_-]+)/i', $info, $liveState)) {
+            $data['state'] = strtolower(trim($liveState[1]));
+            $data['statusSource'] = 'olt';
+        } else {
+            $data['state'] = 'unknown';
+            $data['statusSource'] = 'unverified';
+        }
+
         // Huawei may expose the hardware model as Equipment ID in display ont info.
         if (empty($data['type']) && empty($data['ont_model']) &&
             preg_match('/(?:Equipment\\s+ID|ONT\\s+(?:type|model))\\s*:\\s*([^\\r\\n]+)/i', $info, $modelMatch)) {
@@ -1142,21 +1151,6 @@ class OltService
             [, $customerName] = array_pad(explode('-', $loc['description'], 2), 2, '-');
             $customerName = trim($customerName) ?: '-';
 
-            $raw = '';
-            $versionReason = null;
-
-            if (strtolower($state) !== 'online') {
-                $versionReason = $this->ontOfflineReason($state);
-            } elseif ($includeVersion) {
-                $raw = $this->command($oltName, "display ont version {$frame} {$slot} {$port} {$ontId}") ?? '';
-
-                if (preg_match('/Failure\s*:\s*([^\r\n]+)/i', $raw, $failure)) {
-                    $versionReason = $this->versionFailureReason(trim($failure[1]), $state);
-                }
-            } else {
-                $versionReason = 'Pembacaan versi ONT dilewati.';
-            }
-
             // Pertahankan metadata vendor/model dari ont_snapshots saat
             // detail tambahan dibaca dari OLT.
             $details = $this->details(array_merge($loc, [
@@ -1171,6 +1165,23 @@ class OltService
                 'customerName' => $customerName,
                 'descriptionTarget' => $id,
             ]), ($loc['info'] ?? null));
+
+            // Keputusan membaca versi mengikuti status live, bukan snapshot.
+            $state = $details['state'] ?? 'unknown';
+            $raw = '';
+            $versionReason = null;
+
+            if (strtolower($state) !== 'online') {
+                $versionReason = $this->ontOfflineReason($state);
+            } elseif ($includeVersion) {
+                $raw = $this->command($oltName, "display ont version {$frame} {$slot} {$port} {$ontId}") ?? '';
+
+                if (preg_match('/Failure\s*:\s*([^\r\n]+)/i', $raw, $failure)) {
+                    $versionReason = $this->versionFailureReason(trim($failure[1]), $state);
+                }
+            } else {
+                $versionReason = 'Pembacaan versi ONT dilewati.';
+            }
 
             $equipment = ($versionReason === null && preg_match('/Equipment-ID\s*:\s*([^\r\n]+)/i', $raw, $e))
                 ? trim($e[1])
