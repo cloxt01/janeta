@@ -60,7 +60,7 @@ Route::middleware('auth')->group(function () {
         ->name('dashboard');
 
     // Atlas is a role-restricted view; its data endpoint uses the same access rule.
-    Route::get('/dashboard/atlas', [DashboardController::class, 'index'])
+    Route::get('/dashboard/atlas', [AtlasController::class, 'index'])
         ->middleware('atlas.access')
         ->name('dashboard.atlas');
 
