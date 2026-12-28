@@ -19,7 +19,7 @@
     </div>
 
     <section class="ont-processing__stage" aria-live="polite">
-        <div id="videoWrap" class="ont-processing__video-wrap">
+        <div id="videoWrap" class="ont-processing__video-wrap{{ ($activeUiTheme ?? 'default') === 'naruto' ? ' ont-processing__video-wrap--naruto' : '' }}">
             <video
                 id="processingVideo"
                 class="ont-processing__video"
@@ -31,7 +31,7 @@
                 disablepictureinpicture
                 aria-label="Animasi loading JANETA"
             >
-                <source src="{{ asset('videos/jangkau-loading.mp4') }}" type="video/mp4">
+                <source src="{{ asset(($activeUiTheme ?? 'default') === 'naruto' ? 'videos/naruto-run-loader.mp4' : 'videos/jangkau-loading.mp4') }}" type="video/mp4">
             </video>
             <div id="processingVideoFallback" class="ont-processing__video-fallback" hidden>
                 <i data-lucide="loader-circle" class="h-8 w-8"></i>
@@ -221,6 +221,36 @@
         border:0;
         outline:0;
         background:transparent;
+    }
+
+    :root[data-ui-theme="naruto"] #processingApp .ont-processing__video-wrap--naruto {
+        width:min(520px,88vw);
+        aspect-ratio:16/9;
+        margin:0 auto 14px;
+        overflow:hidden;
+        background:
+            radial-gradient(ellipse at 50% 78%,rgba(245,104,42,.22),transparent 48%),
+            linear-gradient(180deg,rgba(9,13,22,.12),rgba(9,13,22,.72));
+        -webkit-mask-image:none;
+        mask-image:none;
+        mix-blend-mode:normal;
+        filter:drop-shadow(0 14px 28px rgba(226,75,35,.18));
+        border-radius:18px;
+    }
+    :root[data-ui-theme="naruto"] #processingApp .ont-processing__video-wrap--naruto .ont-processing__video {
+        width:100%;
+        height:100%;
+        object-fit:contain;
+        mix-blend-mode:screen;
+    }
+    :root[data-ui-theme="naruto"] #processingApp .ont-processing__title {
+        color:#ffb27a;
+        font-family:'Bangers','Impact',fantasy;
+        letter-spacing:.08em;
+        text-shadow:0 0 18px rgba(240,100,45,.28);
+    }
+    :root[data-ui-theme="naruto"] #processingApp .ont-processing__hint {
+        color:#ff8755;
     }
 
     .ont-processing__video-fallback {
