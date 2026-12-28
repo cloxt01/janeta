@@ -153,7 +153,7 @@
     <section class="jn-geo-map-section">
         <div class="jn-atlas-map-head">
             <div><div class="jn-zodiac-kicker">ATLAS · GEOSPATIAL COMMAND</div><h4>Network Infrastructure Map</h4><p>Wilayah coverage dan titik RK dalam satu kanvas geografis. Pilih objek untuk membuka detail jaringan.</p></div>
-            <div class="jn-atlas-map-counts"><span><b>{{ $areaCoordinateMap->count() }}</b> CLUSTER</span><span><b>{{ $rkLocations->count() }}</b> RK</span></div>
+            <div class="jn-atlas-map-counts"><span><b>{{ $areaCoordinateMap->count() }}</b> CLUSTER</span><span><b>{{ $rkLocations->count() }}</b> RK</span><span><b>{{ collect($branchLocations ?? [])->count() }}</b> BRANCH</span></div>
         </div>
         <div class="jn-atlas-map-toolbar">
             <div class="jn-atlas-map-tools">
@@ -166,6 +166,7 @@
                 <span class="jn-atlas-tool-label">LAYER</span>
                 <button type="button" class="is-active" data-atlas-layer="areas" aria-pressed="true">Coverage</button>
                 <button type="button" class="is-active" data-atlas-layer="rks" aria-pressed="true">RK</button>
+                <button type="button" class="is-active" data-atlas-layer="branches" aria-pressed="true">OLT / Branch</button>
                 <button type="button" data-atlas-fit>Fit Network</button>
                 <button type="button" data-atlas-fullscreen><span aria-hidden="true">⛶</span> Fullscreen</button>
             </div>
@@ -177,6 +178,7 @@
         <script type="application/json" data-geo-map-coverage>@json($zodiacAreaHierarchy)</script>
         <script type="application/json" data-geo-map-ports>@json($atlasPorts)</script>
         <script type="application/json" data-geo-map-rks>@json($rkLocations)</script>
+        <script type="application/json" data-geo-map-branches>@json($branchLocations ?? [])</script>
     </section>
 </section>
 <style>
@@ -214,6 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const coverage=JSON.parse(parent.querySelector('[data-geo-map-coverage]')?.textContent||'[]');
   const coveragePorts=JSON.parse(parent.querySelector('[data-geo-map-ports]')?.textContent||'[]');
   const rks=JSON.parse(parent.querySelector('[data-geo-map-rks]')?.textContent||'[]');
+  const branches=JSON.parse(parent.querySelector('[data-geo-map-branches]')?.textContent||'[]');
   const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\s+/,'').replace(/[^A-Z0-9]/g,'');
   const esc=v=>String(v??'-').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
   const fmt=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
@@ -288,8 +291,8 @@ document.addEventListener('DOMContentLoaded', () => {
    terrain:L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'Map data &copy; OpenStreetMap contributors, SRTM | Map style &copy; OpenTopoMap'})
   };
   let activeBasemap='street';tileSources.street.addTo(map);
-  const areaLayer=L.featureGroup().addTo(map),rkLayer=L.featureGroup().addTo(map);
-  const fitNetwork=()=>{const points=[];[areaLayer,rkLayer].forEach(layer=>layer.eachLayer(item=>{if(item.getBounds){const b=item.getBounds();if(b.isValid())points.push(b);}else if(item.getLatLng)points.push(L.latLngBounds(item.getLatLng(),item.getLatLng()));}));if(points.length){const all=L.latLngBounds(points.flatMap(b=>[b.getSouthWest(),b.getNorthEast()]));map.fitBounds(all,{padding:[36,36],maxZoom:16});}};
+  const areaLayer=L.featureGroup().addTo(map),rkLayer=L.featureGroup().addTo(map),branchLayer=L.featureGroup().addTo(map);
+  const fitNetwork=()=>{const points=[];[areaLayer,rkLayer,branchLayer].forEach(layer=>layer.eachLayer(item=>{if(item.getBounds){const b=item.getBounds();if(b.isValid())points.push(b);}else if(item.getLatLng)points.push(L.latLngBounds(item.getLatLng(),item.getLatLng()));}));if(points.length){const all=L.latLngBounds(points.flatMap(b=>[b.getSouthWest(),b.getNorthEast()]));map.fitBounds(all,{padding:[36,36],maxZoom:16});}};
   parent.querySelectorAll('[data-atlas-basemap]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.atlasBasemap;if(!tileSources[key]||key===activeBasemap)return;map.removeLayer(tileSources[activeBasemap]);tileSources[key].addTo(map);activeBasemap=key;parent.querySelectorAll('[data-atlas-basemap]').forEach(b=>b.classList.toggle('is-active',b===button));}));
   parent.querySelectorAll('[data-atlas-layer]').forEach(button=>button.addEventListener('click',()=>{const layer=button.dataset.atlasLayer==='areas'?areaLayer:rkLayer;const visible=map.hasLayer(layer);if(visible)map.removeLayer(layer);else layer.addTo(map);button.classList.toggle('is-active',!visible);button.setAttribute('aria-pressed',String(!visible));}));
   parent.querySelector('[data-atlas-fit]')?.addEventListener('click',fitNetwork);
@@ -316,6 +319,21 @@ document.addEventListener('DOMContentLoaded', () => {
    const marker=L.circleMarker(pos,{radius:7,color:'#164194',weight:2,fillColor:'#60a5fa',fillOpacity:.95}).addTo(rkLayer);
    marker.bindTooltip(esc(rk.name||'RK'));
    marker.bindPopup(popupHtml(rk.name||'RK',rk.location||'Lokasi RK','Radius · RK ID '+rk.id,ports),{maxWidth:480,minWidth:300,autoPan:true});
+  });
+  // Branch markers use coordinates from radius.hris_branch.lat/lon and are
+  // deliberately separate from RK coordinates in radius.tbl_rk.
+  branches.forEach(branch=>{
+   const pos=[Number(branch.latitude),Number(branch.longitude)];
+   if(!Number.isFinite(pos[0])||!Number.isFinite(pos[1]))return;
+   bounds.push(pos);
+   const oltNames=Array.isArray(branch.olts)?branch.olts:[];
+   const marker=L.marker(pos,{title:branch.name||'Branch'}).addTo(branchLayer);
+   marker.bindTooltip(esc(branch.name||'Branch')+' · '+esc(branch.code||''));
+   marker.bindPopup('<div><strong>'+esc(branch.name||'Branch')+'</strong>'
+    +'<div style="font-size:10px;color:var(--jn-text-muted);margin:4px 0">Branch ID '+fmt(branch.id)+' · '+esc(branch.code||'-')+'</div>'
+    +'<div style="font-size:11px">OLT: <b>'+esc(oltNames.join(', ')||'-')+'</b></div>'
+    +'<div style="font:11px ui-monospace,monospace;margin-top:5px">Lat '+Number(branch.latitude).toFixed(7)+' · Lon '+Number(branch.longitude).toFixed(7)+'</div></div>',
+    {maxWidth:360,minWidth:240});
   });
   map.on('popupopen',event=>{
    const popup=event.popup.getElement();
