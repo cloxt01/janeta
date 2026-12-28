@@ -25,6 +25,10 @@
         <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
     @endif
 
+    @if($activeUiTheme === 'naruto')
+        <script defer src="https://cdn.jsdelivr.net/npm/@tsparticles/engine@4/tsparticles.engine.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/tsparticles@4/tsparticles.bundle.min.js"></script>
+    @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @if($activeUiTheme === 'naruto')
         <link rel="stylesheet" href="{{ asset('css/themes/naruto.css') }}?v=7">
