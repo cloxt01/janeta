@@ -58,7 +58,7 @@ class AtlasController extends Controller
                     })
                     ->filter()
                     ->values();
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 report($exception);
             }
         }
