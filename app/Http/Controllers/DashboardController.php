@@ -410,7 +410,8 @@ class DashboardController extends Controller
             ->where('olt_id', $olt->id)
             ->where('frame', $frame)
             ->get(['slot', 'port', 'run_state', 'last_down_cause']);
-        $existing = $snapshots->mapWithKeys(fn ($row) => [$row->slot.':'.$row->port => true]);
+        $existing = $snapshots->filter(fn ($row) => (int) $row->total_ont > 0)
+            ->mapWithKeys(fn ($row) => [$row->slot.':'.$row->port => true]);
         foreach ($inventory->groupBy(fn ($row) => $row->slot.':'.$row->port) as $key => $rows) {
             if ($existing->has($key)) {
                 continue;
@@ -419,6 +420,8 @@ class DashboardController extends Controller
             $online = $rows->filter(fn ($row) => strtolower((string) $row->run_state) === 'online')->count();
             $los = $rows->filter(fn ($row) => strtolower((string) $row->run_state) !== 'online'
                 && str_contains(strtolower((string) $row->last_down_cause), 'los'))->count();
+            // Replace empty/stale zero-count summaries with inventory-derived rows.
+            $snapshots = $snapshots->reject(fn ($row) => $row->slot.':'.$row->port === $key)->values();
             $snapshots->push(new OltPortSnapshot([
                 'olt_id' => $olt->id, 'frame' => $frame,
                 'slot' => $first->slot, 'port' => $first->port,
