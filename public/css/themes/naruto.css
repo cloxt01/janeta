@@ -2260,3 +2260,117 @@
         min-height:104px!important;
     }
 }
+
+
+/* ==========================================================================
+   NARUTO THEME — SINGLE COLOR SYSTEM
+   JANETA blue = actions/identity; chakra amber = interaction; semantic colors
+   are reserved for operational states. Final layer normalizes legacy rules.
+   ========================================================================== */
+:root[data-ui-theme="naruto"] {
+  color-scheme:dark;
+  --jn-bg:#080b12;
+  --jn-sidebar:#0b1220;
+  --jn-surface:#0e1726;
+  --jn-surface-2:#142238;
+  --jn-panel:#111c2d;
+  --jn-panel-hover:#192941;
+  --jn-primary:#164194;
+  --jn-primary-hover:#1d50ad;
+  --jn-primary-pressed:#103477;
+  --jn-primary-soft:rgba(22,65,148,.20);
+  --jn-accent:#e9782d;
+  --jn-accent-hover:#ff9a52;
+  --jn-accent-soft:rgba(233,120,45,.14);
+  --jn-border:rgba(143,166,202,.19);
+  --jn-line:rgba(143,166,202,.15);
+  --jn-line-soft:rgba(143,166,202,.09);
+  --jn-text:#edf3ff;
+  --jn-text-strong:#f4f7ff;
+  --jn-muted:#9aabc4;
+  --jn-text-muted:#9aabc4;
+  --jn-subtle:#71829c;
+  --jn-ok:#27c58b;
+  --jn-green:#27c58b;
+  --jn-green-soft:rgba(39,197,139,.14);
+  --jn-warn:#f0b44c;
+  --jn-danger:#ef626c;
+  --jn-focus:rgba(233,120,45,.38);
+}
+/* Surfaces and separators share one cool graphite/navy foundation. */
+:root[data-ui-theme="naruto"] .jn-app,
+:root[data-ui-theme="naruto"] .jn-workspace,
+:root[data-ui-theme="naruto"] .jn-main {
+  color:var(--jn-text);
+}
+:root[data-ui-theme="naruto"] .jn-sidebar {
+  background:linear-gradient(180deg,#0d1727 0%,#090f1b 100%)!important;
+  border-right-color:rgba(143,166,202,.16)!important;
+}
+:root[data-ui-theme="naruto"] .jn-sidebar-brand {
+  background:linear-gradient(105deg,rgba(22,65,148,.22),rgba(233,120,45,.055) 72%,transparent)!important;
+  border-bottom-color:var(--jn-border)!important;
+}
+:root[data-ui-theme="naruto"] .jn-topbar {
+  background:rgba(8,13,23,.94)!important;
+  border-bottom-color:var(--jn-border)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(.jn-card,.jn-section,.ci-stat,.ci-card,.ia-card,.ia-metric) {
+  background:linear-gradient(145deg,#131f32 0%,#0e1929 100%)!important;
+  border-color:var(--jn-border)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(input,select,textarea,.jn-global-search) {
+  background:#0a1423!important;
+  color:var(--jn-text)!important;
+  border-color:rgba(143,166,202,.23)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(input:focus,select:focus,textarea:focus,.jn-global-search:focus-within) {
+  border-color:var(--jn-accent)!important;
+  box-shadow:0 0 0 3px rgba(233,120,45,.13)!important;
+}
+/* Primary actions remain JANETA blue; chakra orange is never used as a base CTA. */
+:root[data-ui-theme="naruto"] .jn-main :where(button[type="submit"],.jn-btn-primary,.ci-button) {
+  background:linear-gradient(110deg,var(--jn-primary),var(--jn-primary-hover))!important;
+  border:1px solid rgba(111,157,237,.36)!important;
+  color:#fff!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(button[type="submit"],.jn-btn-primary,.ci-button):hover {
+  background:linear-gradient(110deg,#1d50ad,#245bb3)!important;
+  border-color:rgba(233,120,45,.55)!important;
+  box-shadow:0 0 0 2px rgba(233,120,45,.09),0 7px 20px rgba(0,0,0,.22)!important;
+}
+/* Chakra is the single decorative highlight across navigation, focus and hover. */
+:root[data-ui-theme="naruto"] .jn-sidebar :where(.jn-nav-item:hover,.jn-nav-group>summary:hover) {
+  color:#fff!important;
+  background:rgba(233,120,45,.075)!important;
+}
+:root[data-ui-theme="naruto"] .jn-sidebar :where(.jn-nav-item.active,.jn-nav-group.active>summary) {
+  color:#ffd0a8!important;
+  background:linear-gradient(90deg,rgba(233,120,45,.15),rgba(22,65,148,.12))!important;
+  border-color:rgba(233,120,45,.28)!important;
+}
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active::before {
+  background:linear-gradient(180deg,#ffb56e,var(--jn-accent))!important;
+  box-shadow:0 0 12px rgba(233,120,45,.48)!important;
+}
+/* Table headers and hover rows use the same blue/chakra balance. */
+:root[data-ui-theme="naruto"] .jn-main :where(table thead th,.ci-table th,.ia-table th) {
+  background:rgba(22,65,148,.16)!important;
+  color:#c5d5ee!important;
+  border-color:var(--jn-border)!important;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(table tbody tr:hover,.ci-table tbody tr:hover,.ia-table tbody tr:hover) {
+  background:rgba(233,120,45,.045)!important;
+}
+/* Semantic status colors are deliberately independent from the Naruto accent. */
+:root[data-ui-theme="naruto"] .jn-main :where(.text-green-400,.text-green-500,.text-emerald-400,.text-emerald-500,[data-status="online"]) {color:var(--jn-ok)!important}
+:root[data-ui-theme="naruto"] .jn-main :where(.text-yellow-400,.text-amber-400,[data-status="warning"]) {color:var(--jn-warn)!important}
+:root[data-ui-theme="naruto"] .jn-main :where(.text-red-400,.text-red-500,.text-rose-400,[data-status="offline"],[data-status="los"]) {color:var(--jn-danger)!important}
+:root[data-ui-theme="naruto"] .jn-main :where(.bg-green-500\/10,.bg-emerald-500\/10) {background:var(--jn-green-soft)!important}
+:root[data-ui-theme="naruto"] .jn-main :where(.border-green-500\/20,.border-emerald-500\/20) {border-color:rgba(39,197,139,.25)!important}
+/* Keep the page ambient glow subtle: blue anchors the canvas, chakra is a hint. */
+:root[data-ui-theme="naruto"] .jn-main {
+  background:
+    radial-gradient(ellipse at 92% 2%,rgba(233,120,45,.045),transparent 34rem),
+    radial-gradient(ellipse at 8% 42%,rgba(22,65,148,.085),transparent 38rem)!important;
+}
