@@ -86,6 +86,7 @@
             $pivotRows = \Illuminate\Support\Facades\DB::table('olt_port_coverage_sub_areas as link')
                 ->join('olt_port_coverage_snapshots as coverage', 'coverage.id', '=', 'link.olt_port_coverage_snapshot_id')
                 ->where('coverage.olt_id', $clusterOltId)
+                ->where('coverage.frame', $clusterFrame)
                 ->whereIn('link.billing_sub_area_id', $clusterSubAreaIds)
                 ->get(['link.billing_sub_area_id', 'coverage.slot', 'coverage.port']);
 
@@ -96,6 +97,7 @@
             // Fallback: older coverage rows may have textual sub_areas but no pivot.
             $coverageTextRows = \Illuminate\Support\Facades\DB::table('olt_port_coverage_snapshots')
                 ->where('olt_id', $clusterOltId)
+                ->where('frame', $clusterFrame)
                 ->get(['slot', 'port', 'sub_areas', 'areas']);
 
             $normalizeCoverageName = static fn ($value) => preg_replace('/[^A-Z0-9]/', '', mb_strtoupper(trim((string) $value)));
