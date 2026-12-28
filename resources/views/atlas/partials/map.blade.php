@@ -265,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const sum=ports=>uniquePorts(ports).reduce((s,p)=>{s.ont+=Number(p.totalOnt||0);s.online+=Number(p.online||0);s.offline+=Number(p.offline||0);s.los+=Number(p.los||0);return s;},{ont:0,online:0,offline:0,los:0});
   const customerList=(onts,status)=>onts.filter(o=>o.status===status).map(o=>'<li>'+esc((o.customerName||'Nama belum tersedia')+' · '+(o.customerId||'Tanpa ID'))+' <small>ONT '+esc(o.ontId||'-')+'</small></li>').join('')||'<li>- Tidak ada pelanggan</li>';
   const portDetails=(ports,subAreaId=null)=>uniquePorts(ports).map(p=>{
-   const onts=(p.onts||[]).filter(o=>subAreaId!==null&&Number(o.billingSubAreaId||0)===Number(subAreaId)),on=onts.filter(o=>o.status==='online'),off=onts.filter(o=>o.status!=='online');
+   const onts=(p.onts||[]).filter(o=>subAreaId===null||Number(o.billingSubAreaId||0)===Number(subAreaId)),on=onts.filter(o=>o.status==='online'),off=onts.filter(o=>o.status!=='online');
    if(!onts.length)return '';
    const branch=p.branch||{};
    const branchCoordinates=Number.isFinite(Number(branch.latitude))&&Number.isFinite(Number(branch.longitude))
