@@ -336,7 +336,11 @@ class DashboardController extends Controller
         $atlasPorts = collect();
         $atlasPositions = OltPortSnapshot::query()
             ->whereIn('olt_id', $monitorOlts->pluck('id'))
-            ->select(['olt_id', 'frame'])->distinct()->get();
+            ->select(['olt_id', 'frame'])->distinct()->get()
+            ->concat(OntSnapshot::query()
+                ->whereIn('olt_id', $monitorOlts->pluck('id'))
+                ->select(['olt_id', 'frame'])->distinct()->get())
+            ->unique(fn ($row) => $row->olt_id.':'.$row->frame);
         foreach ($atlasPositions as $position) {
             $atlasOlt = $monitorOlts->firstWhere('id', $position->olt_id);
             if (! $atlasOlt) continue;
@@ -400,8 +404,31 @@ class DashboardController extends Controller
             ->where('frame', $frame)
             ->orderBy('slot')->orderBy('port')->get();
 
+        // Port summaries may lag behind the ONT inventory. Include missing
+        // positions from the stored ONT snapshots without triggering an OLT scan.
+        $inventory = OntSnapshot::query()
+            ->where('olt_id', $olt->id)
+            ->where('frame', $frame)
+            ->get(['slot', 'port', 'run_state', 'last_down_cause']);
+        $existing = $snapshots->mapWithKeys(fn ($row) => [$row->slot.':'.$row->port => true]);
+        foreach ($inventory->groupBy(fn ($row) => $row->slot.':'.$row->port) as $key => $rows) {
+            if ($existing->has($key)) {
+                continue;
+            }
+            $first = $rows->first();
+            $online = $rows->filter(fn ($row) => strtolower((string) $row->run_state) === 'online')->count();
+            $los = $rows->filter(fn ($row) => strtolower((string) $row->run_state) !== 'online'
+                && str_contains(strtolower((string) $row->last_down_cause), 'los'))->count();
+            $snapshots->push(new OltPortSnapshot([
+                'olt_id' => $olt->id, 'frame' => $frame,
+                'slot' => $first->slot, 'port' => $first->port,
+                'total_ont' => $rows->count(), 'online' => $online,
+                'offline' => $rows->count() - $online, 'los' => $los,
+                'dying_gasp' => $rows->filter(fn ($row) => str_contains(strtolower((string) $row->last_down_cause), 'dying'))->count(),
+            ]));
+        }
         if ($snapshots->isEmpty()) {
-            return [null, 'Belum ada snapshot port untuk OLT dan frame ini. Jalankan scheduler scraper terlebih dahulu.'];
+            return [null, 'Belum ada snapshot port maupun ONT untuk OLT dan frame ini.'];
         }
 
         $scan = $snapshotBuilder->build($olt->name, $frame, $snapshots);
