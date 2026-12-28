@@ -2172,7 +2172,7 @@
 :root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary::after {
     content:"";
     position:absolute;
-    z-index:-1;
+    z-index:0;
     pointer-events:none;
     left:-13px;
     right:-18px;
@@ -2200,6 +2200,13 @@
     0% {box-shadow:inset 0 0 0 1px rgba(255,155,73,.12),0 0 8px rgba(255,91,27,.16),0 0 17px rgba(255,62,20,.08)}
     100% {box-shadow:inset 0 0 0 1px rgba(255,190,112,.3),0 0 15px rgba(255,91,27,.32),0 0 30px rgba(255,62,20,.17)}
 }
+
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active>*,
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary>* {
+    position:relative;
+    z-index:1;
+}
+
 /* tiny embers float beyond the active menu boundary */
 :root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active,
 :root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-group.active>summary { --jn-ember:1; }
