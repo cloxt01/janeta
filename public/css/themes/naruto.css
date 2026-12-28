@@ -1659,7 +1659,17 @@
     margin:0 auto;
 }
 :root[data-ui-theme="naruto"] .jn-sidebar-collapsed .jn-desktop-collapse-toggle {
-    display:none;
+    display:grid;
+    position:absolute;
+    right:3px;
+    top:3px;
+    width:24px;
+    height:24px;
+    opacity:.72;
+    z-index:3;
+}
+:root[data-ui-theme="naruto"] .jn-sidebar-collapsed .jn-sidebar-brand {
+    position:relative;
 }
 :root[data-ui-theme="naruto"] .jn-sidebar-collapsed .jn-naruto-brand-compact {
     width:44px;height:44px;
