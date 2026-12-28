@@ -1186,3 +1186,65 @@
  :root[data-ui-theme="naruto"] .jn-shinobi-worldbar {animation:jnWorldGlow 8s ease-in-out infinite}
  @keyframes jnWorldGlow {0%,100%{box-shadow:0 12px 32px rgba(0,0,0,.2)}50%{box-shadow:0 12px 38px rgba(164,72,48,.12)}}
 }
+
+
+/* Naruto-only sidebar identity: full wordmark expands, Konoha mark remains in icon rail. */
+:root[data-ui-theme="naruto"] .jn-sidebar-brand {
+    gap: 10px;
+}
+:root[data-ui-theme="naruto"] .jn-sidebar-brand .jn-naruto-brand {
+    width: 184px;
+    height: 48px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex: 1 1 auto;
+    overflow: hidden;
+}
+:root[data-ui-theme="naruto"] .jn-naruto-brand-full {
+    display: block;
+    width: 100%;
+    max-width: 184px;
+    height: 46px;
+    object-fit: contain;
+    object-position: left center;
+    filter: drop-shadow(0 2px 10px rgba(222,105,55,.2));
+}
+:root[data-ui-theme="naruto"] .jn-naruto-brand-compact {
+    display: none;
+}
+@media (min-width: 901px) {
+    :root[data-ui-theme="naruto"] .jn-sidebar-collapsed .jn-sidebar-brand {
+        justify-content: center;
+        gap: 0;
+        padding: 0;
+    }
+    :root[data-ui-theme="naruto"] .jn-sidebar-collapsed .jn-sidebar-brand .jn-naruto-brand {
+        width: 46px;
+        height: 46px;
+        flex: 0 0 46px;
+        justify-content: center;
+        margin: 0 auto;
+    }
+    :root[data-ui-theme="naruto"] .jn-sidebar-collapsed .jn-naruto-brand-full {
+        display: none;
+    }
+    :root[data-ui-theme="naruto"] .jn-sidebar-collapsed .jn-naruto-brand-compact {
+        display: block;
+        width: 42px;
+        height: 42px;
+        object-fit: contain;
+        filter: drop-shadow(0 0 9px rgba(229,91,53,.32));
+    }
+}
+@media (max-width: 600px) {
+    :root[data-ui-theme="naruto"] .jn-sidebar-brand .jn-naruto-brand {
+        width: 156px;
+        height: 44px;
+    }
+    :root[data-ui-theme="naruto"] .jn-naruto-brand-full {
+        max-width: 156px;
+        height: 42px;
+    }
+}

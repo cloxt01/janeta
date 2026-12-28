@@ -2860,16 +2860,18 @@ html,body { background:var(--jn-bg); color:var(--jn-text); }
 
         <div class="jn-sidebar-brand">
             @if($activeUiTheme === 'naruto')
-                <span class="jn-sharingan-mark" aria-label="Sharingan" title="Shinobi Edition">
-                    <img src="{{ asset('images/themes/naruto/sharingan.svg') }}" alt="">
-                </span>
+                <a href="{{ route('dashboard') }}" class="jn-naruto-brand" aria-label="Naruto Dashboard" title="Naruto Shinobi Edition">
+                    <img class="jn-naruto-brand-full" src="{{ asset('images/themes/naruto/naruto-wordmark.svg') }}?v=1" alt="NARUTO">
+                    <img class="jn-naruto-brand-compact" src="{{ asset('images/themes/naruto/konoha-mark.svg') }}?v=1" alt="">
+                </a>
+            @else
+                <a href="{{ route('dashboard') }}" class="jn-brand-logo" aria-label="JANETA Dashboard">
+                    <img class="jn-logo jn-logo--for-dark"
+                        src="{{ asset('images/jangkau-logo-light.png') }}" alt="JANETA">
+                    <img class="jn-logo jn-logo--for-light"
+                        src="{{ asset('images/jangkaunet-logo-dark.png') }}" alt="JANETA">
+                </a>
             @endif
-            <a href="{{ route('dashboard') }}" class="jn-brand-logo" aria-label="JANETA Dashboard">
-                <img class="jn-logo jn-logo--for-dark"
-                    src="{{ asset('images/jangkau-logo-light.png') }}" alt="JANETA">
-                <img class="jn-logo jn-logo--for-light"
-                    src="{{ asset('images/jangkaunet-logo-dark.png') }}" alt="JANETA">
-            </a>
             <button type="button"
                     class="jn-desktop-collapse-toggle"
                     id="jnDesktopSidebarToggle"
