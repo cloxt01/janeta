@@ -23,6 +23,7 @@ class AtlasController extends Controller
         // Resolve OLT -> Billing branch coordinates from radius.hris_branch.
         // hris_branch stores coordinates in lat/lon (varchar) fields, not latitude/longitude.
         $branchLocations = collect();
+        $billingBranches = collect();
         $branchIds = $monitorOlts->pluck('branch_id')->filter()->unique()->values();
         if ($branchIds->isNotEmpty()) {
             try {
