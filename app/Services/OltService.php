@@ -817,7 +817,8 @@ class OltService
         if ($loc = $this->snapshotLocation($sn, true)) {
             [$loc['customerId'], $loc['customerName']] = array_pad(explode('-', $loc['description'], 2), 2, '-');
             $loc['descriptionTarget'] = trim($loc['customerId']);
-            return $this->details($loc, ($loc['info'] ?? null));
+            // Jalur SN dan description memakai enrichment live yang sama.
+            return $this->apiVersion((string) $loc['customerId'], true, $loc);
         }
         $command = "display ont info by-sn {$sn}";
         $hintKey = 'olt:sn-olt:' . $sn;
@@ -841,7 +842,7 @@ class OltService
             [$customerId, $customerName] = array_pad(explode('-', $description, 2), 2, '-');
             $data = compact('frame', 'slot', 'port') + ['olt' => $found[0], 'ontId' => $ontId[1], 'sn' => $serial, 'state' => $state[1], 'customerId' => trim($customerId), 'customerName' => trim($customerName), 'descriptionTarget' => trim($customerId)];
 
-            return $this->details($data, $found[1]);
+            return $this->apiVersion((string) $data['customerId'], true, $data);
         } finally {
             $this->close($found[0]);
         }
@@ -1003,6 +1004,10 @@ class OltService
             return preg_match($pattern, $raw, $m) ? trim($m[1]) : $default;
         };
 
+        // Optical/WAN dibaca di mode config-if. Tutup sesi agar perintah
+        // version/WLAN berikutnya selalu dimulai dari prompt user OLT.
+        $this->close($data['olt']);
+
         return array_merge($data, [
             'runState' => $data['state'],
             'controlFlag' => strtolower(
@@ -1128,10 +1133,10 @@ class OltService
         return 'OLT menolak command version: ' . $message;
     }
 
-    public function apiVersion(string $id, bool $includeVersion = true): ?array
+    public function apiVersion(string $id, bool $includeVersion = true, ?array $location = null): ?array
     {
         $id = trim($id);
-        $loc = $this->locateByDescription($id);
+        $loc = $location ?? $this->locateByDescription($id);
 
         if (!$loc) {
             $this->debug('ssh.ont_lookup.not_found', ['customer_id' => $id]);
