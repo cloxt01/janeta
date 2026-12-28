@@ -1,4 +1,9 @@
 {{-- ONT Processing --}}
+@php
+    // Resolve the theme here as well: this partial can be rendered from async lookup views.
+    $processingThemeSettings = json_decode(\\Illuminate\\Support\\Facades\\DB::table('user_dashboard_preferences')->where('user_id', auth()->id())->value('settings') ?? '{}', true) ?: [];
+    $processingUiTheme = ($processingThemeSettings['ui_theme'] ?? ($activeUiTheme ?? 'default')) === 'naruto' ? 'naruto' : 'default';
+@endphp
 
 <div
     id="processingApp"
@@ -19,7 +24,7 @@
     </div>
 
     <section class="ont-processing__stage" aria-live="polite">
-        @if(($activeUiTheme ?? 'default') === 'naruto')
+        @if($processingUiTheme === 'naruto')
             {{-- Gunakan runner/video/chakra yang sama dengan global Naruto loader. --}}
             <div id="videoWrap" class="jn-loader-runner ont-processing__video-wrap--naruto">
                 <video
@@ -33,7 +38,7 @@
                     disablepictureinpicture
                     aria-label="Animasi Naruto JANETA"
                 >
-                    <source src="{{ asset('videos/naruto-run-loader.mp4') }}" type="video/mp4">
+                    <source src="{{ asset('videos/naruto-run-loader.mp4') }}?v=2" type="video/mp4">
                 </video>
                 <span class="jn-loader-chakra" aria-hidden="true"></span>
                 <div id="processingVideoFallback" class="ont-processing__video-fallback" hidden>
