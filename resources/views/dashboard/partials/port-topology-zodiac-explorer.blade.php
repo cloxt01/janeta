@@ -237,6 +237,15 @@
 .jn-zodiac-inspector{padding:15px;border:1px solid var(--jn-border);border-radius:13px;background:var(--jn-surface);min-width:0}.jn-zodiac-inspector-name{display:block;margin-top:8px;font-size:15px;font-weight:850;color:var(--jn-text-strong);overflow-wrap:anywhere}.jn-zodiac-inspector-hint{margin-top:6px;font-size:10px;line-height:1.5;color:var(--jn-text-muted)}.jn-zodiac-inspector-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.jn-zodiac-stat{padding:10px;border:1px solid var(--jn-border);border-radius:9px;background:var(--jn-panel)}.jn-zodiac-stat strong{display:block;font:800 19px ui-monospace,monospace;color:var(--jn-text-strong)}.jn-zodiac-stat span{display:block;margin-top:3px;font-size:9px;color:var(--jn-text-muted)}
 @keyframes jnZodiacFlow{to{stroke-dashoffset:-220}}@keyframes jnZodiacOrbit{to{transform:rotate(360deg)}}@keyframes jnZodiacNodeIn{from{opacity:0;scale:.5}to{opacity:1;scale:1}}@keyframes jnZodiacLinkIn{from{opacity:0;stroke-dashoffset:70}to{opacity:1;stroke-dashoffset:0}}
 @media(max-width:850px){.jn-zodiac-map-shell{grid-template-columns:1fr}.jn-zodiac-inspector-stats{grid-template-columns:repeat(3,1fr)}.jn-zodiac-map{min-height:390px}.jn-zodiac-map svg{min-height:390px}}@media(max-width:600px){.jn-zodiac-explorer{padding:12px}.jn-zodiac-title span{display:block;margin-top:3px}.jn-zodiac-actions{gap:8px}.jn-zodiac-map{overflow-x:auto}.jn-zodiac-map svg{min-width:760px}.jn-zodiac-inspector-stats{grid-template-columns:repeat(2,1fr)}}@media(prefers-reduced-motion:reduce){.jn-zodiac-map *{animation:none!important;transition:none!important}}
+/* Atlas tactical map final theme overrides */
+.jn-geo-map-canvas{height:min(72vh,760px)!important;min-height:520px!important;overflow:hidden!important}
+.jn-geo-map-section .leaflet-popup-content-wrapper,.jn-geo-map-section .leaflet-popup-tip{background:#111a27!important;color:#e5e7eb!important;border-color:#344155!important}
+.jn-geo-map-section .leaflet-popup-content{color:#e5e7eb!important}
+.jn-geo-map-section .leaflet-control-zoom a,.jn-geo-map-section .leaflet-control-layers{background:#111a27!important;color:#e5e7eb!important;border-color:#344155!important}
+.jn-geo-map-section .leaflet-control-attribution{background:rgba(8,12,20,.78)!important;color:#aab4c4!important}
+.jn-geo-map-section .leaflet-control-attribution a{color:#f39a64!important}
+.jn-geo-map-section:fullscreen .jn-geo-map-canvas{height:calc(100vh - 180px)!important;min-height:400px!important}
+@media(max-width:640px){.jn-geo-map-canvas{height:62vh!important;min-height:440px!important}}
 </style>
 @push('scripts')
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
