@@ -25,6 +25,7 @@ class User extends Authenticatable
         'role',
         'hris_role',
         'last_login_at',
+        'ui_theme',
     ];
 
     /**
