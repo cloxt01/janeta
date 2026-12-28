@@ -2178,8 +2178,8 @@
 :root[data-ui-theme="naruto"] .jn-loader-emblem {
     position:absolute;width:min(64vw,560px);aspect-ratio:1;left:50%;top:46%;
     transform:translate(-50%,-50%);
-    background:url("/images/themes/naruto/leaf-crest.svg") center/contain no-repeat;
-    opacity:.055;filter:sepia(1) saturate(2) hue-rotate(330deg);
+    background:url("/images/themes/naruto/kurama-fox.svg?v=1") center/contain no-repeat;
+    opacity:.13;filter:drop-shadow(0 0 24px rgba(239,91,43,.28));
 }
 :root[data-ui-theme="naruto"] .jn-loader-core {
     width:min(100%,760px);padding:0 22px 8vh;
