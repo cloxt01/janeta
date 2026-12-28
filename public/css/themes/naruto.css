@@ -2532,3 +2532,116 @@
     transition:none!important;
   }
 }
+
+
+/* UNIVERSAL CHAKRA INTERACTION ENGINE — restrained, pointer-reactive, Naruto-only */
+:root[data-ui-theme="naruto"] {
+    --jn-chakra: #e85d24;
+    --jn-chakra-soft: rgba(232,93,36,.16);
+    --jn-chakra-line: rgba(232,93,36,.42);
+}
+:root[data-ui-theme="naruto"] :where(
+    .jn-main .jn-card, .jn-main .jn-section,
+    .jn-main [class*="stat-card"], .jn-main [class*="metric-card"],
+    .jn-main [data-chakra-surface]
+) {
+    --jn-pointer-x: 50%;
+    --jn-pointer-y: 50%;
+    position: relative;
+    isolation: isolate;
+    transition: border-color .22s ease, box-shadow .22s ease, background-color .22s ease, transform .22s ease;
+}
+:root[data-ui-theme="naruto"] :where(
+    .jn-main .jn-card, .jn-main .jn-section,
+    .jn-main [class*="stat-card"], .jn-main [class*="metric-card"],
+    .jn-main [data-chakra-surface]
+)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(260px circle at var(--jn-pointer-x) var(--jn-pointer-y), rgba(232,93,36,.14), transparent 72%);
+    transition: opacity .24s ease;
+}
+:root[data-ui-theme="naruto"] :where(
+    .jn-main .jn-card, .jn-main .jn-section,
+    .jn-main [class*="stat-card"], .jn-main [class*="metric-card"],
+    .jn-main [data-chakra-surface]
+):hover {
+    border-color: rgba(232,93,36,.38) !important;
+    box-shadow: 0 12px 34px rgba(0,0,0,.24), 0 0 0 1px rgba(232,93,36,.07), 0 0 24px rgba(232,93,36,.055);
+}
+:root[data-ui-theme="naruto"] :where(
+    .jn-main .jn-card, .jn-main .jn-section,
+    .jn-main [class*="stat-card"], .jn-main [class*="metric-card"],
+    .jn-main [data-chakra-surface]
+):hover::after { opacity: 1; }
+:root[data-ui-theme="naruto"] .jn-main :where(button,a,[role="button"],.jn-nav-item) {
+    -webkit-tap-highlight-color: transparent;
+    transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .2s ease, transform .2s ease;
+}
+:root[data-ui-theme="naruto"] .jn-main :where(button:not(:disabled),a,[role="button"]):hover {
+    border-color: rgba(232,93,36,.38);
+}
+:root[data-ui-theme="naruto"] .jn-main :where(button:not(:disabled),a,[role="button"]):focus-visible {
+    outline: 2px solid rgba(232,93,36,.72);
+    outline-offset: 3px;
+}
+:root[data-ui-theme="naruto"] .jn-sidebar :where(.jn-nav-item,.jn-nav-group>summary) {
+    transition: color .18s ease, background .18s ease, box-shadow .2s ease;
+}
+:root[data-ui-theme="naruto"] .jn-sidebar :where(.jn-nav-item,.jn-nav-group>summary):hover {
+    box-shadow: inset 2px 0 rgba(232,93,36,.72), 0 0 18px rgba(232,93,36,.06);
+}
+:root[data-ui-theme="naruto"] .jn-sidebar .jn-nav-item.active {
+    box-shadow: inset 2px 0 #e85d24, inset 0 0 22px rgba(232,93,36,.07);
+}
+:root[data-ui-theme="naruto"] .jn-main table tbody tr {
+    transition: background-color .16s ease, box-shadow .16s ease;
+}
+:root[data-ui-theme="naruto"] .jn-main table tbody tr:hover {
+    box-shadow: inset 2px 0 rgba(232,93,36,.55);
+}
+:root[data-ui-theme="naruto"] .jn-chakra-ripple {
+    position: absolute;
+    z-index: 8;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    pointer-events: none;
+    left: var(--ripple-x,50%);
+    top: var(--ripple-y,50%);
+    transform: translate(-50%,-50%) scale(.2);
+    background: radial-gradient(circle, rgba(255,202,145,.8) 0, rgba(232,93,36,.34) 35%, rgba(232,93,36,0) 72%);
+    animation: jnChakraRipple .58s ease-out forwards;
+}
+@keyframes jnChakraRipple {
+    0% { opacity:.8; width:12px; height:12px; }
+    100% { opacity:0; width:190px; height:190px; }
+}
+#jn-chakra-cursor {
+    position: fixed;
+    z-index: 99990;
+    left: 0; top: 0;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    background: #ffb16b;
+    box-shadow: 0 0 7px 2px rgba(232,93,36,.52), 0 0 18px rgba(232,93,36,.25);
+    transform: translate3d(-50%,-50%,0);
+    transition: opacity .18s ease, width .15s ease, height .15s ease;
+}
+#jn-chakra-cursor.is-visible { opacity: .82; }
+#jn-chakra-cursor.is-pressed {
+    width: 13px; height: 13px;
+    box-shadow: 0 0 9px 3px rgba(232,93,36,.65), 0 0 25px rgba(232,93,36,.32);
+}
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+    #jn-chakra-cursor { display:none !important; }
+    :root[data-ui-theme="naruto"] :where(.jn-main .jn-card,.jn-main .jn-section,[data-chakra-surface])::after { display:none; }
+    :root[data-ui-theme="naruto"] .jn-chakra-ripple { display:none; }
+}
