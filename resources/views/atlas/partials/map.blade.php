@@ -266,7 +266,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const portDetails=(ports,subAreaId=null)=>uniquePorts(ports).map(p=>{
    const onts=(p.onts||[]).filter(o=>subAreaId!==null&&Number(o.billingSubAreaId||0)===Number(subAreaId)),on=onts.filter(o=>o.status==='online'),off=onts.filter(o=>o.status!=='online');
    if(!onts.length)return '';
+   const branch=p.branch||{};
+   const branchCoordinates=Number.isFinite(Number(branch.latitude))&&Number.isFinite(Number(branch.longitude))
+    ? Number(branch.latitude).toFixed(7)+' · '+Number(branch.longitude).toFixed(7)
+    : 'Koordinat belum tersedia di Billing';
    return '<div class="jn-map-port"><div class="jn-map-port-title">'+esc(p.olt_name||('OLT '+(p.olt_id??'-')))+' · Frame '+fmt(p.frame)+' / Slot '+fmt(p.slot)+' / Port '+fmt(p.port)+(p.description?' · '+esc(p.description):'')+'</div>'
+    +'<div class="jn-map-port-meta">Branch / Area: <b>'+esc(branch.name||'Belum terhubung')+'</b> · '+esc(branch.code||'-')+' · '+esc(branchCoordinates)+'</div>'
     +'<div class="jn-map-port-meta">'+fmt(onts.length)+' ONT · '+fmt(on.length)+' online · '+fmt(off.length)+' offline · '+fmt(onts.filter(o=>String(o.lastDownCause||'').toLowerCase().includes('los')).length)+' LOS</div>'
     +'<div class="jn-map-customer-columns"><div class="jn-map-customer-list online"><strong>ONLINE ('+fmt(on.length)+')</strong><ul>'+customerList(onts,'online')+'</ul></div>'
     +'<div class="jn-map-customer-list offline"><strong>OFFLINE ('+fmt(off.length)+')</strong><ul>'+customerList(onts,'offline')+'</ul></div></div></div>';
@@ -294,7 +299,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const areaLayer=L.featureGroup().addTo(map),rkLayer=L.featureGroup().addTo(map),branchLayer=L.featureGroup().addTo(map);
   const fitNetwork=()=>{const points=[];[areaLayer,rkLayer,branchLayer].forEach(layer=>layer.eachLayer(item=>{if(item.getBounds){const b=item.getBounds();if(b.isValid())points.push(b);}else if(item.getLatLng)points.push(L.latLngBounds(item.getLatLng(),item.getLatLng()));}));if(points.length){const all=L.latLngBounds(points.flatMap(b=>[b.getSouthWest(),b.getNorthEast()]));map.fitBounds(all,{padding:[36,36],maxZoom:16});}};
   parent.querySelectorAll('[data-atlas-basemap]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.atlasBasemap;if(!tileSources[key]||key===activeBasemap)return;map.removeLayer(tileSources[activeBasemap]);tileSources[key].addTo(map);activeBasemap=key;parent.querySelectorAll('[data-atlas-basemap]').forEach(b=>b.classList.toggle('is-active',b===button));}));
-  parent.querySelectorAll('[data-atlas-layer]').forEach(button=>button.addEventListener('click',()=>{const layer=button.dataset.atlasLayer==='areas'?areaLayer:rkLayer;const visible=map.hasLayer(layer);if(visible)map.removeLayer(layer);else layer.addTo(map);button.classList.toggle('is-active',!visible);button.setAttribute('aria-pressed',String(!visible));}));
+  const atlasLayers={areas:areaLayer,rks:rkLayer,branches:branchLayer};
+  parent.querySelectorAll('[data-atlas-layer]').forEach(button=>button.addEventListener('click',()=>{
+   const layer=atlasLayers[button.dataset.atlasLayer];
+   if(!layer)return;
+   const visible=map.hasLayer(layer);
+   if(visible)map.removeLayer(layer);else layer.addTo(map);
+   button.classList.toggle('is-active',!visible);
+   button.setAttribute('aria-pressed',String(!visible));
+  }));
   parent.querySelector('[data-atlas-fit]')?.addEventListener('click',fitNetwork);
   parent.querySelector('[data-atlas-fullscreen]')?.addEventListener('click',async()=>{try{if(!document.fullscreenElement)await parent.requestFullscreen();else await document.exitFullscreen();setTimeout(()=>map.invalidateSize(),180);}catch(error){console.warn('Atlas fullscreen unavailable',error);}});
   document.addEventListener('fullscreenchange',()=>setTimeout(()=>map.invalidateSize(),180));
