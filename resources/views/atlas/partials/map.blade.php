@@ -331,7 +331,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const feature=(geometry,properties)=>({type:'Feature',geometry,properties});
   const valid=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=180&&Math.abs(y)<=90;
   const areaFeatures=[],rkFeatures=[],branchFeatures=[],bounds=new ml.LngLatBounds();
-  const extend=(x,y)=>{if(valid(x,y))bounds.extend([x,y]);};
+  const extend=(x,y)=>{const lng=Number(x),lat=Number(y);if(valid(lng,lat))bounds.extend(new ml.LngLat(lng,lat));};
   const areaDetails=[];
   areas.forEach(area=>{
    const ring=(area.coordinates||[]).map(p=>[Number(p[0]),Number(p[1])]).filter(p=>valid(...p));
@@ -358,7 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
    branchFeatures.push(feature({type:'Point',coordinates:[x,y]},{id,name:branch.name||'Branch'}));
   });
   const fc=features=>({type:'FeatureCollection',features});
-  const map=new ml.Map({container:element,style:{version:8,sources:{base:{type:'raster',...tiles.dark}},layers:[{id:'base',type:'raster',source:'base'}]},center:[106.7,-6.2],zoom:11,maxZoom:20});
+  const map=new ml.Map({container:element,style:{version:8,sources:{base:{type:'raster',...tiles.dark}},layers:[{id:'base',type:'raster',source:'base'}]},center:{lng:106.7,lat:-6.2},zoom:11,maxZoom:20});
   map.addControl(new ml.NavigationControl(),'top-right');
   map.addControl(new ml.ScaleControl({unit:'metric'}),'bottom-left');
   const fitNetwork=()=>{if(!bounds.isEmpty())map.fitBounds(bounds,{padding:45,maxZoom:16,duration:600});};
@@ -388,8 +388,9 @@ document.addEventListener('DOMContentLoaded', () => {
    if(!ready)return;
    const source=map.getSource('feature-draft');
    if(source)source.setData({type:'FeatureCollection',features:[draftFeature(geometry)]});
-   const flat=geometry.type==='Point'?[geometry.coordinates]:(geometry.type==='Polygon'?geometry.coordinates[0]:geometry.coordinates);
-   if(flat.length)map.fitBounds(flat.reduce((b,p)=>b.extend(p),new ml.LngLatBounds(flat[0],flat[0])),{padding:70,maxZoom:18});
+   const raw=geometry.type==='Point'?[geometry.coordinates]:(geometry.type==='Polygon'?geometry.coordinates[0]:geometry.coordinates);
+   const flat=(raw||[]).map(p=>Array.isArray(p)?[Number(p[0]),Number(p[1])]:[]).filter(p=>p.length===2&&valid(p[0],p[1]));
+   if(flat.length){const previewBounds=new ml.LngLatBounds();flat.forEach(([lng,lat])=>previewBounds.extend(new ml.LngLat(lng,lat)));map.fitBounds(previewBounds,{padding:70,maxZoom:18});}
   };
   field('[data-atlas-editor-toggle]')?.addEventListener('click',()=>{editorBody.hidden=!editorBody.hidden;});
   field('[data-feature-preview]')?.addEventListener('click',()=>{try{const g=parseCoordinates();previewGeometry(g);field('[data-feature-status]').textContent='Preview siap · '+(g.type==='Point'?1:g.type==='Polygon'?g.coordinates[0].length-1:g.coordinates.length)+' titik';}catch(e){field('[data-feature-status]').textContent=e.message;}});
@@ -461,7 +462,7 @@ document.addEventListener('DOMContentLoaded', () => {
      if(element.dataset.drawing==='1')return;
      const f=e.features?.[0];if(!f)return;
      if(layer==='area-fill'&&map.queryRenderedFeatures(e.point,{layers:['rk-points','branch-points']}).length)return;
-     const popup=new ml.Popup({maxWidth:'480px'}).setLngLat(e.lngLat).setHTML(areaDetails[Number(f.properties.id)]||'').addTo(map);
+     const popup=new ml.Popup({maxWidth:'480px'}).setLngLat({lng:Number(e.lngLat.lng),lat:Number(e.lngLat.lat)}).setHTML(areaDetails[Number(f.properties.id)]||'').addTo(map);
      popup.getElement().querySelectorAll('[data-detail-toggle]').forEach(button=>button.addEventListener('click',()=>{
       const detail=popup.getElement().querySelector('#'+button.dataset.detailToggle);
       const open=detail?.classList.toggle('is-open');button.textContent=open?'Sembunyikan rincian port':'Tampilkan port terhubung';
