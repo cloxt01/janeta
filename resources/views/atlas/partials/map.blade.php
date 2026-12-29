@@ -186,7 +186,7 @@
                     <label>Geometri<select data-feature-geometry><option value="Point">Pin / Point</option><option value="LineString">Line / Jalur</option><option value="Polygon">Polygon / Area</option></select></label>
                     <label>Kode / ID<input type="text" data-feature-code maxlength="100" placeholder="Opsional"></label>
                 </div>
-                <div class="jn-atlas-import-box"><label>Import GeoJSON sebagai DP<input type="file" accept=".geojson,.json,application/geo+json,application/json" data-feature-geojson></label><button type="button" data-feature-import>Import titik DP</button><span>Point dipakai langsung; Polygon / MultiPolygon dikonversi ke centroid. Data polygon tidak digambar di peta.</span></div>
+                <div class="jn-atlas-import-box"><label>Import GeoJSON sebagai DP<input type="file" accept=".geojson,.json,application/geo+json,application/json" data-feature-geojson></label><button type="button" data-feature-import>Import titik DP</button><span>Point dipakai langsung; LineString menjadi titik tengah jalur; Polygon / MultiPolygon dikonversi ke centroid. Semua hasil disimpan sebagai DP Point.</span></div>
                 <label class="jn-atlas-coord-label">Koordinat (satu titik per baris: latitude, longitude)
                     <textarea data-feature-coordinates rows="5" placeholder="-6.173866, 106.587500&#10;-6.173519, 106.587494&#10;-6.173521, 106.587441"></textarea>
                 </label>
