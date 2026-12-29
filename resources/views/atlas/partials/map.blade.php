@@ -217,7 +217,6 @@ document.addEventListener('DOMContentLoaded', () => {
  document.querySelectorAll('[data-geo-map]').forEach(element => {
   if(element.dataset.initialized)return;
   element.dataset.initialized='1';
-  if(!window.L){element.textContent='Library peta gagal dimuat. Periksa koneksi CDN.';return;}
   const parent=element.parentElement;
   const areas=JSON.parse(parent.querySelector('[data-geo-map-areas]')?.textContent||'[]');
   const coverage=JSON.parse(parent.querySelector('[data-geo-map-coverage]')?.textContent||'[]');
