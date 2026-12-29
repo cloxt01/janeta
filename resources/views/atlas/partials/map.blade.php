@@ -300,7 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const ml=window.maplibregl;
   if(!ml){element.textContent='MapLibre gagal dimuat. Periksa koneksi CDN.';return;}
   const cartoApiKey = @json(config('services.carto.basemap_api_key'));
-  const cartoKeyQuery = cartoApiKey ? '?api_key=' + encodeURIComponent(cartoApiKey) : '';
+  const cartoKeyQuery = cartoApiKey ? '?key=' + encodeURIComponent(cartoApiKey) : '';
   const tiles={
    dark:{tiles:['https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png' + cartoKeyQuery],attribution:'© OpenStreetMap contributors © CARTO',maxzoom:20},
    street:{tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],attribution:'© OpenStreetMap contributors',maxzoom:19},
