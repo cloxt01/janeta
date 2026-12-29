@@ -102,6 +102,37 @@ class CustomerIntelligenceController extends Controller
         ]);
     }
 
+    /**
+     * Lightweight network health summary from stored snapshots (no live OLT scan).
+     */
+    public function health(?string $customerId = null)
+    {
+        $customerId = $customerId ?? request()->query('customer_id');
+
+        if ($customerId !== null) {
+            abort_unless(is_string($customerId) && $customerId !== '', 422);
+            $exists = DB::connection('billing')->table('tbl_customers')
+                ->where('customer_id', $customerId)->exists();
+            abort_unless($exists, 404);
+        }
+
+        $query = OntSnapshot::query();
+        if ($customerId !== null) {
+            $query->where('customer_id', $customerId);
+        }
+
+        $states = $query->selectRaw('LOWER(run_state) as state, COUNT(*) as total')
+            ->groupByRaw('LOWER(run_state)')->pluck('total', 'state');
+
+        return response()->json([
+            'customer_id' => $customerId,
+            'total' => (int) $states->sum(),
+            'online' => (int) ($states['online'] ?? 0),
+            'offline' => (int) ($states['offline'] ?? 0),
+            'states' => $states->map(fn ($count) => (int) $count),
+        ]);
+    }
+
     public function revealPppoeCredentials(string $customerId)
     {
         $customer = DB::connection('billing')->table('tbl_customers')
