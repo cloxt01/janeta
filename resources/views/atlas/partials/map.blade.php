@@ -168,7 +168,7 @@
                 <span class="jn-atlas-tool-label">LAYER</span>
                 <button type="button" class="is-active" data-atlas-layer="areas" aria-pressed="true">Coverage</button>
                 <button type="button" class="is-active" data-atlas-layer="rks" aria-pressed="true">RK</button>
-                <button type="button" class="is-active" data-atlas-layer="branches" aria-pressed="true">OLT / Branch</button>
+                <button type="button" class="is-active" data-atlas-layer="branches" aria-pressed="true">OLT / Branch</button><button type="button" class="is-active" data-atlas-layer="infrastructure" aria-pressed="true">Infrastructure</button>
                 <button type="button" data-atlas-fit>Fit Network</button>
                 <button type="button" data-atlas-fullscreen><span aria-hidden="true">⛶</span> Fullscreen</button>
             </div>
@@ -420,7 +420,7 @@ document.addEventListener('DOMContentLoaded', () => {
    catch(e){console.warn('Atlas feature load failed',e);}
   };
 
-  const layers={areas:['area-fill','area-line'],rks:['rk-points'],branches:['branch-points']};
+  const layers={areas:['area-fill','area-line'],rks:['rk-points'],branches:['branch-points'],infrastructure:['user-feature-lines','user-feature-polygons','user-feature-points']};
   let activeBasemap='dark',ready=false;
   parent.querySelectorAll('[data-atlas-basemap]').forEach(button=>button.addEventListener('click',()=>{
    const key=button.dataset.atlasBasemap;if(!ready||!tiles[key]||key===activeBasemap)return;
@@ -453,6 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
    map.addLayer({id:'area-line',type:'line',source:'areas',paint:{'line-color':['get','color'],'line-width':2}});
    map.addLayer({id:'rk-points',type:'circle',source:'rks',paint:{'circle-radius':6,'circle-color':'#60a5fa','circle-stroke-color':'#164194','circle-stroke-width':2}});
    map.addLayer({id:'branch-points',type:'circle',source:'branches',paint:{'circle-radius':9,'circle-color':'#164194','circle-stroke-color':'#fff','circle-stroke-width':2}});
+   ['user-feature-lines','user-feature-polygons','user-feature-points','feature-draft-line','feature-draft-polygon','feature-draft-point'].forEach(id=>map.moveLayer(id));
    ['area-fill','rk-points','branch-points'].forEach(layer=>{
     map.on('mouseenter',layer,()=>{map.getCanvas().style.cursor='pointer';});
     map.on('mouseleave',layer,()=>{map.getCanvas().style.cursor='';});
