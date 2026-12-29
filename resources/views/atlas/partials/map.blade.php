@@ -381,7 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
    if(kind==='LineString'&&points.length<2)throw new Error('Line membutuhkan minimal 2 baris koordinat.');
    if(kind==='Polygon'&&points.length<3)throw new Error('Polygon membutuhkan minimal 3 baris koordinat.');
    if(kind==='Polygon'&&(points[0][0]!==points.at(-1)[0]||points[0][1]!==points.at(-1)[1]))points.push(points[0]);
-   return {type:kind,coordinates:kind==='Polygon'?[points]:points};
+   return {type:kind,coordinates:kind==='Point'?points[0]:kind==='Polygon'?[points]:points};
   };
   const draftFeature=geometry=>({type:'Feature',properties:{draft:true},geometry});
   const previewGeometry=geometry=>{
@@ -402,7 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
    if(kind==='Polygon'&&points.length>=3)points.push(points[0]);
    const min=kind==='Point'?1:kind==='LineString'?2:4;
    if(points.length<min){field('[data-feature-status]').textContent='Titik belum cukup untuk geometri ini.';return;}
-   const geometry={type:kind,coordinates:kind==='Polygon'?[points]:points};
+   const geometry={type:kind,coordinates:kind==='Point'?points[0]:kind==='Polygon'?[points]:points};
    coordInput.value=points.slice(0,kind==='Polygon'?-1:undefined).map(p=>p[1].toFixed(7)+', '+p[0].toFixed(7)).join('\n');
    previewGeometry(geometry);field('[data-feature-status]').textContent='Gambar siap · '+draftPositions.length+' titik. Klik Save objek.';
   };
