@@ -78,6 +78,12 @@ Route::middleware('auth')->group(function () {
         ->middleware(['permission:dashboard.view', 'throttle:60,1'])
         ->name('api.v1.tv.summary');
 
+    // Customer network health (stored snapshots only)
+    Route::get('/dashboard/customers/health/{customerId?}', [CustomerIntelligenceController::class, 'health'])
+        ->where('customerId', '[A-Za-z0-9_-]+')
+        ->middleware('permission:customer.intelligence.view')
+        ->name('customers.health');
+
     // Customer Intelligence
     Route::get('/dashboard/customers', [CustomerIntelligenceController::class, 'index'])
         ->middleware('permission:customer.intelligence.view')
