@@ -181,7 +181,7 @@
                     <label>Tipe infrastruktur<select data-feature-type>
                         <option value="handhole">Handhole</option><option value="closure">Closure</option><option value="closure_dp">Closure DP</option>
                         <option value="odp">ODP</option><option value="odc">ODC</option><option value="pole">Tiang</option>
-                        <option value="cable_feeder">Kabel Feeder</option><option value="cable_distribution">Kabel Distribusi</option><option value="dropcore">Dropcore</option><option value="other">Area / Lainnya</option>
+                        <option value="cable_adss">Kabel ADSS</option><option value="cable_aerial">Kabel Udara / Aerial</option><option value="cable_underground">Kabel Tanam / Underground</option><option value="cable_feeder">Kabel Feeder</option><option value="cable_distribution">Kabel Distribusi</option><option value="cable_backbone">Kabel Backbone</option><option value="dropcore">Dropcore</option><option value="other">Area / Lainnya</option>
                     </select></label>
                     <label>Geometri<select data-feature-geometry><option value="Point">Pin / Point</option><option value="LineString">Line / Jalur</option><option value="Polygon">Polygon / Area</option></select></label>
                     <label>Kode / ID<input type="text" data-feature-code maxlength="100" placeholder="Opsional"></label>
