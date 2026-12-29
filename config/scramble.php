@@ -78,14 +78,5 @@ return [
     /*
      * Dokumentasikan autentikasi API Client menggunakan header X-API-Key.
      */
-    'security_strategy' => [
-        \Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy::class,
-        [
-            'middleware' => ['api.client'],
-            'scheme' => \Dedoc\Scramble\Support\Generator\SecurityScheme::apiKey(
-                'header',
-                'X-API-Key'
-            ),
-        ],
-    ],
+    'security_strategy' => \App\Scramble\ApiClientSecurityStrategy::class,
 ];
