@@ -448,7 +448,7 @@ document.addEventListener('DOMContentLoaded', () => {
    map.addLayer({id:'feature-draft-line',type:'line',source:'feature-draft',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':'#f59e0b','line-width':3,'line-dasharray':[2,2]}});
    map.addLayer({id:'feature-draft-polygon',type:'fill',source:'feature-draft',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':'#f59e0b','fill-opacity':0.25}});
    map.addLayer({id:'feature-draft-point',type:'circle',source:'feature-draft',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':8,'circle-color':'#f59e0b','circle-stroke-color':'#fff','circle-stroke-width':2}});
-   loadUserFeatures();
+   ready=true;loadUserFeatures();
    map.addLayer({id:'area-fill',type:'fill',source:'areas',paint:{'fill-color':['get','color'],'fill-opacity':0.23}});
    map.addLayer({id:'area-line',type:'line',source:'areas',paint:{'line-color':['get','color'],'line-width':2}});
    map.addLayer({id:'rk-points',type:'circle',source:'rks',paint:{'circle-radius':6,'circle-color':'#60a5fa','circle-stroke-color':'#164194','circle-stroke-width':2}});
@@ -465,6 +465,21 @@ document.addEventListener('DOMContentLoaded', () => {
       const detail=popup.getElement().querySelector('#'+button.dataset.detailToggle);
       const open=detail?.classList.toggle('is-open');button.textContent=open?'Sembunyikan rincian port':'Tampilkan port terhubung';
      }));
+    });
+   });
+   ['user-feature-lines','user-feature-polygons','user-feature-points'].forEach(layer=>{
+    map.on('mouseenter',layer,()=>{map.getCanvas().style.cursor='pointer';});
+    map.on('mouseleave',layer,()=>{if(!drawing)map.getCanvas().style.cursor='';});
+    map.on('click',layer,e=>{
+     const props=e.features?.[0]?.properties||{},id=Number(props.id||0);
+     const html='<div style="min-width:190px"><b>'+esc(props.name||'Infrastruktur')+'</b><div style="margin:5px 0;font-size:11px;color:#94a3b8">'+esc(String(props.type||'').replaceAll('_',' ').toUpperCase())+'</div><div style="font-size:10px;color:#94a3b8">'+esc(props.code||'')+'</div><button type="button" data-feature-delete="'+id+'" style="margin-top:9px;padding:6px 9px;border:1px solid #b91c1c;border-radius:6px;background:#7f1d1d;color:white">Hapus objek</button></div>';
+     const popup=new ml.Popup({maxWidth:'300px'}).setLngLat(e.lngLat).setHTML(html).addTo(map);
+     popup.getElement().querySelector('[data-feature-delete]')?.addEventListener('click',async()=>{
+      if(!id||!confirm('Hapus objek '+(props.name||'ini')+'?'))return;
+      const response=await fetch('/api/v1/atlas/features/'+id,{method:'DELETE',credentials:'same-origin',headers:{Accept:'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]')?.content||''}});
+      if(!response.ok){field('[data-feature-status]').textContent='Gagal menghapus objek.';return;}
+      await loadUserFeatures();popup.remove();field('[data-feature-status]').textContent='Objek dihapus.';
+     });
     });
    });
    ready=true;fitNetwork();
