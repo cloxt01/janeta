@@ -69,6 +69,7 @@ Route::middleware('auth')->group(function () {
     // Atlas infrastructure editor: custom point, cable line, and polygon features.
     Route::middleware('atlas.access')->prefix('/api/v1/atlas/features')->name('api.v1.atlas.features.')->group(function () {
         Route::get('/', [AtlasMapFeatureController::class, 'index'])->name('index');
+        Route::post('/import-geojson', [AtlasMapFeatureController::class, 'importGeoJson'])->middleware('throttle:10,1')->name('import-geojson');
         Route::post('/', [AtlasMapFeatureController::class, 'store'])->middleware('throttle:60,1')->name('store');
         Route::delete('/{feature}', [AtlasMapFeatureController::class, 'destroy'])->whereNumber('feature')->name('destroy');
     });
