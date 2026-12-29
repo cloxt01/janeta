@@ -369,9 +369,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const featureCollection=()=>({type:'FeatureCollection',features:userFeatures});
   const setFeatureData=()=>{if(ready&&map.getSource('user-features'))map.getSource('user-features').setData(featureCollection());};
   const parseCoordinates=()=>{
-   const lines=(coordInput?.value||'').split(/\\r?\\n/).map(v=>v.trim()).filter(Boolean),points=[];
+   const lines=(coordInput?.value||'').split(/\r?\n/).map(v=>v.trim()).filter(Boolean),points=[];
    for(let i=0;i<lines.length;i++){
-    const pair=lines[i].split(/[;,\\s]+/).filter(Boolean);
+    const pair=lines[i].split(/[;,\s]+/).filter(Boolean);
     if(pair.length!==2||!pair.every(v=>Number.isFinite(Number(v))))throw new Error('Baris '+(i+1)+' harus berisi latitude, longitude.');
     const lat=Number(pair[0]),lon=Number(pair[1]);if(Math.abs(lat)>90||Math.abs(lon)>180)throw new Error('Koordinat di luar rentang pada baris '+(i+1)+'.');
     points.push([lon,lat]);
@@ -402,7 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
    const min=kind==='Point'?1:kind==='LineString'?2:4;
    if(points.length<min){field('[data-feature-status]').textContent='Titik belum cukup untuk geometri ini.';return;}
    const geometry={type:kind,coordinates:kind==='Polygon'?[points]:points};
-   coordInput.value=points.slice(0,kind==='Polygon'?-1:undefined).map(p=>p[1].toFixed(7)+', '+p[0].toFixed(7)).join('\\n');
+   coordInput.value=points.slice(0,kind==='Polygon'?-1:undefined).map(p=>p[1].toFixed(7)+', '+p[0].toFixed(7)).join('\n');
    previewGeometry(geometry);field('[data-feature-status]').textContent='Gambar siap · '+draftPositions.length+' titik. Klik Save objek.';
   };
   const finishButton=document.createElement('button');finishButton.type='button';finishButton.textContent='Selesai gambar';finishButton.addEventListener('click',finishDraw);field('.jn-atlas-editor-actions')?.append(finishButton);
