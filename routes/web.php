@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccessControlController;
 use App\Http\Controllers\AreaCoordinateMappingController;
 use App\Http\Controllers\AtlasController;
+use App\Http\Controllers\AtlasMapFeatureController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CustomerDowntimeController;
 use App\Http\Controllers\DashboardConfigurationController;
