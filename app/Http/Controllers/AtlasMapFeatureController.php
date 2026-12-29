@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 class AtlasMapFeatureController extends Controller
 {
     private const TYPES = [
-        'handhole', 'closure', 'odp', 'odc', 'pole',
+        'handhole', 'closure', 'closure_dp', 'odp', 'odc', 'pole',
         'cable_feeder', 'cable_distribution', 'dropcore', 'other',
     ];
 
@@ -43,7 +43,7 @@ class AtlasMapFeatureController extends Controller
         if (in_array($type, ['cable_feeder', 'cable_distribution', 'dropcore'], true) && $geometry['type'] !== 'LineString') {
             throw ValidationException::withMessages(['geometry.type' => 'Tipe kabel harus berupa LineString.']);
         }
-        if (in_array($type, ['handhole', 'closure', 'odp', 'odc', 'pole'], true) && $geometry['type'] !== 'Point') {
+        if (in_array($type, ['handhole', 'closure', 'closure_dp', 'odp', 'odc', 'pole'], true) && $geometry['type'] !== 'Point') {
             throw ValidationException::withMessages(['geometry.type' => 'Objek ini harus berupa titik / Point.']);
         }
         if ($geometry['type'] === 'Point') {
