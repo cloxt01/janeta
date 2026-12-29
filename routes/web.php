@@ -84,6 +84,11 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:customer.intelligence.view')
         ->name('customers.health');
 
+    Route::get('/dashboard/customers/health/detail/{customerId}', [CustomerIntelligenceController::class, 'health'])
+        ->where('customerId', '[A-Za-z0-9_-]+')
+        ->middleware('permission:customer.intelligence.view')
+        ->name('customers.health.detail');
+
     // Customer Intelligence
     Route::get('/dashboard/customers', [CustomerIntelligenceController::class, 'index'])
         ->middleware('permission:customer.intelligence.view')
