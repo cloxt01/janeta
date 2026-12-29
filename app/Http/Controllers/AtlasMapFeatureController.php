@@ -11,7 +11,7 @@ class AtlasMapFeatureController extends Controller
 {
     private const TYPES = [
         'handhole', 'closure', 'closure_dp', 'odp', 'odc', 'pole',
-        'cable_feeder', 'cable_distribution', 'dropcore', 'other',
+        'cable_adss', 'cable_aerial', 'cable_underground', 'cable_feeder', 'cable_distribution', 'cable_backbone', 'dropcore', 'other',
     ];
 
     public function index(): JsonResponse
@@ -37,11 +37,11 @@ class AtlasMapFeatureController extends Controller
         $geometry = $this->normalizeGeometryCoordinates($data['geometry']);
         $data['geometry'] = $geometry;
         $type = $data['type'];
-        $expected = in_array($type, ['cable_feeder', 'cable_distribution', 'dropcore'], true)
+        $expected = in_array($type, ['cable_adss', 'cable_aerial', 'cable_underground', 'cable_feeder', 'cable_distribution', 'cable_backbone', 'dropcore'], true)
             ? 'LineString'
             : (in_array($type, ['other'], true) && $geometry['type'] !== 'Point' ? $geometry['type'] : 'Point');
 
-        if (in_array($type, ['cable_feeder', 'cable_distribution', 'dropcore'], true) && $geometry['type'] !== 'LineString') {
+        if (in_array($type, ['cable_adss', 'cable_aerial', 'cable_underground', 'cable_feeder', 'cable_distribution', 'cable_backbone', 'dropcore'], true) && $geometry['type'] !== 'LineString') {
             throw ValidationException::withMessages(['geometry.type' => 'Tipe kabel harus berupa LineString.']);
         }
         if (in_array($type, ['handhole', 'closure', 'closure_dp', 'odp', 'odc', 'pole'], true) && $geometry['type'] !== 'Point') {
