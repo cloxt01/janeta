@@ -74,8 +74,9 @@ class AtlasMapFeatureController extends Controller
     }
 
     /**
-     * Import every Point and Polygon in a GeoJSON FeatureCollection as a DP Point.
-     * Polygon boundaries are reduced to a geographic centroid; original properties
+     * Import Point, LineString, Polygon, and MultiPolygon features as DP Points.
+     * Lines are reduced to their length midpoint; polygon boundaries use a centroid.
+     * Original properties
      * and source geometry type are retained in the feature properties.
      */
     public function importGeoJson(Request $request): JsonResponse
@@ -94,8 +95,8 @@ class AtlasMapFeatureController extends Controller
             throw ValidationException::withMessages(['geojson' => 'Format harus berupa GeoJSON FeatureCollection.']);
         }
 
-        if (count($document['features']) > 2000) {
-            throw ValidationException::withMessages(['geojson' => 'Maksimal 2.000 feature dalam satu kali import.']);
+        if (count($document['features']) > 10000) {
+            throw ValidationException::withMessages(['geojson' => 'Maksimal 10.000 feature dalam satu kali import.']);
         }
 
         $prepared = [];
@@ -109,6 +110,8 @@ class AtlasMapFeatureController extends Controller
 
             if ($geometryType === 'Point' && is_array($coordinates)) {
                 $point = $this->validPoint($coordinates);
+            } elseif ($geometryType === 'LineString' && is_array($coordinates)) {
+                $point = $this->lineMidpoint($coordinates);
             } elseif ($geometryType === 'Polygon' && is_array($coordinates)) {
                 $point = $this->polygonCentroid($coordinates);
             } elseif ($geometryType === 'MultiPolygon' && is_array($coordinates)) {
@@ -244,6 +247,50 @@ class AtlasMapFeatureController extends Controller
         }
 
         return [$cx / (3 * $area2), $cy / (3 * $area2)];
+    }
+
+    /** Return the geographic midpoint along a LineString's total length. */
+    private function lineMidpoint(array $coordinates): ?array
+    {
+        $points = [];
+        foreach ($coordinates as $position) {
+            $point = is_array($position) ? $this->validPoint($position) : null;
+            if ($point !== null) {
+                $points[] = $point;
+            }
+        }
+
+        if (count($points) < 2) {
+            return null;
+        }
+
+        $segments = [];
+        $totalLength = 0.0;
+        for ($i = 0, $count = count($points) - 1; $i < $count; $i++) {
+            $dx = $points[$i + 1][0] - $points[$i][0];
+            $dy = $points[$i + 1][1] - $points[$i][1];
+            $length = hypot($dx, $dy);
+            $segments[] = $length;
+            $totalLength += $length;
+        }
+
+        if ($totalLength <= 0.0) {
+            return $points[0];
+        }
+
+        $target = $totalLength / 2;
+        foreach ($segments as $i => $length) {
+            if ($target <= $length || $i === count($segments) - 1) {
+                $ratio = $length > 0.0 ? min(1.0, $target / $length) : 0.0;
+                return [
+                    $points[$i][0] + (($points[$i + 1][0] - $points[$i][0]) * $ratio),
+                    $points[$i][1] + (($points[$i + 1][1] - $points[$i][1]) * $ratio),
+                ];
+            }
+            $target -= $length;
+        }
+
+        return null;
     }
 
     private function polygonCentroid(array $polygon): ?array
