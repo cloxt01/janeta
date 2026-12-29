@@ -172,6 +172,7 @@
                 <button type="button" data-atlas-fullscreen><span aria-hidden="true">⛶</span> Fullscreen</button>
             </div>
         </div>
+        <div class="jn-atlas-map-tools"><button type="button" data-atlas-draw>Gambar polygon</button><button type="button" data-atlas-draw-clear>Hapus gambar</button><span data-atlas-draw-status role="status"></span></div>
         <div class="jn-geo-map-canvas" data-geo-map></div>
         <div class="jn-cluster-map-legend"><span><i class="online"></i> Normal / Online</span><span><i class="warning"></i> Ada Offline</span><span><i class="danger"></i> LOS / Critical</span><span><i></i> Belum ada data port</span><span><i class="rk"></i> RK Node</span></div>
         <p class="jn-geo-map-note">Batas cluster mengikuti polygon estimasi dari sumber KML, bukan batas administrasi resmi. Detail port dan pelanggan tersedia melalui popup objek.</p>
@@ -204,14 +205,18 @@
 @media(max-width:640px){.jn-geo-map-canvas{height:62vh!important;min-height:440px!important}}
 </style>
 @push('scripts')
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+.jn-geo-map-section .maplibregl-popup-content{background:#111a27;color:#e5e7eb;border:1px solid #344155;border-radius:12px;max-height:60vh;overflow:auto}
+.jn-geo-map-section .maplibregl-popup-tip{border-top-color:#111a27;border-bottom-color:#111a27}
+.jn-geo-map-section .maplibregl-popup-close-button{color:#fff;font-size:20px}
+</style>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
  document.querySelectorAll('[data-geo-map]').forEach(element => {
   if(element.dataset.initialized)return;
   element.dataset.initialized='1';
-  if(!window.L){element.textContent='Library peta gagal dimuat. Periksa koneksi CDN.';return;}
   const parent=element.parentElement;
   const areas=JSON.parse(parent.querySelector('[data-geo-map-areas]')?.textContent||'[]');
   const coverage=JSON.parse(parent.querySelector('[data-geo-map-coverage]')?.textContent||'[]');
@@ -290,79 +295,109 @@ document.addEventListener('DOMContentLoaded', () => {
     +'<button type="button" class="jn-map-detail-toggle" data-detail-toggle="'+id+'">Tampilkan port terhubung</button>'
     +'<div class="jn-map-detail" id="'+id+'">'+portDetails(scopedPorts,subAreaId)+'</div></div>';
   };
-  const map=L.map(element,{scrollWheelZoom:true,doubleClickZoom:true,zoomControl:true,zoomSnap:.25,minZoom:5,maxZoom:20,preferCanvas:true});
-  const tileSources={
-   street:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}),
-   satellite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'}),
-   terrain:L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'Map data &copy; OpenStreetMap contributors, SRTM | Map style &copy; OpenTopoMap'})
+
+  const ml=window.maplibregl;
+  if(!ml){element.textContent='MapLibre gagal dimuat. Periksa koneksi CDN.';return;}
+  const tiles={
+   street:{tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],attribution:'© OpenStreetMap contributors',maxzoom:19},
+   satellite:{tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],attribution:'Tiles © Esri',maxzoom:19},
+   terrain:{tiles:['https://tile.opentopomap.org/{z}/{x}/{y}.png'],attribution:'© OpenStreetMap contributors, SRTM | © OpenTopoMap',maxzoom:17}
   };
-  let activeBasemap='street';tileSources.street.addTo(map);
-  const areaLayer=L.featureGroup().addTo(map),rkLayer=L.featureGroup().addTo(map),branchLayer=L.featureGroup().addTo(map);
-  const fitNetwork=()=>{const points=[];[areaLayer,rkLayer,branchLayer].forEach(layer=>layer.eachLayer(item=>{if(item.getBounds){const b=item.getBounds();if(b.isValid())points.push(b);}else if(item.getLatLng)points.push(L.latLngBounds(item.getLatLng(),item.getLatLng()));}));if(points.length){const all=L.latLngBounds(points.flatMap(b=>[b.getSouthWest(),b.getNorthEast()]));map.fitBounds(all,{padding:[36,36],maxZoom:16});}};
-  parent.querySelectorAll('[data-atlas-basemap]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.atlasBasemap;if(!tileSources[key]||key===activeBasemap)return;map.removeLayer(tileSources[activeBasemap]);tileSources[key].addTo(map);activeBasemap=key;parent.querySelectorAll('[data-atlas-basemap]').forEach(b=>b.classList.toggle('is-active',b===button));}));
-  const atlasLayers={areas:areaLayer,rks:rkLayer,branches:branchLayer};
-  parent.querySelectorAll('[data-atlas-layer]').forEach(button=>button.addEventListener('click',()=>{
-   const layer=atlasLayers[button.dataset.atlasLayer];
-   if(!layer)return;
-   const visible=map.hasLayer(layer);
-   if(visible)map.removeLayer(layer);else layer.addTo(map);
-   button.classList.toggle('is-active',!visible);
-   button.setAttribute('aria-pressed',String(!visible));
-  }));
-  parent.querySelector('[data-atlas-fit]')?.addEventListener('click',fitNetwork);
-  parent.querySelector('[data-atlas-fullscreen]')?.addEventListener('click',async()=>{try{if(!document.fullscreenElement)await parent.requestFullscreen();else await document.exitFullscreen();setTimeout(()=>map.invalidateSize(),180);}catch(error){console.warn('Atlas fullscreen unavailable',error);}});
-  document.addEventListener('fullscreenchange',()=>setTimeout(()=>map.invalidateSize(),180));
-  const bounds=[];
+  const empty={type:'FeatureCollection',features:[]};
+  const feature=(geometry,properties)=>({type:'Feature',geometry,properties});
+  const valid=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=180&&Math.abs(y)<=90;
+  const areaFeatures=[],rkFeatures=[],branchFeatures=[],bounds=new ml.LngLatBounds();
+  const extend=(x,y)=>{if(valid(x,y))bounds.extend([x,y]);};
+  const areaDetails=[];
   areas.forEach(area=>{
-   const points=(area.coordinates||[]).map(p=>[Number(p[1]),Number(p[0])]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
-   if(points.length<3)return;
-   points.forEach(p=>bounds.push(p));
+   const ring=(area.coordinates||[]).map(p=>[Number(p[0]),Number(p[1])]).filter(p=>valid(...p));
+   if(ring.length<3)return;
+   if(ring[0][0]!==ring.at(-1)[0]||ring[0][1]!==ring.at(-1)[1])ring.push(ring[0]);
+   ring.forEach(p=>extend(...p));
    const ports=clusterPorts(area),s=sum(ports),color=!ports.length?'#89919d':s.los?'#dc2626':s.offline?'#d97706':'#16a34a';
-   const polygon=L.polygon(points,{color,weight:2,opacity:.95,fillColor:color,fillOpacity:ports.length?.28:.10}).addTo(areaLayer);
-   polygon.bindTooltip(esc(area.name),{sticky:true});
-   polygon.bindPopup(popupHtml(area.name,area.billingSubAreaName?'Sub-area: '+area.billingSubAreaName+' · Area: '+(area.billingAreaName||'-')+' (ID '+area.billingAreaId+')':'Belum dipetakan ke sub-area Billing',area.source||'Area coordinates',ports,area.billingSubAreaId||null),{maxWidth:480,minWidth:300,autoPan:true});
-   polygon.on('click',()=>map.fitBounds(polygon.getBounds(),{padding:[56,56],maxZoom:17}));
-   polygon.on('mouseover',()=>polygon.setStyle({weight:3,fillOpacity:.4}));
-   polygon.on('mouseout',()=>polygon.setStyle({weight:2,fillOpacity:ports.length?.28:.10}));
+   const id=areaDetails.length;
+   areaDetails.push(popupHtml(area.name,area.billingSubAreaName?'Sub-area: '+area.billingSubAreaName+' · Area: '+(area.billingAreaName||'-'):'Belum dipetakan ke sub-area Billing',area.source||'Area coordinates',ports,area.billingSubAreaId||null));
+   areaFeatures.push(feature({type:'Polygon',coordinates:[ring]},{id,color,name:area.name}));
   });
   rks.forEach(rk=>{
-   const pos=[Number(rk.latitude),Number(rk.longitude)];
-   if(!Number.isFinite(pos[0])||!Number.isFinite(pos[1]))return;
-   bounds.push(pos);
-   const ports=uniquePorts(rk.ports||[]);
-   const marker=L.circleMarker(pos,{radius:7,color:'#164194',weight:2,fillColor:'#60a5fa',fillOpacity:.95}).addTo(rkLayer);
-   marker.bindTooltip(esc(rk.name||'RK'));
-   marker.bindPopup(popupHtml(rk.name||'RK',rk.location||'Lokasi RK','Radius · RK ID '+rk.id,ports),{maxWidth:480,minWidth:300,autoPan:true});
+   const x=Number(rk.longitude),y=Number(rk.latitude);
+   if(rk.longitude==null||rk.latitude==null||!valid(x,y))return;
+   extend(x,y);const id=areaDetails.length;
+   areaDetails.push(popupHtml(rk.name||'RK',rk.location||'Lokasi RK','Radius · RK ID '+rk.id,rk.ports||[]));
+   rkFeatures.push(feature({type:'Point',coordinates:[x,y]},{id,name:rk.name||'RK'}));
   });
-  // Branch markers use coordinates from radius.hris_branch.lat/lon and are
-  // deliberately separate from RK coordinates in radius.tbl_rk.
   branches.forEach(branch=>{
-   const pos=[Number(branch.latitude),Number(branch.longitude)];
-   if(!Number.isFinite(pos[0])||!Number.isFinite(pos[1]))return;
-   bounds.push(pos);
-   const oltNames=Array.isArray(branch.olts)?branch.olts:[];
-   const marker=L.marker(pos,{title:branch.name||'Branch'}).addTo(branchLayer);
-   marker.bindTooltip(esc(branch.name||'Branch')+' · '+esc(branch.code||''));
-   marker.bindPopup('<div><strong>'+esc(branch.name||'Branch')+'</strong>'
-    +'<div style="font-size:10px;color:var(--jn-text-muted);margin:4px 0">Branch ID '+fmt(branch.id)+' · '+esc(branch.code||'-')+'</div>'
-    +'<div style="font-size:11px">OLT: <b>'+esc(oltNames.join(', ')||'-')+'</b></div>'
-    +'<div style="font:11px ui-monospace,monospace;margin-top:5px">Lat '+Number(branch.latitude).toFixed(7)+' · Lon '+Number(branch.longitude).toFixed(7)+'</div></div>',
-    {maxWidth:360,minWidth:240});
+   const x=Number(branch.longitude),y=Number(branch.latitude);
+   if(branch.longitude==null||branch.latitude==null||!valid(x,y))return;
+   extend(x,y);const id=areaDetails.length;
+   areaDetails.push('<strong>'+esc(branch.name||'Branch')+'</strong><p>Branch ID '+esc(branch.id)+' · '+esc(branch.code)+'</p><p>OLT: '+esc((branch.olts||[]).join(', '))+'</p><p>'+esc(y.toFixed(7)+', '+x.toFixed(7))+'</p>');
+   branchFeatures.push(feature({type:'Point',coordinates:[x,y]},{id,name:branch.name||'Branch'}));
   });
-  map.on('popupopen',event=>{
-   const popup=event.popup.getElement();
-   popup?.querySelectorAll('[data-detail-toggle]').forEach(button=>button.addEventListener('click',()=>{
-    const detail=popup.querySelector('#'+button.dataset.detailToggle);
-    const open=detail?.classList.toggle('is-open');
-    button.textContent=open?'Sembunyikan rincian port':'Tampilkan port terhubung';
-   }));
+  const fc=features=>({type:'FeatureCollection',features});
+  const map=new ml.Map({container:element,style:{version:8,sources:{base:{type:'raster',...tiles.street}},layers:[{id:'base',type:'raster',source:'base'}]},center:[106.7,-6.2],zoom:11,maxZoom:20});
+  map.addControl(new ml.NavigationControl(),'top-right');
+  map.addControl(new ml.ScaleControl({unit:'metric'}),'bottom-left');
+  const fitNetwork=()=>{if(!bounds.isEmpty())map.fitBounds(bounds,{padding:45,maxZoom:16,duration:600});};
+  const layers={areas:['area-fill','area-line'],rks:['rk-points'],branches:['branch-points']};
+  let activeBasemap='street',ready=false;
+  parent.querySelectorAll('[data-atlas-basemap]').forEach(button=>button.addEventListener('click',()=>{
+   const key=button.dataset.atlasBasemap;if(!ready||!tiles[key]||key===activeBasemap)return;
+   map.removeLayer('base');map.removeSource('base');map.addSource('base',{type:'raster',...tiles[key]});map.addLayer({id:'base',type:'raster',source:'base'},'area-fill');activeBasemap=key;
+   parent.querySelectorAll('[data-atlas-basemap]').forEach(b=>b.classList.toggle('is-active',b===button));
+  }));
+  parent.querySelectorAll('[data-atlas-layer]').forEach(button=>button.addEventListener('click',()=>{
+   if(!ready)return;const ids=layers[button.dataset.atlasLayer];if(!ids)return;
+   const show=map.getLayoutProperty(ids[0],'visibility')==='none';
+   ids.forEach(id=>map.setLayoutProperty(id,'visibility',show?'visible':'none'));
+   button.classList.toggle('is-active',show);button.setAttribute('aria-pressed',String(show));
+  }));
+  parent.querySelector('[data-atlas-fit]')?.addEventListener('click',fitNetwork);
+  parent.querySelector('[data-atlas-fullscreen]')?.addEventListener('click',async()=>{try{if(!document.fullscreenElement)await parent.requestFullscreen();else await document.exitFullscreen();}catch(e){console.warn(e);}});
+  document.addEventListener('fullscreenchange',()=>map.resize());
+  map.on('load',()=>{
+   map.addSource('areas',{type:'geojson',data:fc(areaFeatures)});
+   map.addSource('rks',{type:'geojson',data:fc(rkFeatures)});
+   map.addSource('branches',{type:'geojson',data:fc(branchFeatures)});
+   map.addLayer({id:'area-fill',type:'fill',source:'areas',paint:{'fill-color':['get','color'],'fill-opacity':0.23}});
+   map.addLayer({id:'area-line',type:'line',source:'areas',paint:{'line-color':['get','color'],'line-width':2}});
+   map.addLayer({id:'rk-points',type:'circle',source:'rks',paint:{'circle-radius':6,'circle-color':'#60a5fa','circle-stroke-color':'#164194','circle-stroke-width':2}});
+   map.addLayer({id:'branch-points',type:'circle',source:'branches',paint:{'circle-radius':9,'circle-color':'#164194','circle-stroke-color':'#fff','circle-stroke-width':2}});
+   ['area-fill','rk-points','branch-points'].forEach(layer=>{
+    map.on('mouseenter',layer,()=>{map.getCanvas().style.cursor='pointer';});
+    map.on('mouseleave',layer,()=>{map.getCanvas().style.cursor='';});
+    map.on('click',layer,e=>{
+     if(element.dataset.drawing==='1')return;
+     const f=e.features?.[0];if(!f)return;
+     if(layer==='area-fill'&&map.queryRenderedFeatures(e.point,{layers:['rk-points','branch-points']}).length)return;
+     const popup=new ml.Popup({maxWidth:'480px'}).setLngLat(e.lngLat).setHTML(areaDetails[Number(f.properties.id)]||'').addTo(map);
+     popup.getElement().querySelectorAll('[data-detail-toggle]').forEach(button=>button.addEventListener('click',()=>{
+      const detail=popup.getElement().querySelector('#'+button.dataset.detailToggle);
+      const open=detail?.classList.toggle('is-open');button.textContent=open?'Sembunyikan rincian port':'Tampilkan port terhubung';
+     }));
+    });
+   });
+   ready=true;fitNetwork();
   });
-  if(bounds.length)map.fitBounds(bounds,{padding:[42,42],maxZoom:16});
-  else map.setView([-6.2,106.7],11);
-  L.control.scale({imperial:false,metric:true,position:'bottomleft'}).addTo(map);
-  setTimeout(()=>map.invalidateSize(),180);
+  new ResizeObserver(()=>map.resize()).observe(element);
+  // Terra Draw is loaded on demand; drawing is a local preview, not a database update.
+  const drawButton=parent.querySelector('[data-atlas-draw]'),clearButton=parent.querySelector('[data-atlas-draw-clear]'),status=parent.querySelector('[data-atlas-draw-status]');
+  let draw=null,loading=false;
+  drawButton?.addEventListener('click',async()=>{
+   if(!ready||loading)return;
+   if(element.dataset.drawing==='1'){draw?.setMode('static');element.dataset.drawing='0';drawButton.textContent='Gambar polygon';return;}
+   loading=true;status.textContent='Memuat alat gambar…';
+   try{
+    if(!draw){
+     const [td,adapter]=await Promise.all([import('https://esm.sh/terra-draw@1'),import('https://esm.sh/terra-draw-maplibre-gl-adapter@1')]);
+     draw=new td.TerraDraw({adapter:new adapter.TerraDrawMapLibreGLAdapter({map}),modes:[new td.TerraDrawPolygonMode(),new td.TerraDrawSelectMode()]});
+     draw.start();
+     draw.on('finish',()=>{element.dataset.drawing='0';draw.setMode('static');drawButton.textContent='Gambar polygon';status.textContent='Polygon selesai (pratinjau lokal).';});
+    }
+    draw.setMode('polygon');element.dataset.drawing='1';drawButton.textContent='Batal gambar';status.textContent='Klik peta untuk titik polygon; klik dua kali untuk selesai.';
+   }catch(e){console.error(e);status.textContent='Alat gambar gagal dimuat.';}finally{loading=false;}
+  });
+  clearButton?.addEventListener('click',()=>{if(draw){draw.clear();draw.setMode('static');}element.dataset.drawing='0';if(drawButton)drawButton.textContent='Gambar polygon';if(status)status.textContent='';});
  });
 });
 </script>
-
 @endpush
