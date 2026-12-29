@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccessControlController;
 use App\Http\Controllers\AreaCoordinateMappingController;
 use App\Http\Controllers\AtlasController;
+use App\Http\Controllers\AtlasMapFeatureController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CustomerDowntimeController;
 use App\Http\Controllers\DashboardConfigurationController;
@@ -67,9 +68,9 @@ Route::middleware('auth')->group(function () {
 
     // Atlas infrastructure editor: custom point, cable line, and polygon features.
     Route::middleware('atlas.access')->prefix('/api/v1/atlas/features')->name('api.v1.atlas.features.')->group(function () {
-        Route::get('/', [\\App\\Http\\Controllers\\AtlasMapFeatureController::class, 'index'])->name('index');
-        Route::post('/', [\\App\\Http\\Controllers\\AtlasMapFeatureController::class, 'store'])->middleware('throttle:60,1')->name('store');
-        Route::delete('/{feature}', [\\App\\Http\\Controllers\\AtlasMapFeatureController::class, 'destroy'])->whereNumber('feature')->name('destroy');
+        Route::get('/', [AtlasMapFeatureController::class, 'index'])->name('index');
+        Route::post('/', [AtlasMapFeatureController::class, 'store'])->middleware('throttle:60,1')->name('store');
+        Route::delete('/{feature}', [AtlasMapFeatureController::class, 'destroy'])->whereNumber('feature')->name('destroy');
     });
 
     // Atlas live port snapshot resync
