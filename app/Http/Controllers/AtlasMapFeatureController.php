@@ -34,7 +34,8 @@ class AtlasMapFeatureController extends Controller
             'properties' => ['nullable', 'array'],
         ]);
 
-        $geometry = $data['geometry'];
+        $geometry = $this->normalizeGeometryCoordinates($data['geometry']);
+        $data['geometry'] = $geometry;
         $type = $data['type'];
         $expected = in_array($type, ['cable_feeder', 'cable_distribution', 'dropcore'], true)
             ? 'LineString'
@@ -76,13 +77,53 @@ class AtlasMapFeatureController extends Controller
         return response()->json(['message' => 'Objek Atlas dihapus.']);
     }
 
+    /**
+     * Terima input manual latitude,longitude sekaligus koordinat GeoJSON dari
+     * drawing map. Pasangan dengan nilai kedua di luar rentang latitude hanya
+     * mungkin merupakan latitude,longitude, sehingga ditukar ke GeoJSON.
+     */
+    private function normalizeGeometryCoordinates(array $geometry): array
+    {
+        $normalizePosition = function (mixed $position): mixed {
+            if (! is_array($position) || count($position) < 2 ||
+                ! is_numeric($position[0]) || ! is_numeric($position[1])) {
+                return $position;
+            }
+
+            $first = (float) $position[0];
+            $second = (float) $position[1];
+
+            // Input manual Indonesia: [latitude, longitude], mis. [-6.17, 106.58].
+            // GeoJSON yang sudah benar [longitude, latitude] tetap dipertahankan.
+            if (abs($first) <= 90 && abs($second) > 90 && abs($second) <= 180) {
+                $position[0] = $second;
+                $position[1] = $first;
+            }
+
+            return $position;
+        };
+
+        if ($geometry['type'] === 'Point') {
+            $geometry['coordinates'] = $normalizePosition($geometry['coordinates']);
+        } elseif ($geometry['type'] === 'LineString') {
+            $geometry['coordinates'] = array_map($normalizePosition, $geometry['coordinates']);
+        } elseif ($geometry['type'] === 'Polygon') {
+            $geometry['coordinates'] = array_map(
+                fn (array $ring) => array_map($normalizePosition, $ring),
+                $geometry['coordinates']
+            );
+        }
+
+        return $geometry;
+    }
+
     private function validatePosition(mixed $position): void
     {
         if (! is_array($position) || count($position) < 2 ||
             ! is_numeric($position[0]) || ! is_numeric($position[1]) ||
             (float) $position[0] < -180 || (float) $position[0] > 180 ||
             (float) $position[1] < -90 || (float) $position[1] > 90) {
-            throw ValidationException::withMessages(['geometry.coordinates' => 'Koordinat tidak valid. Gunakan urutan latitude, longitude pada input; peta menyimpan GeoJSON longitude, latitude.']);
+            throw ValidationException::withMessages(['geometry.coordinates' => 'Koordinat tidak valid. Input manual boleh latitude, longitude; penyimpanan menggunakan GeoJSON longitude, latitude.']);
         }
     }
 }
