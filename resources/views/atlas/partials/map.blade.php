@@ -322,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const cartoApiKey = @json(config('services.carto.basemap_api_key'));
   const cartoKeyQuery = cartoApiKey ? '?key=' + encodeURIComponent(cartoApiKey) : '';
   const tiles={
-   dark:{tiles:['https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png' + cartoKeyQuery],attribution:'© OpenStreetMap contributors © CARTO',maxzoom:20},
+   dark:{tiles:['https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png' + cartoKeyQuery],attribution:'© OpenStreetMap contributors © CARTO',maxzoom:20},
    street:{tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],attribution:'© OpenStreetMap contributors',maxzoom:19},
    satellite:{tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],attribution:'Tiles © Esri',maxzoom:19},
    terrain:{tiles:['https://tile.opentopomap.org/{z}/{x}/{y}.png'],attribution:'© OpenStreetMap contributors, SRTM | © OpenTopoMap',maxzoom:17}
