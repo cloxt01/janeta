@@ -1,11 +1,12 @@
-<x-layouts.dashboard title="Mapping Polygon Sub-area">
+<x-layouts.dashboard title="Mapping Polygon Area">
     @php
         $unmappedCount = $coordinates->count() - $mappedCount;
         $mapData = $coordinates->map(fn ($item) => [
             'name' => $item->cluster_name,
             'subArea' => $item->billing_sub_area_name,
             'area' => $item->billing_area_name,
-            'mapped' => (bool) $item->billing_sub_area_id,
+            'mapped' => (bool) ($item->billing_sub_area_id || $item->billing_area_id),
+            'type' => $item->polygon_type,
             'coordinates' => $item->coordinates,
         ])->values();
     @endphp
@@ -16,8 +17,8 @@
         <header class="am-head">
             <div>
                 <div class="text-[10px] font-bold tracking-[.16em]" style="color:var(--jn-text-muted)">GEOGRAPHIC DATA MANAGEMENT</div>
-                <h1 class="am-title">Mapping Polygon ↔ Sub-area Billing</h1>
-                <p class="am-sub">Setiap polygon KML dihubungkan ke master <strong>tbl_area_sub.id</strong>. Area induk otomatis mengikuti <strong>tbl_area_sub.area_id</strong> dan ditampilkan dari <strong>tbl_area</strong>. Nama sub-area yang sama tetap bisa dibedakan berdasarkan area induknya.</p>
+                <h1 class="am-title">Mapping Polygon ↔ Area / Sub-area Billing</h1>
+                <p class="am-sub">Pilih kategori polygon dan target mapping: Area Billing atau Sub-area Billing. Untuk sub-area, area induk mengikuti master Billing secara otomatis.</p>
             </div>
         </header>
         <div class="am-stats">
@@ -29,17 +30,18 @@
         @if($errors->any())<div class="am-note" style="border:1px solid rgba(220,38,38,.25);color:#dc2626">{{ $errors->first() }}</div>@endif
         <section class="am-panel">
             <h2>Preview batas polygon</h2>
-            <p>Hijau = sudah terhubung ke sub-area Billing. Abu-abu = belum dipetakan. Klik polygon untuk melihat sub-area dan area induknya.</p>
+            <p>Hijau = sudah terhubung ke area atau sub-area Billing. Abu-abu = belum dipetakan. Klik polygon untuk melihat sub-area dan area induknya.</p>
             <div class="am-map" data-area-mapping-map></div>
             <script type="application/json" data-area-mapping-data>@json($mapData)</script>
         </section>
         <section class="am-panel">
             <h2>Daftar polygon dan relasi Billing</h2>
-            <p>Pilih sub-area yang sesuai. Opsi menampilkan area induk, nama sub-area, dan homepass agar cluster bernama sama tidak tertukar. Pemetaan otomatis hanya memproses nama yang cocok persis dan unik; nama ganda seperti BERYL tetap harus dipilih manual.</p>
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="am-btn" type="button" data-auto-map>Petakan nama unik otomatis</button><span class="am-meta" data-auto-map-status>Mapping tersimpan ke ID sub-area Billing, bukan ke nama area.</span></div>
+            <p>Pilih kategori polygon dan target mapping. Nama sub-area yang sama dibedakan berdasarkan area induk.</p>
+            
+            <div style="margin-top:12px"><button class="am-btn" type="button" data-auto-map>Petakan sub-area nama unik</button> <span class="am-meta" data-auto-map-status></span></div>
             <div class="am-table-wrap">
                 <table class="am-table">
-                    <thead><tr><th>Polygon KML</th><th>Sub-area Billing · Area induk</th><th>Status</th><th></th></tr></thead>
+                    <thead><tr><th>Polygon KML</th><th>Kategori &amp; Mapping Billing</th><th>Status</th><th></th></tr></thead>
                     <tbody>
                     @forelse($coordinates as $polygon)
                         <tr data-polygon-name="{{ $polygon->cluster_name }}">
@@ -48,18 +50,40 @@
                                 <form id="area-map-{{ $polygon->id }}" method="POST" action="{{ route('area-mapping.update', $polygon->id) }}">
                                     @csrf
                                     @method('PUT')
-                                    <select class="am-select" name="billing_sub_area_id">
-                                        <option value="">— Belum dipetakan —</option>
-                                        @foreach($subAreas as $subArea)
-                                            <option value="{{ $subArea->id }}" data-sub-area-name="{{ $subArea->sub_area_name }}" @selected((string) $polygon->billing_sub_area_id === (string) $subArea->id)>{{ $subArea->area_name ?: 'Tanpa area induk' }} · {{ $subArea->sub_area_name }} · ID {{ $subArea->id }} · {{ number_format((int) $subArea->total_homepass) }} HP</option>
+                                    <label>Kategori polygon</label>
+                                    <select class="am-select" name="polygon_type" required>
+                                        @foreach(['kawasan' => 'Kawasan', 'cluster' => 'Cluster', 'taman' => 'Taman', 'perumahan' => 'Perumahan'] as $value => $label)
+                                            <option value="{{ $value }}" @selected($polygon->polygon_type === $value)>{{ $label }}</option>
                                         @endforeach
                                     </select>
+                                    <label>Target mapping</label>
+                                    <select class="am-select" name="mapping_target" data-mapping-target>
+                                        <option value="none" @selected($polygon->mapping_target === '')>Belum dipetakan</option>
+                                        <option value="area" @selected($polygon->mapping_target === 'area')>Area Billing</option>
+                                        <option value="sub_area" @selected($polygon->mapping_target === 'sub_area')>Sub-area Billing</option>
+                                    </select>
+                                    <div data-target="area" @if($polygon->mapping_target !== 'area') hidden @endif>
+                                        <select class="am-select" name="billing_area_id" @disabled($polygon->mapping_target !== 'area')>
+                                            <option value="">— Pilih area —</option>
+                                            @foreach($areas as $area)
+                                                <option value="{{ $area->id }}" @selected((string) $polygon->billing_area_id === (string) $area->id)>{{ $area->area_name }} · ID {{ $area->id }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div data-target="sub_area" @if($polygon->mapping_target !== 'sub_area') hidden @endif>
+                                        <select class="am-select" name="billing_sub_area_id" @disabled($polygon->mapping_target !== 'sub_area')>
+                                            <option value="">— Pilih sub-area —</option>
+                                            @foreach($subAreas as $subArea)
+                                                <option value="{{ $subArea->id }}" @selected((string) $polygon->billing_sub_area_id === (string) $subArea->id)>{{ $subArea->area_name ?: 'Tanpa area induk' }} · {{ $subArea->sub_area_name }} · ID {{ $subArea->id }} · {{ number_format((int) $subArea->total_homepass) }} HP</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
                                 </form>
                             </td>
                             <td>
-                                @if($polygon->billing_sub_area_id)
+                                @if($polygon->billing_sub_area_id || $polygon->billing_area_id)
                                     <span class="am-status ok">Terpetakan</span>
-                                    <div class="am-meta">{{ $polygon->billing_area_name }} · {{ $polygon->billing_sub_area_name }}</div>
+                                    <div class="am-meta">{{ $polygon->billing_area_name ?: '-' }}{{ $polygon->billing_sub_area_id ? ' · '.$polygon->billing_sub_area_name : '' }}</div>
                                 @else
                                     <span class="am-status pending">Perlu mapping</span>
                                 @endif
@@ -73,37 +97,51 @@
                 </table>
             </div>
         </section>
-        <div class="am-note">Catatan: satu area induk dapat memiliki banyak sub-area, dan nama sub-area yang sama dapat muncul pada area induk berbeda. Karena itu relasi polygon disimpan ke ID sub-area, bukan dicocokkan dari nama saja. Polygon KML merupakan estimasi, bukan batas administrasi resmi.</div>
+        <div class="am-note">Mapping area menyimpan ID area saja. Mapping sub-area menyimpan ID sub-area dan area induknya. Polygon KML merupakan estimasi, bukan batas administrasi resmi.</div>
     </div>
     @push('scripts')
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
         <script>
         document.addEventListener('DOMContentLoaded',()=>{
-            const autoMapButton=document.querySelector('[data-auto-map]');
-            const autoMapStatus=document.querySelector('[data-auto-map-status]');
-            const normalizeName=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/^(CLUSTER[\s_-]*)/,'').replace(/[^A-Z0-9]/g,'');
-            autoMapButton?.addEventListener('click',async()=>{
-                const rows=[...document.querySelectorAll('.am-table tbody tr[data-polygon-name]')];
-                let saved=0, skipped=0, failed=0;
-                autoMapButton.disabled=true;
-                for(const row of rows){
-                    const form=row.querySelector('form[id^="area-map-"]');
-                    const select=form?.querySelector('select[name="billing_sub_area_id"]');
-                    if(!form||!select||select.value){skipped++;continue;}
-                    const target=normalizeName(row.dataset.polygonName);
-                    const matches=[...select.options].filter(option=>option.value&&normalizeName(option.dataset.subAreaName)===target);
-                    if(matches.length!==1){skipped++;continue;}
-                    select.value=matches[0].value;
+            document.querySelectorAll('[data-mapping-target]').forEach(select=>{
+                const form=select.closest('form');
+                const sync=()=>{
+                    form.querySelectorAll('[data-target]').forEach(group=>{
+                        const active=group.dataset.target===select.value;
+                        group.hidden=!active;
+                        group.querySelector('select').disabled=!active;
+                        group.querySelector('select').required=active;
+                    });
+                };
+                select.addEventListener('change',sync);
+                sync();
+            });
+            const autoButton=document.querySelector('[data-auto-map]');
+            autoButton?.addEventListener('click',async()=>{
+                const normalize=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/^CLUSTER[\s_-]*/,'').replace(/[^A-Z0-9]/g,'');
+                let saved=0,skipped=0,failed=0;
+                autoButton.disabled=true;
+                for(const row of document.querySelectorAll('.am-table tbody tr[data-polygon-name]')){
+                    const form=row.querySelector('form');
+                    const target=form?.querySelector('[data-mapping-target]');
+                    const sub=form?.querySelector('[name="billing_sub_area_id"]');
+                    if(!target||target.value!=='none'||!sub){skipped++;continue;}
+                    const name=normalize(row.dataset.polygonName);
+                    const matches=[...sub.options].filter(o=>o.value&&normalize(o.dataset.subAreaName)===name);
+                    if(!name||matches.length!==1){skipped++;continue;}
+                    target.value='sub_area';
+                    target.dispatchEvent(new Event('change'));
+                    sub.value=matches[0].value;
                     try{
                         const response=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}});
-                        if(!response.ok){failed++;select.value='';continue;}
+                        if(!response.ok){failed++;continue;}
                         saved++;
-                    }catch(error){failed++;select.value='';}
+                    }catch(error){failed++;}
                 }
-                if(autoMapStatus)autoMapStatus.textContent='Selesai: '+saved+' polygon dipetakan, '+skipped+' dilewati (tidak cocok/duplikat/sudah terpetakan), '+failed+' gagal.';
-                if(saved>0)window.location.reload();
-                else autoMapButton.disabled=false;
+                const status=document.querySelector('[data-auto-map-status]');
+                if(status)status.textContent='Tersimpan: '+saved+' · Dilewati: '+skipped+' · Gagal: '+failed;
+                if(saved>0)window.location.reload();else autoButton.disabled=false;
             });
             const el=document.querySelector('[data-area-mapping-map]');if(!el||el.dataset.ready)return;el.dataset.ready='1';
             if(!window.L){el.textContent='Library peta gagal dimuat.';return;}
