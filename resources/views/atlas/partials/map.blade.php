@@ -443,7 +443,7 @@ document.addEventListener('DOMContentLoaded', () => {
    }catch(e){field('[data-feature-status]').textContent=e.message;}
   });
   const loadUserFeatures=async()=>{
-   try{const response=await fetch('/api/v1/atlas/features',{credentials:'same-origin',headers:{Accept:'application/json'}});if(!response.ok)return;const result=await response.json();userFeatures=(result.data||[]).map(row=>({type:'Feature',id:row.id,geometry:row.geometry,properties:{id:row.id,name:row.name,type:row.type,code:row.code||'',description:row.description||'',sourceGeometryType:row.properties?.source_geometry_type||'',icon:({handhole:'⬡',closure:'▣',closure_dp:'▣',dp:'●',odp:'◉',odc:'◎',pole:'┃',cable_adss:'━',cable_aerial:'⌁',cable_underground:'━',cable_feeder:'➜',cable_distribution:'╌',cable_backbone:'═',dropcore:'╴',subduct_access:'┄',other:'◆'})[row.type]||'◆'}}));activeFeatureTypes.clear();featureTypes().forEach(type=>activeFeatureTypes.add(type));setFeatureData();renderLayerTree();applyFeatureTypeFilter();}
+   try{const response=await fetch('/api/v1/atlas/features',{credentials:'same-origin',headers:{Accept:'application/json'}});if(!response.ok)return;const result=await response.json();userFeatures=(result.data||[]).map(row=>({type:'Feature',id:row.id,geometry:(()=>{let value=row.geometry;if(typeof value==='string'){try{value=JSON.parse(value);}catch(_){return null;}}return value;})(),properties:{id:row.id,name:row.name,type:row.type||'other',code:row.code||'',description:row.description||'',sourceGeometryType:row.properties?.source_geometry_type||'',icon:({handhole:'⬡',closure:'▣',closure_dp:'▣',dp:'●',odp:'◉',odc:'◎',pole:'┃',cable_adss:'━',cable_aerial:'⌁',cable_underground:'━',cable_feeder:'➜',cable_distribution:'╌',cable_backbone:'═',dropcore:'╴',subduct_access:'┄',other:'◆'})[row.type]||'◆'}})).filter(feature=>feature.geometry&&['Point','LineString','Polygon'].includes(feature.geometry.type)&&Array.isArray(feature.geometry.coordinates));activeFeatureTypes.clear();featureTypes().forEach(type=>activeFeatureTypes.add(type));setFeatureData();renderLayerTree();applyFeatureTypeFilter();}
    catch(e){console.warn('Atlas feature load failed',e);}
   };
 
@@ -471,8 +471,13 @@ document.addEventListener('DOMContentLoaded', () => {
    layerTreeContent.querySelectorAll('[data-feature-type-toggle]').forEach(input=>{const type=input.dataset.featureTypeToggle;input.checked=activeFeatureTypes.has(type);input.addEventListener('change',()=>{input.checked?activeFeatureTypes.add(type):activeFeatureTypes.delete(type);applyFeatureTypeFilter();});});
   };
   const applyFeatureTypeFilter=()=>{
-   if(!ready)return;const enabled=[...activeFeatureTypes];
-   [['user-feature-lines','LineString'],['user-feature-polygons','Polygon'],['user-feature-points','Point'],['user-feature-point-icons','Point']].forEach(([id,geometry])=>map.setFilter(id,['all',['==',['geometry-type'],geometry],['in',['get','type'],['literal',enabled]]]));
+   if(!ready)return;
+   const enabled=[...activeFeatureTypes];
+   [['user-feature-lines','LineString'],['user-feature-polygons','Polygon'],['user-feature-points','Point'],['user-feature-point-icons','Point']].forEach(([id,geometry])=>{
+    if(!map.getLayer(id))return;
+    const typeFilter=enabled.length?['match',['get','type'],...enabled.flatMap(type=>[type,true]),false]:['==',1,0];
+    map.setFilter(id,['all',['==',['geometry-type'],geometry],typeFilter]);
+   });
   };
   let activeBasemap='dark',ready=false;
   layerTree?.querySelector('[data-layer-tree-toggle]')?.addEventListener('click',event=>{const collapsed=layerTree.classList.toggle('is-collapsed');event.currentTarget.setAttribute('aria-expanded',String(!collapsed));event.currentTarget.textContent=collapsed?'+':'−';});
