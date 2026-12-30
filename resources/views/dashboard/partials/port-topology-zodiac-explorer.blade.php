@@ -55,8 +55,8 @@
 
     $areaCoordinateRows = \Illuminate\Support\Facades\Schema::hasTable('area_coordinates')
         ? \Illuminate\Support\Facades\DB::table('area_coordinates')
-            ->select(['cluster_name', 'billing_sub_area_id', 'north_lat', 'south_lat', 'east_lon', 'west_lon', 'polygon_coordinates', 'source'])
-            ->orderBy('cluster_name')->get()
+            ->select(['name', 'billing_sub_area_id', 'north_lat', 'south_lat', 'east_lon', 'west_lon', 'polygon_coordinates', 'source'])
+            ->orderBy('name')->get()
         : collect();
     $billingSubAreas = collect();
     try {
@@ -89,7 +89,7 @@
     $areaCoordinateMap = $areaCoordinateRows->map(function ($area) use ($billingSubAreas, $clusterPortKeys) {
         $subArea = $billingSubAreas->get($area->billing_sub_area_id);
         return [
-            'name' => $area->cluster_name,
+            'name' => $area->name,
             'billingSubAreaId' => $area->billing_sub_area_id ? (int) $area->billing_sub_area_id : null,
             'billingSubAreaName' => $subArea?->sub_area_name,
             'billingAreaId' => $subArea?->area_id ? (int) $subArea->area_id : null,

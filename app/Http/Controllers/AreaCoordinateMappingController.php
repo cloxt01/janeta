@@ -19,7 +19,7 @@ class AreaCoordinateMappingController extends Controller
             ->orderBy('a.area_name')->orderBy('sa.sub_area_name')
             ->get(['sa.id', 'sa.area_id', 'sa.sub_area_name', 'sa.total_homepass', 'a.area_name', 'a.area_inisial']);
 
-        $coordinates = DB::table('area_coordinates')->orderBy('cluster_name')->get();
+        $coordinates = DB::table('area_coordinates')->orderBy('name')->get();
         $areaNames = $areas->keyBy('id');
         $subAreaNames = $subAreas->keyBy('id');
 

@@ -2,7 +2,7 @@
     @php
         $unmappedCount = $coordinates->count() - $mappedCount;
         $mapData = $coordinates->map(fn ($item) => [
-            'name' => $item->cluster_name,
+            'name' => $item->name,
             'subArea' => $item->billing_sub_area_name,
             'area' => $item->billing_area_name,
             'mapped' => (bool) ($item->billing_sub_area_id || $item->billing_area_id),
@@ -44,8 +44,8 @@
                     <thead><tr><th>Polygon KML</th><th>Kategori &amp; Mapping Billing</th><th>Status</th><th></th></tr></thead>
                     <tbody>
                     @forelse($coordinates as $polygon)
-                        <tr data-polygon-name="{{ $polygon->cluster_name }}">
-                            <td><div class="am-name">{{ $polygon->cluster_name }}</div><div class="am-meta">{{ count($polygon->coordinates) }} titik koordinat · {{ $polygon->source ?: 'Sumber tidak tersedia' }}</div></td>
+                        <tr data-polygon-name="{{ $polygon->name }}">
+                            <td><div class="am-name">{{ $polygon->name }}</div><div class="am-meta">{{ count($polygon->coordinates) }} titik koordinat · {{ $polygon->source ?: 'Sumber tidak tersedia' }}</div></td>
                             <td>
                                 <form id="area-map-{{ $polygon->id }}" method="POST" action="{{ route('area-mapping.update', $polygon->id) }}">
                                     @csrf
