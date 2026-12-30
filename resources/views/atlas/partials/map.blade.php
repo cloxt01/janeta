@@ -357,7 +357,7 @@ document.addEventListener('DOMContentLoaded', () => {
    ring.forEach(p=>extend(...p));
    const ports=clusterPorts(area),s=sum(ports),color=!ports.length?'#89919d':s.los?'#dc2626':s.offline?'#d97706':'#16a34a';
    const id=areaDetails.length;
-   areaDetails.push(popupHtml(area.name,area.billingSubAreaId?'Sub-area: '+(area.billingSubAreaName||'-')+' · Area: '+(area.billingAreaName||'-'):area.billingAreaId?'Area: '+(area.billingAreaName||'-'):'Belum dipetakan ke Billing',area.source||'Area coordinates',ports,area.billingSubAreaId||null,(!area.billingSubAreaId&&area.billingAreaId)?area.areaSubAreaIds:null));
+   areaDetails.push(popupHtml(area.name,area.billingSubAreaId?'Sub-area: '+(area.billingSubAreaName||'-')+' · Area: '+(area.billingAreaName||'-'):area.billingAreaId?'Area: '+(area.billingAreaName||'-'):'Belum dipetakan ke Billing',('Tipe: '+(area.polygonType||'cluster')+' · '+(area.source||'Area coordinates')),ports,area.billingSubAreaId||null,(!area.billingSubAreaId&&area.billingAreaId)?area.areaSubAreaIds:null));
    areaFeatures.push(feature({type:'Polygon',coordinates:[ring]},{id,color,name:area.name}));
   });
   rks.forEach(rk=>{
