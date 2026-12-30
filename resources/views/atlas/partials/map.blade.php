@@ -372,7 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
    branchFeatures.push(feature({type:'Point',coordinates:[x,y]},{id,name:branch.name||'Branch'}));
   });
   const fc=features=>({type:'FeatureCollection',features});
-  const map=new ml.Map({container:element,style:{version:8,sources:{base:{type:'raster',...tiles.dark}},layers:[{id:'base',type:'raster',source:'base'}]},center:{lng:106.7,lat:-6.2},zoom:11,maxZoom:20});
+  const map=new ml.Map({container:element,style:{version:8,glyphs:'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',sources:{base:{type:'raster',...tiles.dark}},layers:[{id:'base',type:'raster',source:'base'}]},center:{lng:106.7,lat:-6.2},zoom:11,maxZoom:20});
   map.addControl(new ml.NavigationControl(),'top-right');
   map.addControl(new ml.ScaleControl({unit:'metric'}),'bottom-left');
   const fitNetwork=()=>{if(!bounds.isEmpty())map.fitBounds(bounds,{padding:45,maxZoom:16,duration:600});};
@@ -495,7 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
    map.addSource('branches',{type:'geojson',data:fc(branchFeatures)});
    map.addSource('user-features',{type:'geojson',data:empty});
    map.addSource('feature-draft',{type:'geojson',data:empty});
-   map.addLayer({id:'user-feature-lines',type:'line',source:'user-features',filter:['==',['geometry-type'],'LineString'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['match',['get','type'],'cable_adss','#38bdf8','cable_aerial','#f59e0b','cable_underground','#a78bfa','cable_feeder','#ef4444','cable_distribution','#22c55e','cable_backbone','#ec4899','dropcore','#eab308','subduct_access','#06b6d4','#94a3b8'],'line-width':['match',['get','type'],'cable_backbone',5,'cable_feeder',4,3],'line-opacity':0.95,'line-dasharray':['match',['get','type'],'cable_underground',[2,1],'cable_distribution',[1.5,1],'subduct_access',[3,1.5],[1,0]]}});
+   map.addLayer({id:'user-feature-lines',type:'line',source:'user-features',filter:['==',['geometry-type'],'LineString'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['match',['get','type'],'cable_adss','#38bdf8','cable_aerial','#f59e0b','cable_underground','#a78bfa','cable_feeder','#ef4444','cable_distribution','#22c55e','cable_backbone','#ec4899','dropcore','#eab308','subduct_access','#06b6d4','#94a3b8'],'line-width':['match',['get','type'],'cable_backbone',5,'cable_feeder',4,3],'line-opacity':0.95,'line-dasharray':['match',['get','type'],'cable_underground',['literal',[2,1]],'cable_distribution',['literal',[1.5,1]],'subduct_access',['literal',[3,1.5]],['literal',[1,0]]]}});
    map.addLayer({id:'user-feature-polygons',type:'fill',source:'user-features',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':'#38bdf8','fill-opacity':0.18}});
    map.addLayer({id:'user-feature-points',type:'circle',source:'user-features',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':7,'circle-color':['match',['get','type'],'handhole','#a78bfa','closure','#f97316','closure_dp','#fb923c','dp','#164194','odp','#22c55e','odc','#06b6d4','pole','#eab308','#94a3b8'],'circle-stroke-color':'#fff','circle-stroke-width':1.8}});
    map.addLayer({id:'user-feature-point-icons',type:'symbol',source:'user-features',filter:['==',['geometry-type'],'Point'],layout:{'text-field':['match',['get','type'],'handhole','⬡','closure','▣','closure_dp','▣','dp','●','odp','◉','odc','◎','pole','┃','◆'],'text-size':13,'text-allow-overlap':true,'text-ignore-placement':true,'text-offset':[0,0]},paint:{'text-color':'#ffffff','text-halo-color':'#0b1220','text-halo-width':1.2}});
@@ -507,7 +507,7 @@ document.addEventListener('DOMContentLoaded', () => {
    map.addLayer({id:'area-line',type:'line',source:'areas',paint:{'line-color':['get','color'],'line-width':2}});
    map.addLayer({id:'rk-points',type:'circle',source:'rks',paint:{'circle-radius':6,'circle-color':'#60a5fa','circle-stroke-color':'#164194','circle-stroke-width':2}});
    map.addLayer({id:'branch-points',type:'circle',source:'branches',paint:{'circle-radius':9,'circle-color':'#164194','circle-stroke-color':'#fff','circle-stroke-width':2}});
-   ['user-feature-lines','user-feature-polygons','user-feature-points','user-feature-point-icons','feature-draft-line','feature-draft-polygon','feature-draft-point'].forEach(id=>map.moveLayer(id));
+   ['user-feature-lines','user-feature-polygons','user-feature-points','user-feature-point-icons','feature-draft-line','feature-draft-polygon','feature-draft-point'].forEach(id=>{if(map.getLayer(id))map.moveLayer(id);});
    ['area-fill','rk-points','branch-points'].forEach(layer=>{
     map.on('mouseenter',layer,()=>{map.getCanvas().style.cursor='pointer';});
     map.on('mouseleave',layer,()=>{map.getCanvas().style.cursor='';});
