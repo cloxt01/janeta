@@ -38,6 +38,7 @@
             <h2>Daftar polygon dan relasi Billing</h2>
             <p>Pilih kategori polygon dan target mapping. Nama sub-area yang sama dibedakan berdasarkan area induk.</p>
             
+            <div style="margin-top:12px"><button class="am-btn" type="button" data-auto-map>Petakan sub-area nama unik</button> <span class="am-meta" data-auto-map-status></span></div>
             <div class="am-table-wrap">
                 <table class="am-table">
                     <thead><tr><th>Polygon KML</th><th>Kategori &amp; Mapping Billing</th><th>Status</th><th></th></tr></thead>
@@ -115,6 +116,32 @@
                 };
                 select.addEventListener('change',sync);
                 sync();
+            });
+            const autoButton=document.querySelector('[data-auto-map]');
+            autoButton?.addEventListener('click',async()=>{
+                const normalize=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/^CLUSTER[\s_-]*/,'').replace(/[^A-Z0-9]/g,'');
+                let saved=0,skipped=0,failed=0;
+                autoButton.disabled=true;
+                for(const row of document.querySelectorAll('.am-table tbody tr[data-polygon-name]')){
+                    const form=row.querySelector('form');
+                    const target=form?.querySelector('[data-mapping-target]');
+                    const sub=form?.querySelector('[name="billing_sub_area_id"]');
+                    if(!target||target.value!=='none'||!sub){skipped++;continue;}
+                    const name=normalize(row.dataset.polygonName);
+                    const matches=[...sub.options].filter(o=>o.value&&normalize(o.dataset.subAreaName)===name);
+                    if(!name||matches.length!==1){skipped++;continue;}
+                    target.value='sub_area';
+                    target.dispatchEvent(new Event('change'));
+                    sub.value=matches[0].value;
+                    try{
+                        const response=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}});
+                        if(!response.ok){failed++;continue;}
+                        saved++;
+                    }catch(error){failed++;}
+                }
+                const status=document.querySelector('[data-auto-map-status]');
+                if(status)status.textContent='Tersimpan: '+saved+' · Dilewati: '+skipped+' · Gagal: '+failed;
+                if(saved>0)window.location.reload();else autoButton.disabled=false;
             });
             const el=document.querySelector('[data-area-mapping-map]');if(!el||el.dataset.ready)return;el.dataset.ready='1';
             if(!window.L){el.textContent='Library peta gagal dimuat.';return;}
