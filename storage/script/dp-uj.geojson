@@ -1,0 +1,7223 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.603969183534,
+          -6.18035772497484,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 24",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.603969183534,
+          -6.18035772497484,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 24",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6037303827515,
+          -6.180307220937351,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 25",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6037303827515,
+          -6.180307220937351,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 25",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6035167422781,
+          -6.180267150495936,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 26",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6032527425382,
+          -6.180251016178403,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 27",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6035167422781,
+          -6.180267150495936,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 26",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6032527425382,
+          -6.180251016178403,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 27",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6030722363133,
+          -6.180227151222667,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 28",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6030722363133,
+          -6.180227151222667,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 28",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.602790968639,
+          -6.1801905405521325,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 29",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.602790968639,
+          -6.1801905405521325,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 29",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60257697139801,
+          -6.180180331034606,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 30",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60257697139801,
+          -6.180180331034606,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 30",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60431631046399,
+          -6.180177510783196,
+          0
+        ]
+      },
+      "properties": {
+        "name": "33",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.6,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60431631046399,
+          -6.180177510783196,
+          0
+        ]
+      },
+      "properties": {
+        "name": "33",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.6,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6023463649938,
+          -6.180148459268352,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 31",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6023463649938,
+          -6.180148459268352,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 31",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60445367631348,
+          -6.179920904198028,
+          0
+        ]
+      },
+      "properties": {
+        "name": "33",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.6,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60445367631348,
+          -6.179920904198028,
+          0
+        ]
+      },
+      "properties": {
+        "name": "33",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.6,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60186979825941,
+          -6.180076281607882,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 33",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60186979825941,
+          -6.180076281607882,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 33",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6021065937804,
+          -6.180117278075201,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 32",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6021065937804,
+          -6.180117278075201,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 32",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6013921114812,
+          -6.183302860450624,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 23",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6021653850692,
+          -6.183219646637468,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 25",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6021495864601,
+          -6.183364519244307,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 24",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6021653850692,
+          -6.183219646637468,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 25",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6014516340699,
+          -6.182935788853314,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 37",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6014516340699,
+          -6.182935788853314,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 37",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6013921114812,
+          -6.183302860450624,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 23",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6014505736994,
+            -6.182912237126388,
+            0
+          ],
+          [
+            106.6015997402222,
+            -6.181630133743411,
+            0
+          ],
+          [
+            106.6016341679902,
+            -6.181469856455067,
+            0
+          ],
+          [
+            106.60166684057918,
+            -6.181248482376915,
+            0
+          ],
+          [
+            106.60217139120559,
+            -6.1813121006945835,
+            0
+          ],
+          [
+            106.60262752618041,
+            -6.181369184427666,
+            0
+          ],
+          [
+            106.60258723712272,
+            -6.181855629261378,
+            0
+          ],
+          [
+            106.6023700199837,
+            -6.18183451951397,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 c",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6014505736994,
+            -6.182912237126388,
+            0
+          ],
+          [
+            106.6015997402222,
+            -6.181630133743411,
+            0
+          ],
+          [
+            106.6016341679902,
+            -6.181469856455067,
+            0
+          ],
+          [
+            106.60166684057918,
+            -6.181248482376915,
+            0
+          ],
+          [
+            106.60217139120559,
+            -6.1813121006945835,
+            0
+          ],
+          [
+            106.60262752618041,
+            -6.181369184427666,
+            0
+          ],
+          [
+            106.60258723712272,
+            -6.181855629261378,
+            0
+          ],
+          [
+            106.6023700199837,
+            -6.18183451951397,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 c",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6015075732922,
+          -6.1823756516421895,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 36",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6015075732922,
+          -6.1823756516421895,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 36",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6015724789735,
+          -6.181960412262455,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 35",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6013555129785,
+          -6.181729442015026,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 45",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6015724789735,
+          -6.181960412262455,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 35",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6013555129785,
+          -6.181729442015026,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 45",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60163998621951,
+          -6.1814805550198315,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 34",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60163998621951,
+          -6.1814805550198315,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 34",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.601693882126,
+          -6.181278784165855,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 33",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.601693882126,
+          -6.181278784165855,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 33",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.60187517938621,
+            -6.18006907873702,
+            0
+          ],
+          [
+            106.60397970434909,
+            -6.1803354034307745,
+            0
+          ],
+          [
+            106.60396897609,
+            -6.180361381863378,
+            0
+          ],
+          [
+            106.603272212286,
+            -6.180266673907084,
+            0
+          ],
+          [
+            106.6032456661428,
+            -6.180482951957416,
+            0
+          ],
+          [
+            106.6031578296151,
+            -6.180942406983377,
+            0
+          ],
+          [
+            106.60297503156228,
+            -6.180930284920521,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "24 c",
+        "i-map-stroke-color": "rgba(85, 255, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.60187517938621,
+            -6.18006907873702,
+            0
+          ],
+          [
+            106.60397970434909,
+            -6.1803354034307745,
+            0
+          ],
+          [
+            106.60396897609,
+            -6.180361381863378,
+            0
+          ],
+          [
+            106.603272212286,
+            -6.180266673907084,
+            0
+          ],
+          [
+            106.6032456661428,
+            -6.180482951957416,
+            0
+          ],
+          [
+            106.6031578296151,
+            -6.180942406983377,
+            0
+          ],
+          [
+            106.60297503156228,
+            -6.180930284920521,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "24 c",
+        "i-map-stroke-color": "rgba(85, 255, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6020152261615,
+          -6.18079334291221,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 18",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6020152261615,
+          -6.18079334291221,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 18",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6017584055064,
+          -6.180743352760672,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 17",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60148885411472,
+          -6.180716996097402,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 16",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60148885411472,
+          -6.180716996097402,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 16",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6017584055064,
+          -6.180743352760672,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 17",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6021985485933,
+          -6.183030406623331,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 26",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6021985485933,
+          -6.183030406623331,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 26",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6022466678128,
+          -6.182734913386227,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 27",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6022958683322,
+          -6.182295237581187,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 28",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6022958683322,
+          -6.182295237581187,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 28",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6022466678128,
+          -6.182734913386227,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 27",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6023291500245,
+          -6.182036095301612,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 29",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6023291500245,
+          -6.182036095301612,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 29",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6023773375447,
+          -6.181838455042495,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 30",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6026279169108,
+          -6.181374929555062,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 32",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60260928678409,
+          -6.181603979392648,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 31",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6026279169108,
+          -6.181374929555062,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 32",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60260928678409,
+          -6.181603979392648,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 31",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6031581325069,
+          -6.180949994278123,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 23",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6023773375447,
+          -6.181838455042495,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 30",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6031581325069,
+          -6.180949994278123,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 23",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60296538099618,
+          -6.1809333870257035,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 22",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60223754832458,
+          -6.1808248306980715,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 19",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6024878402352,
+          -6.180890397402038,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 20",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6026883283631,
+          -6.180875893107398,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 21",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6026883283631,
+          -6.180875893107398,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 21",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6024878402352,
+          -6.180890397402038,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 20",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60223754832458,
+          -6.1808248306980715,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 19",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60296538099618,
+          -6.1809333870257035,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 22",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6041569620605,
+          -6.180438232547303,
+          0
+        ]
+      },
+      "properties": {
+        "name": "32",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.6,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6041569620605,
+          -6.180438232547303,
+          0
+        ]
+      },
+      "properties": {
+        "name": "32",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.6,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6039698751998,
+            -6.1803428305992725,
+            0
+          ],
+          [
+            106.6040785054934,
+            -6.180387164837626,
+            0
+          ],
+          [
+            106.6041516266246,
+            -6.180426298067118,
+            0
+          ],
+          [
+            106.6043054672982,
+            -6.1801814313589745,
+            0
+          ],
+          [
+            106.60442768866298,
+            -6.179954893720492,
+            0
+          ],
+          [
+            106.6044521525786,
+            -6.179910697499025,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Path Measure",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6039698751998,
+            -6.1803428305992725,
+            0
+          ],
+          [
+            106.6040785054934,
+            -6.180387164837626,
+            0
+          ],
+          [
+            106.6041516266246,
+            -6.180426298067118,
+            0
+          ],
+          [
+            106.6043054672982,
+            -6.1801814313589745,
+            0
+          ],
+          [
+            106.60442768866298,
+            -6.179954893720492,
+            0
+          ],
+          [
+            106.6044521525786,
+            -6.179910697499025,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Path Measure",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6017942836343,
+          -6.186064523758489,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6018329858802,
+            -6.18579684673341,
+            0
+          ],
+          [
+            106.6020557445828,
+            -6.185838748923302,
+            0
+          ],
+          [
+            106.60210733478839,
+            -6.185296731642595,
+            0
+          ],
+          [
+            106.6023558745633,
+            -6.1853614686001634,
+            0
+          ],
+          [
+            106.60226975544262,
+            -6.185890284277676,
+            0
+          ],
+          [
+            106.60295757509361,
+            -6.185975758870981,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "kabel 24 c",
+        "i-map-stroke-color": "rgba(0, 255, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6017553685647,
+          -6.18627414487419,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 6",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6017553685647,
+          -6.18627414487419,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 6",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6017942836343,
+          -6.186064523758489,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6018329858802,
+            -6.18579684673341,
+            0
+          ],
+          [
+            106.6020557445828,
+            -6.185838748923302,
+            0
+          ],
+          [
+            106.60210733478839,
+            -6.185296731642595,
+            0
+          ],
+          [
+            106.6023558745633,
+            -6.1853614686001634,
+            0
+          ],
+          [
+            106.60226975544262,
+            -6.185890284277676,
+            0
+          ],
+          [
+            106.60295757509361,
+            -6.185975758870981,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "kabel 24 c",
+        "i-map-stroke-color": "rgba(0, 255, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6020559860729,
+          -6.185855275283188,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 41",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6020559860729,
+          -6.185855275283188,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 41",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60180857505,
+          -6.185817089669868,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 8",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60180857505,
+          -6.185817089669868,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 8",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6018590922824,
+          -6.185560858850721,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 13",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6018590922824,
+          -6.185560858850721,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 13",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60210910597868,
+          -6.185357784305765,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 42",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60210910597868,
+          -6.185357784305765,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 42",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6018804722936,
+          -6.185263266815852,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 14",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.602153982616,
+            -6.183373609123535,
+            0
+          ],
+          [
+            106.6020838812155,
+            -6.183848898041276,
+            0
+          ],
+          [
+            106.6021005709084,
+            -6.183911557923693,
+            0
+          ],
+          [
+            106.60221238653772,
+            -6.183947551814697,
+            0
+          ],
+          [
+            106.6023034236922,
+            -6.183983567801292,
+            0
+          ],
+          [
+            106.6023462511226,
+            -6.184130689882721,
+            0
+          ],
+          [
+            106.602380041738,
+            -6.184222212644286,
+            0
+          ],
+          [
+            106.6024807205077,
+            -6.184193117604892,
+            0
+          ],
+          [
+            106.6025182565464,
+            -6.184526971074135,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.602153982616,
+            -6.183373609123535,
+            0
+          ],
+          [
+            106.6020838812155,
+            -6.183848898041276,
+            0
+          ],
+          [
+            106.6021005709084,
+            -6.183911557923693,
+            0
+          ],
+          [
+            106.60221238653772,
+            -6.183947551814697,
+            0
+          ],
+          [
+            106.6023034236922,
+            -6.183983567801292,
+            0
+          ],
+          [
+            106.6023462511226,
+            -6.184130689882721,
+            0
+          ],
+          [
+            106.602380041738,
+            -6.184222212644286,
+            0
+          ],
+          [
+            106.6024807205077,
+            -6.184193117604892,
+            0
+          ],
+          [
+            106.6025182565464,
+            -6.184526971074135,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6018804722936,
+          -6.185263266815852,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 14",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6012603561234,
+          -6.18428446625262,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 19",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6012892586464,
+          -6.18405682690279,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 20",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6012892586464,
+          -6.18405682690279,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 20",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60134339449101,
+          -6.183829634618547,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 21",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60134339449101,
+          -6.183829634618547,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 21",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6021070974773,
+          -6.183653177562675,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 38",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60136492668522,
+          -6.183576779439704,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 22",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60136492668522,
+          -6.183576779439704,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 22",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6021070974773,
+          -6.183653177562675,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 38",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60295904572689,
+          -6.1859732802220435,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 47",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60273666347601,
+          -6.18595924136531,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 46",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60295904572689,
+          -6.1859732802220435,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 47",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60273666347601,
+          -6.18595924136531,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 46",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6025057702001,
+          -6.185914948279077,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 45",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6025057702001,
+          -6.185914948279077,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 45",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6022797213489,
+          -6.185880657747703,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 44",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6022797213489,
+          -6.185880657747703,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 44",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6023497906575,
+          -6.18538074340907,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 43",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6023497906575,
+          -6.18538074340907,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 43",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.602523910752,
+          -6.184544331725334,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 40",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.602523910752,
+          -6.184544331725334,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 40",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60231249079179,
+          -6.1839982731618335,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 39",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60231249079179,
+          -6.1839982731618335,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 39",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6021495864601,
+          -6.183364519244307,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 24",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6016984667954,
+          -6.186738427597604,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 4",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6016984667954,
+          -6.186738427597604,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 4",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6017132540214,
+          -6.186505330710986,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 5",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6017132540214,
+          -6.186505330710986,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 5",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6010797947787,
+          -6.181677666981102,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 44",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6010797947787,
+          -6.181677666981102,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 44",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6007850344341,
+          -6.181584974196767,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 13",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6007850344341,
+          -6.181584974196767,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 13",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6012301400477,
+          -6.180664867492439,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 15",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6012301400477,
+          -6.180664867492439,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 15",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.600951505042,
+          -6.180631645080808,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 14",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.600951505042,
+          -6.180631645080808,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 14",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6002621167419,
+          -6.185336120660523,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 9",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.5998780507509,
+          -6.185591087112385,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 5",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60053240571521,
+          -6.185342052239264,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 8",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60053240571521,
+          -6.185342052239264,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 8",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60083774534529,
+          -6.185392972974711,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 11",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6002621167419,
+          -6.185336120660523,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 9",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6006227690535,
+          -6.184858306414753,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 40",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6009655880171,
+            -6.184481972059757,
+            0
+          ],
+          [
+            106.6013627614443,
+            -6.181666614874558,
+            0
+          ],
+          [
+            106.6010725696167,
+            -6.181646022536327,
+            0
+          ],
+          [
+            106.600926984395,
+            -6.182560695268421,
+            0
+          ],
+          [
+            106.60081906767199,
+            -6.1835196893026705,
+            0
+          ],
+          [
+            106.6005450861193,
+            -6.185316078254644,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 c",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6009655880171,
+            -6.184481972059757,
+            0
+          ],
+          [
+            106.6013627614443,
+            -6.181666614874558,
+            0
+          ],
+          [
+            106.6010725696167,
+            -6.181646022536327,
+            0
+          ],
+          [
+            106.600926984395,
+            -6.182560695268421,
+            0
+          ],
+          [
+            106.60081906767199,
+            -6.1835196893026705,
+            0
+          ],
+          [
+            106.6005450861193,
+            -6.185316078254644,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 c",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6006227690535,
+          -6.184858306414753,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 40",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60040542972848,
+          -6.1844051418830475,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 10",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60040542972848,
+          -6.1844051418830475,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 10",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6003972238124,
+            -6.184394578095279,
+            0
+          ],
+          [
+            106.60064383567659,
+            -6.182527224198012,
+            0
+          ],
+          [
+            106.6007831572859,
+            -6.181596479276209,
+            0
+          ],
+          [
+            106.6009474186112,
+            -6.180617437407918,
+            0
+          ],
+          [
+            106.6029613291566,
+            -6.180927405624615,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "kabel 48 c",
+        "i-map-stroke-color": "rgba(170, 85, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6007569674541,
+          -6.184023804433622,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 41",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6003972238124,
+            -6.184394578095279,
+            0
+          ],
+          [
+            106.60064383567659,
+            -6.182527224198012,
+            0
+          ],
+          [
+            106.6007831572859,
+            -6.181596479276209,
+            0
+          ],
+          [
+            106.6009474186112,
+            -6.180617437407918,
+            0
+          ],
+          [
+            106.6029613291566,
+            -6.180927405624615,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "kabel 48 c",
+        "i-map-stroke-color": "rgba(170, 85, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6007569674541,
+          -6.184023804433622,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 41",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6008118813476,
+          -6.183528355682171,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 42",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6008118813476,
+          -6.183528355682171,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 42",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6005205417196,
+          -6.183462759041902,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 11",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6005205417196,
+          -6.183462759041902,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 11",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6006502270522,
+          -6.182501839252254,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 12",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6006502270522,
+          -6.182501839252254,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 12",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6011083449296,
+          -6.185451673185312,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 12",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60113221845381,
+          -6.185177596437072,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 15",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.60110906070402,
+            -6.185443417357391,
+            0
+          ],
+          [
+            106.6018392773392,
+            -6.185549866303774,
+            0
+          ],
+          [
+            106.601878888039,
+            -6.185248324975504,
+            0
+          ],
+          [
+            106.6011190072885,
+            -6.185155918325677,
+            0
+          ],
+          [
+            106.6011506934892,
+            -6.184952450919752,
+            0
+          ],
+          [
+            106.6013779459087,
+            -6.183268528585458,
+            0
+          ],
+          [
+            106.60215843078579,
+            -6.183363748693665,
+            0
+          ],
+          [
+            106.6023724402613,
+            -6.181815951621573,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "48 c",
+        "i-map-stroke-color": "rgba(170, 85, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6011083449296,
+          -6.185451673185312,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 12",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.60110906070402,
+            -6.185443417357391,
+            0
+          ],
+          [
+            106.6018392773392,
+            -6.185549866303774,
+            0
+          ],
+          [
+            106.601878888039,
+            -6.185248324975504,
+            0
+          ],
+          [
+            106.6011190072885,
+            -6.185155918325677,
+            0
+          ],
+          [
+            106.6011506934892,
+            -6.184952450919752,
+            0
+          ],
+          [
+            106.6013779459087,
+            -6.183268528585458,
+            0
+          ],
+          [
+            106.60215843078579,
+            -6.183363748693665,
+            0
+          ],
+          [
+            106.6023724402613,
+            -6.181815951621573,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "48 c",
+        "i-map-stroke-color": "rgba(170, 85, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60083774534529,
+          -6.185392972974711,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 11",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60113221845381,
+          -6.185177596437072,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 15",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60115072104472,
+          -6.184950207690676,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 16",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60115072104472,
+          -6.184950207690676,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 16",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6011981229462,
+          -6.184724304250793,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 17",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6011981229462,
+          -6.184724304250793,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 17",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6012271653916,
+          -6.1844968596782195,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 18",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6009704723476,
+          -6.184518091709805,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 48",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6012271653916,
+          -6.1844968596782195,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 18",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6009704723476,
+          -6.184518091709805,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 48",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6012603561234,
+          -6.18428446625262,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 19",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6011011479869,
+          -6.1835604991357656,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 47",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6011011479869,
+          -6.1835604991357656,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 47",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60122466441588,
+          -6.182602501461858,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 46",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6009239042975,
+          -6.182586038137146,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 43",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6009239042975,
+          -6.182586038137146,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 43",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60122466441588,
+          -6.182602501461858,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 46",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.5998780507509,
+          -6.185591087112385,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 5",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.60111374524281,
+            -6.185443051493678,
+            0
+          ],
+          [
+            106.6008089348053,
+            -6.185383622134594,
+            0
+          ],
+          [
+            106.60076401616679,
+            -6.18568426662749,
+            0
+          ],
+          [
+            106.6018093946476,
+            -6.185815097417233,
+            0
+          ],
+          [
+            106.601704394274,
+            -6.186728200357322,
+            0
+          ],
+          [
+            106.60038914653,
+            -6.186585951199646,
+            0
+          ],
+          [
+            106.6000991674228,
+            -6.186560475191328,
+            0
+          ],
+          [
+            106.6000844646514,
+            -6.18670679455721,
+            0
+          ],
+          [
+            106.59988614330291,
+            -6.1880024726605285,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "kabel 96 c",
+        "i-map-stroke-color": "rgba(255, 0, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.60111374524281,
+            -6.185443051493678,
+            0
+          ],
+          [
+            106.6008089348053,
+            -6.185383622134594,
+            0
+          ],
+          [
+            106.60076401616679,
+            -6.18568426662749,
+            0
+          ],
+          [
+            106.6018093946476,
+            -6.185815097417233,
+            0
+          ],
+          [
+            106.601704394274,
+            -6.186728200357322,
+            0
+          ],
+          [
+            106.60038914653,
+            -6.186585951199646,
+            0
+          ],
+          [
+            106.6000991674228,
+            -6.186560475191328,
+            0
+          ],
+          [
+            106.6000844646514,
+            -6.18670679455721,
+            0
+          ],
+          [
+            106.59988614330291,
+            -6.1880024726605285,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "kabel 96 c",
+        "i-map-stroke-color": "rgba(255, 0, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6004019890604,
+            -6.184376027791231,
+            0
+          ],
+          [
+            106.6002721650792,
+            -6.185322142513712,
+            0
+          ],
+          [
+            106.600522300032,
+            -6.185338212856436,
+            0
+          ],
+          [
+            106.6007077952012,
+            -6.185367855510421,
+            0
+          ],
+          [
+            106.60066515303332,
+            -6.185645607382057,
+            0
+          ],
+          [
+            106.6005766182855,
+            -6.1856246111907325,
+            0
+          ],
+          [
+            106.5998597569355,
+            -6.185541013787116,
+            0
+          ],
+          [
+            106.59969530120621,
+            -6.186528991985824,
+            0
+          ],
+          [
+            106.60007290340282,
+            -6.186549984118628,
+            0
+          ],
+          [
+            106.6000417778695,
+            -6.186841087800687,
+            0
+          ],
+          [
+            106.5998647662092,
+            -6.187972174317082,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "96 c",
+        "i-map-stroke-color": "rgba(255, 0, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6004019890604,
+            -6.184376027791231,
+            0
+          ],
+          [
+            106.6002721650792,
+            -6.185322142513712,
+            0
+          ],
+          [
+            106.600522300032,
+            -6.185338212856436,
+            0
+          ],
+          [
+            106.6007077952012,
+            -6.185367855510421,
+            0
+          ],
+          [
+            106.60066515303332,
+            -6.185645607382057,
+            0
+          ],
+          [
+            106.6005766182855,
+            -6.1856246111907325,
+            0
+          ],
+          [
+            106.5998597569355,
+            -6.185541013787116,
+            0
+          ],
+          [
+            106.59969530120621,
+            -6.186528991985824,
+            0
+          ],
+          [
+            106.60007290340282,
+            -6.186549984118628,
+            0
+          ],
+          [
+            106.6000417778695,
+            -6.186841087800687,
+            0
+          ],
+          [
+            106.5998647662092,
+            -6.187972174317082,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "96 c",
+        "i-map-stroke-color": "rgba(255, 0, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.5999570771381,
+          -6.187401771451377,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 1",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.5999570771381,
+          -6.187401771451377,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 1",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6000369165118,
+          -6.18681744503543,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 2",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6000369165118,
+          -6.18681744503543,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 2",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.5997125218558,
+          -6.186573921036796,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 4",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.5997125218558,
+          -6.186573921036796,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 4",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60007032150682,
+          -6.186557024934217,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 3",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6002323299501,
+          -6.18562057305158,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 6",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60007032150682,
+          -6.186557024934217,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 3",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6002323299501,
+          -6.18562057305158,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 6",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6007688846835,
+          -6.185688677387077,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 10",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6007688846835,
+          -6.185688677387077,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 10",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6004983750995,
+          -6.1856419701944105,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6004983750995,
+          -6.1856419701944105,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6009800085312,
+          -6.186663833488112,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 3",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60040578865302,
+          -6.186592945730922,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 1",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60069382914499,
+          -6.1866326609786455,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 2",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60069382914499,
+          -6.1866326609786455,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 2",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6009800085312,
+          -6.186663833488112,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 3",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.60040578865302,
+          -6.186592945730922,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 1",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6010858074415,
+          -6.1857411446585076,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 9",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6010858074415,
+          -6.1857411446585076,
+          0
+        ]
+      },
+      "properties": {
+        "name": "dp 9",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    }
+  ]
+}

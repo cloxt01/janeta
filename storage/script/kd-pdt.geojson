@@ -1,0 +1,5765 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6131928339531,
+          -6.166174815274417,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6134307225924,
+          -6.165962287448551,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6134307225924,
+          -6.165962287448551,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.613853036174,
+          -6.167611093680037,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61392257537182,
+          -6.167171889560592,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61392257537182,
+          -6.167171889560592,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6139264413355,
+          -6.167164421180189,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6139539542239,
+          -6.166950463124536,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6139264413355,
+          -6.167164421180189,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6139539542239,
+          -6.166950463124536,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6141525262722,
+          -6.166421068243906,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6141525262722,
+          -6.166421068243906,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61385809901428,
+          -6.167626579756373,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6137997715935,
+          -6.167825716706645,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6136762898415,
+          -6.168120698598784,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6136762898415,
+          -6.168120698598784,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61368048031862,
+          -6.168134354090782,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6137997715935,
+          -6.167825716706645,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61368048031862,
+          -6.168134354090782,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61385809901428,
+          -6.167626579756373,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.613853036174,
+          -6.167611093680037,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.612608421167,
+          -6.1658215704242,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6127670650489,
+          -6.165616088349708,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6127670650489,
+          -6.165616088349708,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6127791307729,
+          -6.165578692324601,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6127650132549,
+          -6.16556091543859,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6127650132549,
+          -6.16556091543859,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6121278705378,
+          -6.165146774174701,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6121278705378,
+          -6.165146774174701,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6127791307729,
+          -6.165578692324601,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6130494776097,
+          -6.1669073095252,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6130484518441,
+          -6.16690609999047,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6130484518441,
+          -6.16690609999047,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61232321976321,
+          -6.166240623424329,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61232321976321,
+          -6.166240623424329,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6131928339531,
+          -6.166174815274417,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6131793465547,
+          -6.16615790053514,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6131793465547,
+          -6.16615790053514,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.612608421167,
+          -6.1658215704242,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6130289097088,
+          -6.167328990766876,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6120984302876,
+            -6.166784423840383,
+            0
+          ],
+          [
+            106.6130463444031,
+            -6.166867664970141,
+            0
+          ],
+          [
+            106.613967904057,
+            -6.166909556992749,
+            0
+          ],
+          [
+            106.6139111653424,
+            -6.16730115078029,
+            0
+          ],
+          [
+            106.61381390859901,
+            -6.167779539862821,
+            0
+          ],
+          [
+            106.6136772930626,
+            -6.1681229047466815,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "24 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61302958025549,
+          -6.167330946043336,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61302958025549,
+          -6.167330946043336,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6129835601423,
+          -6.168046991648609,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6129835601423,
+          -6.168046991648609,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6120984302876,
+            -6.166784423840383,
+            0
+          ],
+          [
+            106.6130463444031,
+            -6.166867664970141,
+            0
+          ],
+          [
+            106.613967904057,
+            -6.166909556992749,
+            0
+          ],
+          [
+            106.6139111653424,
+            -6.16730115078029,
+            0
+          ],
+          [
+            106.61381390859901,
+            -6.167779539862821,
+            0
+          ],
+          [
+            106.6136772930626,
+            -6.1681229047466815,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "24 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6130289097088,
+          -6.167328990766876,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6130494776097,
+          -6.1669073095252,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120821088196,
+          -6.166797629055239,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120789957859,
+          -6.1667896884473095,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120789957859,
+          -6.1667896884473095,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120766867795,
+          -6.166767837453605,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120766867795,
+          -6.166767837453605,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6119987686266,
+          -6.165344100593316,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61198635080449,
+          -6.165331744997388,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6119987686266,
+          -6.165344100593316,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61198635080449,
+          -6.165331744997388,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61200733172669,
+          -6.167456468076665,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61200733172669,
+          -6.167456468076665,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6119961836024,
+          -6.167452713304783,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6119961836024,
+          -6.167452713304783,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120636245896,
+          -6.1670508032678555,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120554366029,
+          -6.167023310573853,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120636245896,
+          -6.1670508032678555,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120554366029,
+          -6.167023310573853,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120821088196,
+          -6.166797629055239,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6119908758003,
+          -6.1679959005276,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6119908758003,
+          -6.1679959005276,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6119901651791,
+          -6.167973123270286,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6119901651791,
+          -6.167973123270286,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61207383818899,
+            -6.16677299445098,
+            0
+          ],
+          [
+            106.6120446146578,
+            -6.167014811141939,
+            0
+          ],
+          [
+            106.6120394892229,
+            -6.167233803510356,
+            0
+          ],
+          [
+            106.6120079120886,
+            -6.167450769835256,
+            0
+          ],
+          [
+            106.61198400658809,
+            -6.167965282313503,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "24 C",
+        "i-map-stroke-color": "rgba(85, 255, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61207383818899,
+            -6.16677299445098,
+            0
+          ],
+          [
+            106.6120446146578,
+            -6.167014811141939,
+            0
+          ],
+          [
+            106.6120394892229,
+            -6.167233803510356,
+            0
+          ],
+          [
+            106.6120079120886,
+            -6.167450769835256,
+            0
+          ],
+          [
+            106.61198400658809,
+            -6.167965282313503,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "24 C",
+        "i-map-stroke-color": "rgba(85, 255, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6119796796878,
+          -6.167717315032732,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120101665137,
+          -6.167708396037838,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120101665137,
+          -6.167708396037838,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6136636191198,
+          -6.168487100606981,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6136636191198,
+          -6.168487100606981,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61293411619599,
+          -6.16838726957657,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61293411619599,
+          -6.16838726957657,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6129287940377,
+          -6.168383732529804,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6129287940377,
+          -6.168383732529804,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120048660917,
+          -6.16830306608216,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120048660917,
+          -6.16830306608216,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6110551515,
+          -6.164866286037707,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6118322418798,
+          -6.165546794066287,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6118322418798,
+          -6.165546794066287,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6118184185303,
+          -6.165545239728132,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6118184185303,
+          -6.165545239728132,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6110551515,
+          -6.164866286037707,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61118981877898,
+          -6.164620781534751,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61118981877898,
+          -6.164620781534751,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6113246499752,
+          -6.164485733086806,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6113246499752,
+          -6.164485733086806,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6113118751374,
+          -6.1644826966238355,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6113118751374,
+          -6.1644826966238355,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6108830969941,
+          -6.166695992357958,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6108830969941,
+          -6.166695992357958,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61118569222938,
+          -6.166529778659481,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61118569222938,
+          -6.166529778659481,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6111723671363,
+          -6.16652682503954,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6111723671363,
+          -6.16652682503954,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61088514208538,
+          -6.166511788713294,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61088514208538,
+          -6.166511788713294,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61274607218928,
+            -6.165551479856191,
+            0
+          ],
+          [
+            106.6121482868154,
+            -6.1651221224820745,
+            0
+          ],
+          [
+            106.6113137242533,
+            -6.164423232996825,
+            0
+          ],
+          [
+            106.61118885733839,
+            -6.164587025298189,
+            0
+          ],
+          [
+            106.61119316003291,
+            -6.164686249281857,
+            0
+          ],
+          [
+            106.61104602179378,
+            -6.164871521970753,
+            0
+          ],
+          [
+            106.6118256448913,
+            -6.165531919226126,
+            0
+          ],
+          [
+            106.611990304932,
+            -6.16531637474796,
+            0
+          ],
+          [
+            106.6131810167006,
+            -6.166161839283745,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61274607218928,
+            -6.165551479856191,
+            0
+          ],
+          [
+            106.6121482868154,
+            -6.1651221224820745,
+            0
+          ],
+          [
+            106.6113137242533,
+            -6.164423232996825,
+            0
+          ],
+          [
+            106.61118885733839,
+            -6.164587025298189,
+            0
+          ],
+          [
+            106.61119316003291,
+            -6.164686249281857,
+            0
+          ],
+          [
+            106.61104602179378,
+            -6.164871521970753,
+            0
+          ],
+          [
+            106.6118256448913,
+            -6.165531919226126,
+            0
+          ],
+          [
+            106.611990304932,
+            -6.16531637474796,
+            0
+          ],
+          [
+            106.6131810167006,
+            -6.166161839283745,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6113807083677,
+          -6.1679439242174965,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6119796796878,
+          -6.167717315032732,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              106.6112491325943,
+              -6.164288161260458,
+              0
+            ],
+            [
+              106.61098532066418,
+              -6.164944503336031,
+              0
+            ],
+            [
+              106.61393056359849,
+              -6.166977492442157,
+              0
+            ],
+            [
+              106.6143811210236,
+              -6.16643355051194,
+              0
+            ],
+            [
+              106.6112491325943,
+              -6.164288161260458,
+              0
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Taman Danau total 150Hompas (LINKNET-TELKOM)",
+        "description": "masih sosialisasi pengurus rw & rt (1,rw03) pihak keluarahan bersedia membantu untuk mediasi menyediakan ruang untuk sosialisasi hanya di minta konsumsi plan pertemuan hari Rabu  tgl 25,oktober 2023 <hasil pertemuan pihak keluarahan sudah ok dan mau membantu sosialisasi ke pengurus rw >",
+        "i-map-stroke-color": "rgba(85, 255, 255, 0.30196078431372547)",
+        "i-map-stroke-opacity": 0.30196078431372547,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "rgba(85, 255, 255, 0.4)",
+        "i-map-fill-opacity": 0.4,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6108558191807,
+          -6.167395257319811,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6108558191807,
+          -6.167395257319811,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61084426130648,
+          -6.16738482477065,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61084426130648,
+          -6.16738482477065,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              106.6112491325943,
+              -6.164288161260458,
+              0
+            ],
+            [
+              106.61098532066418,
+              -6.164944503336031,
+              0
+            ],
+            [
+              106.61393056359849,
+              -6.166977492442157,
+              0
+            ],
+            [
+              106.6143811210236,
+              -6.16643355051194,
+              0
+            ],
+            [
+              106.6112491325943,
+              -6.164288161260458,
+              0
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Taman Danau total 150Hompas (LINKNET-TELKOM)",
+        "description": "masih sosialisasi pengurus rw & rt (1,rw03) pihak keluarahan bersedia membantu untuk mediasi menyediakan ruang untuk sosialisasi hanya di minta konsumsi plan pertemuan hari Rabu  tgl 25,oktober 2023 <hasil pertemuan pihak keluarahan sudah ok dan mau membantu sosialisasi ke pengurus rw >",
+        "i-map-stroke-color": "rgba(85, 255, 255, 0.30196078431372547)",
+        "i-map-stroke-opacity": 0.30196078431372547,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "rgba(85, 255, 255, 0.4)",
+        "i-map-fill-opacity": 0.4,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61081247555919,
+          -6.16763880382139,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6107937113272,
+          -6.167905121770133,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6107937113272,
+          -6.167905121770133,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61078766425528,
+          -6.167914921615306,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61078766425528,
+          -6.167914921615306,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61081247555919,
+          -6.16763880382139,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61082321123659,
+          -6.16762704616913,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61082321123659,
+          -6.16762704616913,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6106379197996,
+          -6.169862055241211,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61063950326279,
+          -6.169861294952881,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61063950326279,
+          -6.169861294952881,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61066564207998,
+          -6.169423394771414,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61072403843879,
+          -6.1688872933041665,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6106694174188,
+          -6.169413431409339,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61066564207998,
+          -6.169423394771414,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6106694174188,
+          -6.169413431409339,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61072403843879,
+          -6.1688872933041665,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6107323311642,
+          -6.168882684607681,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6107323311642,
+          -6.168882684607681,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6107599847431,
+          -6.168371348848169,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6111816957721,
+            -6.1664701232383266,
+            0
+          ],
+          [
+            106.61091630513309,
+            -6.166450169521482,
+            0
+          ],
+          [
+            106.61087094284129,
+            -6.166582502629012,
+            0
+          ],
+          [
+            106.61076285722248,
+            -6.16712545188949,
+            0
+          ],
+          [
+            106.61081716903539,
+            -6.167562110552339,
+            0
+          ],
+          [
+            106.6107991154014,
+            -6.167910825130434,
+            0
+          ],
+          [
+            106.61137229247302,
+            -6.167929202943256,
+            0
+          ],
+          [
+            106.6119874216889,
+            -6.167962900917004,
+            0
+          ],
+          [
+            106.6129806813191,
+            -6.1680338224591935,
+            0
+          ],
+          [
+            106.6130181218797,
+            -6.1673221253107755,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6107701638058,
+          -6.168357624515309,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6107599847431,
+          -6.168371348848169,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6107701638058,
+          -6.168357624515309,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6111816957721,
+            -6.1664701232383266,
+            0
+          ],
+          [
+            106.61091630513309,
+            -6.166450169521482,
+            0
+          ],
+          [
+            106.61087094284129,
+            -6.166582502629012,
+            0
+          ],
+          [
+            106.61076285722248,
+            -6.16712545188949,
+            0
+          ],
+          [
+            106.61081716903539,
+            -6.167562110552339,
+            0
+          ],
+          [
+            106.6107991154014,
+            -6.167910825130434,
+            0
+          ],
+          [
+            106.61137229247302,
+            -6.167929202943256,
+            0
+          ],
+          [
+            106.6119874216889,
+            -6.167962900917004,
+            0
+          ],
+          [
+            106.6129806813191,
+            -6.1680338224591935,
+            0
+          ],
+          [
+            106.6130181218797,
+            -6.1673221253107755,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6113807083677,
+          -6.1679439242174965,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6136721886872,
+            -6.168122904830554,
+            0
+          ],
+          [
+            106.6136847428435,
+            -6.168248075510746,
+            0
+          ],
+          [
+            106.6136815963157,
+            -6.1684663274047296,
+            0
+          ],
+          [
+            106.6119960729325,
+            -6.168276368959241,
+            0
+          ],
+          [
+            106.6119657348837,
+            -6.168595154164592,
+            0
+          ],
+          [
+            106.6119334968586,
+            -6.168897083716544,
+            0
+          ],
+          [
+            106.6119147509179,
+            -6.169219475491516,
+            0
+          ],
+          [
+            106.6118826052801,
+            -6.16945918851205,
+            0
+          ],
+          [
+            106.6118847389248,
+            -6.169491750280926,
+            0
+          ],
+          [
+            106.6118755262103,
+            -6.1697200245365025,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6136721886872,
+            -6.168122904830554,
+            0
+          ],
+          [
+            106.6136847428435,
+            -6.168248075510746,
+            0
+          ],
+          [
+            106.6136815963157,
+            -6.1684663274047296,
+            0
+          ],
+          [
+            106.6119960729325,
+            -6.168276368959241,
+            0
+          ],
+          [
+            106.6119657348837,
+            -6.168595154164592,
+            0
+          ],
+          [
+            106.6119334968586,
+            -6.168897083716544,
+            0
+          ],
+          [
+            106.6119147509179,
+            -6.169219475491516,
+            0
+          ],
+          [
+            106.6118826052801,
+            -6.16945918851205,
+            0
+          ],
+          [
+            106.6118847389248,
+            -6.169491750280926,
+            0
+          ],
+          [
+            106.6118755262103,
+            -6.1697200245365025,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.611916985068,
+          -6.169244205725718,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.611916985068,
+          -6.169244205725718,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61192728121421,
+          -6.169241750282453,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6119744344285,
+          -6.16861113161805,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61192728121421,
+          -6.169241750282453,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6119744344285,
+          -6.16861113161805,
+          0
+        ]
+      },
+      "properties": {
+        "name": "P7",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6119693809714,
+          -6.168608333168152,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6119693809714,
+          -6.168608333168152,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6120024612586,
+            -6.167978939526421,
+            0
+          ],
+          [
+            106.6107833545451,
+            -6.16793360398141,
+            0
+          ],
+          [
+            106.61063270864761,
+            -6.169904803625855,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "24 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              106.6109934820674,
+              -6.1663106136359715,
+              0
+            ],
+            [
+              106.610770357513,
+              -6.167840579773895,
+              0
+            ],
+            [
+              106.6103895757498,
+              -6.167968455615906,
+              0
+            ],
+            [
+              106.61038415926268,
+              -6.16989140183594,
+              0
+            ],
+            [
+              106.6115304802082,
+              -6.170014805278086,
+              0
+            ],
+            [
+              106.61191754214829,
+              -6.1695604474165435,
+              0
+            ],
+            [
+              106.61262724435089,
+              -6.169413820520191,
+              0
+            ],
+            [
+              106.6127768659887,
+              -6.168510563699243,
+              0
+            ],
+            [
+              106.613086801407,
+              -6.168084686664997,
+              0
+            ],
+            [
+              106.61367156064702,
+              -6.1681596811579595,
+              0
+            ],
+            [
+              106.61393095455078,
+              -6.166871507606444,
+              0
+            ],
+            [
+              106.6109934820674,
+              -6.1663106136359715,
+              0
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Taman Benua total 1400hompas (LINKNET-TELKOM)",
+        "description": "masih sosialisasi pengurus rw & rt (1,rw03) pihak keluarahan bersedia membantu untuk mediasi menyediakan ruang untuk sosialisasi <hasil pertemuan dengan ketua forum rw meminta kompensasi sebesar 3jt/rt&rw total rt ada 24,dan rw ada 6,",
+        "i-map-stroke-color": "rgba(85, 255, 255, 0.30196078431372547)",
+        "i-map-stroke-opacity": 0.30196078431372547,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "rgba(85, 255, 255, 0.4)",
+        "i-map-fill-opacity": 0.4,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              106.6109934820674,
+              -6.1663106136359715,
+              0
+            ],
+            [
+              106.610770357513,
+              -6.167840579773895,
+              0
+            ],
+            [
+              106.6103895757498,
+              -6.167968455615906,
+              0
+            ],
+            [
+              106.61038415926268,
+              -6.16989140183594,
+              0
+            ],
+            [
+              106.6115304802082,
+              -6.170014805278086,
+              0
+            ],
+            [
+              106.61191754214829,
+              -6.1695604474165435,
+              0
+            ],
+            [
+              106.61262724435089,
+              -6.169413820520191,
+              0
+            ],
+            [
+              106.6127768659887,
+              -6.168510563699243,
+              0
+            ],
+            [
+              106.613086801407,
+              -6.168084686664997,
+              0
+            ],
+            [
+              106.61367156064702,
+              -6.1681596811579595,
+              0
+            ],
+            [
+              106.61393095455078,
+              -6.166871507606444,
+              0
+            ],
+            [
+              106.6109934820674,
+              -6.1663106136359715,
+              0
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Taman Benua total 1400hompas (LINKNET-TELKOM)",
+        "description": "masih sosialisasi pengurus rw & rt (1,rw03) pihak keluarahan bersedia membantu untuk mediasi menyediakan ruang untuk sosialisasi <hasil pertemuan dengan ketua forum rw meminta kompensasi sebesar 3jt/rt&rw total rt ada 24,dan rw ada 6,",
+        "i-map-stroke-color": "rgba(85, 255, 255, 0.30196078431372547)",
+        "i-map-stroke-opacity": 0.30196078431372547,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "rgba(85, 255, 255, 0.4)",
+        "i-map-fill-opacity": 0.4,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6120024612586,
+            -6.167978939526421,
+            0
+          ],
+          [
+            106.6107833545451,
+            -6.16793360398141,
+            0
+          ],
+          [
+            106.61063270864761,
+            -6.169904803625855,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "24 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6106379197996,
+          -6.169862055241211,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.60722731685,
+            -6.170061233406102,
+            0
+          ],
+          [
+            106.6073204240988,
+            -6.171244526944648,
+            0
+          ],
+          [
+            106.6096582452468,
+            -6.171092528516468,
+            0
+          ],
+          [
+            106.6118450807132,
+            -6.170863711228776,
+            0
+          ],
+          [
+            106.61365913424191,
+            -6.17062484446312,
+            0
+          ],
+          [
+            106.6136486391534,
+            -6.169868673984652,
+            0
+          ],
+          [
+            106.61371154383971,
+            -6.16859642108443,
+            0
+          ],
+          [
+            106.6136946239631,
+            -6.168243042463615,
+            0
+          ],
+          [
+            106.61387187535009,
+            -6.167615620689006,
+            0
+          ],
+          [
+            106.6139602163043,
+            -6.16721607773502,
+            0
+          ],
+          [
+            106.6139802631002,
+            -6.166916741116182,
+            0
+          ],
+          [
+            106.6141829953465,
+            -6.166382243471745,
+            0
+          ],
+          [
+            106.6141624277547,
+            -6.166327831813518,
+            0
+          ],
+          [
+            106.6138010367273,
+            -6.166211797414007,
+            0
+          ],
+          [
+            106.61353917286439,
+            -6.166024433349008,
+            0
+          ],
+          [
+            106.6134112181964,
+            -6.16594364628196,
+            0
+          ],
+          [
+            106.6127668910566,
+            -6.165537337345896,
+            0
+          ],
+          [
+            106.6124624193892,
+            -6.166044939386737,
+            0
+          ],
+          [
+            106.61229495871399,
+            -6.166300205844237,
+            0
+          ],
+          [
+            106.6121351063229,
+            -6.166539728745093,
+            0
+          ],
+          [
+            106.612088663166,
+            -6.166788541534913,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "48 C",
+        "i-map-stroke-color": "rgba(170, 85, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.60722731685,
+            -6.170061233406102,
+            0
+          ],
+          [
+            106.6073204240988,
+            -6.171244526944648,
+            0
+          ],
+          [
+            106.6096582452468,
+            -6.171092528516468,
+            0
+          ],
+          [
+            106.6118450807132,
+            -6.170863711228776,
+            0
+          ],
+          [
+            106.61365913424191,
+            -6.17062484446312,
+            0
+          ],
+          [
+            106.6136486391534,
+            -6.169868673984652,
+            0
+          ],
+          [
+            106.61371154383971,
+            -6.16859642108443,
+            0
+          ],
+          [
+            106.6136946239631,
+            -6.168243042463615,
+            0
+          ],
+          [
+            106.61387187535009,
+            -6.167615620689006,
+            0
+          ],
+          [
+            106.6139602163043,
+            -6.16721607773502,
+            0
+          ],
+          [
+            106.6139802631002,
+            -6.166916741116182,
+            0
+          ],
+          [
+            106.6141829953465,
+            -6.166382243471745,
+            0
+          ],
+          [
+            106.6141624277547,
+            -6.166327831813518,
+            0
+          ],
+          [
+            106.6138010367273,
+            -6.166211797414007,
+            0
+          ],
+          [
+            106.61353917286439,
+            -6.166024433349008,
+            0
+          ],
+          [
+            106.6134112181964,
+            -6.16594364628196,
+            0
+          ],
+          [
+            106.6127668910566,
+            -6.165537337345896,
+            0
+          ],
+          [
+            106.6124624193892,
+            -6.166044939386737,
+            0
+          ],
+          [
+            106.61229495871399,
+            -6.166300205844237,
+            0
+          ],
+          [
+            106.6121351063229,
+            -6.166539728745093,
+            0
+          ],
+          [
+            106.612088663166,
+            -6.166788541534913,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "48 C",
+        "i-map-stroke-color": "rgba(170, 85, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    }
+  ]
+}

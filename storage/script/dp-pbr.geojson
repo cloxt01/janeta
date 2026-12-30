@@ -1,0 +1,7715 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.612054714467,
+          -6.17818084130856,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6128253417236,
+          -6.178375819810668,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6126032769126,
+            -6.178610408202516,
+            0
+          ],
+          [
+            106.6121123947855,
+            -6.178580751791799,
+            0
+          ],
+          [
+            106.6121334877263,
+            -6.178505506279194,
+            0
+          ],
+          [
+            106.6126111251922,
+            -6.178508536443374,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6126032769126,
+            -6.178610408202516,
+            0
+          ],
+          [
+            106.6121123947855,
+            -6.178580751791799,
+            0
+          ],
+          [
+            106.6121334877263,
+            -6.178505506279194,
+            0
+          ],
+          [
+            106.6126111251922,
+            -6.178508536443374,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61211314116821,
+          -6.178561650602944,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6128253417236,
+          -6.178375819810668,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61211314116821,
+          -6.178561650602944,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.612054714467,
+          -6.17818084130856,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6126219566681,
+            -6.18011979522467,
+            0
+          ],
+          [
+            106.6122593021184,
+            -6.180137906893265,
+            0
+          ],
+          [
+            106.61236593666679,
+            -6.18013467116036,
+            0
+          ],
+          [
+            106.61236641178549,
+            -6.180068505425552,
+            0
+          ],
+          [
+            106.6123658448298,
+            -6.179658637120653,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61202029165898,
+          -6.180268736003214,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6120955676556,
+            -6.180130651970202,
+            0
+          ],
+          [
+            106.61231936437122,
+            -6.180130644828878,
+            0
+          ],
+          [
+            106.6123659624063,
+            -6.1801323507364145,
+            0
+          ],
+          [
+            106.61236601424872,
+            -6.180062768034773,
+            0
+          ],
+          [
+            106.6124333353054,
+            -6.180059216072564,
+            0
+          ],
+          [
+            106.612425440983,
+            -6.179637471302101,
+            0
+          ],
+          [
+            106.61262091883292,
+            -6.1796175057552745,
+            0
+          ],
+          [
+            106.6127054021018,
+            -6.179610806400461,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6126219566681,
+            -6.18011979522467,
+            0
+          ],
+          [
+            106.6122593021184,
+            -6.180137906893265,
+            0
+          ],
+          [
+            106.61236593666679,
+            -6.18013467116036,
+            0
+          ],
+          [
+            106.61236641178549,
+            -6.180068505425552,
+            0
+          ],
+          [
+            106.6123658448298,
+            -6.179658637120653,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61202029165898,
+          -6.180268736003214,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6120955676556,
+            -6.180130651970202,
+            0
+          ],
+          [
+            106.61231936437122,
+            -6.180130644828878,
+            0
+          ],
+          [
+            106.6123659624063,
+            -6.1801323507364145,
+            0
+          ],
+          [
+            106.61236601424872,
+            -6.180062768034773,
+            0
+          ],
+          [
+            106.6124333353054,
+            -6.180059216072564,
+            0
+          ],
+          [
+            106.612425440983,
+            -6.179637471302101,
+            0
+          ],
+          [
+            106.61262091883292,
+            -6.1796175057552745,
+            0
+          ],
+          [
+            106.6127054021018,
+            -6.179610806400461,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120988683798,
+          -6.180127232695725,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6120988683798,
+          -6.180127232695725,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6123647104167,
+          -6.180068503225442,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6123647104167,
+          -6.180068503225442,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6120941181982,
+            -6.179325703915481,
+            0
+          ],
+          [
+            106.6120888303695,
+            -6.180065345320102,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6120941181982,
+            -6.179325703915481,
+            0
+          ],
+          [
+            106.6120888303695,
+            -6.180065345320102,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6122702558608,
+            -6.179556842143143,
+            0
+          ],
+          [
+            106.6126022365805,
+            -6.179558052904085,
+            0
+          ],
+          [
+            106.6125983326233,
+            -6.179614023261578,
+            0
+          ],
+          [
+            106.6124326520749,
+            -6.1796364170567415,
+            0
+          ],
+          [
+            106.6124451381974,
+            -6.18004669449931,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6122702558608,
+            -6.179556842143143,
+            0
+          ],
+          [
+            106.6126022365805,
+            -6.179558052904085,
+            0
+          ],
+          [
+            106.6125983326233,
+            -6.179614023261578,
+            0
+          ],
+          [
+            106.6124326520749,
+            -6.1796364170567415,
+            0
+          ],
+          [
+            106.6124451381974,
+            -6.18004669449931,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6124433919191,
+          -6.179633278386348,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6124433919191,
+          -6.179633278386348,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61208938706771,
+          -6.179333513828823,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61208938706771,
+          -6.179333513828823,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61298938433582,
+            -6.179305385133489,
+            0
+          ],
+          [
+            106.6122854450548,
+            -6.179329832674057,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61298938433582,
+            -6.179305385133489,
+            0
+          ],
+          [
+            106.6122854450548,
+            -6.179329832674057,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6129630144846,
+            -6.1789321634927035,
+            0
+          ],
+          [
+            106.61253756237379,
+            -6.178934868105955,
+            0
+          ],
+          [
+            106.6125601351299,
+            -6.178858590593791,
+            0
+          ],
+          [
+            106.61220328318498,
+            -6.178858597249572,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6129630144846,
+            -6.1789321634927035,
+            0
+          ],
+          [
+            106.61253756237379,
+            -6.178934868105955,
+            0
+          ],
+          [
+            106.6125601351299,
+            -6.178858590593791,
+            0
+          ],
+          [
+            106.61220328318498,
+            -6.178858597249572,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61298173125002,
+            -6.179189142047051,
+            0
+          ],
+          [
+            106.61215881061541,
+            -6.179231366427061,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61204877726252,
+            -6.178191502511922,
+            0
+          ],
+          [
+            106.61204613114,
+            -6.1788142487322375,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61204877726252,
+            -6.178191502511922,
+            0
+          ],
+          [
+            106.61204613114,
+            -6.1788142487322375,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61298173125002,
+            -6.179189142047051,
+            0
+          ],
+          [
+            106.61215881061541,
+            -6.179231366427061,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6125057001047,
+          -6.179312622480836,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6126788572422,
+            -6.179544080420257,
+            0
+          ],
+          [
+            106.613049960762,
+            -6.179553342051406,
+            0
+          ],
+          [
+            106.61304409539261,
+            -6.179633720671433,
+            0
+          ],
+          [
+            106.6127408395785,
+            -6.179619727972309,
+            0
+          ],
+          [
+            106.612708263507,
+            -6.179619729339876,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6126977008138,
+          -6.179624176839411,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6126977008138,
+          -6.179624176839411,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6125057001047,
+          -6.179312622480836,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6125240114834,
+          -6.179296609428945,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6125168324226,
+            -6.179205664878523,
+            0
+          ],
+          [
+            106.6129528684889,
+            -6.179214599218668,
+            0
+          ],
+          [
+            106.6130528599328,
+            -6.179151574796947,
+            0
+          ],
+          [
+            106.61313772286759,
+            -6.179062608706417,
+            0
+          ],
+          [
+            106.61323651787349,
+            -6.179081202714812,
+            0
+          ],
+          [
+            106.6132419907736,
+            -6.178993573567496,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6125240114834,
+          -6.179296609428945,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6125168324226,
+            -6.179205664878523,
+            0
+          ],
+          [
+            106.6129528684889,
+            -6.179214599218668,
+            0
+          ],
+          [
+            106.6130528599328,
+            -6.179151574796947,
+            0
+          ],
+          [
+            106.61313772286759,
+            -6.179062608706417,
+            0
+          ],
+          [
+            106.61323651787349,
+            -6.179081202714812,
+            0
+          ],
+          [
+            106.6132419907736,
+            -6.178993573567496,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 3,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6125266075789,
+          -6.1792048330054286,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6125266075789,
+          -6.1792048330054286,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6129762128085,
+            -6.178786222041467,
+            0
+          ],
+          [
+            106.61294328323739,
+            -6.17836602604379,
+            0
+          ],
+          [
+            106.6126868293163,
+            -6.178397482471183,
+            0
+          ],
+          [
+            106.61270620754709,
+            -6.178772140321698,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61252504414911,
+          -6.178937497575845,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61252504414911,
+          -6.178937497575845,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6129762128085,
+            -6.178786222041467,
+            0
+          ],
+          [
+            106.61294328323739,
+            -6.17836602604379,
+            0
+          ],
+          [
+            106.6126868293163,
+            -6.178397482471183,
+            0
+          ],
+          [
+            106.61270620754709,
+            -6.178772140321698,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6126788572422,
+            -6.179544080420257,
+            0
+          ],
+          [
+            106.613049960762,
+            -6.179553342051406,
+            0
+          ],
+          [
+            106.61304409539261,
+            -6.179633720671433,
+            0
+          ],
+          [
+            106.6127408395785,
+            -6.179619727972309,
+            0
+          ],
+          [
+            106.612708263507,
+            -6.179619729339876,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61177710471671,
+            -6.178942953813845,
+            0
+          ],
+          [
+            106.6123101533982,
+            -6.17895368091682,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61177710471671,
+            -6.178942953813845,
+            0
+          ],
+          [
+            106.6123101533982,
+            -6.17895368091682,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6117538618105,
+            -6.178174930812403,
+            0
+          ],
+          [
+            106.6118107467473,
+            -6.178789055201094,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61177321215848,
+          -6.178929116333805,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61177321215848,
+          -6.178929116333805,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6117538618105,
+            -6.178174930812403,
+            0
+          ],
+          [
+            106.6118107467473,
+            -6.178789055201094,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6117490619147,
+          -6.1781644298239655,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6117490619147,
+          -6.1781644298239655,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6117439434682,
+          -6.180284990838061,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6117439434682,
+          -6.180284990838061,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61208650910989,
+            -6.181363740774756,
+            0
+          ],
+          [
+            106.6110559307801,
+            -6.181419358595178,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61208650910989,
+            -6.181363740774756,
+            0
+          ],
+          [
+            106.6110559307801,
+            -6.181419358595178,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6116734603325,
+            -6.181130925179332,
+            0
+          ],
+          [
+            106.61123522208868,
+            -6.181118594971949,
+            0
+          ],
+          [
+            106.6111079307641,
+            -6.181177316228556,
+            0
+          ],
+          [
+            106.6110338969222,
+            -6.181232517903908,
+            0
+          ],
+          [
+            106.6110017268242,
+            -6.18131225949827,
+            0
+          ],
+          [
+            106.61099847210448,
+            -6.181321498450643,
+            0
+          ],
+          [
+            106.6109589897514,
+            -6.18141675378898,
+            0
+          ],
+          [
+            106.6116171446538,
+            -6.181398855100397,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6116734603325,
+            -6.181130925179332,
+            0
+          ],
+          [
+            106.61123522208868,
+            -6.181118594971949,
+            0
+          ],
+          [
+            106.6111079307641,
+            -6.181177316228556,
+            0
+          ],
+          [
+            106.6110338969222,
+            -6.181232517903908,
+            0
+          ],
+          [
+            106.6110017268242,
+            -6.18131225949827,
+            0
+          ],
+          [
+            106.61099847210448,
+            -6.181321498450643,
+            0
+          ],
+          [
+            106.6109589897514,
+            -6.18141675378898,
+            0
+          ],
+          [
+            106.6116171446538,
+            -6.181398855100397,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6116112529212,
+          -6.181396609579664,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6116112529212,
+          -6.181396609579664,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6120909936294,
+            -6.181121676736026,
+            0
+          ],
+          [
+            106.6113366072738,
+            -6.181143898693762,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6120909936294,
+            -6.181121676736026,
+            0
+          ],
+          [
+            106.6113366072738,
+            -6.181143898693762,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6116739127881,
+            -6.1811009342050625,
+            0
+          ],
+          [
+            106.6112216397513,
+            -6.181081143222372,
+            0
+          ],
+          [
+            106.6112461287947,
+            -6.181020866034203,
+            0
+          ],
+          [
+            106.61126164210502,
+            -6.1808989748352445,
+            0
+          ],
+          [
+            106.611281921918,
+            -6.180750814194923,
+            0
+          ],
+          [
+            106.61140843022142,
+            -6.180782247715271,
+            0
+          ],
+          [
+            106.6114338878741,
+            -6.180790427941872,
+            0
+          ],
+          [
+            106.6115471281428,
+            -6.180792356547855,
+            0
+          ],
+          [
+            106.6116826366571,
+            -6.180766373064671,
+            0
+          ],
+          [
+            106.6116585833088,
+            -6.180699993200463,
+            0
+          ],
+          [
+            106.61142981325659,
+            -6.180733690230667,
+            0
+          ],
+          [
+            106.6114314302181,
+            -6.180728967353275,
+            0
+          ],
+          [
+            106.6116660816875,
+            -6.180698174860439,
+            0
+          ],
+          [
+            106.6117253727364,
+            -6.180678853608498,
+            0
+          ],
+          [
+            106.6117289240376,
+            -6.180266405908114,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6116739127881,
+            -6.1811009342050625,
+            0
+          ],
+          [
+            106.6112216397513,
+            -6.181081143222372,
+            0
+          ],
+          [
+            106.6112461287947,
+            -6.181020866034203,
+            0
+          ],
+          [
+            106.61126164210502,
+            -6.1808989748352445,
+            0
+          ],
+          [
+            106.611281921918,
+            -6.180750814194923,
+            0
+          ],
+          [
+            106.61140843022142,
+            -6.180782247715271,
+            0
+          ],
+          [
+            106.6114338878741,
+            -6.180790427941872,
+            0
+          ],
+          [
+            106.6115471281428,
+            -6.180792356547855,
+            0
+          ],
+          [
+            106.6116826366571,
+            -6.180766373064671,
+            0
+          ],
+          [
+            106.6116585833088,
+            -6.180699993200463,
+            0
+          ],
+          [
+            106.61142981325659,
+            -6.180733690230667,
+            0
+          ],
+          [
+            106.6114314302181,
+            -6.180728967353275,
+            0
+          ],
+          [
+            106.6116660816875,
+            -6.180698174860439,
+            0
+          ],
+          [
+            106.6117253727364,
+            -6.180678853608498,
+            0
+          ],
+          [
+            106.6117289240376,
+            -6.180266405908114,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6116754424488,
+            -6.1810945747613175,
+            0
+          ],
+          [
+            106.6112216460544,
+            -6.181075738854773,
+            0
+          ],
+          [
+            106.6112316091178,
+            -6.181037623282407,
+            0
+          ],
+          [
+            106.6121168870766,
+            -6.1810086383752605,
+            0
+          ],
+          [
+            106.61209349540269,
+            -6.180139377045791,
+            0
+          ],
+          [
+            106.6120557565707,
+            -6.179361746191873,
+            0
+          ],
+          [
+            106.6125201393975,
+            -6.179281996997531,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61167500840308,
+            -6.181099923124236,
+            0
+          ],
+          [
+            106.6112325048725,
+            -6.1810695884507965,
+            0
+          ],
+          [
+            106.611234664106,
+            -6.181034401274701,
+            0
+          ],
+          [
+            106.6116707760033,
+            -6.181041028135837,
+            0
+          ],
+          [
+            106.6120475287343,
+            -6.181000889334996,
+            0
+          ],
+          [
+            106.612032609111,
+            -6.180801454002307,
+            0
+          ],
+          [
+            106.6120328480119,
+            -6.180443731116796,
+            0
+          ],
+          [
+            106.61200467112509,
+            -6.179694487316382,
+            0
+          ],
+          [
+            106.6119772296749,
+            -6.179316916064238,
+            0
+          ],
+          [
+            106.6120636250471,
+            -6.1792555705637255,
+            0
+          ],
+          [
+            106.6125062037417,
+            -6.179218569026759,
+            0
+          ],
+          [
+            106.61248080943449,
+            -6.178945593893289,
+            0
+          ],
+          [
+            106.6125212289464,
+            -6.1789385142231765,
+            0
+          ],
+          [
+            106.6123245652841,
+            -6.178938521790428,
+            0
+          ],
+          [
+            106.6117554984666,
+            -6.178938541251057,
+            0
+          ],
+          [
+            106.6117131510399,
+            -6.178869008639012,
+            0
+          ],
+          [
+            106.61170430523892,
+            -6.178159415912106,
+            0
+          ],
+          [
+            106.6117585902736,
+            -6.1781239010941675,
+            0
+          ],
+          [
+            106.612062684161,
+            -6.178149763547722,
+            0
+          ],
+          [
+            106.6121057712502,
+            -6.178569080511565,
+            0
+          ],
+          [
+            106.61264363918228,
+            -6.178580024946555,
+            0
+          ],
+          [
+            106.61268866188249,
+            -6.178580022950499,
+            0
+          ],
+          [
+            106.6126777103565,
+            -6.178354300232357,
+            0
+          ],
+          [
+            106.6128272983221,
+            -6.178360254974194,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61167500840308,
+            -6.181099923124236,
+            0
+          ],
+          [
+            106.6112325048725,
+            -6.1810695884507965,
+            0
+          ],
+          [
+            106.611234664106,
+            -6.181034401274701,
+            0
+          ],
+          [
+            106.6116707760033,
+            -6.181041028135837,
+            0
+          ],
+          [
+            106.6120475287343,
+            -6.181000889334996,
+            0
+          ],
+          [
+            106.612032609111,
+            -6.180801454002307,
+            0
+          ],
+          [
+            106.6120328480119,
+            -6.180443731116796,
+            0
+          ],
+          [
+            106.61200467112509,
+            -6.179694487316382,
+            0
+          ],
+          [
+            106.6119772296749,
+            -6.179316916064238,
+            0
+          ],
+          [
+            106.6120636250471,
+            -6.1792555705637255,
+            0
+          ],
+          [
+            106.6125062037417,
+            -6.179218569026759,
+            0
+          ],
+          [
+            106.61248080943449,
+            -6.178945593893289,
+            0
+          ],
+          [
+            106.6125212289464,
+            -6.1789385142231765,
+            0
+          ],
+          [
+            106.6123245652841,
+            -6.178938521790428,
+            0
+          ],
+          [
+            106.6117554984666,
+            -6.178938541251057,
+            0
+          ],
+          [
+            106.6117131510399,
+            -6.178869008639012,
+            0
+          ],
+          [
+            106.61170430523892,
+            -6.178159415912106,
+            0
+          ],
+          [
+            106.6117585902736,
+            -6.1781239010941675,
+            0
+          ],
+          [
+            106.612062684161,
+            -6.178149763547722,
+            0
+          ],
+          [
+            106.6121057712502,
+            -6.178569080511565,
+            0
+          ],
+          [
+            106.61264363918228,
+            -6.178580024946555,
+            0
+          ],
+          [
+            106.61268866188249,
+            -6.178580022950499,
+            0
+          ],
+          [
+            106.6126777103565,
+            -6.178354300232357,
+            0
+          ],
+          [
+            106.6128272983221,
+            -6.178360254974194,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6116754424488,
+            -6.1810945747613175,
+            0
+          ],
+          [
+            106.6112216460544,
+            -6.181075738854773,
+            0
+          ],
+          [
+            106.6112316091178,
+            -6.181037623282407,
+            0
+          ],
+          [
+            106.6121168870766,
+            -6.1810086383752605,
+            0
+          ],
+          [
+            106.61209349540269,
+            -6.180139377045791,
+            0
+          ],
+          [
+            106.6120557565707,
+            -6.179361746191873,
+            0
+          ],
+          [
+            106.6125201393975,
+            -6.179281996997531,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61199605594769,
+            -6.181000413026908,
+            0
+          ],
+          [
+            106.6113541874201,
+            -6.181051102339509,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61199605594769,
+            -6.181000413026908,
+            0
+          ],
+          [
+            106.6113541874201,
+            -6.181051102339509,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6114379824027,
+          -6.1808081166568485,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6114379824027,
+          -6.1808081166568485,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6114217895908,
+          -6.180727275961246,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6113695334769,
+            -6.179903242086539,
+            0
+          ],
+          [
+            106.6114139228071,
+            -6.180713696051825,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6113695334769,
+            -6.179903242086539,
+            0
+          ],
+          [
+            106.6114139228071,
+            -6.180713696051825,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61172482093589,
+            -6.180767364830544,
+            0
+          ],
+          [
+            106.6113416288978,
+            -6.180796422517389,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61172482093589,
+            -6.180767364830544,
+            0
+          ],
+          [
+            106.6113416288978,
+            -6.180796422517389,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6114217895908,
+          -6.180727275961246,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6116685385929,
+          -6.181128356419478,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61223202897452,
+          -6.18139722713822,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6126390823588,
+            -6.181360777113085,
+            0
+          ],
+          [
+            106.6122387640839,
+            -6.181398917657731,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61223202897452,
+          -6.18139722713822,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6126390823588,
+            -6.181360777113085,
+            0
+          ],
+          [
+            106.6122387640839,
+            -6.181398917657731,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6116685385929,
+          -6.181128356419478,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6116796793182,
+          -6.181098040365669,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6116796793182,
+          -6.181098040365669,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61166796920979,
+          -6.181056087289804,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6121159444463,
+          -6.181009287543887,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61166796920979,
+          -6.181056087289804,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6121159444463,
+          -6.181009287543887,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61195528826138,
+            -6.17980436541086,
+            0
+          ],
+          [
+            106.6120251084193,
+            -6.180831616047627,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61195528826138,
+            -6.17980436541086,
+            0
+          ],
+          [
+            106.6120251084193,
+            -6.180831616047627,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61209450500918,
+            -6.1802022233904665,
+            0
+          ],
+          [
+            106.6121187430201,
+            -6.181001918534648,
+            0
+          ],
+          [
+            106.6126060179045,
+            -6.180991004979063,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61209450500918,
+            -6.1802022233904665,
+            0
+          ],
+          [
+            106.6121187430201,
+            -6.181001918534648,
+            0
+          ],
+          [
+            106.6126060179045,
+            -6.180991004979063,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6126224659889,
+            -6.180368224359711,
+            0
+          ],
+          [
+            106.6123753827455,
+            -6.180365787142108,
+            0
+          ],
+          [
+            106.61237484804188,
+            -6.180644225663428,
+            0
+          ],
+          [
+            106.61237768209682,
+            -6.180745575019785,
+            0
+          ],
+          [
+            106.61262855352,
+            -6.180739920218585,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6116583760587,
+          -6.180708564567567,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6126224659889,
+            -6.180368224359711,
+            0
+          ],
+          [
+            106.6123753827455,
+            -6.180365787142108,
+            0
+          ],
+          [
+            106.61237484804188,
+            -6.180644225663428,
+            0
+          ],
+          [
+            106.61237768209682,
+            -6.180745575019785,
+            0
+          ],
+          [
+            106.61262855352,
+            -6.180739920218585,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6116583760587,
+          -6.180708564567567,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6116387430547,
+            -6.179872669655708,
+            0
+          ],
+          [
+            106.6116637863247,
+            -6.1807005761831135,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6116387430547,
+            -6.179872669655708,
+            0
+          ],
+          [
+            106.6116637863247,
+            -6.1807005761831135,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6117018572976,
+            -6.179820932388623,
+            0
+          ],
+          [
+            106.6117521603108,
+            -6.180677323420596,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6117018572976,
+            -6.179820932388623,
+            0
+          ],
+          [
+            106.6117521603108,
+            -6.180677323420596,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6123832615361,
+          -6.1806765806680914,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6123832615361,
+          -6.1806765806680914,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61249495478019,
+            -6.18045249465473,
+            0
+          ],
+          [
+            106.6129717396524,
+            -6.180439515262236,
+            0
+          ],
+          [
+            106.61299307800158,
+            -6.180561661848785,
+            0
+          ],
+          [
+            106.6129743513471,
+            -6.180637821888112,
+            0
+          ],
+          [
+            106.6125497430792,
+            -6.18065955437838,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6126870648291,
+          -6.180667395345367,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6126870648291,
+          -6.180667395345367,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61249495478019,
+            -6.18045249465473,
+            0
+          ],
+          [
+            106.6129717396524,
+            -6.180439515262236,
+            0
+          ],
+          [
+            106.61299307800158,
+            -6.180561661848785,
+            0
+          ],
+          [
+            106.6129743513471,
+            -6.180637821888112,
+            0
+          ],
+          [
+            106.6125497430792,
+            -6.18065955437838,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6126596866583,
+          -6.181103770372374,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6126596866583,
+          -6.181103770372374,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6127061322108,
+          -6.180998053398056,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6127061322108,
+          -6.180998053398056,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6130531742481,
+            -6.180963684661037,
+            0
+          ],
+          [
+            106.6127014542849,
+            -6.180991614889663,
+            0
+          ],
+          [
+            106.6126938177809,
+            -6.180741283247372,
+            0
+          ],
+          [
+            106.6130329001525,
+            -6.180738346453808,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6130531742481,
+            -6.180963684661037,
+            0
+          ],
+          [
+            106.6127014542849,
+            -6.180991614889663,
+            0
+          ],
+          [
+            106.6126938177809,
+            -6.180741283247372,
+            0
+          ],
+          [
+            106.6130329001525,
+            -6.180738346453808,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6127276292502,
+          -6.181188991103994,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6130654289992,
+          -6.181258230503687,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6130654289992,
+          -6.181258230503687,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6127276292502,
+          -6.181188991103994,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6104878751266,
+            -6.182125071368489,
+            0
+          ],
+          [
+            106.6104961029131,
+            -6.182599259406203,
+            0
+          ],
+          [
+            106.6105105872937,
+            -6.182763182178107,
+            0
+          ],
+          [
+            106.61059529002931,
+            -6.182834089376669,
+            0
+          ],
+          [
+            106.6111788998529,
+            -6.182807124004597,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6104878751266,
+            -6.182125071368489,
+            0
+          ],
+          [
+            106.6104961029131,
+            -6.182599259406203,
+            0
+          ],
+          [
+            106.6105105872937,
+            -6.182763182178107,
+            0
+          ],
+          [
+            106.61059529002931,
+            -6.182834089376669,
+            0
+          ],
+          [
+            106.6111788998529,
+            -6.182807124004597,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6105767731872,
+          -6.182599643425192,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6106866393079,
+          -6.182830515705817,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61121748485179,
+            -6.182414831571336,
+            0
+          ],
+          [
+            106.6105920592053,
+            -6.182406046727294,
+            0
+          ],
+          [
+            106.61057498090432,
+            -6.182579169109985,
+            0
+          ],
+          [
+            106.6105976122868,
+            -6.182733037580348,
+            0
+          ],
+          [
+            106.6111726002508,
+            -6.182720657009398,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61121748485179,
+            -6.182414831571336,
+            0
+          ],
+          [
+            106.6105920592053,
+            -6.182406046727294,
+            0
+          ],
+          [
+            106.61057498090432,
+            -6.182579169109985,
+            0
+          ],
+          [
+            106.6105976122868,
+            -6.182733037580348,
+            0
+          ],
+          [
+            106.6111726002508,
+            -6.182720657009398,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61167059022452,
+            -6.1810907523657335,
+            0
+          ],
+          [
+            106.61167121128452,
+            -6.181127945014225,
+            0
+          ],
+          [
+            106.61117543913129,
+            -6.181075938147018,
+            0
+          ],
+          [
+            106.6110449726094,
+            -6.1811557105123995,
+            0
+          ],
+          [
+            106.61096192673249,
+            -6.181236054757932,
+            0
+          ],
+          [
+            106.6109336646694,
+            -6.181328924441857,
+            0
+          ],
+          [
+            106.61088560550138,
+            -6.181447108415071,
+            0
+          ],
+          [
+            106.61080829619459,
+            -6.181522722875485,
+            0
+          ],
+          [
+            106.6107259529228,
+            -6.181607546690785,
+            0
+          ],
+          [
+            106.6106536691723,
+            -6.1816900589883375,
+            0
+          ],
+          [
+            106.61057113901559,
+            -6.181811752167775,
+            0
+          ],
+          [
+            106.610634704673,
+            -6.181858451359275,
+            0
+          ],
+          [
+            106.6106262291487,
+            -6.181876660350952,
+            0
+          ],
+          [
+            106.610577947114,
+            -6.181926611802098,
+            0
+          ],
+          [
+            106.6105746847441,
+            -6.181989139552456,
+            0
+          ],
+          [
+            106.6105722751592,
+            -6.182220860556711,
+            0
+          ],
+          [
+            106.610576652752,
+            -6.182193471217047,
+            0
+          ],
+          [
+            106.6105758285541,
+            -6.182049197027567,
+            0
+          ],
+          [
+            106.6105737446365,
+            -6.181961689522808,
+            0
+          ],
+          [
+            106.6106099444577,
+            -6.18190270696617,
+            0
+          ],
+          [
+            106.6106383331854,
+            -6.181844187537038,
+            0
+          ],
+          [
+            106.6105658772475,
+            -6.181829833201917,
+            0
+          ],
+          [
+            106.6105412975343,
+            -6.181896721792938,
+            0
+          ],
+          [
+            106.6104832220453,
+            -6.181946110647985,
+            0
+          ],
+          [
+            106.610526556086,
+            -6.1819867725229045,
+            0
+          ],
+          [
+            106.61051611542608,
+            -6.182075151148666,
+            0
+          ],
+          [
+            106.61051338689602,
+            -6.182163614860016,
+            0
+          ],
+          [
+            106.6105220708628,
+            -6.182267150684453,
+            0
+          ],
+          [
+            106.61052709637849,
+            -6.182363913380172,
+            0
+          ],
+          [
+            106.610582089525,
+            -6.182429017936457,
+            0
+          ],
+          [
+            106.6105720687194,
+            -6.182591073854681,
+            0
+          ],
+          [
+            106.6105842334394,
+            -6.1825873567120055,
+            0
+          ],
+          [
+            106.6105852753585,
+            -6.182494164696436,
+            0
+          ],
+          [
+            106.6105849683448,
+            -6.182408527244874,
+            0
+          ],
+          [
+            106.61051722514321,
+            -6.18234842988015,
+            0
+          ],
+          [
+            106.61052618401088,
+            -6.182609695571415,
+            0
+          ],
+          [
+            106.61052374976002,
+            -6.182756507920416,
+            0
+          ],
+          [
+            106.6105955564569,
+            -6.1828186267011205,
+            0
+          ],
+          [
+            106.6106807572279,
+            -6.182816510830563,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6106866393079,
+          -6.182830515705817,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6105767731872,
+          -6.182599643425192,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6116702889507,
+            -6.181098222269114,
+            0
+          ],
+          [
+            106.6116688913655,
+            -6.181132874591881,
+            0
+          ],
+          [
+            106.6112445753442,
+            -6.1811131143381175,
+            0
+          ],
+          [
+            106.61113764533648,
+            -6.181154971309184,
+            0
+          ],
+          [
+            106.6110871047654,
+            -6.1812084085777315,
+            0
+          ],
+          [
+            106.6110247178023,
+            -6.181258663329942,
+            0
+          ],
+          [
+            106.61095331175228,
+            -6.181411992262085,
+            0
+          ],
+          [
+            106.61099122235102,
+            -6.18146831144999,
+            0
+          ],
+          [
+            106.61162508272189,
+            -6.181468313427104,
+            0
+          ],
+          [
+            106.6117004039097,
+            -6.181454882555073,
+            0
+          ],
+          [
+            106.61170780506929,
+            -6.181711598400284,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "24",
+        "i-map-stroke-color": "rgba(85, 255, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6116702889507,
+            -6.181098222269114,
+            0
+          ],
+          [
+            106.6116688913655,
+            -6.181132874591881,
+            0
+          ],
+          [
+            106.6112445753442,
+            -6.1811131143381175,
+            0
+          ],
+          [
+            106.61113764533648,
+            -6.181154971309184,
+            0
+          ],
+          [
+            106.6110871047654,
+            -6.1812084085777315,
+            0
+          ],
+          [
+            106.6110247178023,
+            -6.181258663329942,
+            0
+          ],
+          [
+            106.61095331175228,
+            -6.181411992262085,
+            0
+          ],
+          [
+            106.61099122235102,
+            -6.18146831144999,
+            0
+          ],
+          [
+            106.61162508272189,
+            -6.181468313427104,
+            0
+          ],
+          [
+            106.6117004039097,
+            -6.181454882555073,
+            0
+          ],
+          [
+            106.61170780506929,
+            -6.181711598400284,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "24",
+        "i-map-stroke-color": "rgba(85, 255, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.612066026276,
+            -6.181701770319123,
+            0
+          ],
+          [
+            106.61079861681459,
+            -6.181696520472713,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6116354264114,
+          -6.181461604730558,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6120702947653,
+            -6.181439554471467,
+            0
+          ],
+          [
+            106.6110700508817,
+            -6.181491020944236,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6116354264114,
+          -6.181461604730558,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6120702947653,
+            -6.181439554471467,
+            0
+          ],
+          [
+            106.6110700508817,
+            -6.181491020944236,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.612066026276,
+            -6.181701770319123,
+            0
+          ],
+          [
+            106.61079861681459,
+            -6.181696520472713,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61170106225862,
+          -6.18170902650067,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6123754702529,
+            -6.180673096849816,
+            0
+          ],
+          [
+            106.6125795223724,
+            -6.180675927976466,
+            0
+          ],
+          [
+            106.6126870648291,
+            -6.180667395345367,
+            0
+          ],
+          [
+            106.6127096227402,
+            -6.1809905238572895,
+            0
+          ],
+          [
+            106.61266236822911,
+            -6.1811006134283275,
+            0
+          ],
+          [
+            106.61219222022288,
+            -6.1811049102921345,
+            0
+          ],
+          [
+            106.6122208149193,
+            -6.1813989314678395,
+            0
+          ],
+          [
+            106.6122320704118,
+            -6.1817464559668025,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6123754702529,
+            -6.180673096849816,
+            0
+          ],
+          [
+            106.6125795223724,
+            -6.180675927976466,
+            0
+          ],
+          [
+            106.6126870648291,
+            -6.180667395345367,
+            0
+          ],
+          [
+            106.6127096227402,
+            -6.1809905238572895,
+            0
+          ],
+          [
+            106.61266236822911,
+            -6.1811006134283275,
+            0
+          ],
+          [
+            106.61219222022288,
+            -6.1811049102921345,
+            0
+          ],
+          [
+            106.6122208149193,
+            -6.1813989314678395,
+            0
+          ],
+          [
+            106.6122320704118,
+            -6.1817464559668025,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6122381614185,
+          -6.181734719228558,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6126590981995,
+            -6.1814552999748145,
+            0
+          ],
+          [
+            106.6122304240885,
+            -6.181466907792895,
+            0
+          ],
+          [
+            106.6122420998365,
+            -6.181730576651077,
+            0
+          ],
+          [
+            106.6126775387593,
+            -6.181712499275108,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6126590981995,
+            -6.1814552999748145,
+            0
+          ],
+          [
+            106.6122304240885,
+            -6.181466907792895,
+            0
+          ],
+          [
+            106.6122420998365,
+            -6.181730576651077,
+            0
+          ],
+          [
+            106.6126775387593,
+            -6.181712499275108,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6122381614185,
+          -6.181734719228558,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61170106225862,
+          -6.18170902650067,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61250397540891,
+            -6.1811120325985485,
+            0
+          ],
+          [
+            106.6127191464384,
+            -6.181117007517557,
+            0
+          ],
+          [
+            106.61272915433759,
+            -6.1811866560544075,
+            0
+          ],
+          [
+            106.6127525061264,
+            -6.181687461110528,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61250397540891,
+            -6.1811120325985485,
+            0
+          ],
+          [
+            106.6127191464384,
+            -6.181117007517557,
+            0
+          ],
+          [
+            106.61272915433759,
+            -6.1811866560544075,
+            0
+          ],
+          [
+            106.6127525061264,
+            -6.181687461110528,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6129813818575,
+            -6.1812711547001555,
+            0
+          ],
+          [
+            106.6130110452537,
+            -6.1817090190714055,
+            0
+          ],
+          [
+            106.61301771723939,
+            -6.181775350888387,
+            0
+          ],
+          [
+            106.6130227212934,
+            -6.181901381328913,
+            0
+          ],
+          [
+            106.6129843575274,
+            -6.182077160667404,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6130747720881,
+            -6.181277158636846,
+            0
+          ],
+          [
+            106.6131050987914,
+            -6.182057386991559,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6130747720881,
+            -6.181277158636846,
+            0
+          ],
+          [
+            106.6131050987914,
+            -6.182057386991559,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6129813818575,
+            -6.1812711547001555,
+            0
+          ],
+          [
+            106.6130110452537,
+            -6.1817090190714055,
+            0
+          ],
+          [
+            106.61301771723939,
+            -6.181775350888387,
+            0
+          ],
+          [
+            106.6130227212934,
+            -6.181901381328913,
+            0
+          ],
+          [
+            106.6129843575274,
+            -6.182077160667404,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6130257026312,
+          -6.181891615216031,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.6130257026312,
+          -6.181891615216031,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6126608552037,
+            -6.181096558793712,
+            0
+          ],
+          [
+            106.6127137282626,
+            -6.181100585916639,
+            0
+          ],
+          [
+            106.6127190100807,
+            -6.181191645732966,
+            0
+          ],
+          [
+            106.61303561214508,
+            -6.181197276388119,
+            0
+          ],
+          [
+            106.6130679138057,
+            -6.181243014070233,
+            0
+          ],
+          [
+            106.61304942429632,
+            -6.1812145535243275,
+            0
+          ],
+          [
+            106.6130354020641,
+            -6.1812013647546,
+            0
+          ],
+          [
+            106.6127204391118,
+            -6.181192859780438,
+            0
+          ],
+          [
+            106.6127334252501,
+            -6.18125258227704,
+            0
+          ],
+          [
+            106.6129975649154,
+            -6.18125619398306,
+            0
+          ],
+          [
+            106.6130301150788,
+            -6.181867040915051,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.6126608552037,
+            -6.181096558793712,
+            0
+          ],
+          [
+            106.6127137282626,
+            -6.181100585916639,
+            0
+          ],
+          [
+            106.6127190100807,
+            -6.181191645732966,
+            0
+          ],
+          [
+            106.61303561214508,
+            -6.181197276388119,
+            0
+          ],
+          [
+            106.6130679138057,
+            -6.181243014070233,
+            0
+          ],
+          [
+            106.61304942429632,
+            -6.1812145535243275,
+            0
+          ],
+          [
+            106.6130354020641,
+            -6.1812013647546,
+            0
+          ],
+          [
+            106.6127204391118,
+            -6.181192859780438,
+            0
+          ],
+          [
+            106.6127334252501,
+            -6.18125258227704,
+            0
+          ],
+          [
+            106.6129975649154,
+            -6.18125619398306,
+            0
+          ],
+          [
+            106.6130301150788,
+            -6.181867040915051,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61124620436472,
+            -6.1820642207286625,
+            0
+          ],
+          [
+            106.6106125514221,
+            -6.182088709748911,
+            0
+          ],
+          [
+            106.6105903212395,
+            -6.182220044111659,
+            0
+          ],
+          [
+            106.6106043124138,
+            -6.182360129494981,
+            0
+          ],
+          [
+            106.6111957927042,
+            -6.182348909309212,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61347596391029,
+            -6.182105307506589,
+            0
+          ],
+          [
+            106.6134957234973,
+            -6.1819032481397755,
+            0
+          ],
+          [
+            106.61344773600122,
+            -6.181810637577286,
+            0
+          ],
+          [
+            106.61340821692981,
+            -6.181673124857653,
+            0
+          ],
+          [
+            106.6133607043717,
+            -6.18124644751542,
+            0
+          ],
+          [
+            106.6131302094234,
+            -6.181180075662439,
+            0
+          ],
+          [
+            106.6127299366833,
+            -6.1811014543496015,
+            0
+          ],
+          [
+            106.6126472332422,
+            -6.181088451005536,
+            0
+          ],
+          [
+            106.6121122770929,
+            -6.181083403222075,
+            0
+          ],
+          [
+            106.6116704072571,
+            -6.1810924516271655,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "144 C",
+        "i-map-stroke-color": "rgba(0, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.610572140036,
+          -6.182223934089862,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.610572140036,
+          -6.182223934089862,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61124620436472,
+            -6.1820642207286625,
+            0
+          ],
+          [
+            106.6106125514221,
+            -6.182088709748911,
+            0
+          ],
+          [
+            106.6105903212395,
+            -6.182220044111659,
+            0
+          ],
+          [
+            106.6106043124138,
+            -6.182360129494981,
+            0
+          ],
+          [
+            106.6111957927042,
+            -6.182348909309212,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61349881047029,
+            -6.182063642016914,
+            0
+          ],
+          [
+            106.61350913504596,
+            -6.181860889588933,
+            0
+          ],
+          [
+            106.6134568843937,
+            -6.181770588193686,
+            0
+          ],
+          [
+            106.61341100111919,
+            -6.181635042868123,
+            0
+          ],
+          [
+            106.61334366097792,
+            -6.181211011346363,
+            0
+          ],
+          [
+            106.61311032119997,
+            -6.1811553248085005,
+            0
+          ],
+          [
+            106.61270681515558,
+            -6.181095220075008,
+            0
+          ],
+          [
+            106.61262359466213,
+            -6.181086039106276,
+            0
+          ],
+          [
+            106.61208897749388,
+            -6.18110563099134,
+            0
+          ],
+          [
+            106.61164800346262,
+            -6.181135017393132,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "144 C",
+        "i-map-stroke-color": "rgba(0, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61063608018338,
+          -6.1818580958501315,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.61063608018338,
+          -6.1818580958501315,
+          0
+        ]
+      },
+      "properties": {
+        "name": "Penanda letak Tanpa Nama",
+        "i-map-stroke-color": "#3399cc",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 1,
+        "i-map-fill-color": "#ffffff",
+        "i-map-fill-opacity": 0.5,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 0)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61138882674086,
+            -6.1818223225796345,
+            0
+          ],
+          [
+            106.61075758864555,
+            -6.181842349220474,
+            0
+          ],
+          [
+            106.61069119963385,
+            -6.1819081904224475,
+            0
+          ],
+          [
+            106.61063650247645,
+            -6.182039207621457,
+            0
+          ],
+          [
+            106.61130374742267,
+            -6.1820234865937636,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Jalur Tanpa Nama",
+        "i-map-stroke-color": "rgba(255, 255, 0, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            106.61167059022452,
+            -6.1810907523657335,
+            0
+          ],
+          [
+            106.61167121128452,
+            -6.181127945014225,
+            0
+          ],
+          [
+            106.61117543913129,
+            -6.181075938147018,
+            0
+          ],
+          [
+            106.6110449726094,
+            -6.1811557105123995,
+            0
+          ],
+          [
+            106.61096192673249,
+            -6.181236054757932,
+            0
+          ],
+          [
+            106.6109336646694,
+            -6.181328924441857,
+            0
+          ],
+          [
+            106.61088560550138,
+            -6.181447108415071,
+            0
+          ],
+          [
+            106.61080829619459,
+            -6.181522722875485,
+            0
+          ],
+          [
+            106.6107259529228,
+            -6.181607546690785,
+            0
+          ],
+          [
+            106.6106536691723,
+            -6.1816900589883375,
+            0
+          ],
+          [
+            106.61057113901559,
+            -6.181811752167775,
+            0
+          ],
+          [
+            106.610634704673,
+            -6.181858451359275,
+            0
+          ],
+          [
+            106.6106262291487,
+            -6.181876660350952,
+            0
+          ],
+          [
+            106.610577947114,
+            -6.181926611802098,
+            0
+          ],
+          [
+            106.6105746847441,
+            -6.181989139552456,
+            0
+          ],
+          [
+            106.6105722751592,
+            -6.182220860556711,
+            0
+          ],
+          [
+            106.610576652752,
+            -6.182193471217047,
+            0
+          ],
+          [
+            106.6105758285541,
+            -6.182049197027567,
+            0
+          ],
+          [
+            106.6105737446365,
+            -6.181961689522808,
+            0
+          ],
+          [
+            106.6106099444577,
+            -6.18190270696617,
+            0
+          ],
+          [
+            106.6106383331854,
+            -6.181844187537038,
+            0
+          ],
+          [
+            106.6105658772475,
+            -6.181829833201917,
+            0
+          ],
+          [
+            106.6105412975343,
+            -6.181896721792938,
+            0
+          ],
+          [
+            106.6104832220453,
+            -6.181946110647985,
+            0
+          ],
+          [
+            106.610526556086,
+            -6.1819867725229045,
+            0
+          ],
+          [
+            106.61051611542608,
+            -6.182075151148666,
+            0
+          ],
+          [
+            106.61051338689602,
+            -6.182163614860016,
+            0
+          ],
+          [
+            106.6105220708628,
+            -6.182267150684453,
+            0
+          ],
+          [
+            106.61052709637849,
+            -6.182363913380172,
+            0
+          ],
+          [
+            106.610582089525,
+            -6.182429017936457,
+            0
+          ],
+          [
+            106.6105720687194,
+            -6.182591073854681,
+            0
+          ],
+          [
+            106.6105842334394,
+            -6.1825873567120055,
+            0
+          ],
+          [
+            106.6105852753585,
+            -6.182494164696436,
+            0
+          ],
+          [
+            106.6105849683448,
+            -6.182408527244874,
+            0
+          ],
+          [
+            106.61051722514321,
+            -6.18234842988015,
+            0
+          ],
+          [
+            106.61052618401088,
+            -6.182609695571415,
+            0
+          ],
+          [
+            106.61052374976002,
+            -6.182756507920416,
+            0
+          ],
+          [
+            106.6105955564569,
+            -6.1828186267011205,
+            0
+          ],
+          [
+            106.6106807572279,
+            -6.182816510830563,
+            0
+          ]
+        ]
+      },
+      "properties": {
+        "name": "12 C",
+        "i-map-stroke-color": "rgba(255, 0, 255, 1)",
+        "i-map-stroke-opacity": 1,
+        "i-map-stroke-width": 4,
+        "i-map-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-fill-opacity": 1,
+        "i-map-text-padding": 0,
+        "i-map-text-bg": "transparent",
+        "i-map-font-string": " bold 16px Arial",
+        "i-map-text-stroke-color": [
+          51,
+          51,
+          51,
+          1
+        ],
+        "i-map-text-fill-color": "rgba(255, 255, 255, 1)",
+        "i-map-text-scale": 0.8,
+        "i-map-text-anchor": "left",
+        "i-map-text-indent": 9.999999999999996
+      }
+    }
+  ]
+}
