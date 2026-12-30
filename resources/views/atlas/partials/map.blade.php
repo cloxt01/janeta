@@ -446,11 +446,11 @@ document.addEventListener('DOMContentLoaded', () => {
    }catch(e){field('[data-feature-status]').textContent=e.message;}
   });
   const loadUserFeatures=async()=>{
-   try{const response=await fetch('/api/v1/atlas/features',{credentials:'same-origin',headers:{Accept:'application/json'}});if(!response.ok)return;const result=await response.json();userFeatures=(result.data||[]).map(row=>({type:'Feature',id:row.id,geometry:row.geometry,properties:{id:row.id,name:row.name,type:row.type,code:row.code||'',description:row.description||'',sourceGeometryType:row.properties?.source_geometry_type||''}}));setFeatureData();}
+   try{const response=await fetch('/api/v1/atlas/features',{credentials:'same-origin',headers:{Accept:'application/json'}});if(!response.ok)return;const result=await response.json();userFeatures=(result.data||[]).map(row=>({type:'Feature',id:row.id,geometry:row.geometry,properties:{id:row.id,name:row.name,type:row.type,code:row.code||'',description:row.description||'',sourceGeometryType:row.properties?.source_geometry_type||'',icon:({handhole:'⬡',closure:'▣',closure_dp:'▣',dp:'●',odp:'◉',odc:'◎',pole:'┃',cable_adss:'━',cable_aerial:'⌁',cable_underground:'━',cable_feeder:'➜',cable_distribution:'╌',cable_backbone:'═',dropcore:'╴',subduct_access:'┄',other:'◆'})[row.type]||'◆'}}));setFeatureData();}
    catch(e){console.warn('Atlas feature load failed',e);}
   };
 
-  const layers={areas:['area-fill','area-line'],rks:['rk-points'],branches:['branch-points'],infrastructure:['user-feature-lines','user-feature-polygons','user-feature-points']};
+  const layers={areas:['area-fill','area-line'],rks:['rk-points'],branches:['branch-points'],infrastructure:['user-feature-lines','user-feature-polygons','user-feature-points','user-feature-point-icons']};
   let activeBasemap='dark',ready=false;
   parent.querySelectorAll('[data-atlas-basemap]').forEach(button=>button.addEventListener('click',()=>{
    const key=button.dataset.atlasBasemap;if(!ready||!tiles[key]||key===activeBasemap)return;
@@ -472,9 +472,9 @@ document.addEventListener('DOMContentLoaded', () => {
    map.addSource('branches',{type:'geojson',data:fc(branchFeatures)});
    map.addSource('user-features',{type:'geojson',data:empty});
    map.addSource('feature-draft',{type:'geojson',data:empty});
-   map.addLayer({id:'user-feature-lines',type:'line',source:'user-features',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':'#38bdf8','line-width':3,'line-opacity':0.95}});
+   map.addLayer({id:'user-feature-lines',type:'line',source:'user-features',filter:['==',['geometry-type'],'LineString'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['match',['get','type'],'cable_adss','#38bdf8','cable_aerial','#f59e0b','cable_underground','#a78bfa','cable_feeder','#ef4444','cable_distribution','#22c55e','cable_backbone','#ec4899','dropcore','#eab308','subduct_access','#06b6d4','#94a3b8'],'line-width':['match',['get','type'],'cable_backbone',5,'cable_feeder',4,3],'line-opacity':0.95,'line-dasharray':['match',['get','type'],'cable_underground',[2,1],'cable_distribution',[1.5,1],'subduct_access',[3,1.5],[1,0]]}});
    map.addLayer({id:'user-feature-polygons',type:'fill',source:'user-features',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':'#38bdf8','fill-opacity':0.18}});
-   map.addLayer({id:'user-feature-points',type:'circle',source:'user-features',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':['match',['get','type'],'dp',7,7],'circle-color':['match',['get','type'],'dp','#164194','#f59e0b'],'circle-stroke-color':'#fff','circle-stroke-width':1.8}});
+   map.addLayer({id:'user-feature-points',type:'circle',source:'user-features',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':7,'circle-color':['match',['get','type'],'handhole','#a78bfa','closure','#f97316','closure_dp','#fb923c','dp','#164194','odp','#22c55e','odc','#06b6d4','pole','#eab308','#94a3b8'],'circle-stroke-color':'#fff','circle-stroke-width':1.8}});\n   map.addLayer({id:'user-feature-point-icons',type:'symbol',source:'user-features',filter:['==',['geometry-type'],'Point'],layout:{'text-field':['match',['get','type'],'handhole','⬡','closure','▣','closure_dp','▣','dp','●','odp','◉','odc','◎','pole','┃','◆'],'text-size':13,'text-allow-overlap':true,'text-ignore-placement':true,'text-offset':[0,0]},paint:{'text-color':'#ffffff','text-halo-color':'#0b1220','text-halo-width':1.2}});
    map.addLayer({id:'feature-draft-line',type:'line',source:'feature-draft',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':'#f59e0b','line-width':3,'line-dasharray':[2,2]}});
    map.addLayer({id:'feature-draft-polygon',type:'fill',source:'feature-draft',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':'#f59e0b','fill-opacity':0.25}});
    map.addLayer({id:'feature-draft-point',type:'circle',source:'feature-draft',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':8,'circle-color':'#f59e0b','circle-stroke-color':'#fff','circle-stroke-width':2}});
@@ -483,7 +483,7 @@ document.addEventListener('DOMContentLoaded', () => {
    map.addLayer({id:'area-line',type:'line',source:'areas',paint:{'line-color':['get','color'],'line-width':2}});
    map.addLayer({id:'rk-points',type:'circle',source:'rks',paint:{'circle-radius':6,'circle-color':'#60a5fa','circle-stroke-color':'#164194','circle-stroke-width':2}});
    map.addLayer({id:'branch-points',type:'circle',source:'branches',paint:{'circle-radius':9,'circle-color':'#164194','circle-stroke-color':'#fff','circle-stroke-width':2}});
-   ['user-feature-lines','user-feature-polygons','user-feature-points','feature-draft-line','feature-draft-polygon','feature-draft-point'].forEach(id=>map.moveLayer(id));
+   ['user-feature-lines','user-feature-polygons','user-feature-points','user-feature-point-icons','feature-draft-line','feature-draft-polygon','feature-draft-point'].forEach(id=>map.moveLayer(id));
    ['area-fill','rk-points','branch-points'].forEach(layer=>{
     map.on('mouseenter',layer,()=>{map.getCanvas().style.cursor='pointer';});
     map.on('mouseleave',layer,()=>{map.getCanvas().style.cursor='';});
