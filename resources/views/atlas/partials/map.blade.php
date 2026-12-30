@@ -145,6 +145,17 @@
                 ])->values(),
             ];
         })->values();
+
+    $branchById = collect($branchLocations ?? [])->keyBy(fn ($branch) => (int) ($branch['id'] ?? 0));
+    $oltLocations = collect($monitorOlts ?? [])->map(function ($olt) use ($branchById) {
+        $branch = $branchById->get((int) ($olt->branch_id ?? 0));
+        if (! $branch) return null;
+        return [
+            'id' => (int) $olt->id, 'name' => (string) $olt->name,
+            'branchId' => (int) $branch['id'], 'branchName' => (string) $branch['name'],
+            'latitude' => (float) $branch['latitude'], 'longitude' => (float) $branch['longitude'],
+        ];
+    })->filter()->values();
 @endphp
 <section class="jn-zodiac-explorer" data-zodiac-explorer>
     <header class="jn-zodiac-explorer-head">
@@ -207,6 +218,7 @@
         <script type="application/json" data-geo-map-ports>@json($atlasPorts)</script>
         <script type="application/json" data-geo-map-rks>@json($rkLocations)</script>
         <script type="application/json" data-geo-map-branches>@json($branchLocations ?? [])</script>
+        <script type="application/json" data-geo-map-olts>@json($oltLocations)</script>
     </section>
 </section>
 <style>
@@ -244,12 +256,14 @@ document.addEventListener('DOMContentLoaded', () => {
  document.querySelectorAll('[data-geo-map]').forEach(element => {
   if(element.dataset.initialized)return;
   element.dataset.initialized='1';
-  const parent=element.parentElement;
+  // Payload nodes are siblings of the map stage, inside the explorer root.
+  const parent=element.closest('[data-zodiac-explorer]')||element.parentElement;
   const areas=JSON.parse(parent.querySelector('[data-geo-map-areas]')?.textContent||'[]');
   const coverage=JSON.parse(parent.querySelector('[data-geo-map-coverage]')?.textContent||'[]');
   const coveragePorts=JSON.parse(parent.querySelector('[data-geo-map-ports]')?.textContent||'[]');
   const rks=JSON.parse(parent.querySelector('[data-geo-map-rks]')?.textContent||'[]');
   const branches=JSON.parse(parent.querySelector('[data-geo-map-branches]')?.textContent||'[]');
+  const olts=JSON.parse(parent.querySelector('[data-geo-map-olts]')?.textContent||'[]');
   const norm=v=>String(v||'').toLocaleUpperCase('id-ID').replace(/^CLUSTER\s+/,'').replace(/[^A-Z0-9]/g,'');
   const esc=v=>String(v??'-').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
   const fmt=v=>new Intl.NumberFormat('id-ID').format(Number(v||0));
@@ -344,7 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const empty={type:'FeatureCollection',features:[]};
   const feature=(geometry,properties)=>({type:'Feature',geometry,properties});
   const valid=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=180&&Math.abs(y)<=90;
-  const areaFeatures=[],rkFeatures=[],branchFeatures=[],bounds=new ml.LngLatBounds();
+  const areaFeatures=[],rkFeatures=[],branchFeatures=[],oltFeatures=[],bounds=new ml.LngLatBounds();
   const extend=(x,y)=>{const lng=Number(x),lat=Number(y);if(valid(lng,lat))bounds.extend(new ml.LngLat(lng,lat));};
   const areaDetails=[];
   areas.forEach(area=>{
@@ -370,6 +384,13 @@ document.addEventListener('DOMContentLoaded', () => {
    extend(x,y);const id=areaDetails.length;
    areaDetails.push('<strong>'+esc(branch.name||'Branch')+'</strong><p>Branch ID '+esc(branch.id)+' · '+esc(branch.code)+'</p><p>OLT: '+esc((branch.olts||[]).join(', '))+'</p><p>'+esc(y.toFixed(7)+', '+x.toFixed(7))+'</p>');
    branchFeatures.push(feature({type:'Point',coordinates:[x,y]},{id,name:branch.name||'Branch'}));
+  });
+  olts.forEach(olt=>{
+   const x=Number(olt.longitude),y=Number(olt.latitude);
+   if(olt.longitude==null||olt.latitude==null||!valid(x,y))return;
+   extend(x,y);const id=areaDetails.length;
+   areaDetails.push('<strong>'+esc(olt.name||'OLT')+'</strong><p>OLT ID '+esc(olt.id)+'</p><p>Branch: '+esc(olt.branchName||'-')+' · ID '+esc(olt.branchId)+'</p><p>'+esc(y.toFixed(7)+', '+x.toFixed(7))+'</p>');
+   oltFeatures.push(feature({type:'Point',coordinates:[x,y]},{id,name:olt.name||'OLT'}));
   });
   const fc=features=>({type:'FeatureCollection',features});
   const map=new ml.Map({container:element,style:{version:8,glyphs:'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',sources:{base:{type:'raster',...tiles.dark}},layers:[{id:'base',type:'raster',source:'base'}]},center:{lng:106.7,lat:-6.2},zoom:11,maxZoom:20});
@@ -447,7 +468,7 @@ document.addEventListener('DOMContentLoaded', () => {
    catch(e){console.warn('Atlas feature load failed',e);}
   };
 
-  const layers={areas:['area-fill','area-line'],rks:['rk-points'],branches:['branch-points']};
+  const layers={areas:['area-fill','area-line'],rks:['rk-points'],branches:['branch-points'],olts:['olt-points']};
   const layerTree=parent.querySelector('[data-atlas-layer-tree]'),layerTreeContent=parent.querySelector('[data-layer-tree-content]');
   const activeFeatureTypes=new Set();
   const typeLabel=type=>String(type||'other').split('_').map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(' ');
@@ -455,7 +476,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const featureTypes=()=>[...new Set(userFeatures.map(feature=>String(feature.properties?.type||'other')))].sort();
   const renderLayerTree=()=>{
    if(!layerTreeContent)return;
-   const base=[['areas','Coverage / Area'],['rks','RK'],['branches','OLT / Branch']].map(([key,label])=>'<label class="jn-layer-tree-row"><input type="checkbox" data-base-layer="'+key+'" checked><span class="jn-layer-tree-name">'+label+'</span></label>').join('');
+   const base=[['areas','Coverage / Area'],['olts','OLT'],['rks','RK'],['branches','Branch']].map(([key,label])=>'<label class="jn-layer-tree-row"><input type="checkbox" data-base-layer="'+key+'" checked><span class="jn-layer-tree-name">'+label+'</span></label>').join('');
    const groups=[['Point','Titik'],['LineString','Jalur / Kabel'],['Polygon','Area / Polygon']];
    const featureMarkup=groups.map(([geometry,label])=>{
     const entries=featureTypes().filter(type=>userFeatures.some(feature=>feature.geometry?.type===geometry&&String(feature.properties?.type||'other')===type));
@@ -493,6 +514,7 @@ document.addEventListener('DOMContentLoaded', () => {
    map.addSource('areas',{type:'geojson',data:fc(areaFeatures)});
    map.addSource('rks',{type:'geojson',data:fc(rkFeatures)});
    map.addSource('branches',{type:'geojson',data:fc(branchFeatures)});
+   map.addSource('olts',{type:'geojson',data:fc(oltFeatures)});
    map.addSource('user-features',{type:'geojson',data:empty});
    map.addSource('feature-draft',{type:'geojson',data:empty});
    map.addLayer({id:'user-feature-lines',type:'line',source:'user-features',filter:['==',['geometry-type'],'LineString'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['match',['get','type'],'cable_adss','#38bdf8','cable_aerial','#f59e0b','cable_underground','#a78bfa','cable_feeder','#ef4444','cable_distribution','#22c55e','cable_backbone','#ec4899','dropcore','#eab308','subduct_access','#06b6d4','#94a3b8'],'line-width':['match',['get','type'],'cable_backbone',5,'cable_feeder',4,3],'line-opacity':0.95}});
@@ -507,8 +529,9 @@ document.addEventListener('DOMContentLoaded', () => {
    map.addLayer({id:'area-line',type:'line',source:'areas',paint:{'line-color':['get','color'],'line-width':2}});
    map.addLayer({id:'rk-points',type:'circle',source:'rks',paint:{'circle-radius':6,'circle-color':'#60a5fa','circle-stroke-color':'#164194','circle-stroke-width':2}});
    map.addLayer({id:'branch-points',type:'circle',source:'branches',paint:{'circle-radius':9,'circle-color':'#164194','circle-stroke-color':'#fff','circle-stroke-width':2}});
+   map.addLayer({id:'olt-points',type:'circle',source:'olts',paint:{'circle-radius':11,'circle-color':'#f97316','circle-stroke-color':'#fff','circle-stroke-width':2.5}});
    ['user-feature-lines','user-feature-polygons','user-feature-points','user-feature-point-icons','feature-draft-line','feature-draft-polygon','feature-draft-point'].forEach(id=>{if(map.getLayer(id))map.moveLayer(id);});
-   ['area-fill','rk-points','branch-points'].forEach(layer=>{
+   ['area-fill','rk-points','branch-points','olt-points'].forEach(layer=>{
     map.on('mouseenter',layer,()=>{map.getCanvas().style.cursor='pointer';});
     map.on('mouseleave',layer,()=>{map.getCanvas().style.cursor='';});
     map.on('click',layer,e=>{
