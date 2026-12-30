@@ -64,11 +64,17 @@
 
     $areaCoordinateRows = \Illuminate\Support\Facades\Schema::hasTable('area_coordinates')
         ? \Illuminate\Support\Facades\DB::table('area_coordinates')
-            ->select(['cluster_name', 'billing_sub_area_id', 'north_lat', 'south_lat', 'east_lon', 'west_lon', 'polygon_coordinates', 'source'])
-            ->orderBy('cluster_name')->get()
+            ->select(['name', 'polygon_type', 'billing_area_id', 'billing_sub_area_id', 'north_lat', 'south_lat', 'east_lon', 'west_lon', 'polygon_coordinates', 'source'])
+            ->orderBy('name')->get()
         : collect();
     $billingSubAreas = collect();
+    $billingAreas = collect();
+    $areaSubAreaIds = collect();
     try {
+        $billingAreas = DB::connection('billing')->table('tbl_area')->get(['id', 'area_name'])->keyBy('id');
+        $areaSubAreaIds = DB::connection('billing')->table('tbl_area_sub')
+            ->whereIn('area_id', $areaCoordinateRows->pluck('billing_area_id')->filter()->unique()->values())
+            ->get(['id', 'area_id'])->groupBy('area_id')->map(fn ($rows) => $rows->pluck('id')->map(fn ($id) => (int) $id)->values()->all());
         $billingSubAreaIds = $areaCoordinateRows->pluck('billing_sub_area_id')->filter()->unique()->values();
         if ($billingSubAreaIds->isNotEmpty()) {
             $billingSubAreas = \Illuminate\Support\Facades\DB::connection('billing')
@@ -95,14 +101,16 @@
         }
     }
 
-    $areaCoordinateMap = $areaCoordinateRows->map(function ($area) use ($billingSubAreas, $clusterPortKeys) {
+    $areaCoordinateMap = $areaCoordinateRows->map(function ($area) use ($billingSubAreas, $billingAreas, $areaSubAreaIds, $clusterPortKeys) {
         $subArea = $billingSubAreas->get($area->billing_sub_area_id);
         return [
-            'name' => $area->cluster_name,
+            'name' => $area->name,
             'billingSubAreaId' => $area->billing_sub_area_id ? (int) $area->billing_sub_area_id : null,
             'billingSubAreaName' => $subArea?->sub_area_name,
-            'billingAreaId' => $subArea?->area_id ? (int) $subArea->area_id : null,
-            'billingAreaName' => $subArea?->area_name,
+            'polygonType' => $area->polygon_type ?? 'cluster',
+            'billingAreaId' => ($area->billing_area_id ?? $subArea?->area_id) ? (int) ($area->billing_area_id ?? $subArea?->area_id) : null,
+            'billingAreaName' => $billingAreas->get($area->billing_area_id ?? $subArea?->area_id)?->area_name,
+            'areaSubAreaIds' => $areaSubAreaIds->get($area->billing_area_id, []),
             'portKeys' => $clusterPortKeys->get($area->billing_sub_area_id, []),
             'north' => (float) $area->north_lat, 'south' => (float) $area->south_lat,
             'east' => (float) $area->east_lon, 'west' => (float) $area->west_lon,
@@ -252,6 +260,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const uniquePorts=ports=>[...new Map((ports||[]).map(p=>[portKey(p),p])).values()];
   const clusterPorts=polygon=>{
    const key=Number(polygon.billingSubAreaId||0);
+   const areaId=Number(polygon.billingAreaId||0);
+   if(!key && areaId){
+    const ids=new Set((polygon.areaSubAreaIds||[]).map(Number));
+    return uniquePorts(coveragePorts.filter(p=>
+     (p.coverage?.subAreaItems||[]).some(item=>Number(item.areaId??item.area_id)===areaId)
+     ||(p.onts||[]).some(o=>ids.has(Number(o.billingSubAreaId)))));
+   }
+   if(!key)return [];
    const nameKey=norm(polygon.billingSubAreaName||polygon.name);
    const parentKey=norm(polygon.billingAreaName);
    // Match directly against persisted port-to-Billing-sub-area links.
@@ -304,8 +320,8 @@ document.addEventListener('DOMContentLoaded', () => {
     +'<div class="jn-map-customer-columns"><div class="jn-map-customer-list online"><strong>ONLINE ('+fmt(on.length)+')</strong><ul>'+customerList(onts,'online')+'</ul></div>'
     +'<div class="jn-map-customer-list offline"><strong>OFFLINE ('+fmt(off.length)+')</strong><ul>'+customerList(onts,'offline')+'</ul></div></div></div>';
   }).join('')||'<div class="jn-map-port-meta">Belum ada port terhubung.</div>';
-  const popupHtml=(title,subtitle,source,ports,subAreaId=null)=>{
-   const scopedPorts=uniquePorts(ports).map(p=>({...p,onts:(p.onts||[]).filter(o=>subAreaId===null||Number(o.billingSubAreaId||0)===Number(subAreaId))}));
+  const popupHtml=(title,subtitle,source,ports,subAreaId=null,areaSubAreaIds=null)=>{
+   const scopedPorts=uniquePorts(ports).map(p=>({...p,onts:(p.onts||[]).filter(o=>(subAreaId===null||Number(o.billingSubAreaId||0)===Number(subAreaId))&&(areaSubAreaIds===null||areaSubAreaIds.includes(Number(o.billingSubAreaId))))}));
    const scopedOnts=scopedPorts.flatMap(p=>p.onts||[]);
    const s={ont:scopedOnts.length,online:scopedOnts.filter(o=>o.status==='online').length,offline:scopedOnts.filter(o=>o.status!=='online').length,los:scopedOnts.filter(o=>String(o.lastDownCause||'').toLowerCase().includes('los')).length};
    const id='map-detail-'+Math.random().toString(36).slice(2);
@@ -341,7 +357,7 @@ document.addEventListener('DOMContentLoaded', () => {
    ring.forEach(p=>extend(...p));
    const ports=clusterPorts(area),s=sum(ports),color=!ports.length?'#89919d':s.los?'#dc2626':s.offline?'#d97706':'#16a34a';
    const id=areaDetails.length;
-   areaDetails.push(popupHtml(area.name,area.billingSubAreaName?'Sub-area: '+area.billingSubAreaName+' · Area: '+(area.billingAreaName||'-'):'Belum dipetakan ke sub-area Billing',area.source||'Area coordinates',ports,area.billingSubAreaId||null));
+   areaDetails.push(popupHtml(area.name,area.billingSubAreaId?'Sub-area: '+(area.billingSubAreaName||'-')+' · Area: '+(area.billingAreaName||'-'):area.billingAreaId?'Area: '+(area.billingAreaName||'-'):'Belum dipetakan ke Billing',area.source||'Area coordinates',ports,area.billingSubAreaId||null,(!area.billingSubAreaId&&area.billingAreaId)?area.areaSubAreaIds:null));
    areaFeatures.push(feature({type:'Polygon',coordinates:[ring]},{id,color,name:area.name}));
   });
   rks.forEach(rk=>{
