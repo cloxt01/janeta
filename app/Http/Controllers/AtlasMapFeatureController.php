@@ -13,7 +13,7 @@ class AtlasMapFeatureController extends Controller
 {
     private const TYPES = [
         'handhole', 'closure', 'closure_dp', 'dp', 'odp', 'odc', 'pole',
-        'cable_adss', 'cable_aerial', 'cable_underground', 'cable_feeder', 'cable_distribution', 'cable_backbone', 'dropcore', 'other',
+        'cable_adss', 'cable_aerial', 'cable_underground', 'cable_feeder', 'cable_distribution', 'cable_backbone', 'dropcore', 'subduct_access', 'other',
     ];
 
     public function index(): JsonResponse
@@ -40,8 +40,8 @@ class AtlasMapFeatureController extends Controller
         $data['geometry'] = $geometry;
         $type = $data['type'];
 
-        if (in_array($type, ['cable_adss', 'cable_aerial', 'cable_underground', 'cable_feeder', 'cable_distribution', 'cable_backbone', 'dropcore'], true) && $geometry['type'] !== 'LineString') {
-            throw ValidationException::withMessages(['geometry.type' => 'Tipe kabel harus berupa LineString.']);
+        if (in_array($type, ['cable_adss', 'cable_aerial', 'cable_underground', 'cable_feeder', 'cable_distribution', 'cable_backbone', 'dropcore', 'subduct_access'], true) && $geometry['type'] !== 'LineString') {
+            throw ValidationException::withMessages(['geometry.type' => 'Tipe kabel atau subduct access harus berupa LineString.']);
         }
         if (in_array($type, ['handhole', 'closure', 'closure_dp', 'dp', 'odp', 'odc', 'pole'], true) && $geometry['type'] !== 'Point') {
             throw ValidationException::withMessages(['geometry.type' => 'Objek ini harus berupa titik / Point.']);
