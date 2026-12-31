@@ -5,7 +5,7 @@
  <label>DP<select name="dp" required class="w-full rounded border p-2"></select></label>
  <label>Arah<select name="direction" class="w-full rounded border p-2"><option value="incoming">Masuk</option><option value="outgoing">Keluar</option></select></label>
  <label>Kabel<select name="cable" required class="w-full rounded border p-2"></select></label>
- <label>Nomor core<input name="core" type="number" min="1" max="10000" class="w-full rounded border p-2"></label>
+ <label>Nomor core (opsional)<input name="core" type="number" min="1" max="10000" placeholder="Kosongkan jika belum diketahui" class="w-full rounded border p-2"></label>
  <label>Splitter (opsional)<input name="splitter" maxlength="30" placeholder="1:8" class="w-full rounded border p-2"></label>
  <label>Port (opsional)<input name="port" type="number" min="1" max="10000" class="w-full rounded border p-2"></label>
  </div><label>Catatan<input name="notes" maxlength="1000" class="w-full rounded border p-2"></label>
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   connections.forEach(c=>{
    const dp=nodes.find(n=>n.type==='dp'&&Number(n.id)===Number(c.dp_feature_id)), cable=cables.find(x=>Number(x.id)===Number(c.cable_id));
    const row=document.createElement('div');row.className='flex items-center justify-between gap-2 rounded border p-2 text-sm';
-   const label=document.createElement('span');label.textContent=(dp?.name||'DP #'+c.dp_feature_id)+' · '+(c.direction==='incoming'?'Masuk':'Keluar')+' · '+(cable?.name||'Kabel #'+c.cable_id)+(c.core_number?' · Core '+c.core_number:'')+(c.splitter?' · Splitter '+c.splitter:'')+(c.port_number?' · Port '+c.port_number:'')+(c.notes?' · '+c.notes:'');
+   const label=document.createElement('span');label.textContent=(dp?.name||'DP #'+c.dp_feature_id)+' · '+(c.direction==='incoming'?'Masuk':'Keluar')+' · '+(cable?.name||'Kabel #'+c.cable_id)+(c.core_number?' · Core '+c.core_number:' · Core belum ditentukan')+(c.splitter?' · Splitter '+c.splitter:'')+(c.port_number?' · Port '+c.port_number:'')+(c.notes?' · '+c.notes:'');
    const del=document.createElement('button');del.type='button';del.className='text-red-500';del.textContent='Hapus';
    del.onclick=async()=>{if(!confirm('Hapus koneksi ini?'))return;try{await req(api+'/'+c.id,{method:'DELETE'});await load();}catch(e){status.textContent=e.message;}};
    row.append(label,del);list.append(row);
