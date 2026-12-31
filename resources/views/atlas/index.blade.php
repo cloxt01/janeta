@@ -9,5 +9,6 @@
             <a href="{{ route('dashboard') }}" class="inline-flex h-9 items-center rounded-lg border border-[var(--jn-border)] px-3 text-xs font-semibold text-[var(--jn-text)] transition hover:bg-[var(--jn-active)]">Kembali ke Dashboard</a>
         </header>
         @include('atlas.partials.map')
+        @include('atlas.partials.cables')
     </div>
 </x-layouts.dashboard>
