@@ -1,9 +1,9 @@
 <?php
-namespace App\\Http\\Controllers;
-use App\\Models\\AtlasMapFeature;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Validation\\ValidationException;
+namespace App\Http\Controllers;
+use App\Models\AtlasMapFeature;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 class AtlasDpConnectionController extends Controller {
  public function index() { return response()->json(['data'=>DB::table('atlas_dp_connections')->orderBy('id')->get()]); }
  public function store(Request $request) {
