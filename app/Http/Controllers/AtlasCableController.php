@@ -12,7 +12,7 @@ class AtlasCableController extends Controller
     private function node(string $type, int $id): ?array
     {
         if ($type === 'rk') {
-            $rk = DB::connection('billing')->table('tbl_rk')->where('id_spop', $id)->first();
+            $rk = DB::connection('billing')->table('tbl_rk')->where('id', $id)->first();
             return $rk ? ['type' => 'rk', 'id' => $id, 'name' => $rk->rk_name] : null;
         }
         $feature = AtlasMapFeature::query()->whereIn('type', ['dp', 'odp', 'closure_dp', 'subduct_access'])
@@ -27,8 +27,8 @@ class AtlasCableController extends Controller
     public function index()
     {
         $nodes = [];
-        foreach (DB::connection('billing')->table('tbl_rk')->get(['id_spop', 'rk_name', 'lat', 'lon']) as $rk) {
-            $nodes[] = ['type' => 'rk', 'id' => (int) $rk->id_spop, 'name' => $rk->rk_name, 'coordinates' => is_numeric($rk->lon) && is_numeric($rk->lat) ? [(float) $rk->lon, (float) $rk->lat] : null];
+        foreach (DB::connection('billing')->table('tbl_rk')->get(['id', 'rk_name', 'latitude', 'longitude']) as $rk) {
+            $nodes[] = ['type' => 'rk', 'id' => (int) $rk->id, 'name' => $rk->rk_name, 'coordinates' => is_numeric($rk->longitude) && is_numeric($rk->latitude) ? [(float) $rk->longitude, (float) $rk->latitude] : null];
         }
         foreach (AtlasMapFeature::query()->whereIn('type', ['dp', 'odp', 'closure_dp', 'subduct_access'])->get(['id', 'name', 'type', 'geometry']) as $f) {
             $nodes[] = ['type' => $f->type === 'subduct_access' ? 'subduct' : 'dp', 'id' => (int) $f->id, 'name' => $f->name, 'coordinates' => $f->geometry['coordinates'] ?? null];
