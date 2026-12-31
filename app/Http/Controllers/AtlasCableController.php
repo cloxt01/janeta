@@ -15,9 +15,9 @@ class AtlasCableController extends Controller
             $rk = DB::connection('billing')->table('tbl_rk')->where('id', $id)->first();
             return $rk ? ['type' => 'rk', 'id' => $id, 'name' => $rk->rk_name] : null;
         }
-        $feature = AtlasMapFeature::query()->whereIn('type', ['dp', 'odp', 'closure_dp', 'subduct_access', 'handhole'])
+        $feature = AtlasMapFeature::query()->whereIn('type', ['dp', 'odp', 'closure_dp', 'closure', 'subduct_access', 'handhole'])
             ->find($id);
-        if (!$feature || ($type === 'handhole' && $feature->type !== 'handhole') || ($type === 'dp' && !in_array($feature->type, ['dp', 'odp', 'closure_dp'], true))
+        if (!$feature || ($type === 'closure' && $feature->type !== 'closure') || ($type === 'handhole' && $feature->type !== 'handhole') || ($type === 'dp' && !in_array($feature->type, ['dp', 'odp', 'closure_dp'], true))
             || ($type === 'subduct' && $feature->type !== 'subduct_access')) {
             return null;
         }
@@ -31,7 +31,7 @@ class AtlasCableController extends Controller
             $nodes[] = ['type' => 'rk', 'id' => (int) $rk->id, 'name' => $rk->rk_name, 'coordinates' => is_numeric($rk->longitude) && is_numeric($rk->latitude) ? [(float) $rk->longitude, (float) $rk->latitude] : null];
         }
         foreach (AtlasMapFeature::query()->whereIn('type', ['dp', 'odp', 'closure_dp', 'subduct_access'])->get(['id', 'name', 'type', 'geometry']) as $f) {
-            $nodes[] = ['type' => $f->type === 'subduct_access' ? 'subduct' : ($f->type === 'handhole' ? 'handhole' : 'dp'), 'id' => (int) $f->id, 'name' => $f->name, 'coordinates' => $f->geometry['coordinates'] ?? null];
+            $nodes[] = ['type' => $f->type === 'subduct_access' ? 'subduct' : (in_array($f->type, ['handhole', 'closure'], true) ? $f->type : 'dp'), 'id' => (int) $f->id, 'name' => $f->name, 'coordinates' => $f->geometry['coordinates'] ?? null];
         }
         $lookup = collect($nodes)->keyBy(fn ($n) => $n['type'].':'.$n['id']);
         $cables = DB::table('atlas_cables')->orderBy('id')->get()->map(function ($c) use ($lookup) {
@@ -48,9 +48,9 @@ class AtlasCableController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:160',
             'type' => 'required|in:backbone,feeder,distribution,subduct_access',
-            'source_type' => 'required|in:rk,dp,subduct,handhole',
+            'source_type' => 'required|in:rk,dp,subduct,handhole,closure',
             'source_id' => 'required|integer|min:1',
-            'destination_type' => 'required|in:rk,dp,subduct,handhole',
+            'destination_type' => 'required|in:rk,dp,subduct,handhole,closure',
             'destination_id' => 'required|integer|min:1',
             'cores' => 'nullable|integer|min:1|max:10000',
             'status' => 'required|in:active,planned,damaged,retired',
@@ -59,7 +59,7 @@ class AtlasCableController extends Controller
             'geometry.type' => 'required|in:LineString',
             'geometry.coordinates' => 'required|array|min:2|max:10000',
         ]);
-        $pairs = ['backbone' => [['rk', 'rk']], 'feeder' => [['rk', 'handhole'], ['rk', 'dp']], 'distribution' => [['rk', 'dp'], ['handhole', 'dp']], 'subduct_access' => [['subduct', 'dp']]];
+        $pairs = ['backbone' => [['rk', 'rk']], 'feeder' => [['rk', 'handhole'], ['rk', 'dp']], 'distribution' => [['rk', 'dp'], ['handhole', 'dp'], ['rk', 'closure'], ['handhole', 'closure']], 'subduct_access' => [['subduct', 'dp']]];
         if (!in_array([$data['source_type'], $data['destination_type']], $pairs[$data['type']], true)) {
             throw ValidationException::withMessages(['type' => 'Tipe endpoint tidak sesuai jenis kabel.']);
         }
