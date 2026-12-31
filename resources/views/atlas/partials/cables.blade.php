@@ -1,12 +1,12 @@
 <section class="rounded-xl border border-[var(--jn-border)] p-4 space-y-3" id="atlas-cable-panel">
     <div class="flex items-center justify-between gap-2">
-        <div><h3 class="font-bold">Cable Connectivity</h3><p class="text-xs">Hubungkan RK, DP dan subduct secara eksplisit.</p></div>
+        <div><h3 class="font-bold">Cable Connectivity</h3><p class="text-xs">Hubungkan RK, handhole, DP dan subduct secara eksplisit.</p></div>
         <button type="button" data-cable-toggle class="rounded-lg bg-blue-700 px-3 py-2 text-white">+ Kabel</button>
     </div>
     <form data-cable-form hidden class="space-y-3">
         <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
             <label>Nama kabel<input name="name" required maxlength="160" class="w-full rounded border p-2"></label>
-            <label>Jenis<select name="type" class="w-full rounded border p-2"><option value="backbone">Backbone</option><option value="distribution">Distribusi</option><option value="subduct_access">Subduct Access</option></select></label>
+            <label>Jenis<select name="type" class="w-full rounded border p-2"><option value="backbone">Backbone</option><option value="feeder">Feeder</option><option value="distribution">Distribusi</option><option value="subduct_access">Subduct Access</option></select></label>
             <label>Core<input name="cores" type="number" min="1" max="10000" class="w-full rounded border p-2"></label>
             <label>Asal<select name="source" required class="w-full rounded border p-2"></select></label>
             <label>Tujuan<select name="destination" required class="w-full rounded border p-2"></select></label>
@@ -30,16 +30,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const list = panel.querySelector('[data-cable-list]');
     const api = @json(route('api.v1.atlas.cables.index'));
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
-    const pairs = {backbone:['rk','rk'],distribution:['rk','dp'],subduct_access:['subduct','dp']};
+    const pairs = {backbone:[['rk'],['rk']],feeder:[['rk'],['handhole','dp']],distribution:[['rk','handhole'],['dp']],subduct_access:[['subduct'],['dp']]};
     let nodes = [], cables = [], map = null;
-    const colors = {backbone:'#f59e0b',distribution:'#3b82f6',subduct_access:'#a855f7'};
+    const colors = {backbone:'#f59e0b',feeder:'#ef4444',distribution:'#3b82f6',subduct_access:'#a855f7'};
     const key = n => n.type+':'+n.id;
     const node = value => nodes.find(n=>key(n)===value);
     const fill = () => {
         const pair = pairs[form.elements.type.value];
         ['source','destination'].forEach((side,i)=>{
             const select=form.elements[side]; select.replaceChildren(new Option('Pilih '+side,''));
-            nodes.filter(n=>n.type===pair[i]).forEach(n=>select.add(new Option(n.name+' (#'+n.id+')',key(n))));
+            nodes.filter(n=>pair[i].includes(n.type)).forEach(n=>select.add(new Option(n.name+' (#'+n.id+')',key(n))));
         });
     };
     const geo = () => ({type:'FeatureCollection',features:cables.filter(c=>c.geometry).map(c=>({type:'Feature',geometry:c.geometry,properties:{id:c.id,name:c.name,type:c.type}}))});
@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!map || !map.isStyleLoaded()) return;
         if (!map.getSource('atlas-cables')) {
             map.addSource('atlas-cables',{type:'geojson',data:geo()});
-            map.addLayer({id:'atlas-cables-line',type:'line',source:'atlas-cables',paint:{'line-width':4,'line-opacity':0.85,'line-color':['match',['get','type'],'backbone',colors.backbone,'distribution',colors.distribution,'subduct_access',colors.subduct_access,'#64748b']}});
+            map.addLayer({id:'atlas-cables-line',type:'line',source:'atlas-cables',paint:{'line-width':4,'line-opacity':0.85,'line-color':['match',['get','type'],'backbone',colors.backbone,'feeder',colors.feeder,'distribution',colors.distribution,'subduct_access',colors.subduct_access,'#64748b']}});
             map.on('click','atlas-cables-line',e=>{
                 const c=cables.find(x=>String(x.id)===String(e.features?.[0]?.properties?.id));
                 if(c){status.textContent=c.name+' · '+(c.source?.name||'Missing')+' → '+(c.destination?.name||'Missing');panel.scrollIntoView({block:'nearest'});}
