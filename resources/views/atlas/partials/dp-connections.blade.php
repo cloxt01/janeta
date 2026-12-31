@@ -5,6 +5,11 @@
    <label class="block text-sm font-semibold">Pilih DP (bisa lebih dari satu)</label>
    <input type="search" data-search placeholder="Cari nama DP..." class="w-full rounded border p-2">
    <div data-dp-options class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-52 overflow-y-auto rounded-lg border p-2"></div>
+   <div class="flex flex-wrap gap-2">
+    <button type="button" data-map-pick class="rounded-lg border border-blue-500 px-3 py-2 text-sm">Pilih DP dari peta</button>
+    <button type="button" data-map-pick-done hidden class="rounded-lg bg-blue-700 px-3 py-2 text-sm text-white">Selesai pilih di peta</button>
+   </div>
+   <p data-map-pick-hint hidden class="text-xs text-blue-400">Mode pilih peta aktif. Klik titik DP/ODP/Closure DP di peta untuk menambahkan beberapa DP.</p>
    <p class="text-xs text-[var(--jn-muted)]" data-selected-count>0 DP dipilih</p>
   </div>
   <div data-dp-configs class="space-y-3"></div>
@@ -24,6 +29,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  const editor=panel.querySelector('[data-editor]'), status=panel.querySelector('[data-status]'), list=panel.querySelector('[data-list]');
  const options=panel.querySelector('[data-dp-options]'), configs=panel.querySelector('[data-dp-configs]'), search=panel.querySelector('[data-search]');
  const count=panel.querySelector('[data-selected-count]'), save=panel.querySelector('[data-save]');
+ const mapPick=panel.querySelector('[data-map-pick]'),mapPickDone=panel.querySelector('[data-map-pick-done]'),mapPickHint=panel.querySelector('[data-map-pick-hint]');
+ let mapPicking=false;
  const api=@json(route('api.v1.atlas.dp-connections.index')), cableApi=@json(route('api.v1.atlas.cables.index'));
  const csrf=document.querySelector('meta[name="csrf-token"]')?.content||'';
  let nodes=[],cables=[],connections=[],selected=new Set();
@@ -97,6 +104,22 @@ document.addEventListener('DOMContentLoaded',()=>{
   renderOptions();renderConfigs();render();
  }
  panel.querySelector('[data-toggle]').onclick=()=>{editor.hidden=!editor.hidden;};
+ function setMapPicking(enabled){
+  mapPicking=enabled;
+  mapPickDone.hidden=!enabled;mapPickHint.hidden=!enabled;
+  mapPick.textContent=enabled?'Pilih DP di peta aktif':'Pilih DP dari peta';
+  mapPick.classList.toggle('bg-blue-700',enabled);mapPick.classList.toggle('text-white',enabled);
+  document.dispatchEvent(new CustomEvent('atlas:dp-pick-mode',{detail:{enabled}}));
+ }
+ mapPick.onclick=()=>setMapPicking(!mapPicking);
+ mapPickDone.onclick=()=>setMapPicking(false);
+ document.addEventListener('atlas:dp-picked',event=>{
+  const id=Number(event.detail?.id);if(!id)return;
+  selected.add(id);renderOptions();renderConfigs();
+  status.textContent=(event.detail?.name||'DP #'+id)+' ditambahkan dari peta.';
+ });
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&mapPicking)setMapPicking(false);});
+
  search.oninput=renderOptions;
  save.onclick=async()=>{
   const cards=[...configs.querySelectorAll('[data-dp-id]')];
