@@ -48,7 +48,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
   count.textContent=selected.size+' DP dipilih';
  }
- function cableChoices(dpId,direction){
+ function cableChoices(dpId,direction,connectionType){
+  if(connectionType==='midspan')return cables.filter(c=>c.geometry?.type==='LineString');
   const side=direction==='incoming'?'destination':'source';
   return cables.filter(c=>c[side+'_type']==='dp'&&Number(c[side+'_id'])===dpId);
  }
@@ -62,20 +63,24 @@ document.addEventListener('DOMContentLoaded',()=>{
    const remove=document.createElement('button');remove.type='button';remove.className='text-xs text-red-500';remove.textContent='Lepas';remove.onclick=()=>{selected.delete(id);renderOptions();renderConfigs();};
    head.append(name,remove);
    const grid=document.createElement('div');grid.className='grid grid-cols-1 gap-3 md:grid-cols-3';
+   const connectionType=makeSelect('Jenis sambungan',[['endpoint','Ujung kabel'],['midspan','Tap / tengah jalur']],'endpoint');
    const direction=makeSelect('Arah',[['incoming','Masuk'],['outgoing','Keluar']],'incoming');
    const cable=makeSelect('Kabel',[],'');
+   const tapButton=document.createElement('button');tapButton.type='button';tapButton.className='rounded-lg border border-amber-500 px-3 py-2 text-xs';tapButton.textContent='Pilih kabel & titik tap di peta';tapButton.hidden=true;
+   const tapInfo=document.createElement('p');tapInfo.className='text-xs text-amber-500';tapInfo.textContent='Belum memilih titik tap.';
    const core=makeInput('Nomor core (opsional)','number','1','10000','Kosongkan jika belum diketahui');
    const splitter=makeInput('Splitter (opsional)','text','','','Contoh 1:8');
    const port=makeInput('Port (opsional)','number','1','10000','');
    function refreshCables(){
-    const old=cable.select.value;const choices=cableChoices(id,direction.select.value);
+    const old=cable.select.value;const choices=cableChoices(id,direction.select.value,connectionType.select.value);
     cable.select.replaceChildren(new Option(choices.length?'Pilih kabel':'Tidak ada kabel yang cocok',''));
     choices.forEach(c=>cable.select.add(new Option(c.name+' · '+(c.cores||'?')+' core',c.id)));
     if(choices.some(c=>String(c.id)===old))cable.select.value=old;
    }
-   direction.select.onchange=refreshCables;refreshCables();
-   [direction.wrap,cable.wrap,core.wrap,splitter.wrap,port.wrap].forEach(el=>grid.append(el));
-   card.append(head,grid);configs.append(card);
+   direction.select.onchange=refreshCables;connectionType.select.onchange=()=>{tapButton.hidden=connectionType.select.value!=='midspan';card.dataset.tapCoordinates='';tapInfo.textContent='Belum memilih titik tap.';refreshCables();};refreshCables();
+   tapButton.onclick=()=>{if(connectionType.select.value!=='midspan')return;status.textContent='Klik garis kabel utama di peta untuk menentukan titik tap DP ini.';document.dispatchEvent(new CustomEvent('atlas:dp-cable-pick-mode',{detail:{enabled:true,dpId:id}}));};
+   [connectionType.wrap,direction.wrap,cable.wrap,core.wrap,splitter.wrap,port.wrap].forEach(el=>grid.append(el));
+   card.append(head,grid,tapButton,tapInfo);configs.append(card);
   });
  }
  function makeSelect(label,items,value){
@@ -113,6 +118,34 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  mapPick.onclick=()=>setMapPicking(!mapPicking);
  mapPickDone.onclick=()=>setMapPicking(false);
+ document.addEventListener('atlas:dp-cable-picked',event=>{
+  const card=configs.querySelector('[data-dp-id="'+Number(event.detail?.dpId)+'"]');if(!card)return;
+  const cableSelect=card.querySelectorAll('select')[2];if(cableSelect)cableSelect.value=String(event.detail.cableId);
+  card.dataset.tapCoordinates=JSON.stringify(event.detail.coordinates||[]);
+  const info=card.querySelector('p');if(info)info.textContent='Tap dipilih · '+Number(event.detail.coordinates?.[1]).toFixed(6)+', '+Number(event.detail.coordinates?.[0]).toFixed(6);
+  status.textContent='Lokasi tap tersimpan untuk DP ini.';
+ });
+ document.addEventListener('atlas:cable-map',async event=>{
+  const map=event.detail;if(!map)return;
+  try{
+   const result=await req(cableApi);
+   const features=(result.data||[]).filter(c=>c.geometry?.type==='LineString').map(c=>({type:'Feature',geometry:c.geometry,properties:{id:Number(c.id),name:c.name||('Kabel #'+c.id)}}));
+   if(!map.getSource('atlas-dp-cable-pick'))map.addSource('atlas-dp-cable-pick',{type:'geojson',data:{type:'FeatureCollection',features}});
+   if(!map.getLayer('atlas-dp-cable-pick-lines'))map.addLayer({id:'atlas-dp-cable-pick-lines',type:'line',source:'atlas-dp-cable-pick',layout:{'visibility':'none','line-cap':'round','line-join':'round'},paint:{'line-color':'#f59e0b','line-width':7,'line-opacity':0.9}});
+   let activeDpId=null;
+   document.addEventListener('atlas:dp-cable-pick-mode',e=>{
+    activeDpId=e.detail?.enabled?Number(e.detail.dpId):null;
+    if(map.getLayer('atlas-dp-cable-pick-lines'))map.setLayoutProperty('atlas-dp-cable-pick-lines','visibility',activeDpId?'visible':'none');
+    map.getCanvas().style.cursor=activeDpId?'crosshair':'';
+   });
+   map.on('click','atlas-dp-cable-pick-lines',e=>{
+    if(!activeDpId)return;const feature=e.features?.[0];if(!feature)return;
+    document.dispatchEvent(new CustomEvent('atlas:dp-cable-picked',{detail:{dpId:activeDpId,cableId:Number(feature.properties.id),coordinates:[Number(e.lngLat.lng),Number(e.lngLat.lat)]}}));
+    activeDpId=null;map.setLayoutProperty('atlas-dp-cable-pick-lines','visibility','none');map.getCanvas().style.cursor='';
+   });
+  }catch(e){console.warn('Atlas DP midspan map picker failed',e);}
+ });
+
  document.addEventListener('atlas:dp-picked',event=>{
   const id=Number(event.detail?.id);if(!id)return;
   selected.add(id);renderOptions();renderConfigs();
@@ -126,11 +159,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(!cards.length){status.textContent='Pilih minimal satu DP.';return;}
   const payload=[];
   for(const card of cards){
-   const id=Number(card.dataset.dpId),direction=card.querySelector('select').value;
-   const selects=card.querySelectorAll('select'),cableId=Number(selects[1]?.value);
+   const id=Number(card.dataset.dpId),selects=card.querySelectorAll('select');
+   const connectionType=selects[0]?.value||'endpoint',direction=selects[1]?.value||'incoming',cableId=Number(selects[2]?.value);
    const inputs=card.querySelectorAll('input');
    if(!cableId){status.textContent='Pilih kabel untuk '+(dpNodes().find(n=>Number(n.id)===id)?.name||'DP #'+id)+'.';return;}
-   payload.push({dp_feature_id:id,cable_id:cableId,direction,core_number:inputs[0]?.value?Number(inputs[0].value):null,splitter:inputs[1]?.value||null,port_number:inputs[2]?.value?Number(inputs[2].value):null,notes:null});
+   const tapCoordinates=card.dataset.tapCoordinates?JSON.parse(card.dataset.tapCoordinates):null;
+   if(connectionType==='midspan'&&(!tapCoordinates||tapCoordinates.length!==2)){status.textContent='Pilih titik tap pada garis kabel untuk DP ini.';return;}
+   payload.push({dp_feature_id:id,cable_id:cableId,connection_type:connectionType,tap_coordinates:tapCoordinates,direction,core_number:inputs[0]?.value?Number(inputs[0].value):null,splitter:inputs[1]?.value||null,port_number:inputs[2]?.value?Number(inputs[2].value):null,notes:null});
   }
   save.disabled=true;save.textContent='Menyimpan...';let done=0,errors=[];
   try{
