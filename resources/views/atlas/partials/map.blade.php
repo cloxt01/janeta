@@ -178,8 +178,7 @@
         <div class="jn-atlas-map-toolbar">
             <div class="jn-atlas-map-tools">
                 <span class="jn-atlas-tool-label">BASEMAP</span>
-                <button type="button" class="is-active" data-atlas-basemap="dark">Dark</button>
-                <button type="button" data-atlas-basemap="street">Jalan</button>
+                <button type="button" class="is-active" data-atlas-basemap="street">Jalan (OSM)</button>
                 <button type="button" data-atlas-basemap="satellite">Satelit</button>
                 <button type="button" data-atlas-basemap="terrain">Topografi</button>
             </div>
@@ -347,10 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const ml=window.maplibregl;
   if(!ml){element.textContent='MapLibre gagal dimuat. Periksa koneksi CDN.';return;}
-  const cartoApiKey = @json(config('services.carto.basemap_api_key'));
-  const cartoKeyQuery = cartoApiKey ? '?key=' + encodeURIComponent(cartoApiKey) : '';
   const tiles={
-   dark:{tiles:['https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png' + cartoKeyQuery],attribution:'© OpenStreetMap contributors © CARTO',maxzoom:20},
    street:{tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],attribution:'© OpenStreetMap contributors',maxzoom:19},
    satellite:{tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],attribution:'Tiles © Esri',maxzoom:19},
    terrain:{tiles:['https://tile.opentopomap.org/{z}/{x}/{y}.png'],attribution:'© OpenStreetMap contributors, SRTM | © OpenTopoMap',maxzoom:17}
@@ -393,7 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
    oltFeatures.push(feature({type:'Point',coordinates:[x,y]},{id,name:olt.name||'OLT'}));
   });
   const fc=features=>({type:'FeatureCollection',features});
-  const map=new ml.Map({container:element,style:{version:8,glyphs:'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',sources:{base:{type:'raster',...tiles.dark}},layers:[{id:'base',type:'raster',source:'base'}]},center:{lng:106.7,lat:-6.2},zoom:11,maxZoom:20});
+  const map=new ml.Map({container:element,style:{version:8,glyphs:'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',sources:{base:{type:'raster',...tiles.street}},layers:[{id:'base',type:'raster',source:'base'}]},center:{lng:106.7,lat:-6.2},zoom:11,maxZoom:20});
   map.addControl(new ml.NavigationControl(),'top-right');
   map.addControl(new ml.ScaleControl({unit:'metric'}),'bottom-left');
   const fitNetwork=()=>{if(!bounds.isEmpty())map.fitBounds(bounds,{padding:45,maxZoom:16,duration:600});};
@@ -500,7 +496,7 @@ document.addEventListener('DOMContentLoaded', () => {
     map.setFilter(id,['all',['==',['geometry-type'],geometry],typeFilter]);
    });
   };
-  let activeBasemap='dark',ready=false;
+  let activeBasemap='street',ready=false;
   layerTree?.querySelector('[data-layer-tree-toggle]')?.addEventListener('click',event=>{const collapsed=layerTree.classList.toggle('is-collapsed');event.currentTarget.setAttribute('aria-expanded',String(!collapsed));event.currentTarget.textContent=collapsed?'+':'−';});
   parent.querySelectorAll('[data-atlas-basemap]').forEach(button=>button.addEventListener('click',()=>{
    const key=button.dataset.atlasBasemap;if(!ready||!tiles[key]||key===activeBasemap)return;
