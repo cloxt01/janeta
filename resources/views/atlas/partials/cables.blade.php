@@ -1,6 +1,6 @@
 <section class="rounded-xl border border-[var(--jn-border)] p-4 space-y-3" id="atlas-cable-panel">
     <div class="flex items-center justify-between gap-2">
-        <div><h3 class="font-bold">Cable Connectivity</h3><p class="text-xs">Hubungkan RK, handhole, DP dan subduct secara eksplisit.</p></div>
+        <div><h3 class="font-bold">Cable Connectivity</h3><p class="text-xs">Hubungkan semua perangkat Atlas tanpa batasan jenis kabel.</p></div>
         <button type="button" data-cable-toggle class="rounded-lg bg-blue-700 px-3 py-2 text-white">+ Kabel</button>
     </div>
     <form data-cable-form hidden class="space-y-3">
@@ -30,16 +30,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const list = panel.querySelector('[data-cable-list]');
     const api = @json(route('api.v1.atlas.cables.index'));
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
-    const pairs = {backbone:[['rk'],['rk']],feeder:[['rk'],['handhole','dp']],distribution:[['rk','handhole'],['dp','closure']],subduct_access:[['subduct'],['dp']]};
     let nodes = [], cables = [], map = null;
     const colors = {backbone:'#f59e0b',feeder:'#ef4444',distribution:'#3b82f6',subduct_access:'#a855f7'};
     const key = n => n.type+':'+n.id;
     const node = value => nodes.find(n=>key(n)===value);
     const fill = () => {
-        const pair = pairs[form.elements.type.value];
-        ['source','destination'].forEach((side,i)=>{
-            const select=form.elements[side]; select.replaceChildren(new Option('Pilih '+side,''));
-            nodes.filter(n=>pair[i].includes(n.type)).forEach(n=>select.add(new Option(n.name+' (#'+n.id+')',key(n))));
+        ['source','destination'].forEach(side=>{
+            const select=form.elements[side]; select.replaceChildren(new Option('Pilih '+(side==='source'?'asal':'tujuan'),''));
+            nodes.forEach(n=>select.add(new Option(n.name+' · '+n.type.toUpperCase()+' (#'+n.id+')',key(n))));
         });
     };
     const geo = () => ({type:'FeatureCollection',features:cables.filter(c=>c.geometry).map(c=>({type:'Feature',geometry:c.geometry,properties:{id:c.id,name:c.name,type:c.type}}))});
@@ -72,7 +70,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     async function load(){const data=await request(api);nodes=data.nodes||[];cables=data.data||[];fill();render();}
     panel.querySelector('[data-cable-toggle]').onclick=()=>{form.hidden=!form.hidden;};
-    form.elements.type.onchange=fill;
     form.onsubmit=async e=>{
         e.preventDefault();
         try{
