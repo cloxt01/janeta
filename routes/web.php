@@ -74,6 +74,12 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{feature}', [AtlasMapFeatureController::class, 'destroy'])->whereNumber('feature')->name('destroy');
     });
 
+    Route::middleware('atlas.access')->prefix('/api/v1/atlas/cables')->name('api.v1.atlas.cables.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\AtlasCableController::class, 'index'])->name('index');
+        Route::post('/', [\App\Http\Controllers\AtlasCableController::class, 'store'])->middleware('throttle:60,1')->name('store');
+        Route::delete('/{cable}', [\App\Http\Controllers\AtlasCableController::class, 'destroy'])->whereNumber('cable')->name('destroy');
+    });
+
     // Atlas live port snapshot resync
     Route::get('/api/v1/network/ports', [DashboardController::class, 'networkPorts'])
         ->middleware(['atlas.access', 'throttle:120,1'])
