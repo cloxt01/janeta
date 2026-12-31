@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const list = panel.querySelector('[data-cable-list]');
     const api = @json(route('api.v1.atlas.cables.index'));
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
-    const pairs = {backbone:[['rk'],['rk']],feeder:[['rk'],['handhole','dp']],distribution:[['rk','handhole'],['dp']],subduct_access:[['subduct'],['dp']]};
+    const pairs = {backbone:[['rk'],['rk']],feeder:[['rk'],['handhole','dp']],distribution:[['rk','handhole'],['dp','closure']],subduct_access:[['subduct'],['dp']]};
     let nodes = [], cables = [], map = null;
     const colors = {backbone:'#f59e0b',feeder:'#ef4444',distribution:'#3b82f6',subduct_access:'#a855f7'};
     const key = n => n.type+':'+n.id;
