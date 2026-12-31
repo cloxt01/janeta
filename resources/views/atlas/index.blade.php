@@ -10,5 +10,6 @@
         </header>
         @include('atlas.partials.map')
         @include('atlas.partials.cables')
+        @include('atlas.partials.dp-connections')
     </div>
 </x-layouts.dashboard>

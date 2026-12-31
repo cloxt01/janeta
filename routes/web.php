@@ -80,6 +80,12 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{cable}', [\App\Http\Controllers\AtlasCableController::class, 'destroy'])->whereNumber('cable')->name('destroy');
     });
 
+    Route::middleware('atlas.access')->prefix('/api/v1/atlas/dp-connections')->name('api.v1.atlas.dp-connections.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\AtlasDpConnectionController::class, 'index'])->name('index');
+        Route::post('/', [\App\Http\Controllers\AtlasDpConnectionController::class, 'store'])->middleware('throttle:60,1')->name('store');
+        Route::delete('/{connection}', [\App\Http\Controllers\AtlasDpConnectionController::class, 'destroy'])->whereNumber('connection')->name('destroy');
+    });
+
     // Atlas live port snapshot resync
     Route::get('/api/v1/network/ports', [DashboardController::class, 'networkPorts'])
         ->middleware(['atlas.access', 'throttle:120,1'])
