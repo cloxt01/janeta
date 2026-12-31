@@ -30,7 +30,7 @@ class AtlasCableController extends Controller
         foreach (DB::connection('billing')->table('tbl_rk')->get(['id', 'rk_name', 'latitude', 'longitude']) as $rk) {
             $nodes[] = ['type' => 'rk', 'id' => (int) $rk->id, 'name' => $rk->rk_name, 'coordinates' => is_numeric($rk->longitude) && is_numeric($rk->latitude) ? [(float) $rk->longitude, (float) $rk->latitude] : null];
         }
-        foreach (AtlasMapFeature::query()->whereIn('type', ['dp', 'odp', 'closure_dp', 'subduct_access'])->get(['id', 'name', 'type', 'geometry']) as $f) {
+        foreach (AtlasMapFeature::query()->whereIn('type', ['dp', 'odp', 'closure_dp', 'closure', 'subduct_access', 'handhole'])->get(['id', 'name', 'type', 'geometry']) as $f) {
             $nodes[] = ['type' => $f->type === 'subduct_access' ? 'subduct' : (in_array($f->type, ['handhole', 'closure'], true) ? $f->type : 'dp'), 'id' => (int) $f->id, 'name' => $f->name, 'coordinates' => $f->geometry['coordinates'] ?? null];
         }
         $lookup = collect($nodes)->keyBy(fn ($n) => $n['type'].':'.$n['id']);
