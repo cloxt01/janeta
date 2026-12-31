@@ -27,11 +27,11 @@ class AtlasCableController extends Controller
     public function index()
     {
         $nodes = [];
-        foreach (DB::connection('billing')->table('tbl_rk')->get(['id_spop', 'rk_name']) as $rk) {
-            $nodes[] = ['type' => 'rk', 'id' => (int) $rk->id_spop, 'name' => $rk->rk_name];
+        foreach (DB::connection('billing')->table('tbl_rk')->get(['id_spop', 'rk_name', 'lat', 'lon']) as $rk) {
+            $nodes[] = ['type' => 'rk', 'id' => (int) $rk->id_spop, 'name' => $rk->rk_name, 'coordinates' => is_numeric($rk->lon) && is_numeric($rk->lat) ? [(float) $rk->lon, (float) $rk->lat] : null];
         }
-        foreach (AtlasMapFeature::query()->whereIn('type', ['dp', 'odp', 'closure_dp', 'subduct_access'])->get(['id', 'name', 'type']) as $f) {
-            $nodes[] = ['type' => $f->type === 'subduct_access' ? 'subduct' : 'dp', 'id' => (int) $f->id, 'name' => $f->name];
+        foreach (AtlasMapFeature::query()->whereIn('type', ['dp', 'odp', 'closure_dp', 'subduct_access'])->get(['id', 'name', 'type', 'geometry']) as $f) {
+            $nodes[] = ['type' => $f->type === 'subduct_access' ? 'subduct' : 'dp', 'id' => (int) $f->id, 'name' => $f->name, 'coordinates' => $f->geometry['coordinates'] ?? null];
         }
         $lookup = collect($nodes)->keyBy(fn ($n) => $n['type'].':'.$n['id']);
         $cables = DB::table('atlas_cables')->orderBy('id')->get()->map(function ($c) use ($lookup) {
