@@ -511,6 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
   parent.querySelector('[data-atlas-fullscreen]')?.addEventListener('click',async()=>{try{if(!document.fullscreenElement)await parent.requestFullscreen();else await document.exitFullscreen();}catch(e){console.warn(e);}});
   document.addEventListener('fullscreenchange',()=>map.resize());
   map.on('load',()=>{
+   document.dispatchEvent(new CustomEvent('atlas:cable-map',{detail:map}));
    map.addSource('areas',{type:'geojson',data:fc(areaFeatures)});
    map.addSource('rks',{type:'geojson',data:fc(rkFeatures)});
    map.addSource('branches',{type:'geojson',data:fc(branchFeatures)});
