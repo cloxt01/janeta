@@ -542,11 +542,22 @@ document.addEventListener('DOMContentLoaded', () => {
      }));
     });
    });
-   ['user-feature-lines','user-feature-polygons','user-feature-points'].forEach(layer=>{
-    map.on('mouseenter',layer,()=>{map.getCanvas().style.cursor='pointer';});
+   let atlasDpPickMode=false;
+  document.addEventListener('atlas:dp-pick-mode',event=>{
+   atlasDpPickMode=Boolean(event.detail?.enabled);
+   map.getCanvas().style.cursor=atlasDpPickMode?'crosshair':'';
+  });
+  ['user-feature-lines','user-feature-polygons','user-feature-points'].forEach(layer=>{
+    map.on('mouseenter',layer,()=>{map.getCanvas().style.cursor=atlasDpPickMode?'crosshair':'pointer';});
     map.on('mouseleave',layer,()=>{if(!drawing)map.getCanvas().style.cursor='';});
     map.on('click',layer,e=>{
      const props=e.features?.[0]?.properties||{},id=Number(props.id||0);
+     if(atlasDpPickMode){
+      if(layer==='user-feature-points'&&['dp','odp','closure_dp'].includes(String(props.type||''))&&id){
+       document.dispatchEvent(new CustomEvent('atlas:dp-picked',{detail:{id,name:String(props.name||('DP #'+id)),type:String(props.type)}}));
+      }
+      return;
+     }
      const html='<div style="min-width:190px"><b>'+esc(props.name||'Infrastruktur')+'</b><div style="margin:5px 0;font-size:11px;color:#94a3b8">'+esc(String(props.type||'').replaceAll('_',' ').toUpperCase())+'</div><div style="font-size:10px;color:#94a3b8">'+esc(props.code||'')+'</div><div style="margin-top:7px;font-size:11px;color:#cbd5e1;white-space:normal">'+esc(props.description||'')+'</div><button type="button" data-feature-delete="'+id+'" style="margin-top:9px;padding:6px 9px;border:1px solid #b91c1c;border-radius:6px;background:#7f1d1d;color:white">Hapus objek</button></div>';
      const popup=new ml.Popup({maxWidth:'300px'}).setLngLat(e.lngLat).setHTML(html).addTo(map);
      popup.getElement().querySelector('[data-feature-delete]')?.addEventListener('click',async()=>{
